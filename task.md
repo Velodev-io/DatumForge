@@ -1,3 +1,30 @@
+# Active plan — SolidWorks parity (SP-A to SP-F)
+
+Requested by the user on 4 December 2026 after the parity review. Goal: the app
+should work and look like SolidWorks, not only expose equivalent geometry. Each
+phase is verified, committed and pushed on its own review branch.
+
+- [x] **SP-A** — One canonical Part history. `model::partHistory()` orders legacy
+  features, modeling intents, datums, planar/3D sketches and derived curves in
+  rebuild order, nests profile sketches under their first consumer, and applies
+  SolidWorks default names (Boss-Extrude1, Cut-Extrude1, Sketch1, Plane1...).
+  Storage formats are unchanged: the rebuild graph already orders all node lists.
+- [ ] **SP-C** — FeatureManager tree built from SP-A: part root, History/Sensors/
+  Annotations/Material folders, Front/Top/Right Plane and Origin, nested sketches,
+  right-click Edit Feature/Edit Sketch/Suppress/Delete, rollback bar.
+- [ ] **SP-E** — SolidWorks look and controls: light theme and gradient viewport,
+  middle-drag rotate / Ctrl+middle pan / right-click menu, heads-up view toolbar,
+  view triad, SolidWorks menu bar, distinct command icons, no developer menus in
+  release builds.
+- [ ] **SP-B** — Sketch inside the 3D viewport on its plane (model stays visible,
+  Normal To on entry); new Parts open in 3D with the default planes.
+- [ ] **SP-D** — PropertyManager pattern: per-command pages with check/cross header,
+  collapsible groups and live preview; evaluation tools moved to Evaluate.
+- [ ] **SP-F** — Workflow-level tests that follow SolidWorks steps and reject
+  empty-viewport evidence.
+
+---
+
 # Active plan — CM9 catalogs, material/evaluation and model display
 
 Prepared 22 November 2026. The [CM9 execution plan](docs/decisions/core-modeling-cm9-plan.md)
