@@ -8,12 +8,16 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QFile>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPainter>
+#include <QPushButton>
 #include <QSettings>
+#include <QStackedWidget>
 #include <QSurfaceFormat>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -242,12 +246,38 @@ class ParityWorkspace : public QObject {
                  QString("Cut"));
         QCOMPARE(featurePanel->findChild<QLineEdit *>("featureName")->text(),
                  QString("Cut-Extrude2"));
+        // SP-D: PropertyManager header names the command and carries OK/Cancel; the preview
+        // updates by itself once the default inputs are valid.
+        auto *pageTitle = featurePanel->findChild<QLabel *>("featureTitle");
+        QCOMPARE(pageTitle->text(), QString("Cut-Extrude"));
+        auto *ok = featurePanel->findChild<QPushButton *>("acceptFeatureButton");
+        QCOMPARE(ok->accessibleName(), QString("OK"));
+        QVERIFY2(waitFor([&] { return ok->isEnabled(); }, 10000),
+                 qPrintable(featurePanel->findChild<QLabel *>("featureDiagnostic")->text()));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            QTest::qWait(300);
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-propertymanager.png"));
+        }
         // Switching to a boss renames the untouched default, as SolidWorks does.
         featurePanel->findChild<QComboBox *>("featureOperation")->setCurrentText("Add");
         QCOMPARE(featurePanel->findChild<QLineEdit *>("featureName")->text(),
                  QString("Boss-Extrude2"));
+        QCOMPARE(pageTitle->text(), QString("Boss-Extrude"));
         featurePanel->discard();
         QVERIFY(s.idle());
+        // Measure and density tools live on the Evaluate page, not the feature page.
+        auto *tabs = s.window->findChild<QTabWidget *>("commandTabs");
+        for (int i = 0; i < tabs->count(); ++i)
+            if (tabs->tabText(i) == "Evaluate")
+                tabs->setCurrentIndex(i);
+        auto *pages = s.window->findChild<QStackedWidget *>("propertyPages");
+        auto *evaluatePage = s.window->findChild<QWidget *>("evaluationProperties");
+        QVERIFY(waitFor([&] { return pages->currentWidget() == evaluatePage; }, 3000));
+        auto *measureButton = s.window->findChild<QPushButton *>("measurePartButton");
+        QVERIFY(evaluatePage->isAncestorOf(measureButton));
+        QVERIFY(!featurePanel->isAncestorOf(measureButton));
+        tabs->setCurrentIndex(0);
     }
     void solidWorksChrome() {
         Session s;

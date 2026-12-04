@@ -21,20 +21,50 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     setObjectName("featureProperties");
     setMinimumWidth(0);
     auto *layout = new QVBoxLayout(this);
+    // SolidWorks PropertyManager header: command name with OK (check) and Cancel (cross).
+    auto *header = new QHBoxLayout;
     title = new QLabel("Exact Part");
     title->setObjectName("featureTitle");
-    layout->addWidget(title);
+    title->setStyleSheet("font-weight: 600; font-size: 14px;");
+    header->addWidget(title, 1);
+    accept = new QPushButton(QString::fromUtf8("\u2713"));
+    accept->setToolTip("OK: accept the feature");
+    accept->setAccessibleName("OK");
+    accept->setStyleSheet("QPushButton { color: #1f8a3b; font-weight: 700; font-size: 16px; }"
+                          "QPushButton:disabled { color: #9fb8a6; }");
+    cancelButton = new QPushButton(QString::fromUtf8("\u2715"));
+    cancelButton->setToolTip("Cancel");
+    cancelButton->setAccessibleName("Cancel");
+    cancelButton->setStyleSheet("QPushButton { color: #c62828; font-weight: 700; font-size: 15px; }"
+                                "QPushButton:disabled { color: #d6a5a5; }");
+    for (auto *button : {accept, cancelButton})
+        button->setFixedSize(34, 28);
+    header->addWidget(accept);
+    header->addWidget(cancelButton);
+    layout->addLayout(header);
     auto *buttons = new QHBoxLayout;
-    previewButton = new QPushButton("Preview");
-    accept = new QPushButton("Accept feature");
-    cancelButton = new QPushButton("Cancel");
+    previewButton = new QPushButton("Update preview");
+    previewButton->setToolTip("Recompute the preview now");
     previewButton->setObjectName("previewFeatureButton");
     accept->setObjectName("acceptFeatureButton");
     cancelButton->setObjectName("cancelFeatureButton");
     buttons->addWidget(previewButton);
-    buttons->addWidget(accept);
-    buttons->addWidget(cancelButton);
+    buttons->addStretch(1);
     layout->addLayout(buttons);
+    autoPreview = new QTimer(this);
+    autoPreview->setObjectName("featureAutoPreview");
+    autoPreview->setSingleShot(true);
+    autoPreview->setInterval(600);
+    connect(autoPreview, &QTimer::timeout, this, [this] {
+        if (!editing || validPreview || commitPending || !autoPreviewOn)
+            return;
+        if (client->outstanding()) {
+            autoPreview->start(); // The worker is busy; try again once it settles.
+            return;
+        }
+        if (previewButton->isEnabled() && previewButton->isVisible())
+            preview();
+    });
     diagnostic = new QLabel;
     diagnostic->setObjectName("featureDiagnostic");
     diagnostic->setWordWrap(true);
@@ -62,6 +92,8 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     operation->addItems({"NewBody", "Add", "Cut"});
     connect(operation, &QComboBox::currentTextChanged, this, [this](const QString &op) {
         // Boss-Extrude1 becomes Cut-Extrude1 when the operation changes, as in SolidWorks.
+        if (!autoName.isEmpty() && editing && !draft.kind.isEmpty())
+            title->setText(model::defaultFeatureLabel(draft.kind, op));
         if (autoName.isEmpty() || name->text() != autoName || draft.kind.isEmpty())
             return;
         autoName = model::nextFeatureName(document, draft.kind, op);
@@ -923,7 +955,7 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         validPreview = true;
         auto m = preview.value("measurement").toMap();
         result.insert(QStringLiteral("part_measurement"), m);
-        diagnostic->setText("Exact preview ready · review or click Accept feature");
+        diagnostic->setText("Exact preview ready · review, then OK (✓) to accept");
         measurement->setText(QString("Exact preview revision %1\nVolume: %2 m³")
                                  .arg(m.value("revision").toInteger())
                                  .arg(m.value("volume_m3").toDouble(), 0, 'g', 12));
@@ -1145,8 +1177,11 @@ void FeaturePanel::invalidate() {
         return;
     validPreview = false;
     accept->setEnabled(false);
-    diagnostic->setText("Inputs changed · preview required");
+    diagnostic->setText(autoPreviewOn ? "Inputs changed · updating preview"
+                                      : "Inputs changed · preview required");
     updateManipulator();
+    if (autoPreviewOn)
+        autoPreview->start();
 }
 void FeaturePanel::install(QCborMap active, bool idle) {
     bool showThreads = true;
@@ -1166,7 +1201,9 @@ void FeaturePanel::install(QCborMap active, bool idle) {
     document = active;
     evaluation->setVisible(!editing);
     setEnabled(!active.empty() && idle);
-    title->setText("Exact Part");
+    // The Evaluate page is a separate widget once hosted by the main window.
+    evaluation->setEnabled(!active.empty() && idle);
+    title->setText("No active command");
 }
 static domain::GeometryReference makeRef(QString object, QString role, QString entity = {},
                                          QString topo = {}) {
@@ -2799,7 +2836,11 @@ void FeaturePanel::begin(QString kind, QString editId) {
     cancelButton->setEnabled(true);
     validPreview = false;
     installing = false;
-    title->setText((editId.isEmpty() ? "Create " : "Edit ") + kind);
+    // SolidWorks names the page after the command (Boss-Extrude) or the edited feature.
+    title->setText(editId.isEmpty() ? model::defaultFeatureLabel(kind, operation->currentText())
+                                    : name->text());
+    if (autoPreviewOn)
+        autoPreview->start(); // Show the result as soon as default inputs are valid.
     inputs->show();
     accept->show();
     previewButton->show();

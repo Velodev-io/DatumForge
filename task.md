@@ -27,8 +27,13 @@ phase is verified, committed and pushed on its own review branch.
   sketches not absorbed by a feature are drawn in 3D. Still open: rotating the view
   while sketching (the overlay takes the mouse), picking sketches in 3D, 3D sketches
   and construction geometry in the 3D display, per-sketch Hide/Show.
-- [ ] **SP-D** — PropertyManager pattern: per-command pages with check/cross header,
-  collapsible groups and live preview; evaluation tools moved to Evaluate.
+- [x] **SP-D** — PropertyManager pattern: command-named header (Boss-Extrude,
+  Cut-Extrude, or the edited feature name) with OK (✓) / Cancel (✗); debounced
+  automatic preview (600 ms after the last input change, retried while the worker is
+  busy); default names and header follow the operation; measure/density/thread-display
+  tools moved from the feature page to an Evaluate page. Still open: collapsible
+  SolidWorks group boxes (the panel is one flat form), unit-formatted value fields
+  (depth shows 8 decimals), Enter/Esc shortcuts for OK/Cancel.
 - [ ] **SP-F** — Workflow-level tests that follow SolidWorks steps and reject
   empty-viewport evidence.
 

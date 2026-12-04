@@ -92,6 +92,8 @@ void MainWindow::refreshFeatures() {
         exchangeShown = false;
     if (exchangeShown && !edit && !sketchEdit)
         propertyPages->setCurrentWidget(findChild<QWidget *>("exchangeProperties"));
+    else if (showSolid && !edit && commandTabs->tabText(commandTabs->currentIndex()) == "Evaluate")
+        propertyPages->setCurrentWidget(findChild<QWidget *>("evaluationProperties"));
     else if (showSolid)
         propertyPages->setCurrentWidget(historyPanel && historyPanel->active()
                                             ? static_cast<QWidget *>(historyPanel)

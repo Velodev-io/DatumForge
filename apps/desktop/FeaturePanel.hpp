@@ -13,6 +13,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
+#include <QTimer>
 #include <QWidget>
 namespace cad {
 class FeaturePanel : public QWidget {
@@ -46,6 +47,9 @@ class FeaturePanel : public QWidget {
     std::array<QDoubleSpinBox *, 3> origin, axis;
     QLabel *title, *diagnostic, *measurement;
     QPushButton *accept, *previewButton, *cancelButton;
+    // SP-D: SolidWorks updates the preview as inputs change; debounced to one request.
+    QTimer *autoPreview = nullptr;
+    bool autoPreviewOn = true;
 
     // CM5 Controls
     QComboBox *handleParameter = nullptr;
@@ -272,6 +276,18 @@ class FeaturePanel : public QWidget {
   public:
     explicit FeaturePanel(Client *client);
     void install(QCborMap active, bool idle);
+    // Measure, density and display controls; hosted on the Evaluate page, not here.
+    QWidget *evaluationTools() const {
+        return evaluation;
+    }
+    void setAutoPreview(bool enabled) {
+        autoPreviewOn = enabled;
+        if (!enabled && autoPreview)
+            autoPreview->stop();
+    }
+    bool autoPreviewEnabled() const {
+        return autoPreviewOn;
+    }
     void begin(QString kind, QString editId = {});
     void discard();
     bool active() const {

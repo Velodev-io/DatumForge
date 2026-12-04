@@ -53,6 +53,18 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     buildCommandTabs();
     featurePanel = new FeaturePanel(client);
     propertyPages->addWidget(featurePanel);
+    // SP-D: evaluation tools leave the feature PropertyManager for an Evaluate page,
+    // shown while the Evaluate CommandManager tab is active.
+    auto *evaluate = new QWidget;
+    evaluate->setObjectName("evaluationProperties");
+    auto *evaluateLayout = new QVBoxLayout(evaluate);
+    auto *evaluateTitle = new QLabel("Evaluate");
+    evaluateTitle->setStyleSheet("font-weight: 600; font-size: 14px;");
+    evaluateLayout->addWidget(evaluateTitle);
+    evaluateLayout->addWidget(featurePanel->evaluationTools());
+    evaluateLayout->addStretch(1);
+    propertyPages->addWidget(evaluate);
+    connect(commandTabs, &QTabWidget::currentChanged, this, [this] { refresh(); });
     historyPanel = new HistoryPanel(client);
     propertyPages->addWidget(historyPanel);
     buildExchangeUI();

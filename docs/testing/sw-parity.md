@@ -116,6 +116,30 @@ that the 3D camera projects sketch points to the same pixels as the canvas (with
 2 px) before and after zooming. Native captures `parity-sketch.png` and
 `parity-sketch-window.png` were inspected.
 
+## SP-D — PropertyManager pattern
+
+- [FeaturePanel.cpp](../../apps/desktop/FeaturePanel.cpp) header: the page title is
+  the SolidWorks command label for new features (follows Boss/Cut) or the feature
+  name when editing; OK (green ✓) and Cancel (red ✕) sit beside it. The same
+  `acceptFeatureButton` / `cancelFeatureButton` objects keep their behaviour.
+- Automatic preview: every input change restarts a 600 ms single-shot timer; on
+  timeout the panel previews if a command is active, the preview is stale, nothing
+  is being committed and the worker is idle (otherwise it retries). A freshly opened
+  page previews its default inputs the same way. `Update preview` remains for an
+  immediate recompute.
+- Measure, material density and the cosmetic-thread display toggle moved from the
+  idle feature page to an `evaluationProperties` page shown while the Evaluate
+  CommandManager tab is active. The page takes the worker-idle enabled state that
+  it used to inherit from the feature panel.
+
+Not yet done: collapsible group boxes, unit-formatted value fields, Enter/Esc for
+OK/Cancel.
+
+Test: `parity.workspace` checks the Cut-Extrude/Boss-Extrude header, that OK becomes
+enabled from automatic preview alone (no explicit preview call), and that the
+measure button lives on the Evaluate page rather than the feature page. Native
+capture `parity-propertymanager.png` was inspected.
+
 ## Verification run (4 December 2026)
 
 | Check | Result |
@@ -135,3 +159,8 @@ that the 3D camera projects sketch points to the same pixels as the canvas (with
 | SP-B `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; 3D and sketch-overlay captures inspected |
 | SP-B pinned clang-format, architecture check, spec check | Pass |
 | SP-B Clang static analysis, 7 changed translation units | Pass (queued `invokeMethod` replaced by a direct emit) |
+| **SP-D** full CTest suite (124 enabled, incl. `module11.benchmarks`) | 124 passed |
+| SP-D feature subset rerun for auto-preview timing (module4, cm4–cm9, parity) | 52 of 52 passed |
+| SP-D `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; PropertyManager capture inspected |
+| SP-D pinned clang-format, architecture check | Pass |
+| SP-D Clang static analysis, 4 changed translation units | Pass |
