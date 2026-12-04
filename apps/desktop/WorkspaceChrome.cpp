@@ -1,6 +1,7 @@
 #include "FeaturePanel.hpp"
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
+#include "Theme.hpp"
 #include "protocol/Client.hpp"
 #include "render/Viewport.hpp"
 #include <QActionGroup>
@@ -78,12 +79,14 @@ void MainWindow::buildCommandTabs() {
     connect(grid, &QAction::toggled, check, &QCheckBox::setChecked);
     connect(check, &QCheckBox::toggled, grid, &QAction::setChecked);
     for (auto pair :
-         {std::pair{"revolve", "Revolve"}, std::pair{"draft", "Draft"},
-          std::pair{"fillet", "Fillet"}, std::pair{"chamfer", "Chamfer"}, std::pair{"hole", "Hole"},
-          std::pair{"rib", "Rib"}, std::pair{"pattern", "Linear pattern"},
-          std::pair{"circularPattern", "Circular pattern"}, std::pair{"mirror", "Mirror"},
-          std::pair{"thread", "Cosmetic thread"}, std::pair{"shell", "Shell"},
-          std::pair{"sweep", "Sweep"}, std::pair{"loft", "Loft"}})
+         {std::pair{"revolve", "Revolved Boss/Base"}, std::pair{"extrude.cut", "Extruded Cut"},
+          std::pair{"revolve.cut", "Revolved Cut"}, std::pair{"draft", "Draft"},
+          std::pair{"fillet", "Fillet"}, std::pair{"chamfer", "Chamfer"},
+          std::pair{"hole", "Hole Wizard"}, std::pair{"rib", "Rib"},
+          std::pair{"pattern", "Linear Pattern"}, std::pair{"circularPattern", "Circular Pattern"},
+          std::pair{"mirror", "Mirror"}, std::pair{"thread", "Cosmetic Thread"},
+          std::pair{"shell", "Shell"}, std::pair{"sweep", "Swept Boss/Base"},
+          std::pair{"loft", "Lofted Boss/Base"}})
         add(pair.first, pair.second, "Exact modeling intent");
     auto *sketch3d = add("sketch.3d", "3D Sketch");
     connect(sketch3d, &QAction::triggered, this, [this] {
@@ -114,6 +117,8 @@ void MainWindow::buildCommandTabs() {
     commandTabs = new QTabWidget;
     commandTabs->setObjectName("commandTabs");
     commandTabs->setDocumentMode(true);
+    // SolidWorks places the CommandManager tabs beneath the command buttons.
+    commandTabs->setTabPosition(QTabWidget::South);
     commandTabs->setElideMode(Qt::ElideNone);
     commandTabs->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     auto page = [&](QString name, QStringList ids) {
@@ -130,30 +135,12 @@ void MainWindow::buildCommandTabs() {
         }
         commandTabs->addTab(bar, name);
     };
-    page("Features", {"sketch",
-                      "sketch.3d",
-                      "sketch.edit",
-                      "",
-                      "extrude",
-                      "revolve",
-                      "sweep",
-                      "loft",
-                      "draft",
-                      "shell",
-                      "rib",
-                      "",
-                      "fillet",
-                      "chamfer",
-                      "hole",
-                      "thread",
-                      "",
-                      "curve.projected",
-                      "curve.composite",
-                      "curve.helix",
-                      "",
-                      "pattern",
-                      "circularPattern",
-                      "mirror"});
+    page("Features", {"sketch",          "sketch.3d",       "sketch.edit", "",       "extrude",
+                      "revolve",         "sweep",           "loft",        "",       "extrude.cut",
+                      "revolve.cut",     "draft",           "shell",       "rib",    "",
+                      "fillet",          "chamfer",         "hole",        "thread", "",
+                      "curve.projected", "curve.composite", "curve.helix", "",       "pattern",
+                      "circularPattern", "mirror"});
     page("Sketch", {"sketch",
                     "sketch.3d",
                     "sketch.edit",
@@ -257,11 +244,7 @@ void MainWindow::buildCommandTabs() {
             sketchPanel->begin();
         }
     });
-    setStyleSheet("QToolBar { spacing: 5px; padding: 4px; border: 0; } QToolButton { padding: 5px; "
-                  "border-radius: 4px; } QToolButton:checked { background: palette(highlight); "
-                  "color: palette(highlighted-text); } "
-                  "QLineEdit { padding: 3px; } QDockWidget::title { padding: 5px; } QGroupBox { "
-                  "margin-top: 8px; padding-top: 10px; }");
+    setStyleSheet(solidWorksStyleSheet());
 }
 void MainWindow::refreshCommandTabs() {
     if (!commandTabs || !sketchPanel)

@@ -307,7 +307,7 @@ if(BUILD_TESTING)
 endif()
 
 target_sources(cad_desktop_ui PRIVATE apps/desktop/HistoryPanel.cpp apps/desktop/HistoryPanel.hpp)
-target_sources(cad_desktop_ui PRIVATE apps/desktop/FeatureTree.cpp)
+target_sources(cad_desktop_ui PRIVATE apps/desktop/FeatureTree.cpp apps/desktop/MenuBar.cpp apps/desktop/Theme.cpp apps/desktop/Theme.hpp apps/desktop/CommandIcons.hpp)
 if(BUILD_TESTING)
   spike(module5_engine tests/module5/engine.cpp)
   target_link_libraries(module5_engine PRIVATE cad_part)

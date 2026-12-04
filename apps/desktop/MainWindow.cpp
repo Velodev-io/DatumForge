@@ -4,11 +4,13 @@
 #include "FeaturePanel.hpp"
 #include "HistoryPanel.hpp"
 #include "SketchPanel.hpp"
+#include "Theme.hpp"
 #include "protocol/Client.hpp"
 #include "render/Viewport.hpp"
 #include <QCloseEvent>
 #include <QDockWidget>
 #include <QFormLayout>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
@@ -30,6 +32,8 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     settings = settingsFile.isEmpty()
                    ? std::make_unique<QSettings>()
                    : std::make_unique<QSettings>(settingsFile, QSettings::IniFormat);
+    if (settings->value("appearance/theme", "SolidWorks").toString() == "SolidWorks")
+        applySolidWorksTheme();
     client = new Client(this, {}, recoveryRoot);
     buildFrame();
     buildFeatureTree();
@@ -76,6 +80,14 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
           std::pair{"shell", "Shell"}, std::pair{"sweep", "Sweep"}, std::pair{"loft", "Loft"}})
         connect(commands.get(pair.first), &QAction::triggered, this,
                 [this, pair] { featurePanel->begin(pair.second); });
+    // SolidWorks exposes cuts as their own commands; they open the same PropertyManager.
+    for (auto pair : {std::pair{"extrude.cut", "Extrude"}, std::pair{"revolve.cut", "Revolve"}})
+        connect(commands.get(pair.first), &QAction::triggered, this, [this, pair] {
+            featurePanel->begin(pair.second);
+            if (featurePanel->active())
+                if (auto *operation = featurePanel->findChild<QComboBox *>("featureOperation"))
+                    operation->setCurrentText("Cut");
+        });
     connect(featurePanel, &FeaturePanel::editingChanged, this, &MainWindow::refresh);
     connect(featurePanel, &FeaturePanel::requestManipulator, this,
             [this](QVector3D origin, QVector3D direction, double depthMM, bool reverse) {
@@ -161,14 +173,65 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     });
     connect(client, &Client::measured, this, [this](QString text) { notice->setText(text); });
     connect(viewport, &Viewport::selected, this, &MainWindow::choose);
+    // SolidWorks shortcut menu: right-click selects what is under the cursor, then offers
+    // view and evaluation commands. popup() keeps the event loop free.
+    connect(viewport, &Viewport::contextRequested, this, [this](QPoint at, Selection hit) {
+        if (!hit.kind.isEmpty())
+            choose(hit);
+        auto *menu = new QMenu(this);
+        menu->setObjectName("viewportContextMenu");
+        menu->setAttribute(Qt::WA_DeleteOnClose);
+        auto addCommand = [&](QMenu *target, const char *id, QString text = {}) {
+            if (auto *command = commands.get(id)) {
+                auto *a =
+                    target->addAction(command->icon(), text.isEmpty() ? command->text() : text);
+                a->setEnabled(command->isEnabled());
+                connect(a, &QAction::triggered, command, &QAction::trigger);
+            }
+        };
+        addCommand(menu, "fit", "Zoom to Fit");
+        auto *orientation = menu->addMenu("View Orientation");
+        for (auto id : {"view.Front", "view.Top", "view.Right", "view.Isometric"})
+            addCommand(orientation, id);
+        auto *style = menu->addMenu("Display Style");
+        for (int i = 0; i < viewMode->count(); ++i) {
+            auto text = viewMode->itemText(i);
+            auto *a = style->addAction(text);
+            a->setCheckable(true);
+            a->setChecked(viewMode->currentText() == text);
+            connect(a, &QAction::triggered, viewMode,
+                    [this, text] { viewMode->setCurrentText(text); });
+        }
+        addCommand(menu, "sectionView");
+        menu->addSeparator();
+        if (!hit.kind.isEmpty()) {
+            addCommand(menu, "measure", "Measure");
+            addCommand(menu, "appearance.manage", "Appearance");
+        }
+        addCommand(menu, "massProperties");
+        menu->popup(at);
+    });
     connect(viewport, &Viewport::graphicsFailed, this,
             [this](QString reason) { notice->setText(reason); });
+    arrangeSolidWorksMenus();
     restoreGeometry(settings->value("window/geometry").toByteArray());
     restoreState(settings->value("window/layout").toByteArray(), 1);
     refresh();
     client->start();
 }
 MainWindow::~MainWindow() = default;
+QString MainWindow::welcomeText() {
+    return QStringLiteral(
+        "<div style='color:#1e1e1e'><h2 style='font-weight:400'>Welcome</h2>"
+        "<p style='color:#555'>Create a new document or continue earlier work.</p>"
+        "<table cellspacing='18' align='center'><tr>"
+        "<td align='center'><a href='new' style='text-decoration:none'><b>New</b></a><br>"
+        "<span style='color:#666'>Part, Assembly or Drawing</span></td>"
+        "<td align='center'><a href='open' style='text-decoration:none'><b>Open</b></a><br>"
+        "<span style='color:#666'>Existing project</span></td>"
+        "<td align='center'><a href='recover' style='text-decoration:none'><b>Recover</b></a><br>"
+        "<span style='color:#666'>Unsaved work</span></td></tr></table></div>");
+}
 const WorkspaceState &MainWindow::state() const {
     return client->state();
 }
@@ -191,7 +254,7 @@ void MainWindow::buildFrame() {
     connect(load, &QAction::triggered, this, [this] { client->loadReference(); });
     auto *instances = add("instances", "Load 100 reference instances", file);
     connect(instances, &QAction::triggered, this, [this] { client->loadReference(100); });
-    auto *close = add("close", "Close reference", file, QKeySequence::Close);
+    auto *close = add("close", "Close", file, QKeySequence::Close);
     connect(close, &QAction::triggered, this, [this] {
         if (state().projectOpen) {
             if (confirmRecoverable("Close document"))
@@ -199,8 +262,8 @@ void MainWindow::buildFrame() {
         } else
             client->closeReference();
     });
-    add("sketch", "Create sketch", tools, {}, "Requires Module 3 sketch implementation.");
-    add("extrude", "Extrude", tools, {}, "Requires Module 4 feature implementation.");
+    add("sketch", "Sketch", tools, {}, "Requires Module 3 sketch implementation.");
+    add("extrude", "Extruded Boss/Base", tools, {}, "Requires Module 4 feature implementation.");
     auto *fit = add("fit", "Zoom to fit", view, QKeySequence("F"));
     viewport = new Viewport(this);
     connect(fit, &QAction::triggered, this, [this] {
@@ -254,11 +317,15 @@ void MainWindow::buildFrame() {
     documents->addTab("Welcome");
     documents->addTab("Reference scene");
     documents->setTabEnabled(1, false);
-    auto *welcome = new QLabel("<h2>Native CAD Workbench</h2><p>Load a reference box to navigate, "
-                               "select, and measure exact worker geometry.</p><p>The reference "
-                               "scene is temporary. Project documents begin in Module 2.</p>");
+    auto *welcome = new QLabel(welcomeText());
     welcome->setAlignment(Qt::AlignCenter);
     welcome->setObjectName("welcomePanel");
+    welcome->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    // SolidWorks Welcome dialog: each link runs the registered command of the same id.
+    connect(welcome, &QLabel::linkActivated, this, [this](const QString &id) {
+        if (auto *command = commands.get(id); command && command->isEnabled())
+            command->trigger();
+    });
     layout->addWidget(welcome, 1);
     layout->addWidget(viewport, 1);
     layout->addWidget(documents);
@@ -341,7 +408,8 @@ void MainWindow::buildFrame() {
     auto *resources = new QDockWidget("Resources", this);
     resources->setObjectName("resourcesDock");
     auto *info =
-        new QLabel("Navigation\n\nTwo fingers to pan\nPinch to zoom\nSpace + drag to pan\nF to "
+        new QLabel("Navigation\n\nMiddle drag to rotate\nCtrl + middle drag to pan\nShift + "
+                   "middle drag or wheel to zoom\nAlt + drag to rotate on a trackpad\nF to "
                    "fit\n\nSketch editing\n\nSelect geometry for properties\nDouble-click to edit "
                    "a sketch\nEscape to leave a drawing tool");
     info->setMargin(12);
@@ -349,9 +417,14 @@ void MainWindow::buildFrame() {
     addDockWidget(Qt::RightDockWidgetArea, resources);
     resources->hide();
     view->addAction(resources->toggleViewAction());
-    auto *controls = addToolBar("Viewport controls");
+    // SolidWorks Heads-up View toolbar floats at the top centre of the graphics area.
+    auto *controls = new QToolBar("Heads-up View", viewport);
     controls->setObjectName("viewportToolbar");
-    addToolBar(Qt::BottomToolBarArea, controls);
+    controls->setIconSize({18, 18});
+    controls->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    controls->setStyleSheet("QToolBar#viewportToolbar { background: rgba(250,250,250,215);"
+                            " border: 1px solid #c4c8ce; border-radius: 4px; padding: 1px; }");
+    viewport->setHeadsUpBar(controls);
     filter = new QComboBox;
     filter->setObjectName("selectionFilter");
     filter->addItems({"Face", "Edge", "Body", "Component", "Datum"});
@@ -424,9 +497,7 @@ void MainWindow::refresh() {
     }
     documents->setEnabled(true);
     commands.get("close")->setText("Close reference");
-    findChild<QLabel *>("welcomePanel")
-        ->setText("<h2>Native CAD Workbench</h2><p>Create or open a project, or load a temporary "
-                  "reference scene.</p>");
+    findChild<QLabel *>("welcomePanel")->setText(welcomeText());
     for (auto id : {"reference", "instances", "fit", "measure"})
         commands.get(id)->setEnabled(idle);
     for (auto id : {"document.new", "saveAs", "undo", "redo", "project.close"})

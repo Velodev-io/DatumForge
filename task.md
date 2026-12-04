@@ -9,14 +9,18 @@ phase is verified, committed and pushed on its own review branch.
   rebuild order, nests profile sketches under their first consumer, and applies
   SolidWorks default names (Boss-Extrude1, Cut-Extrude1, Sketch1, Plane1...).
   Storage formats are unchanged: the rebuild graph already orders all node lists.
-- [x] **SP-C** — FeatureManager tree built from SP-A: part root, History/Sensors/
-  Annotations/Material folders, Front/Top/Right Plane and Origin, nested sketches,
-  right-click Edit Feature/Edit Sketch/Suppress/Delete. Still open: rollback bar,
-  Suppress/Delete for CM5+ modeling intents (history panel is legacy-only).
-- [ ] **SP-E** — SolidWorks look and controls: light theme and gradient viewport,
-  middle-drag rotate / Ctrl+middle pan / right-click menu, heads-up view toolbar,
-  view triad, SolidWorks menu bar, distinct command icons, no developer menus in
-  release builds.
+- [x] **SP-C** — FeatureManager tree built from SP-A: part root, Material row,
+  Front/Top/Right Plane and Origin, nested sketches, right-click Edit Feature/Edit
+  Sketch/Suppress/Delete. Still open: History/Sensors/Annotations folders, rollback
+  bar, Suppress/Delete for CM5+ modeling intents (history panel is legacy-only).
+- [x] **SP-E** — SolidWorks look and controls: light theme, gradient viewport with
+  lit steel-grey parts, black edges and view triad; SolidWorks orthographic standard
+  views; middle-drag rotate / Ctrl+middle pan / Shift+middle zoom (Alt+drag on
+  trackpads) and a right-click shortcut menu; Heads-up View toolbar; File/Edit/View/
+  Insert/Tools/Window/Help menus with developer probes only in development builds;
+  SolidWorks command labels, Extruded/Revolved Cut commands and distinct icons;
+  Welcome start page. Still open: the window-level screenshot does not recomposite
+  the GL triad (framebuffer captures do); toolbar labels remain text, not icons.
 - [ ] **SP-B** — Sketch inside the 3D viewport on its plane (model stays visible,
   Normal To on entry); new Parts open in 3D with the default planes.
 - [ ] **SP-D** — PropertyManager pattern: per-command pages with check/cross header,

@@ -49,6 +49,48 @@ Test: `parity.workspace` drives a real worker in a marked disposable root
 context menus, and that Edit Sketch / Edit Feature open the right editors.
 `datum_contracts` now reads hidden state from the row data instead of a checkbox.
 
+## SP-E — SolidWorks look and controls
+
+- Theme ([Theme.cpp](../../apps/desktop/Theme.cpp)): Fusion style with a light grey
+  palette regardless of OS dark mode, CommandManager gradient with tabs beneath the
+  buttons, blue tree selection. Setting `appearance/theme` to anything other than
+  `SolidWorks` keeps the native style.
+- Viewport ([Viewport.cpp](../../src/render/Viewport.cpp)): pale blue-to-white
+  gradient; two-sided headlight shading with smooth normals per B-rep face; steel
+  grey parts with black edges; hidden-line modes use a depth-only fill so the
+  background stays visible; blue selection; origin axes and a lower-left X/Y/Z triad.
+  Warnings are the only overlay text.
+- Views match SolidWorks and are orthographic: Front looks down −Z, Top down −Y,
+  Right down −X, Isometric from (+X, +Y, +Z). The earlier presets looked from below
+  and from −X.
+- Mouse: middle drag rotates, Ctrl+middle pans, Shift+middle zooms, wheel zooms,
+  Alt+left rotates and Alt+Shift+left pans for trackpads. Right-drag no longer
+  rotates; right-click selects and opens Zoom to Fit / View Orientation / Display
+  Style / Section View / Measure / Appearance / Mass Properties.
+- Heads-up View toolbar at the top of the graphics area: Zoom to Fit, standard
+  views, Section View, selection filter and display style.
+- Menu bar ([MenuBar.cpp](../../apps/desktop/MenuBar.cpp)): File, Edit, View,
+  Insert (Boss/Base, Cut, Features, Pattern/Mirror, Reference Geometry, Curve,
+  Annotations), Tools (Sketch Entities, Sketch Tools, Dimensions, Evaluate), Window,
+  Help. Reference-scene and worker probes appear only under Tools > Developer in
+  development builds; release builds omit them from menus.
+- Commands use SolidWorks labels (Extruded Boss/Base, Revolved Boss/Base, Swept/
+  Lofted Boss/Base, Hole Wizard, Linear/Circular Pattern, Cosmetic Thread, Sketch).
+  New Extruded Cut and Revolved Cut commands open the same PropertyManager as a cut.
+  An untouched default name follows the operation (Boss-Extrude2 ↔ Cut-Extrude2).
+  Cut features show a cut icon in the FeatureManager.
+- The Welcome page offers New / Open / Recover links bound to the same commands.
+
+Tests: `module1.contracts` now drives the SolidWorks mouse scheme with modifier-
+carrying events and checks that right-drag does not rotate and right-click emits the
+shortcut-menu request. `parity.workspace` checks Extruded Cut naming, the menu bar
+order, labels, absence of developer probes from File, and the Heads-up View toolbar.
+Native framebuffer captures of Wireframe, Shaded and Shaded with edges were
+inspected (`parity-viewport-*.png` under `CAD_ARTIFACT_DIR`).
+
+Known limit: `QWidget::grab()` of the whole window does not recomposite the GL
+triad drawn with QPainter; `Viewport::grabFramebuffer()` does.
+
 ## Verification run (4 December 2026)
 
 | Check | Result |
@@ -58,3 +100,8 @@ context menus, and that Edit Sketch / Edit Feature open the right editors.
 | `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; screenshot inspected |
 | Pinned clang-format 21.1.8 | Pass |
 | Clang static analysis, 11 changed translation units | Pass, no warnings |
+| **SP-E** full CTest suite (124 enabled, incl. `module11.benchmarks`) | 124 passed (two complete runs; `cm3.completion` passed both times) |
+| SP-E UI subset after final analyzer fix (module1, parity, module4.workspace, cm9.ui, module9) | 8 of 8 passed |
+| SP-E `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; window and per-mode viewport captures inspected |
+| SP-E pinned clang-format 21.1.8, architecture check, spec check | Pass |
+| SP-E Clang static analysis, 12 changed translation units | Pass after removing a redundant `QActionGroup` (leak false positive) |

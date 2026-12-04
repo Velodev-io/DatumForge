@@ -26,6 +26,8 @@ class FeaturePanel : public QWidget {
 
     bool isModeling = false;
     QCborMap modelingDraft;
+    // Generated SolidWorks default name; follows the operation until the user renames it.
+    QString autoName;
     QCborArray candidateIntents;
     QCborArray currentRegions, repairIntents, inputSketches, inputGeometry;
     QCborMap repairResolution;

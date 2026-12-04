@@ -8,6 +8,7 @@
 #include <QOpenGLShaderProgram>
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLWidget>
+#include <QPointer>
 namespace cad {
 struct DisplayDatum {
     model::DatumGeometry geometry;
@@ -19,12 +20,17 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     Selection selection;
     QOpenGLShaderProgram shader;
     QOpenGLBuffer buffer{QOpenGLBuffer::VertexBuffer};
+    QOpenGLBuffer normalBuffer{QOpenGLBuffer::VertexBuffer};
+    QVector<QVector3D> normals; // Smooth per-face vertex normals, parallel to mesh->vertices
+    bool originVisible = true;
     QOpenGLVertexArrayObject vao;
     QLabel overlay{this};
+    QPointer<QWidget> headsUp;
     QString sceneLabel = "mm · Reference scene";
     QString mode = "Shaded with edges", filter = "Face", graphicsDetails;
     QVector3D center;
-    float yaw = 35, pitch = -25, distance = 100, span = 50;
+    // SolidWorks isometric: camera on the (+X, +Y, +Z) diagonal, Y up.
+    float yaw = -45, pitch = 35.264f, distance = 100, span = 50;
     QVector2D pan;
     std::vector<DisplayDatum> datums;
     QQuaternion orientation;
@@ -40,7 +46,7 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     double manipulatorAngle = 0.0, manipulatorMaximum = 89.9;
     bool manipulatorReverse = false;
     bool manipulatorDragging = false;
-    bool initialized = false, failed = false, stale = false, orthographic = false;
+    bool initialized = false, failed = false, stale = false, orthographic = true;
     bool shadowsEnabled = false;
     bool sectionActive = false;
     QVector3D sectionOrigin;
@@ -56,8 +62,16 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QList<double> frameTimes;
     QElapsedTimer frameClock;
     QMatrix4x4 matrix() const;
+    QMatrix4x4 projectionMatrix() const;
+    QMatrix4x4 viewMatrix() const;
+    QMatrix4x4 rotationMatrix() const;
     void draw(const QVector<QVector3D> &vertices, GLenum primitive, const QVector4D &color,
               const Instance &instance);
+    void drawLit(const QVector<QVector3D> &vertices, const QVector<QVector3D> &vertexNormals,
+                 const QVector4D &color, const Instance &instance);
+    void drawBackground();
+    void drawTriad();
+    void computeNormals();
     void cleanup();
 
   protected:
@@ -68,6 +82,7 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     void mouseMoveEvent(QMouseEvent *) override;
     void mouseReleaseEvent(QMouseEvent *) override;
     void wheelEvent(QWheelEvent *) override;
+    void contextMenuEvent(QContextMenuEvent *) override;
 
   public:
     explicit Viewport(QWidget *parent = nullptr);
@@ -89,6 +104,19 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     }
     void setFilter(QString value) {
         filter = value;
+    }
+    // Floating Heads-up View toolbar kept centred along the top edge.
+    void setHeadsUpBar(QWidget *bar) {
+        headsUp = bar;
+        placeHeadsUp();
+    }
+    void placeHeadsUp();
+    void setOriginVisible(bool value) {
+        originVisible = value;
+        update();
+    }
+    QString displayMode() const {
+        return mode;
     }
     void fit();
     void setView(QString view);
@@ -163,5 +191,7 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     void draftManipulatorMoved(double newAngleDeg);
     void draftManipulatorReleased(double finalAngleDeg);
     void graphicsFailed(QString reason);
+    // Right-click in the graphics area (SolidWorks context menu), with the entity under it.
+    void contextRequested(QPoint globalPosition, cad::Selection hit);
 };
 } // namespace cad

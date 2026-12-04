@@ -60,6 +60,14 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     profile = combo("featureProfile", "Closed sketch profile");
     operation = combo("featureOperation", "Operation");
     operation->addItems({"NewBody", "Add", "Cut"});
+    connect(operation, &QComboBox::currentTextChanged, this, [this](const QString &op) {
+        // Boss-Extrude1 becomes Cut-Extrude1 when the operation changes, as in SolidWorks.
+        if (autoName.isEmpty() || name->text() != autoName || draft.kind.isEmpty())
+            return;
+        autoName = model::nextFeatureName(document, draft.kind, op);
+        name->setText(autoName);
+        draft.name = autoName;
+    });
     target = combo("featureTarget", "Target body");
     source = combo("featureSource", "Source feature / edge result");
     extent = combo("featureExtent", "Extent");
@@ -1802,6 +1810,7 @@ void FeaturePanel::fieldsForKind() {
 void FeaturePanel::begin(QString kind, QString editId) {
     if (editing || document.empty() || client->outstanding())
         return;
+    autoName.clear();
     bool advanced = kind == "Extrude" || kind == "Revolve" || kind == "Draft" || kind == "Hole" ||
                     kind == "Fillet" || kind == "Chamfer" || kind == "Rib" ||
                     kind == "LinearPattern" || kind == "CircularPattern" || kind == "Mirror" ||
@@ -2043,12 +2052,14 @@ void FeaturePanel::begin(QString kind, QString editId) {
         } else {
             draft.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             draft.kind = kind;
-            draft.name = model::nextFeatureName(document, kind);
+            draft.name = autoName =
+                model::nextFeatureName(document, kind, operation->currentText());
         }
     } else {
         if (editId.isEmpty()) {
             draft.kind = kind;
-            draft.name = model::nextFeatureName(document, kind);
+            draft.name = autoName =
+                model::nextFeatureName(document, kind, operation->currentText());
         } else {
             kind = draft.kind;
         }

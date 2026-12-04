@@ -214,6 +214,7 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
                 item.type = f ? f->value("kind").toString() : QString();
                 auto op =
                     f ? f->value("parameters").toMap().value("operation").toString() : QString();
+                item.operation = op;
                 item.name = label(counters, f ? f->value("name").toString() : QString(),
                                   defaultFeatureLabel(item.type, op), "Feature", item.type);
                 item.suppressed = f && f->value("suppressed").toBool();
@@ -222,6 +223,7 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
                 for (auto value : d.value("modeling").toMap().value("intents").toArray())
                     if (value.toMap().value("id").toString() == id)
                         op = value.toMap().value("operation").toString();
+                item.operation = op;
                 item.name =
                     label(counters, item.name, defaultFeatureLabel(item.type, op), {}, item.type);
             } else if (item.role == "DatumPlane" || item.role == "DatumAxis") {

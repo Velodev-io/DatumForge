@@ -6,13 +6,17 @@
 #include "model/SupportEditing.hpp"
 #include "render/Viewport.hpp"
 #include <QApplication>
+#include <QComboBox>
 #include <QFile>
+#include <QLineEdit>
 #include <QMenu>
+#include <QMenuBar>
 #include <QSettings>
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolBar>
 #include <QTreeWidget>
 using namespace cad;
 using namespace modeling_fixture;
@@ -155,6 +159,15 @@ class ParityWorkspace : public QObject {
             QTest::qWait(300);
             QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
                                           "/parity-tree.png"));
+            auto *vp = s.window->findChild<Viewport *>();
+            auto *modes = s.window->findChild<QComboBox *>("viewMode");
+            for (auto m : {"Wireframe", "Shaded", "Shaded with edges"}) {
+                modes->setCurrentText(m);
+                QTest::qWait(100);
+                vp->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                           "/parity-viewport-" + QString(m).replace(' ', '_') +
+                                           ".png");
+            }
         }
 
         // Edit Sketch from the consuming feature opens Sketch1, as in SolidWorks.
@@ -172,6 +185,42 @@ class ParityWorkspace : public QObject {
         QVERIFY(waitFor([&] { return featurePanel->active(); }, 3000));
         featurePanel->discard();
         QVERIFY(s.idle());
+
+        // SP-E: Extruded Cut opens the Extrude PropertyManager as a cut named Cut-Extrude2.
+        auto *cutCommand = s.window->command("extrude.cut");
+        QVERIFY(cutCommand && cutCommand->text() == "Extruded Cut");
+        QVERIFY(waitFor([&] { return cutCommand->isEnabled(); }, 3000));
+        cutCommand->trigger();
+        QVERIFY(waitFor([&] { return featurePanel->active(); }, 3000));
+        QCOMPARE(featurePanel->findChild<QComboBox *>("featureOperation")->currentText(),
+                 QString("Cut"));
+        QCOMPARE(featurePanel->findChild<QLineEdit *>("featureName")->text(),
+                 QString("Cut-Extrude2"));
+        // Switching to a boss renames the untouched default, as SolidWorks does.
+        featurePanel->findChild<QComboBox *>("featureOperation")->setCurrentText("Add");
+        QCOMPARE(featurePanel->findChild<QLineEdit *>("featureName")->text(),
+                 QString("Boss-Extrude2"));
+        featurePanel->discard();
+        QVERIFY(s.idle());
+    }
+    void solidWorksChrome() {
+        Session s;
+        QVERIFY(s.start());
+        QStringList menus;
+        for (auto *action : s.window->menuBar()->actions())
+            menus.append(action->text().remove('&'));
+        QCOMPARE(menus, QStringList({"File", "Edit", "View", "Insert", "Tools", "Window", "Help"}));
+        QCOMPARE(s.window->command("extrude")->text(), QString("Extruded Boss/Base"));
+        QCOMPARE(s.window->command("hole")->text(), QString("Hole Wizard"));
+        // Developer probes are not part of the user menus.
+        QMenu *file = s.window->menuBar()->actions().first()->menu();
+        QVERIFY(!file->actions().contains(s.window->command("reference")));
+        // Heads-up View toolbar lives on the graphics area and holds display controls.
+        auto *viewport = s.window->findChild<Viewport *>();
+        auto *headsUp = s.window->findChild<QToolBar *>("viewportToolbar");
+        QVERIFY(headsUp && headsUp->parentWidget() == viewport);
+        QVERIFY(headsUp->isAncestorOf(s.window->findChild<QComboBox *>("viewMode")));
+        QVERIFY(headsUp->actions().contains(s.window->command("view.Isometric")));
     }
 };
 int main(int argc, char **argv) {

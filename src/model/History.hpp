@@ -12,6 +12,7 @@ struct HistoryItem {
     QString name; // FeatureManager label
     bool suppressed = false;
     std::vector<HistoryItem> children; // Profile sketches absorbed by their first consuming feature
+    QString operation;                 // NewBody, Add or Cut for solid features; empty otherwise
 };
 // Orders every Part history node exactly as the model rebuilds it: legacy features,
 // modeling intents, datums, planar/3D sketches and derived curves share one list.

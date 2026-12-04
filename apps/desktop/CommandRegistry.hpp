@@ -1,4 +1,5 @@
 #pragma once
+#include "CommandIcons.hpp"
 #include <QAction>
 #include <QHash>
 #include <QIcon>
@@ -17,7 +18,9 @@ class CommandRegistry {
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(QPen(QColor("#34739c"), 1.6));
         // Original vector glyphs, shared by menus, search and command tabs.
-        if (id.endsWith("Rectangle"))
+        if (hasCommandIcon(id))
+            drawCommandIcon(p, id);
+        else if (id.endsWith("Rectangle"))
             p.drawRect(QRectF(4, 6, 16, 12));
         else if (id.endsWith("Circle"))
             p.drawEllipse(QPointF(12, 12), 8, 8);

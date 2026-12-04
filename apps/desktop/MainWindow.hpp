@@ -95,6 +95,8 @@ class MainWindow : public QMainWindow {
     void buildFeatureTree();
     void buildPartHistory(QTreeWidgetItem *row, const QCborMap &document,
                           const QString &selectedKey, const QSet<QString> &expanded);
+    void arrangeSolidWorksMenus();
+    static QString welcomeText();
     void showFeatureTreeMenu(const QPoint &position);
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);

@@ -46,6 +46,10 @@ void MainWindow::refreshFeatures() {
                   profile ? "Accept a Part sketch first"
                           : "Requires an accepted Part solid and no active command");
     }
+    for (auto id : {"extrude.cut", "revolve.cut"})
+        if (commands.get(id))
+            available(id, part && idle && !sketchEdit && !edit && sketches && solids,
+                      "Requires a Part solid and an accepted sketch");
     if (commands.get("sketch.3d"))
         available("sketch.3d", part && idle && !sketchEdit && !edit,
                   "Requires an idle Part and no active command");

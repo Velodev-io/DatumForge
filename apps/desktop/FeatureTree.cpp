@@ -14,7 +14,10 @@ constexpr int DocumentRole = Qt::UserRole + 1, KeyRole = Qt::UserRole + 2,
               SketchRole = Qt::UserRole + 3, PlaneRole = Qt::UserRole + 4,
               FeatureRole = Qt::UserRole + 5, ObjectRole = Qt::UserRole + 6,
               HistoryRole = Qt::UserRole + 8;
-QString commandFor(const QString &type) {
+QString commandFor(const QString &type, const QString &operation = {}) {
+    // Cuts carry their own SolidWorks icon (Cut-Extrude, Cut-Revolve).
+    if (operation == "Cut" && (type == "Extrude" || type == "Revolve"))
+        return type == "Extrude" ? "extrude.cut" : "revolve.cut";
     static const QMap<QString, QString> ids{{"Extrude", "extrude"},
                                             {"Revolve", "revolve"},
                                             {"Draft", "draft"},
@@ -96,7 +99,7 @@ void MainWindow::buildPartHistory(QTreeWidgetItem *row, const QCborMap &d,
                     item.id);
             node->setData(0, HistoryRole, item.role);
             node->setToolTip(0, item.type.isEmpty() ? item.role : item.type);
-            if (auto *action = commands.get(commandFor(item.type)))
+            if (auto *action = commands.get(commandFor(item.type, item.operation)))
                 node->setIcon(0, action->icon());
             if (item.suppressed) {
                 node->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));

@@ -76,6 +76,7 @@ void intentsShareHistory() {
     auto history = model::partHistory(record);
     CHECK(names(history) == QStringList({"Boss-Extrude1", "Cut-Extrude1", "Sketch3"}));
     CHECK(history[0].role == "Intent" && history[0].id == boss.value("id").toString());
+    CHECK(history[1].operation == "Cut");
     CHECK(history[0].children.size() == 1 && history[0].children[0].id == first.id);
     CHECK(history[1].children.size() == 1 && history[1].children[0].id == second.id);
     CHECK(history[2].role == "Sketch");

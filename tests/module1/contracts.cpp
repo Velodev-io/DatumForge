@@ -3,6 +3,7 @@
 #include "protocol/Client.hpp"
 #include "render/Viewport.hpp"
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QDockWidget>
 #include <QFile>
 #include <QJsonArray>
@@ -424,16 +425,42 @@ class Contracts : public QObject {
         window.command("measure")->trigger();
         QVERIFY(waitUntil([&] { return measured.size() == 1; }));
         QVERIFY(measured[0][0].toString().contains("200 mm"));
+        // SolidWorks mouse scheme: middle rotates, Ctrl+middle pans, Shift+middle zooms,
+        // Alt+left rotates for trackpads. Moves are sent directly to carry modifiers.
+        auto drag = [&](Qt::MouseButton button, Qt::KeyboardModifiers mods, QPoint from,
+                        QPoint to) {
+            QTest::mousePress(v, button, mods, from);
+            QMouseEvent move(QEvent::MouseMove, QPointF(to), v->mapToGlobal(QPointF(to)),
+                             Qt::NoButton, button, mods);
+            QApplication::sendEvent(v, &move);
+            QTest::mouseRelease(v, button, mods, to);
+        };
         auto before = v->project({0, 0, 0});
-        QTest::mousePress(v, Qt::RightButton, Qt::NoModifier, {200, 200});
-        QTest::mouseMove(v, {250, 220});
-        QTest::mouseRelease(v, Qt::RightButton, Qt::NoModifier, {250, 220});
-        QVERIFY(v->project({0, 0, 0}) != before);
         auto previousPan = v->cameraPan();
-        QTest::mousePress(v, Qt::MiddleButton, Qt::NoModifier, {200, 200});
-        QTest::mouseMove(v, {220, 230});
-        QTest::mouseRelease(v, Qt::MiddleButton, Qt::NoModifier, {220, 230});
+        drag(Qt::MiddleButton, Qt::NoModifier, {200, 200}, {250, 220});
+        QVERIFY(v->project({0, 0, 0}) != before);
+        QCOMPARE(v->cameraPan(), previousPan);
+        before = v->project({0, 0, 0});
+        drag(Qt::RightButton, Qt::NoModifier, {200, 200}, {250, 220});
+        QCOMPARE(v->project({0, 0, 0}), before);
+        if (auto *popup = QApplication::activePopupWidget())
+            popup->close();
+        drag(Qt::LeftButton, Qt::AltModifier, {200, 200}, {240, 210});
+        QVERIFY(v->project({0, 0, 0}) != before);
+        drag(Qt::MiddleButton, Qt::ControlModifier, {200, 200}, {220, 230});
         QVERIFY(v->cameraPan() != previousPan);
+        previousPan = v->cameraPan();
+        auto zoomed = v->cameraDistance();
+        drag(Qt::MiddleButton, Qt::ShiftModifier, {200, 200}, {200, 260});
+        QVERIFY(v->cameraDistance() != zoomed);
+        QCOMPARE(v->cameraPan(), previousPan);
+        QSignalSpy contextMenus(v, &Viewport::contextRequested);
+        QContextMenuEvent menuEvent(QContextMenuEvent::Mouse, QPoint(200, 200),
+                                    v->mapToGlobal(QPoint(200, 200)));
+        QApplication::sendEvent(v, &menuEvent);
+        QCOMPARE(contextMenus.size(), 1);
+        if (auto *popup = QApplication::activePopupWidget())
+            popup->close();
         auto distance = v->cameraDistance();
         QWheelEvent wheel(QPointF(200, 200), v->mapToGlobal(QPoint(200, 200)), {}, QPoint(0, 120),
                           Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
