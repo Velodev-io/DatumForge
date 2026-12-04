@@ -1174,7 +1174,7 @@ void SketchPanel::begin() {
     draft = accepted;
     selectedId.clear();
     sketch::Sketch s;
-    s.name = "Sketch " + QString::number(draft.size() + 1);
+    s.name = "Sketch" + QString::number(draft.size() + 1);
     if (plane->currentText() == "XZ")
         s.frame = {{0, 0, 0}, {1, 0, 0}, {0, 0, 1}};
     if (plane->currentText() == "YZ")
@@ -1210,7 +1210,7 @@ void SketchPanel::begin3D(QString editId) {
         }
     } else {
         sketch::SpatialSketch s;
-        s.name = "3D Sketch " + QString::number(draftSpatial.size() + 1);
+        s.name = "3DSketch" + QString::number(draftSpatial.size() + 1);
         s.activePlane = "XY";
         draftSpatial.push_back(s);
     }

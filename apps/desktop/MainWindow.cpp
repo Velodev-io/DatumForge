@@ -32,6 +32,7 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
                    : std::make_unique<QSettings>(settingsFile, QSettings::IniFormat);
     client = new Client(this, {}, recoveryRoot);
     buildFrame();
+    buildFeatureTree();
     buildProjectUI();
     sketchPanel = new SketchPanel(client, this);
     qobject_cast<QVBoxLayout *>(centralWidget()->layout())->insertWidget(2, sketchPanel, 1);

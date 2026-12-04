@@ -2,6 +2,7 @@
 #include "SupportEditor.hpp"
 #include "features/Catalogs.hpp"
 #include "features/ModelingRecords.hpp"
+#include "model/History.hpp"
 #include "model/SupportEditing.hpp"
 #include <QDialogButtonBox>
 #include <QGroupBox>
@@ -1882,7 +1883,7 @@ void FeaturePanel::begin(QString kind, QString editId) {
     if (isDerivedCurve) {
         draft.id = editId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : editId;
         draft.kind = kind;
-        draft.name = kind;
+        draft.name = editId.isEmpty() ? model::nextFeatureName(document, kind) : curveDraft.name;
         name->setText(draft.name);
         title->setText(kind);
 
@@ -2042,12 +2043,12 @@ void FeaturePanel::begin(QString kind, QString editId) {
         } else {
             draft.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             draft.kind = kind;
-            draft.name = kind;
+            draft.name = model::nextFeatureName(document, kind);
         }
     } else {
         if (editId.isEmpty()) {
             draft.kind = kind;
-            draft.name = kind;
+            draft.name = model::nextFeatureName(document, kind);
         } else {
             kind = draft.kind;
         }

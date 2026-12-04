@@ -9,9 +9,10 @@ phase is verified, committed and pushed on its own review branch.
   rebuild order, nests profile sketches under their first consumer, and applies
   SolidWorks default names (Boss-Extrude1, Cut-Extrude1, Sketch1, Plane1...).
   Storage formats are unchanged: the rebuild graph already orders all node lists.
-- [ ] **SP-C** — FeatureManager tree built from SP-A: part root, History/Sensors/
+- [x] **SP-C** — FeatureManager tree built from SP-A: part root, History/Sensors/
   Annotations/Material folders, Front/Top/Right Plane and Origin, nested sketches,
-  right-click Edit Feature/Edit Sketch/Suppress/Delete, rollback bar.
+  right-click Edit Feature/Edit Sketch/Suppress/Delete. Still open: rollback bar,
+  Suppress/Delete for CM5+ modeling intents (history panel is legacy-only).
 - [ ] **SP-E** — SolidWorks look and controls: light theme and gradient viewport,
   middle-drag rotate / Ctrl+middle pan / right-click menu, heads-up view toolbar,
   view triad, SolidWorks menu bar, distinct command icons, no developer menus in

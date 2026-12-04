@@ -30,6 +30,7 @@ class HistoryPanel : public QWidget {
         return editing;
     }
     void begin(QCborMap document, QString feature = {});
+    void chooseAction(const QString &name);
     void preview();
     void finish();
     void discard();

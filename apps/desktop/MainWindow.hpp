@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
+#include <QSet>
 #include <QSettings>
 #include <QStackedWidget>
 #include <QTabBar>
@@ -91,6 +92,11 @@ class MainWindow : public QMainWindow {
     void buildFrame();
     void refresh();
     void rebuildTree();
+    void buildFeatureTree();
+    void buildPartHistory(QTreeWidgetItem *row, const QCborMap &document,
+                          const QString &selectedKey, const QSet<QString> &expanded);
+    void showFeatureTreeMenu(const QPoint &position);
+    void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);
 
   public:

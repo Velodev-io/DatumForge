@@ -123,12 +123,6 @@ void MainWindow::buildDatumUI() {
                             : QString();
         refreshDatumUI();
     });
-    connect(tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int) {
-        if (!syncing && !syncingDatums &&
-            item->data(0, Qt::UserRole + 1).toString() == state().activeDocument)
-            setDatumVisible(item->data(0, Qt::UserRole + 6).toString(),
-                            item->checkState(0) == Qt::Checked);
-    });
     connect(client, &Client::supportGeometry, this, [this](QCborMap result) {
         if (result.value("document").toString() != state().activeDocument ||
             result.value("revision").toInteger() != state().revision ||
@@ -279,8 +273,12 @@ void MainWindow::refreshDatumUI() {
         auto id = item->data(0, Qt::UserRole + 6).toString();
         if (id.isEmpty() || item->data(0, Qt::UserRole + 1).toString() != state().activeDocument)
             continue;
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(0, visible(id) ? Qt::Checked : Qt::Unchecked);
+        // SolidWorks shows Hide/Show through the context menu, not tree checkboxes.
+        item->setData(0, Qt::UserRole + 7, visible(id));
+        auto font = item->font(0);
+        // Only user datums mark a hidden state; principal planes and sketches stay plain.
+        font.setItalic(!visible(id) && datumLabels.contains(id) && !id.contains('/'));
+        item->setFont(0, font);
     }
     bool selected = datumGeometry.contains(selectedDatum);
     bool plane = selected && datumGeometry.value(selectedDatum).kind == "DatumPlane";
