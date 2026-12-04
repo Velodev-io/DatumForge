@@ -91,6 +91,31 @@ inspected (`parity-viewport-*.png` under `CAD_ARTIFACT_DIR`).
 Known limit: `QWidget::grab()` of the whole window does not recomposite the GL
 triad drawn with QPainter; `Viewport::grabFramebuffer()` does.
 
+## SP-B — Sketching in the 3D graphics area
+
+- The sketch canvas ([SketchView](../../src/render/SketchView.cpp)) is a transparent
+  child of the 3D viewport while a sketch is edited. The viewport is locked Normal To
+  the sketch plane (`Viewport::lockToSketch`): centre and orthographic half-height
+  follow the canvas (`half-height mm = 500 × canvas height / pixels-per-metre`), so
+  sketch geometry lies exactly over the model.
+- The canvas reports camera changes from `paintEvent` only when plane, centre, zoom or
+  size actually change, so fit, wheel, pinch and pan gestures all stay in sync.
+- Outside sketch editing a Part always shows the 3D graphics area (no 2D canvas), and
+  accepted sketches that no feature absorbed are drawn in sketch blue
+  ([SketchDisplay.cpp](../../apps/desktop/SketchDisplay.cpp)), display-only and not
+  pickable. Absorbed profile sketches are hidden, matching the FeatureManager.
+- Lighting is capped so a face seen head-on while sketching stays grey.
+
+Not yet done: rotating while sketching (the overlay receives the mouse), picking
+sketches in 3D, 3D sketches and construction geometry in the 3D display, per-sketch
+Hide/Show.
+
+Test: `parity.workspace` checks that a Part opens in 3D, that only the unabsorbed
+Sketch3 is drawn (4 lines), that Edit Sketch overlays the canvas on the viewport, and
+that the 3D camera projects sketch points to the same pixels as the canvas (within
+2 px) before and after zooming. Native captures `parity-sketch.png` and
+`parity-sketch-window.png` were inspected.
+
 ## Verification run (4 December 2026)
 
 | Check | Result |
@@ -105,3 +130,8 @@ triad drawn with QPainter; `Viewport::grabFramebuffer()` does.
 | SP-E `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; window and per-mode viewport captures inspected |
 | SP-E pinned clang-format 21.1.8, architecture check, spec check | Pass |
 | SP-E Clang static analysis, 12 changed translation units | Pass after removing a redundant `QActionGroup` (leak false positive) |
+| **SP-B** full CTest suite (124 enabled, incl. `module11.benchmarks`) | 124 passed |
+| SP-B sketch/UI subset after the final one-line change (module1/3/4/9, cm3–cm9, parity) | 72 of 72 passed |
+| SP-B `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; 3D and sketch-overlay captures inspected |
+| SP-B pinned clang-format, architecture check, spec check | Pass |
+| SP-B Clang static analysis, 7 changed translation units | Pass (queued `invokeMethod` replaced by a direct emit) |

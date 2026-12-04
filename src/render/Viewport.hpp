@@ -25,7 +25,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     bool originVisible = true;
     QOpenGLVertexArrayObject vao;
     QLabel overlay{this};
-    QPointer<QWidget> headsUp;
+    QPointer<QWidget> headsUp, sketchOverlay;
+    QVector<QVector3D> sketchSegments; // Accepted sketches shown in 3D, mm, line pairs
     QString sceneLabel = "mm · Reference scene";
     QString mode = "Shaded with edges", filter = "Face", graphicsDetails;
     QVector3D center;
@@ -83,6 +84,7 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     void mouseReleaseEvent(QMouseEvent *) override;
     void wheelEvent(QWheelEvent *) override;
     void contextMenuEvent(QContextMenuEvent *) override;
+    void resizeEvent(QResizeEvent *) override;
 
   public:
     explicit Viewport(QWidget *parent = nullptr);
@@ -111,6 +113,25 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
         placeHeadsUp();
     }
     void placeHeadsUp();
+    // SP-B: the sketch canvas fills the graphics area above the model.
+    void setSketchOverlay(QWidget *canvas) {
+        sketchOverlay = canvas;
+        placeHeadsUp();
+    }
+    // Orthographic Normal To the sketch plane, matching the canvas centre (mm) and
+    // half-height (mm) so sketch geometry lies exactly over the model.
+    bool lockToSketch(const sketch::Frame &frame, QVector3D centerMM, float halfHeightMM);
+    // Display-only sketch curves (not pickable); the worker owns exact geometry.
+    void setSketchSegments(QVector<QVector3D> segmentsMM) {
+        bool firstContent = !mesh && sketchSegments.isEmpty() && !segmentsMM.isEmpty();
+        sketchSegments = std::move(segmentsMM);
+        if (firstContent)
+            fit(); // A Part with only sketches opens framed on them.
+        update();
+    }
+    const QVector<QVector3D> &displayedSketchSegments() const {
+        return sketchSegments;
+    }
     void setOriginVisible(bool value) {
         originVisible = value;
         update();

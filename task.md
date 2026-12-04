@@ -21,8 +21,12 @@ phase is verified, committed and pushed on its own review branch.
   SolidWorks command labels, Extruded/Revolved Cut commands and distinct icons;
   Welcome start page. Still open: the window-level screenshot does not recomposite
   the GL triad (framebuffer captures do); toolbar labels remain text, not icons.
-- [ ] **SP-B** — Sketch inside the 3D viewport on its plane (model stays visible,
-  Normal To on entry); new Parts open in 3D with the default planes.
+- [x] **SP-B** — Sketch inside the 3D viewport: the sketch canvas is a transparent
+  overlay on the graphics area while editing, with the 3D camera locked Normal To the
+  sketch plane and registered to the canvas zoom/pan; Parts open in 3D; accepted
+  sketches not absorbed by a feature are drawn in 3D. Still open: rotating the view
+  while sketching (the overlay takes the mouse), picking sketches in 3D, 3D sketches
+  and construction geometry in the 3D display, per-sketch Hide/Show.
 - [ ] **SP-D** — PropertyManager pattern: per-command pages with check/cross header,
   collapsible groups and live preview; evaluation tools moved to Evaluate.
 - [ ] **SP-F** — Workflow-level tests that follow SolidWorks steps and reject

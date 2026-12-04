@@ -4,6 +4,7 @@
 #include <QMouseEvent>
 #include <QOpenGLContext>
 #include <QPainter>
+#include <QResizeEvent>
 #include <QWheelEvent>
 #include <cmath>
 #include <limits>
@@ -79,8 +80,9 @@ void Viewport::initializeGL() {
             "    if (n.z < 0.0) n = -n;\n" // Two-sided: always light the visible side.
             "    vec3 key = normalize(vec3(-0.35, 0.55, 0.75));\n"
             "    vec3 fill = normalize(vec3(0.6, -0.25, 0.6));\n"
-            "    float diffuse = 0.42 + 0.40 * n.z + 0.22 * max(dot(n, key), 0.0) +\n"
-            "                    0.08 * max(dot(n, fill), 0.0);\n"
+            // Capped so a face seen head-on (Normal To while sketching) stays grey.
+            "    float diffuse = min(0.40 + 0.32 * n.z + 0.18 * max(dot(n, key), 0.0) +\n"
+            "                        0.06 * max(dot(n, fill), 0.0), 0.86);\n"
             "    float spec = pow(max(dot(n, normalize(key + vec3(0, 0, 1))), 0.0), 48.0);\n"
             "    pixel = vec4(min(color.rgb * diffuse + vec3(0.22 * spec), vec3(1.0)), color.a);\n"
             "}");
@@ -460,6 +462,11 @@ void Viewport::paintGL() {
                 glDisable(GL_BLEND);
             }
         }
+        // Unabsorbed sketches in SolidWorks sketch blue, drawn over coplanar faces.
+        if (!sketchSegments.isEmpty()) {
+            glDepthFunc(GL_LEQUAL);
+            draw(sketchSegments, GL_LINES, QVector4D(.13f, .38f, .78f, 1), Instance{});
+        }
         for (auto &d : datums)
             if (d.visible)
                 draw(datumSegments(d.geometry.id), GL_LINES,
@@ -516,14 +523,19 @@ void Viewport::paintGL() {
         frameTimes.removeFirst();
 }
 void Viewport::placeHeadsUp() {
+    if (sketchOverlay)
+        sketchOverlay->setGeometry(rect());
     if (!headsUp)
         return;
     headsUp->adjustSize();
     headsUp->move(qMax(0, (width() - headsUp->width()) / 2), 6);
     headsUp->raise();
 }
-void Viewport::resizeGL(int, int) {
+void Viewport::resizeEvent(QResizeEvent *e) {
+    QOpenGLWidget::resizeEvent(e);
     placeHeadsUp();
+}
+void Viewport::resizeGL(int, int) {
     update();
 }
 void Viewport::setMesh(MeshPtr value) {
@@ -557,7 +569,7 @@ void Viewport::setMode(QString value) {
     setStale(stale);
 }
 void Viewport::fit() {
-    if (!mesh && datums.empty())
+    if (!mesh && datums.empty() && sketchSegments.isEmpty())
         return;
     QVector3D low, high;
     bool first = true;
@@ -590,6 +602,16 @@ void Viewport::fit() {
                         high[j] = qMax(high[j], v[j]);
                     }
             }
+    for (auto &v : sketchSegments) {
+        if (first) {
+            low = high = v;
+            first = false;
+        } else
+            for (int j = 0; j < 3; ++j) {
+                low[j] = qMin(low[j], v[j]);
+                high[j] = qMax(high[j], v[j]);
+            }
+    }
     if (first)
         return;
     center = (low + high) / 2;
@@ -632,6 +654,19 @@ bool Viewport::normalTo(const sketch::Frame &frame) {
     orthographic = true;
     center = vector(frame.origin) * 1000;
     pan = {};
+    update();
+    return true;
+}
+bool Viewport::lockToSketch(const sketch::Frame &frame, QVector3D centerMM, float halfHeightMM) {
+    if (!normalTo(frame))
+        return false;
+    center = centerMM;
+    span = qBound(.001f, halfHeightMM, 1e7f);
+    // Keep the whole model in front of the orthographic camera.
+    distance = qMax(distance, span * 4);
+    if (mesh)
+        distance = qMax(distance, (mesh->maximum - mesh->minimum).length() * 2 +
+                                      (mesh->maximum + mesh->minimum - center * 2).length());
     update();
     return true;
 }

@@ -223,7 +223,22 @@ void SketchView::zoomAt(QPointF at, double factor) {
         moveArc(cursor);
     update();
 }
+sketch::Frame SketchView::viewFrame() const {
+    if (!is3D)
+        return drawing.frame;
+    sketch::Frame frame;
+    if (activePlane == "YZ") {
+        frame.u = {0, 1, 0};
+        frame.v = {0, 0, 1};
+    } else if (activePlane == "ZX") {
+        frame.u = {0, 0, 1};
+        frame.v = {1, 0, 0};
+    }
+    return frame;
+}
 bool SketchView::event(QEvent *e) {
+    if (e->type() == QEvent::Show)
+        lastCamera.clear(); // The 3D view may have moved while the canvas was hidden.
     if (e->type() == QEvent::FocusOut || e->type() == QEvent::WindowDeactivate) {
         spaceDown = false;
         unsetCursor();
@@ -248,11 +263,24 @@ void SketchView::paintEvent(QPaintEvent *) {
     bool dark = palette().color(QPalette::Window).lightness() < 128;
     QColor background = dark ? QColor(23, 30, 40) : QColor(246, 248, 251);
     QColor ink = dark ? QColor(105, 210, 245) : QColor(38, 112, 174);
-    p.fillRect(rect(), background);
-    p.setPen(QPen(dark ? QColor(58, 68, 82) : QColor(205, 214, 225), 1));
-    auto o = screen({0, 0});
-    p.drawLine(QPointF(0, o.y()), QPointF(width(), o.y()));
-    p.drawLine(QPointF(o.x(), 0), QPointF(o.x(), height()));
+    if (overlay) {
+        // The 3D viewport underneath shows the model, planes and origin.
+        auto frame = viewFrame();
+        std::vector<double> camera{
+            cameraCenter.x,  cameraCenter.y,  scale,           double(width()), double(height()),
+            frame.origin[0], frame.origin[1], frame.origin[2], frame.u[0],      frame.u[1],
+            frame.u[2],      frame.v[0],      frame.v[1],      frame.v[2]};
+        if (camera != lastCamera) {
+            lastCamera = camera;
+            emit cameraChanged(); // Receivers only schedule a 3D repaint.
+        }
+    } else {
+        p.fillRect(rect(), background);
+        p.setPen(QPen(dark ? QColor(58, 68, 82) : QColor(205, 214, 225), 1));
+        auto o = screen({0, 0});
+        p.drawLine(QPointF(0, o.y()), QPointF(width(), o.y()));
+        p.drawLine(QPointF(o.x(), 0), QPointF(o.x(), height()));
+    }
 
     if (is3D) {
         auto proj3D = [&](const sketch::Vec3 &v) -> sketch::Vec2 {

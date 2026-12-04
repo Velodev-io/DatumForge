@@ -21,6 +21,9 @@ class SketchView : public QWidget {
     sketch::Vec2 cameraCenter;
     bool editable = false;
     bool present = false;
+    // SP-B: drawn transparently over the 3D viewport, which follows this camera.
+    bool overlay = false;
+    std::vector<double> lastCamera;
     QString tool = "Select / drag";
     QString rectangleMethod = "Corner";
     std::vector<sketch::Vec2> rectangleInputs;
@@ -96,6 +99,22 @@ class SketchView : public QWidget {
     }
     void fit();
     sketch::Vec2 snapPoint(sketch::Vec2 point) const;
+    void setOverlay(bool enabled) {
+        overlay = enabled;
+        update();
+    }
+    bool overlayMode() const {
+        return overlay;
+    }
+    // Plane the canvas draws on, in world metres: the sketch frame, or the active
+    // principal plane of a 3D sketch.
+    sketch::Frame viewFrame() const;
+    sketch::Vec2 viewCenter() const {
+        return cameraCenter;
+    }
+    double pixelsPerMetre() const {
+        return scale;
+    }
     void set3D(bool enabled) {
         is3D = enabled;
         update();
@@ -115,6 +134,8 @@ class SketchView : public QWidget {
         update();
     }
   signals:
+    // Plane, centre, zoom or size changed since the last paint.
+    void cameraChanged();
     void planeSwitched();
     void clicked(double x, double y);
     void completePrimitive();

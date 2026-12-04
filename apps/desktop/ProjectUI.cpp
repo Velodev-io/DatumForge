@@ -399,9 +399,11 @@ void MainWindow::refreshProjectUI() {
     if (sketchPanel) {
         bool part = active.value("type").toString() == "Part";
         sketchPanel->install(active, idle);
-        sketchPanel->setVisible(part);
-        if (part)
+        if (part) {
             welcome->hide();
+            viewport->show();
+        }
+        sketchPanel->setVisible(part);
         bool editing = sketchPanel->active();
         commands.get("sketch")->setEnabled(idle && part && !editing);
         commands.get("sketch")->setProperty("unavailableReason",

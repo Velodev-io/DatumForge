@@ -97,6 +97,8 @@ class MainWindow : public QMainWindow {
                           const QString &selectedKey, const QSet<QString> &expanded);
     void arrangeSolidWorksMenus();
     static QString welcomeText();
+    void syncSketchCamera();
+    void syncViewportSketches(const QCborMap &active, bool show);
     void showFeatureTreeMenu(const QPoint &position);
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);

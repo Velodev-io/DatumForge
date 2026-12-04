@@ -39,7 +39,13 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     buildFeatureTree();
     buildProjectUI();
     sketchPanel = new SketchPanel(client, this);
-    qobject_cast<QVBoxLayout *>(centralWidget()->layout())->insertWidget(2, sketchPanel, 1);
+    // SP-B: sketches are edited on their plane inside the 3D graphics area. The canvas is a
+    // transparent overlay; the viewport follows its camera Normal To the sketch plane.
+    sketchPanel->setParent(viewport);
+    sketchPanel->layout()->setContentsMargins(0, 0, 0, 0);
+    sketchPanel->canvas()->setOverlay(true);
+    viewport->setSketchOverlay(sketchPanel);
+    connect(sketchPanel->canvas(), &SketchView::cameraChanged, this, &MainWindow::syncSketchCamera);
     connect(commands.get("sketch"), &QAction::triggered, this, [this] {
         sketchPanel->begin();
         refresh();
@@ -220,6 +226,15 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     client->start();
 }
 MainWindow::~MainWindow() = default;
+void MainWindow::syncSketchCamera() {
+    if (!sketchPanel || !sketchPanel->isVisible())
+        return;
+    auto *canvas = sketchPanel->canvas();
+    auto frame = canvas->viewFrame();
+    auto c = frame.world(canvas->viewCenter());
+    viewport->lockToSketch(frame, QVector3D(float(c[0]), float(c[1]), float(c[2])) * 1000.f,
+                           float(500. * canvas->height() / canvas->pixelsPerMetre()));
+}
 QString MainWindow::welcomeText() {
     return QStringLiteral(
         "<div style='color:#1e1e1e'><h2 style='font-weight:400'>Welcome</h2>"

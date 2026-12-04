@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPainter>
 #include <QSettings>
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
@@ -18,6 +19,7 @@
 #include <QTimer>
 #include <QToolBar>
 #include <QTreeWidget>
+#include <QWheelEvent>
 using namespace cad;
 using namespace modeling_fixture;
 using sketch::fields;
@@ -134,6 +136,12 @@ class ParityWorkspace : public QObject {
         QVERIFY(waitFor([&] { return bool(s.client->mesh()); }));
         auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
         QVERIFY(tree && tree->isHeaderHidden());
+        // SP-B: outside sketch editing the Part is shown in 3D; only the unabsorbed Sketch3
+        // (4 lines) is drawn, Sketch1/Sketch2 are absorbed by their features.
+        auto *viewport3D = s.window->findChild<Viewport *>();
+        auto *sketchCanvas = s.window->findChild<SketchPanel *>()->canvas();
+        QVERIFY(viewport3D->isVisible() && !sketchCanvas->isVisible());
+        QVERIFY(waitFor([&] { return viewport3D->displayedSketchSegments().size() == 8; }, 3000));
         auto *part = partRow(tree);
         QVERIFY(part);
         QCOMPARE(part->text(0), QString("Bracket"));
@@ -175,8 +183,46 @@ class ParityWorkspace : public QObject {
         auto *sketchPanel = s.window->findChild<SketchPanel *>();
         QVERIFY(waitFor([&] { return sketchPanel->active(); }, 3000));
         QCOMPARE(sketchPanel->sketchId(), first.id);
+        // SP-B: the sketch is edited inside the 3D graphics area, over the model, with the
+        // camera Normal To the sketch plane: canvas and viewport agree pixel for pixel.
+        auto *viewport = s.window->findChild<Viewport *>();
+        auto *canvas = sketchPanel->canvas();
+        QVERIFY(viewport->isVisible() && canvas->isVisible());
+        QVERIFY(viewport->isAncestorOf(canvas) && canvas->overlayMode());
+        auto agrees = [&](sketch::Vec2 local) {
+            auto w = canvas->viewFrame().world(local);
+            auto projected = viewport->project(QVector3D(w[0], w[1], w[2]) * 1000.f);
+            auto drawn = canvas->mapTo(viewport, canvas->screen(local));
+            return (projected - drawn).manhattanLength() < 2;
+        };
+        QVERIFY(waitFor([&] { return agrees({0, 0}) && agrees({.06, .04}); }, 3000));
+        // Zooming the sketch keeps the model registered underneath.
+        QWheelEvent zoom(QPointF(200, 150), canvas->mapToGlobal(QPointF(200, 150)), {},
+                         QPoint(0, 240), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QApplication::sendEvent(canvas, &zoom);
+        QVERIFY(waitFor([&] { return agrees({0, 0}) && agrees({.06, .04}); }, 3000));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            canvas->fit();
+            QVERIFY(waitFor([&] { return agrees({.06, .04}); }, 3000));
+            QTest::qWait(200);
+            auto image = viewport->grabFramebuffer();
+            image.setDevicePixelRatio(1);
+            {
+                QPainter painter(&image);
+                painter.scale(image.width() / double(viewport->width()),
+                              image.height() / double(viewport->height()));
+                // Render only what the overlay paints, as the compositor shows it over GL.
+                canvas->render(&painter, canvas->mapTo(viewport, QPoint(0, 0)), QRegion(),
+                               QWidget::DrawChildren);
+            }
+            QVERIFY(image.save(qEnvironmentVariable("CAD_ARTIFACT_DIR") + "/parity-sketch.png"));
+            // Window grab composes the GL texture with child widgets like the backing store.
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-sketch-window.png"));
+        }
         sketchPanel->discard();
         QVERIFY(s.idle());
+        QVERIFY(waitFor([&] { return !canvas->isVisible() && viewport->isVisible(); }, 3000));
         // Edit Feature opens the Boss-Extrude1 definition in the PropertyManager.
         part = partRow(tree);
         part->setExpanded(true);
@@ -206,6 +252,10 @@ class ParityWorkspace : public QObject {
     void solidWorksChrome() {
         Session s;
         QVERIFY(s.start());
+        // SP-B: a new Part opens in the 3D graphics area, not a 2D sketch canvas.
+        auto *viewport = s.window->findChild<Viewport *>();
+        QVERIFY(waitFor([&] { return viewport->isVisible(); }, 3000));
+        QVERIFY(!s.window->findChild<SketchPanel *>()->canvas()->isVisible());
         QStringList menus;
         for (auto *action : s.window->menuBar()->actions())
             menus.append(action->text().remove('&'));
@@ -216,7 +266,6 @@ class ParityWorkspace : public QObject {
         QMenu *file = s.window->menuBar()->actions().first()->menu();
         QVERIFY(!file->actions().contains(s.window->command("reference")));
         // Heads-up View toolbar lives on the graphics area and holds display controls.
-        auto *viewport = s.window->findChild<Viewport *>();
         auto *headsUp = s.window->findChild<QToolBar *>("viewportToolbar");
         QVERIFY(headsUp && headsUp->parentWidget() == viewport);
         QVERIFY(headsUp->isAncestorOf(s.window->findChild<QComboBox *>("viewMode")));

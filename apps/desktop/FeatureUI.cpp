@@ -75,10 +75,15 @@ void MainWindow::refreshFeatures() {
                          active.value("name").toString() + " · " +
                          (edit ? "Feature draft" : QString("Revision %1").arg(state().revision)));
     bool showSolid = (solids || edit) && !sketchEdit;
-    sketchPanel->setVisible(!showSolid);
-    viewport->setVisible(showSolid && bool(client->mesh()));
-    findChild<QToolBar *>("viewportToolbar")->setVisible(showSolid);
-    if (showSolid) {
+    // The 3D graphics area is always present for a Part. Sketch editing overlays it Normal
+    // To the sketch plane; otherwise accepted sketches are drawn in 3D.
+    viewport->setVisible(true);
+    sketchPanel->setVisible(sketchEdit);
+    syncViewportSketches(active, !sketchEdit);
+    if (sketchEdit)
+        syncSketchCamera();
+    findChild<QToolBar *>("viewportToolbar")->setVisible(!sketchEdit);
+    if (!sketchEdit) {
         findChild<QLabel *>("welcomePanel")->hide();
         viewport->setSelection(state().selection);
         viewport->setStale(state().stale);
