@@ -140,6 +140,43 @@ enabled from automatic preview alone (no explicit preview call), and that the
 measure button lives on the Evaluate page rather than the feature page. Native
 capture `parity-propertymanager.png` was inspected.
 
+## SP-F — SolidWorks workflow evidence
+
+`parity.workspace::solidWorksWorkflow` uses UI actions only; no model records are
+injected:
+
+1. New Part; right-click **Front Plane → Sketch**. The canvas overlays the viewport on
+   the XY frame.
+2. **Rectangle** tool, two clicks on the canvas; **Finish Sketch**.
+3. **Extruded Boss/Base**: OK becomes available from the automatic preview; click OK.
+   The FeatureManager shows `Boss-Extrude1 ▸ Sketch1` and the Model tab returns; the
+   mesh has 6 faces.
+4. Sketch again on Front Plane (inner rectangle), **Extruded Cut**, OK.
+   `Cut-Extrude1 ▸ Sketch2`; the mesh gains faces.
+5. After each feature, Isometric view, and the part must cover more than 3% of the
+   framebuffer (pixels darker than any background shade). With `CAD_NATIVE_TEST` a
+   missing OpenGL context fails the test; offscreen it is logged and only the model
+   and visibility checks run.
+
+Defects found by the workflow and fixed:
+- New features defaulted their profile to the first sketch, so an Extruded Cut after
+  a boss removed the whole body (`Empty or oversized surface result`). New drafts
+  now use the latest sketch no feature has absorbed, as SolidWorks does.
+- After OK/Cancel the left pane stayed on Properties; it now returns to the
+  FeatureManager tree.
+
+Native command:
+`CAD_NATIVE_TEST=1 CAD_ARTIFACT_DIR=<dir> QT_QPA_PLATFORM=cocoa build/macos-debug/parity_workspace`
+(writes `parity-workflow.png` and `parity-workflow-window.png`; inspected: a
+60 × 40 × 10 mm plate with a 20 × 20 mm through cut in isometric view).
+
+## Program status
+
+Production implementation on macOS for SP-A to SP-F, with native verification on
+this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
+remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
+per phase in [task.md](../../task.md). This is not full acceptance.
+
 ## Verification run (4 December 2026)
 
 | Check | Result |
@@ -164,3 +201,8 @@ capture `parity-propertymanager.png` was inspected.
 | SP-D `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; PropertyManager capture inspected |
 | SP-D pinned clang-format, architecture check | Pass |
 | SP-D Clang static analysis, 4 changed translation units | Pass |
+| **SP-F** full CTest suite (124 enabled, incl. `module11.benchmarks`) | 124 passed |
+| SP-F `parity.workspace` native (Cocoa, OpenGL 3.3 core), 5 cases incl. workflow | Passed; workflow captures inspected |
+| SP-F `parity.workspace` offscreen | Passed (framebuffer check logged as native-only) |
+| SP-F pinned clang-format, architecture check, spec check | Pass |
+| SP-F Clang static analysis, 3 changed translation units | Pass |

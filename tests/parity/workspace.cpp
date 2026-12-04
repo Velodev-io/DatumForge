@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QOpenGLContext>
 #include <QPainter>
 #include <QPushButton>
 #include <QSettings>
@@ -114,6 +115,21 @@ QStringList menuFor(QTreeWidget *tree, QTreeWidgetItem *item, QString trigger = 
     emit tree->customContextMenuRequested(tree->visualItemRect(item).center());
     QTest::qWait(80);
     return texts;
+}
+// SP-F: rejects empty-viewport evidence. Counts pixels darker than the lightest part
+// shade; the gradient background is never darker than 0.80 in any channel.
+double partCoverage(Viewport *viewport) {
+    auto image = viewport->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
+    if (image.isNull())
+        return 0;
+    qint64 part = 0;
+    for (int y = 0; y < image.height(); y += 2)
+        for (int x = 0; x < image.width(); x += 2) {
+            auto c = image.pixelColor(x, y);
+            if (std::max({c.red(), c.green(), c.blue()}) < 196)
+                ++part;
+        }
+    return double(part) / ((image.width() / 2 + 1) * (image.height() / 2 + 1));
 }
 } // namespace
 class ParityWorkspace : public QObject {
@@ -250,6 +266,11 @@ class ParityWorkspace : public QObject {
         // updates by itself once the default inputs are valid.
         auto *pageTitle = featurePanel->findChild<QLabel *>("featureTitle");
         QCOMPARE(pageTitle->text(), QString("Cut-Extrude"));
+        // The profile defaults to the latest sketch no feature has absorbed (Sketch3, which
+        // lies off the body here), as in SolidWorks; this cut uses Sketch1 instead.
+        auto *profile = featurePanel->findChild<QComboBox *>("featureProfile");
+        QCOMPARE(profile->currentText(), QString("Sketch3"));
+        profile->setCurrentText("Sketch1");
         auto *ok = featurePanel->findChild<QPushButton *>("acceptFeatureButton");
         QCOMPARE(ok->accessibleName(), QString("OK"));
         QVERIFY2(waitFor([&] { return ok->isEnabled(); }, 10000),
@@ -300,6 +321,88 @@ class ParityWorkspace : public QObject {
         QVERIFY(headsUp && headsUp->parentWidget() == viewport);
         QVERIFY(headsUp->isAncestorOf(s.window->findChild<QComboBox *>("viewMode")));
         QVERIFY(headsUp->actions().contains(s.window->command("view.Isometric")));
+    }
+    // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
+    // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.
+    void solidWorksWorkflow() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *sketchPanel = s.window->findChild<SketchPanel *>();
+        auto *featurePanel = s.window->findChild<FeaturePanel *>();
+        auto *viewport = s.window->findChild<Viewport *>();
+        auto *canvas = sketchPanel->canvas();
+        auto sketchOnFront = [&](sketch::Vec2 a, sketch::Vec2 b) {
+            auto *part = partRow(tree);
+            part->setExpanded(true);
+            menuFor(tree, child(part, "Front Plane"), "Sketch");
+            if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000))
+                return false;
+            auto frame = canvas->viewFrame(); // Front Plane: X right, Y up, normal +Z
+            if (frame.u != sketch::Vec3{1, 0, 0} || frame.v != sketch::Vec3{0, 1, 0})
+                return false;
+            s.window->command("sketch.tool.Rectangle")->trigger();
+            QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(a).toPoint());
+            QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(b).toPoint());
+            if (!s.idle())
+                return false;
+            s.window->command("sketch.finish")->trigger();
+            return waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); },
+                           10000);
+        };
+        auto acceptFeature = [&](const char *command) {
+            s.window->command(command)->trigger();
+            if (!waitFor([&] { return featurePanel->active(); }, 5000))
+                return false;
+            auto *ok = featurePanel->findChild<QPushButton *>("acceptFeatureButton");
+            // The preview arrives without pressing Update preview, as in SolidWorks.
+            if (!waitFor([&] { return ok->isEnabled(); }, 15000))
+                return false;
+            ok->click();
+            return waitFor([&] { return !featurePanel->active() && !s.client->outstanding(); },
+                           15000);
+        };
+
+        QVERIFY(sketchOnFront({0, 0}, {.06, .04}));
+        QVERIFY2(acceptFeature("extrude"), qPrintable(s.client->state().message));
+        QVERIFY(waitFor([&] { return bool(s.client->mesh()); }));
+        auto *part = partRow(tree);
+        part->setExpanded(true);
+        auto *boss = child(part, "Boss-Extrude1");
+        QVERIFY(boss && boss->childCount() == 1 && boss->child(0)->text(0) == "Sketch1");
+        // OK returns to the FeatureManager design tree.
+        QCOMPARE(s.window->findChild<QTabWidget *>("managerTabs")->currentIndex(), 0);
+        QCOMPARE(s.client->mesh()->faceIds.size(), qsizetype(6));
+        s.window->command("view.Isometric")->trigger();
+        QTest::qWait(100);
+        QVERIFY(viewport->isVisible() && !canvas->isVisible());
+        // Framebuffer evidence needs OpenGL: required natively, impossible offscreen.
+        bool rendered = viewport->context() && viewport->context()->isValid();
+        QVERIFY2(rendered || !qEnvironmentVariableIsSet("CAD_NATIVE_TEST"),
+                 "A native run must render the 3D viewport");
+        if (!rendered)
+            qInfo("No OpenGL on this platform; run natively for the framebuffer check");
+        auto bossCoverage = rendered ? partCoverage(viewport) : 1.;
+        QVERIFY2(bossCoverage > .03, qPrintable(QString::number(bossCoverage)));
+
+        QVERIFY(sketchOnFront({.02, .01}, {.04, .03}));
+        QVERIFY2(acceptFeature("extrude.cut"), qPrintable(s.client->state().message));
+        part = partRow(tree);
+        part->setExpanded(true);
+        auto *cut = child(part, "Cut-Extrude1");
+        QVERIFY(cut && cut->childCount() == 1 && cut->child(0)->text(0) == "Sketch2");
+        // A rectangular pocket or window adds faces to the box.
+        QVERIFY(waitFor([&] { return s.client->mesh()->faceIds.size() > 6; }, 10000));
+        s.window->command("view.Isometric")->trigger();
+        QTest::qWait(100);
+        QVERIFY2(!rendered || partCoverage(viewport) > .03,
+                 "The finished part must be visible in 3D");
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            QVERIFY(viewport->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                                     "/parity-workflow.png"));
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-workflow-window.png"));
+        }
     }
 };
 int main(int argc, char **argv) {

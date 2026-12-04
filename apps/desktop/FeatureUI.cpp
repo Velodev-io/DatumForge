@@ -98,6 +98,10 @@ void MainWindow::refreshFeatures() {
         propertyPages->setCurrentWidget(historyPanel && historyPanel->active()
                                             ? static_cast<QWidget *>(historyPanel)
                                             : static_cast<QWidget *>(featurePanel));
+    // SolidWorks returns to the FeatureManager tree when OK or Cancel closes a command.
+    if (featureCommandActive && !edit && !sketchEdit)
+        findChild<QTabWidget *>("managerTabs")->setCurrentIndex(0);
+    featureCommandActive = edit;
     if (edit) {
         findChild<QTabWidget *>("managerTabs")->setCurrentIndex(1);
         commandTabs->setCurrentIndex(0);

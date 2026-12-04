@@ -98,6 +98,7 @@ class MainWindow : public QMainWindow {
     void arrangeSolidWorksMenus();
     static QString welcomeText();
     void syncSketchCamera();
+    bool featureCommandActive = false; // Previous refresh had a feature PropertyManager open
     void syncViewportSketches(const QCborMap &active, bool show);
     void showFeatureTreeMenu(const QPoint &position);
     void editTreeItem(QTreeWidgetItem *item);

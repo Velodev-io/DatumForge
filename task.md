@@ -34,8 +34,15 @@ phase is verified, committed and pushed on its own review branch.
   tools moved from the feature page to an Evaluate page. Still open: collapsible
   SolidWorks group boxes (the panel is one flat form), unit-formatted value fields
   (depth shows 8 decimals), Enter/Esc shortcuts for OK/Cancel.
-- [ ] **SP-F** — Workflow-level tests that follow SolidWorks steps and reject
-  empty-viewport evidence.
+- [x] **SP-F** — `parity.workspace::solidWorksWorkflow` builds a part through UI
+  actions only (right-click Front Plane → Sketch, Rectangle by mouse, Finish Sketch,
+  Extruded Boss/Base with automatic preview and OK, second sketch, Extruded Cut) and
+  requires the part to cover the 3D framebuffer whenever OpenGL is available
+  (mandatory with `CAD_NATIVE_TEST`). The workflow exposed and fixed two SolidWorks
+  mismatches: new features now profile the latest sketch no feature has absorbed
+  (it used the first sketch, so a cut removed the whole body), and OK/Cancel return
+  to the FeatureManager tab. Still open: the offscreen CTest run has no OpenGL, so
+  framebuffer evidence comes from the native run documented in sw-parity.md.
 
 ---
 

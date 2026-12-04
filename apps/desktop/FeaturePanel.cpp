@@ -2132,6 +2132,16 @@ void FeaturePanel::begin(QString kind, QString editId) {
                              m.value("id").toString());
         }
     }
+    if (editId.isEmpty()) {
+        // SolidWorks profiles the sketch just finished: the latest sketch that no feature has
+        // absorbed yet (top-level Sketch rows in the FeatureManager history).
+        QString latest;
+        for (auto &item : model::partHistory(document))
+            if (item.role == "Sketch")
+                latest = item.id;
+        if (int index = profile->findData(latest); index >= 0)
+            profile->setCurrentIndex(index);
+    }
 
     auto definitionsList = document.value("features").toArray();
     for (auto f : definitionsList) {
