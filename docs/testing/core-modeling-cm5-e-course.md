@@ -1,4 +1,4 @@
-# CM5.e.1 — T5 course fixtures on the actual course profiles
+# CM5.e.1 — T5 and T6 course fixtures on the actual course profiles
 
 Date: 6 December 2026. Branch: `review/cm5-e-course-20261205`, stacked on `a8de882`.
 Platform: the available Mac only (Apple Silicon, macOS 27.2.1, Qt 6.10, OCCT 7.9).
@@ -11,9 +11,9 @@ remain Blocked and were not run.
 | --- | --- |
 | Experiment | None. The kernel-free oracle is a test fixture, not a product path. |
 | Production implementation | Done: the swept-draft fallback for Blind, Midplane and ThroughAll ([decision](../decisions/core-modeling-cm5-drafted-sections.md)). |
-| Engine verification | Pass: `cm5.course_t5` against the kernel-free oracle (below). |
+| Engine verification | Pass: `cm5.course_t5` against the kernel-free oracle and course section properties; `cm5.course_t6` against closed forms (below). |
 | Native verification | Not run for the course profile. Native course replay is CM5.e.2. |
-| Full acceptance | Blocked: the remaining e.1 course fixtures, e.2, e.5, and the platform, device and resource gates. |
+| Full acceptance | Blocked: e.2, e.5, and the platform, device and resource gates. Open thin, thin revolve and standalone draft have no dimensioned course example (below). |
 
 ## What changed
 
@@ -144,3 +144,100 @@ inner face (x = 37) instead of 1.5 mm inside it. It was corrected to x = 35.5.
 Verification: `cm5.course_t5` passes. `CourseT5.hpp` is used only by this test, and no
 production source changed, so the full suite result above still applies. The pinned
 format, coverage, source, specs and `git diff --check` were re-run.
+
+## T5 Tutorial 2, T6 Tutorials 1 and 2 (6 December 2026)
+
+Branch `review/cm5-e1-course-t6-20261206`, stacked on `f66bd30`. No engine change.
+
+### T5 Tutorial 2: 270° revolve (`cm5.course_t5`)
+
+The section is an 18-corner stepped polygon (`course_t5::tutorial2()`), built from
+Figures 5-40 to 5-44. It is revolved 270° about the horizontal centreline, which is a
+construction line.
+
+| Check | Result |
+| --- | --- |
+| Section area | 3100 mm², equal to the course's printed section properties |
+| Centroid | (−54.84, 35.65) to 0.005 mm, equal to the printed properties |
+| Volume | Pappus 5.20718982333e-4 m³, engine 5.20718982333e-4 m³ (1e-9 relative) |
+| Bounds | x −120 to 45; y and z ±85 |
+| Planes x = −100, −50, 20 | 3239.76742401, 2827.43338823, 1943.86045441 mm²: 270° annular sectors between the section's radii; engine equal (1e-9 relative) |
+
+### T6 Tutorial 1, features 1–4 (`cm5.course_t6`)
+
+All four sketches are on the Right Plane (pages 5–12, Figures 6-5 to 6-13). The third
+and fourth features select different regions of one sketch.
+
+| Feature | Profile | Extent | Closed-form area |
+| --- | --- | --- | --- |
+| 1 | ring between R28 and R16 | Mid Plane 70 | π(28² − 16²) |
+| 2 | converted R28 arc closed by lines 50 apart up to y = 40 | Mid Plane 62 | 50·40 − (25√159 + 28²·asin(25/28)) |
+| 3 | bottom contour of the shared sketch: a selected region whose loop uses the lower half of the R25 circle reversed | Mid Plane 18 | 50·70 − π·25²/2 = 2518.25229575 mm² |
+| 4 | ring between R25 and R12.5 of the same sketch | Blind 12 and Blind 34 | π(25² − 12.5²) = 1472.62155637 mm² |
+
+| Check | Result |
+| --- | --- |
+| Selected areas (features 3 and 4) | equal to the closed forms (1e-9 relative) |
+| Volume after each feature | 1.16113264477e-4, 1.66922278458e-4, 2.12250819781e-4, 2.79991411374e-4 m³; engine equal (1e-9 relative) |
+| Bodies | one after every feature |
+| Sketch reuse | features 3 and 4 name the same sketch; it is not consumed |
+| Bounds | x ±35, y −28 to 135, z ±28 |
+
+### T6 Tutorial 2, features 1–2: open-profile cut sides (`cm5.course_t6`)
+
+Pages 26–28, Figures 6-29 to 6-32:
+
+- **Base:** a Front Plane section, 60 wide at the bottom, 45° up 10 mm to a 40-wide
+  upright 50 high. Mid Plane 100. Volume 250000 mm³.
+- **Cut:** on the right face (x = +20), one line from 30 below the top at the face's
+  end to 30 along the top edge. Through All into the part.
+
+The test places the cut sketch on the face's plane directly. Choosing that face in
+the user interface is the native replay (e.2).
+
+| Case | Result |
+| --- | --- |
+| Default side | 232000 mm³ kept; the 30×30 corner across the 40 mm upright (18000 mm³) is removed |
+| Flipped, Through All in one direction | refused with `InvalidGeometry` |
+| Flipped, Through All in both directions | 18000 mm³ kept: the corner prism alone |
+| Default side, both directions | 232000 mm³ kept; the two sides sum to the base volume |
+
+The flipped one-direction cut is refused correctly:
+
+- The cut starts at the sketch plane and goes into the part.
+- The flange strip in front of that plane (a 10×10/2 triangle, 100 long) is never
+  inside the cut.
+- The flip would leave that strip and the corner prism as two bodies, and a cut must
+  leave one connected body.
+
+### No dimensioned course example
+
+The coverage register maps three CM5 variants to course pages that give no geometry.
+They have no actual-course fixture:
+
+- **Open thin extrude (CM-142) and thin revolve (CM-143):** T5 describes the options in
+  text only (page 40). Its tutorials use a closed thin loop and a solid revolve.
+- **Standalone draft (CM-148):** T8 mentions draft only in its page-2 overview. Its
+  tutorials are sweep, loft and shell.
+
+They stay covered by the analytical engine fixtures in `cm5.profiles` and
+`cm5.features`. That coverage is not course acceptance.
+
+### Verification
+
+`cm5.course_t5` and `cm5.course_t6` pass. `CMakeLists.txt` adds only the
+`cm5.course_t6` test target, and no production source changed.
+
+- Full suite (`ctest --preset macos-debug -j2`, `ctest-run3-t5-t6.txt`): 131 of 131
+  enabled tests passed. `harness.deliberate_failure` is Disabled by design. Total
+  601.40 s.
+- Clang analyzer on `course_t5.cpp` and `course_t6.cpp`: exit 0, no warnings
+  (`static-analysis-t5-t6.txt`).
+- Pinned format, `check_core_modeling.py` (257 rows, deferred gates preserved),
+  `check_source.py`, `check_isolation.py`, `check_specs.py` and `git diff --check`:
+  Pass.
+
+Not run: native course replay (CM5.e.2), Windows, Linux, the physical 8 GB baseline,
+and the deferred gates 6.1b, 6.4c and 7.4c. Results are in
+`artifacts/core-modeling/cm5-e-course-20261206/cm5-course-t5-t6.txt`. Hashes of the
+verified sources are in `source-sha256-t5-t6.txt` there.

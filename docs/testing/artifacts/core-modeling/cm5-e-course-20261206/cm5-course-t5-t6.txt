@@ -1,0 +1,45 @@
+$ ctest --preset macos-debug -R 'cm5\.course_t[56]' -V  (output filtered to test lines)
+72: Test command: <repo>/build/macos-debug/cm5_course_t5
+72: Working Directory: <repo>/build/macos-debug
+72: Test timeout computed to be: 180
+72: T5 Tutorial 1 profile area 5782.49074708 mm^2
+72: inward 10 deg: oracle 0.000137865392449 m^3, engine 0.000137865392449 m^3
+72: outward 10 deg: oracle 0.000151138427225 m^3, engine 0.000151138427225 m^3
+72: 35 deg inward: first section change at 3.92740701854 mm
+72: 35 deg outward: first section change at 7.14074003371 mm
+72: 35 deg inward: neck closes at 8.01563287102 mm
+72: inward 35 deg: oracle 0.000119769266424 m^3, engine 0.000119769266444 m^3
+72:   section at 2 mm: oracle 4716.90120432, engine 4716.90120432 mm^2
+72:   section at 5 mm: oracle 3194.65962831, engine 3194.65962831 mm^2
+72:   section at 8.5 mm: oracle 1717.18260902, engine 1717.18260902 mm^2
+72:   section at 9.5 mm: oracle 1382.62059223, engine 1382.62059223 mm^2
+72:   27 drafted side faces, all traced
+72: outward 35 deg: oracle 0.000169964611338 m^3, engine 0.000169964611335 m^3
+72:   section at 5 mm: oracle 8346.71601669, engine 8346.71601669 mm^2
+72:   section at 8 mm: oracle 9816.84767599, engine 9816.84767599 mm^2
+72:   section at 9.5 mm: oracle 10530.5375369, engine 10530.5375369 mm^2
+72:   27 drafted side faces, all traced
+72: revolve 270 deg: Pappus 0.000520718982333 m^3, engine 0.000520718982333 m^3
+72:   x = -100: sectors 3239.76742401, engine 3239.76742401 mm^2
+72:   x = -50: sectors 2827.43338823, engine 2827.43338823 mm^2
+72:   x = 20: sectors 1943.86045441, engine 1943.86045441 mm^2
+72: T5 Tutorial 3 loop area 1893.03484745 mm^2, wall 1074.01626013 mm^2
+72: thin: oracle 2.14803252025e-05 m^3, engine 2.14803252025e-05 m^3
+72: PASS
+1/2 Test #72: cm5.course_t5 ....................   Passed    3.39 sec
+73: Test command: <repo>/build/macos-debug/cm5_course_t6
+73: Working Directory: <repo>/build/macos-debug
+73: Test timeout computed to be: 180
+73: T6 Tutorial 2: base 250000 mm^3, corner 18000 mm^3
+73: default side kept 232000 mm^3 (closed form 232000)
+73: flipped side, both directions, kept 18000 mm^3 (closed form 18000)
+73: bottom contour 2518.25229575 mm^2 (closed form 2518.25229575), ring 1472.62155637 mm^2 (closed form 1472.62155637)
+73: after feature 1: closed form 0.000116113264477 m^3, engine 0.000116113264477 m^3
+73: after feature 2: closed form 0.000166922278458 m^3, engine 0.000166922278458 m^3
+73: after feature 3: closed form 0.000212250819781 m^3, engine 0.000212250819781 m^3
+73: after feature 4: closed form 0.000279991411374 m^3, engine 0.000279991411374 m^3
+73: PASS
+2/2 Test #73: cm5.course_t6 ....................   Passed    0.49 sec
+The following tests passed:
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   3.88 sec

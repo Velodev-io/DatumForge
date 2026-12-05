@@ -26,15 +26,16 @@ using course_t5::mm;
 using course_t5::rad;
 // Area (mm^2) of the body's section by the plane z = height (mm). The sketch is on the
 // Front Plane, so Direction 1 is +z.
-double sectionArea(const TopoDS_Shape &shape, double height) {
-    auto plane =
-        BRepBuilderAPI_MakeFace(gp_Pln(gp_Pnt(0, 0, height), gp_Dir(0, 0, 1)), -500, 500, -500, 500)
-            .Face();
-    BRepAlgoAPI_Common common(shape, plane);
+double planeSection(const TopoDS_Shape &shape, const gp_Pln &plane) {
+    auto face = BRepBuilderAPI_MakeFace(plane, -500, 500, -500, 500).Face();
+    BRepAlgoAPI_Common common(shape, face);
     CHECK(common.IsDone() && !common.HasErrors());
     GProp_GProps g;
     BRepGProp::SurfaceProperties(common.Shape(), g);
     return g.Mass();
+}
+double sectionArea(const TopoDS_Shape &shape, double height) {
+    return planeSection(shape, gp_Pln(gp_Pnt(0, 0, height), gp_Dir(0, 0, 1)));
 }
 // Boss-Extrude1 as the course defines it: Direction 1 Blind 10 mm with the given draft,
 // Direction 2 Blind 15 mm without draft.
@@ -194,6 +195,54 @@ int main(int argc, char **argv) {
             // grows by 10 tan 35 in x and y. Inward the base section is the widest.
             double grow = outward ? 10 * slope : 0;
             bounds(m, {-90 - grow, -capTop - grow, -15}, {82 + grow, capTop + grow, 10}, 1e-7);
+        }
+
+        // T5 Tutorial 2 (Figures 5-40 to 5-44): the stepped section revolved 270 degrees about
+        // the horizontal centreline. The course's own section properties check the profile:
+        // area 3100.00 mm^2, centroid (-54.84, 35.65). Pappus gives the volume, and each
+        // plane x = constant cuts 270-degree annular sectors between the section's radii.
+        auto steps = course_t5::tutorial2();
+        double sx = 0, sy = 0;
+        for (auto &e : steps.outer) {
+            double c = e.a.x * e.b.y - e.b.x * e.a.y;
+            sx += (e.a.x + e.b.x) * c;
+            sy += (e.a.y + e.b.y) * c;
+        }
+        const double stepArea = course_t5::area(steps);
+        near(stepArea, 3100, 1e-9);
+        near(sx / (6 * stepArea), -54.84, .005);
+        near(sy / (6 * stepArea), 35.65, .005);
+        auto s2 = course_t5::sketch(steps);
+        auto centreline = s2.line(s2.point({-.13, 0}, true), s2.point({.06, 0}, true), true);
+        auto revolve = extrude(s2.id);
+        revolve.insert(QStringLiteral("kind"), "Revolve");
+        revolve.insert(QStringLiteral("axis"),
+                       support_fixture::ref(s2.id, "Curve", centreline).map());
+        revolve.insert(QStringLiteral("direction1"),
+                       fields({{"mode", "Blind"}, {"value", 1.5 * course_t5::pi}}));
+        auto revolved = geometry::evaluateModeling(base({s2}), QCborArray{revolve});
+        CHECK(revolved.part.bodies.size() == 1);
+        auto rm = revolved.part.measure(0);
+        double pappus = 1.5 * course_t5::pi * (sy / 6) * 1e-9;
+        std::cout << "revolve 270 deg: Pappus " << pappus << " m^3, engine "
+                  << rm.value("volume_m3").toDouble() << " m^3\n";
+        near(rm.value("volume_m3").toDouble(), pappus, pappus * 1e-9);
+        // Every quarter turn is reached, so y and z span the largest radius both ways.
+        bounds(rm, {-120, -85, -85}, {45, 85, 85}, 1e-9);
+        for (double x : {-100., -50., 20.}) {
+            std::vector<double> ys; // where the section's edges cross x
+            for (auto &e : steps.outer)
+                if ((e.a.x < x) != (e.b.x < x))
+                    ys.push_back(e.a.y);
+            std::sort(ys.begin(), ys.end());
+            double sector = 0;
+            for (size_t i = 0; i + 1 < ys.size(); i += 2)
+                sector += .75 * course_t5::pi * (ys[i + 1] * ys[i + 1] - ys[i] * ys[i]);
+            double engine = planeSection(revolved.part.bodies[0].shape,
+                                         gp_Pln(gp_Pnt(x, 0, 0), gp_Dir(1, 0, 0)));
+            std::cout << "  x = " << x << ": sectors " << sector << ", engine " << engine
+                      << " mm^2\n";
+            near(engine, sector, sector * 1e-9);
         }
 
         // T5 Tutorial 3 (Figures 5-47 and 5-48): the closed outer loop, Mid Plane 20 mm, thin

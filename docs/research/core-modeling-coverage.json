@@ -5345,17 +5345,19 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: full/partial/Midplane revolve and exact derived axis",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: full/partial/Midplane revolve and exact derived axis; cm5.course_t5: actual T5 Tutorial 2 stepped section revolved 270 deg, area and centroid equal to the course's printed section properties, Pappus volume and x-plane annular sectors",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
-        "tests/core_modeling/modeling_features.cpp:derivedAxis()"
+        "tests/core_modeling/modeling_features.cpp:derivedAxis()",
+        "tests/core_modeling/course_t5.cpp:main()"
       ],
       "native_case": "WorkflowContractsCM5::revolveModesAndAngles (half turn only)",
       "expected_result": "Swept solid about coplanar axis; full 2pi = torus/cylinder volume = 2pi*R_centroid*Area; angle in [0, 2pi]",
@@ -5665,13 +5667,14 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Not run for the complete native variant",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve; no dimensioned course example: T5 describes open thin in text only (page 40), so no actual-course fixture exists",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
@@ -5718,13 +5721,14 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Not run for the complete native variant",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations; no dimensioned course example: T5 describes thin revolve in text only (page 40), so no actual-course fixture exists",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()"
@@ -5770,16 +5774,18 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: selected regions/holes, adjacent union, overlap and touching-hole refusal",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: selected regions/holes, adjacent union, overlap and touching-hole refusal; cm5.course_t6: actual T6 Tutorial 1 bottom contour (selected region with a reversed half-circle use) and ring, areas and cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
-        "tests/core_modeling/modeling_profiles.cpp:selectedRegions()"
+        "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
+        "tests/core_modeling/course_t6.cpp:main()"
       ],
       "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse (circle region only)",
       "expected_result": "Selected individual cells/holes from complex intersecting sketch; stable region descriptors; disjoint or adjacent union",
@@ -5822,17 +5828,19 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: repeated selection preserves original sketch semantics; durable reuse remains CM5.c/e",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: repeated selection preserves original sketch semantics; durable reuse remains CM5.c/e; cm5.course_t6: actual T6 Tutorial 1 sketch used by features 3 and 4 with different regions, not consumed, cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
         "tests/core_modeling/modeling_store.cpp:main()",
-        "tests/core_modeling/modeling_repair.cpp:main()"
+        "tests/core_modeling/modeling_repair.cpp:main()",
+        "tests/core_modeling/course_t6.cpp:main()"
       ],
       "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse",
       "expected_result": "Single sketch feeds multiple Extrude/Revolve features; each feature references distinct or shared cells; sketch unconsumed",
@@ -5875,16 +5883,18 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: exact open cut curtain with ThroughAll/blind extent",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: exact open cut curtain with ThroughAll/blind extent; cm5.course_t6: actual T6 Tutorial 2 30x30 open-line cut Through All on the right face, 18000 mm^3 removed",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
-        "tests/core_modeling/modeling_features.cpp:openCuts()"
+        "tests/core_modeling/modeling_features.cpp:openCuts()",
+        "tests/core_modeling/course_t6.cpp:openCutSides()"
       ],
       "native_case": "WorkflowContractsCM5::t6OpenProfileCut (blind cut)",
       "expected_result": "Open curve extended across target body creates unambiguous partition curtain; material removed on designated side",
@@ -5927,16 +5937,18 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: both explicit open cut sides",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: both explicit open cut sides; cm5.course_t6: actual T6 Tutorial 2 flipped side: one-direction Through All refused (would leave two bodies), both directions keeps the corner prism; the sides sum to the base volume",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
-        "tests/core_modeling/modeling_features.cpp:openCuts()"
+        "tests/core_modeling/modeling_features.cpp:openCuts()",
+        "tests/core_modeling/course_t6.cpp:openCutSides()"
       ],
       "native_case": "WorkflowContractsCM5::t6OpenProfileCut (saved side flag and volume)",
       "expected_result": "Toggling flipSide removes opposite partition of target body; volume_side1 + volume_side2 = original_body_volume",
@@ -5975,13 +5987,14 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open; no dimensioned course example: T8 mentions draft only in its page-2 overview, so no actual-course fixture exists",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:standaloneDraft()",

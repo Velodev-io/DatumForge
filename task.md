@@ -609,7 +609,7 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
 
 ## CM5.e — course, upstream-change and final verification
 
-- [ ] **e.1 — Freeze the actual course fixtures and oracles.** Read the retained
+- [x] **e.1 — Freeze the actual course fixtures and oracles.** Read the retained
   T5/T6/T8 source pages and dimensions, including images where text omits geometry.
   Use the actual T5 Tutorial 1 profile for independent Direction 1 = 10 mm,
   draft = 35 degrees and Direction 2 = 15 mm, draft = 0 degrees. Confirm inward/
@@ -637,8 +637,33 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
     - T5 Tutorial 3 (Figures 5-47/5-48): the actual closed loop, Mid Plane 20 mm, thin
       One-Direction 3 mm reversed to inward. Volume, sections, bounds and wall probes
       match a kernel-free offset oracle in `cm5.course_t5`. No engine change was needed.
-    - Still open for e.1, with actual course geometry: open thin and revolve cases, T6
-      contours and open-cut sides, and T8 standalone draft.
+    - T5 Tutorial 2 (Figures 5-40 to 5-44): the actual stepped section revolved 270°.
+      Its area and centroid match the section properties printed in the course. The
+      volume matches Pappus, and planes x = −100, −50 and 20 cut the expected 270°
+      annular sectors (`cm5.course_t5`).
+    - T6 Tutorial 1, features 1–4 (pages 5–12): two circles Mid Plane 70; the
+      converted R28 arc with lines, Mid Plane 62; then one sketch used twice. Its
+      bottom contour (a selected region with a reversed half-circle use) is Mid Plane
+      18, and its ring between the 50 and 25 circles is Blind 12 and Blind 34. Each
+      selected area matches its closed form. The volume after each feature, and the
+      final bounds, match closed forms (`cm5.course_t6`). The sketch is not consumed.
+    - T6 Tutorial 2, features 1–2 (pages 26–28): the Front Plane base, Mid Plane 100,
+      then the 30×30 open-line cut on the right face, Through All into the part. The
+      default side removes 18000 mm³.
+      - Flipped with Through All in one direction, the cut would leave two bodies:
+        the corner prism, and the flange strip in front of the sketch plane. It is
+        refused with `InvalidGeometry`.
+      - Flipped with Through All in both directions, only the corner prism remains.
+        The two sides then partition the part (`cm5.course_t6`).
+    - **No dimensioned course example exists** for three variants, so they cannot have
+      an actual-course fixture:
+      - Open thin extrude and thin revolve: T5 describes them in text only (page 40).
+        Its tutorials use a closed thin loop and a solid revolve.
+      - Standalone draft: T8 mentions draft only in its page-2 overview, and its
+        tutorials are sweep, loft and shell.
+
+      These variants stay covered only by the analytical engine fixtures (CM-142,
+      CM-143, CM-148). They are not course acceptance.
   - *Earlier fixtures (stand-ins):*
     - Fixtures in `tests/core_modeling/workflow_contracts_cm5.cpp`:
       - Rectangle stand-in for T5 Tutorial 1: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.

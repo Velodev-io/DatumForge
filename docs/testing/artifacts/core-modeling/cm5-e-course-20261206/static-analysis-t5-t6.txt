@@ -1,0 +1,2 @@
+Analyzed tests/core_modeling/course_t6.cpp
+Analyzed tests/core_modeling/course_t5.cpp

@@ -9,8 +9,9 @@
 // the origin to the virtual sharp, the notch apex and the left edge, and 75 degrees between
 // the upper-left horizontal line and the inclined line. Front Plane, millimetres.
 //
-// Also the T5 Tutorial 3 outer loop (pages 38-41, Figures 5-47 and 5-48), for the 3 mm
-// inward thin extrusion.
+// Also the T5 Tutorial 2 revolve section (pages 32-37, Figures 5-40 to 5-44) and the T5
+// Tutorial 3 outer loop (pages 38-41, Figures 5-47 and 5-48), for the 3 mm inward thin
+// extrusion.
 #include "sketch/Sketch.hpp"
 #include <algorithm>
 #include <cmath>
@@ -92,6 +93,20 @@ inline Profile tutorial1() {
     for (auto [centre, radius] :
          {std::pair{Vec2{0, 0}, 6.5}, std::pair{cap, 7.5}, std::pair{Vec2{cap.x, -cap.y}, 7.5}})
         p.holes.push_back({arc(centre, radius, 0, -2 * pi)});
+    return p;
+}
+// T5 Tutorial 2: a stepped section of uniform 5 thickness above the horizontal centreline
+// (the x axis). Diameters 30, 60, 80, 160 and 170; horizontal ordinates 35, 40, 45 and 165
+// from the upper right vertical line, the origin at 45; equal treads and equal risers.
+// The course reports area 3100.00 mm^2 and centroid (-54.84, 35.65) for this sketch.
+inline Profile tutorial2() {
+    const std::vector<Vec2> corners{{-120, 15}, {0, 15},   {0, 30},   {-70, 30}, {-70, 50},
+                                    {-30, 50},  {-30, 65}, {10, 65},  {10, 80},  {45, 80},
+                                    {45, 85},   {5, 85},   {5, 70},   {-35, 70}, {-35, 55},
+                                    {-75, 55},  {-75, 40}, {-120, 40}};
+    Profile p;
+    for (size_t i = 0; i < corners.size(); ++i)
+        p.outer.push_back(line(corners[i], corners[(i + 1) % corners.size()]));
     return p;
 }
 // T5 Tutorial 3: two R18 hooks with R9 bores, centres 60 apart on the x axis, each opened
