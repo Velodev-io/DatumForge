@@ -4692,19 +4692,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: Blind extrusion",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()"
+        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles; asymmetricDraftRectangleFixture",
+      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles; asymmetricDraftRectangleFixture; WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
       "expected_result": "Extruded length equals depth value; volume = profile_area * depth; viewport handle edits parameter directly",
       "upstream_repair_scenario": "Parameter editing via spinbox or manipulator updates pending preview; undo/redo restores exact volume",
       "prerequisites": "Valid closed profile and positive finite depth parameter"
@@ -4746,19 +4748,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: total Midplane depth and drafted halves",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:draftedDirections()"
+        "tests/core_modeling/modeling_features.cpp:draftedDirections()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
+      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin; WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
       "expected_result": "Total depth split symmetrically: depth/2 along normal, depth/2 along negative normal; Direction 2 controls inactive",
       "upstream_repair_scenario": "Selecting Midplane disables Direction 2; switching back to Blind restores Direction 2 configuration",
       "prerequisites": "Planar profile and positive total depth value"
@@ -5072,19 +5076,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
+      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: ThroughAll cut",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:openCuts()"
+        "tests/core_modeling/modeling_features.cpp:openCuts()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Cut passes completely through target body bounds along direction; removed volume equals profile * body intersection",
       "upstream_repair_scenario": "Target body resized upstream automatically re-cuts through enlarged target without depth limit",
       "prerequisites": "Cut operation and intersecting target body"
@@ -5128,19 +5134,21 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/decisions/core-modeling-cm5-drafted-sections.md",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: independent 10/15 mm directions and draft; cm5.course_t5: actual T5 Tutorial 1 profile, Direction 1 = 10 mm at 35 deg inward and outward with Direction 2 = 15 mm undrafted, volume and sections against a kernel-free oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:draftedDirections()",
-        "tests/core_modeling/course_t5.cpp:main()"
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::asymmetricDraftRectangleFixture (rectangle fixture only)",
+      "native_case": "WorkflowContractsCM5::asymmetricDraftRectangleFixture (rectangle fixture only); WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
       "expected_result": "Direction 1 depth=10 mm, draft=35 deg; Direction 2 depth=15 mm, draft=0 deg (T5 Tutorial 1 course model); exact volume",
       "upstream_repair_scenario": "Modifying Direction 2 parameters does not alter Direction 1 depth or draft angle; independent manipulators",
       "prerequisites": "Active Direction 2 checkbox in non-Midplane mode"
@@ -5182,19 +5190,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
+      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: reverse extrusion and revolve directions",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Extrusion/revolve vector flips 180 degrees (-Normal); signed depth remains positive; viewport handle flips axis",
       "upstream_repair_scenario": "Reversing preserves depth magnitude and draft settings; preview mesh updates immediately",
       "prerequisites": "Active extrude or revolve intent"
@@ -5238,20 +5248,22 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/decisions/core-modeling-cm5-drafted-sections.md",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
+      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: inward/outward, Midplane and reference/body-terminated draft; cm5.course_t5: 10 and 35 deg inward/outward on the actual T5 Tutorial 1 profile, including sections that change shape (swept-draft construction)",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:draftedDirections()",
         "tests/core_modeling/modeling_features.cpp:curvedLimits()",
-        "tests/core_modeling/course_t5.cpp:main()"
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
       "expected_result": "Draft angle expands (outward) or contracts (inward) profile area along depth; cap area = base_area * (1 +/- tan(angle)*depth/r)^2",
       "upstream_repair_scenario": "A draft that changes the section shape (vanished faces, holes breaking through, closing necks) builds the mitred-offset solid for Blind/Midplane/ThroughAll; a draft that closes the whole profile before the requested depth, up-to modes with changing sections and non-line/arc edges are refused without crash",
       "prerequisites": "Draft angle in (0, pi/2) radians"
@@ -5293,18 +5305,20 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Not run: live depth/draft manipulator remains CM5.d/e",
       "exact_test_functions": [
         "tests/core_modeling/modeling_contracts.cpp:workerContract()",
-        "tests/core_modeling/modeling_contracts.cpp:transportContract()"
+        "tests/core_modeling/modeling_contracts.cpp:transportContract()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::savedParametersAndPointerRegression; typedInputsAndParameterHandles",
+      "native_case": "WorkflowContractsCM5::savedParametersAndPointerRegression; typedInputsAndParameterHandles; WorkflowContractsCM5::courseT5Tutorial1Draft; WorkflowContractsCM5::courseT5Tutorial2Revolve; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
       "expected_result": "Pointer drag along extrusion normal updates depth in real-time; transient mesh preview published; exact commit on Accept",
       "upstream_repair_scenario": "Escape or Cancel restores accepted mesh; invalid input prevents commit and retains interactive draft",
       "prerequisites": "CM5.d display preview protocol and viewport pick handle"
@@ -5346,20 +5360,22 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: full/partial/Midplane revolve and exact derived axis; cm5.course_t5: actual T5 Tutorial 2 stepped section revolved 270 deg, area and centroid equal to the course's printed section properties, Pappus volume and x-plane annular sectors",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
         "tests/core_modeling/modeling_features.cpp:derivedAxis()",
-        "tests/core_modeling/course_t5.cpp:main()"
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::revolveModesAndAngles (half turn only)",
+      "native_case": "WorkflowContractsCM5::revolveModesAndAngles (half turn only); WorkflowContractsCM5::courseT5Tutorial2Revolve (actual course feature on a seeded course sketch)",
       "expected_result": "Swept solid about coplanar axis; full 2pi = torus/cylinder volume = 2pi*R_centroid*Area; angle in [0, 2pi]",
       "upstream_repair_scenario": "Non-coplanar axis rejected; angle > 2pi refused; axis reference change updates revolution center",
       "prerequisites": "Closed profile and coplanar linear axis/sketch line"
@@ -5454,19 +5470,21 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: inward/outward rectangle and circular wall bands; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
-        "tests/core_modeling/course_t5.cpp:main()"
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
+      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
       "expected_result": "Offset band along profile normal on one side; wall thickness equals specified thickness; area = perimeter * t",
       "upstream_repair_scenario": "Reversing thickness side flips inner/outer offset; thickness collapsing inner loop refused",
       "prerequisites": "Open or closed sketch wire"
@@ -5613,20 +5631,22 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: closed rectangle/circle thin walls; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/course_t5.cpp:main()"
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
+      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
       "expected_result": "Annular solid tube; T5 3 mm inward example with 20 mm Midplane depth; inner and outer wall faces valid",
       "upstream_repair_scenario": "Sketch dimension changes update tube cross section; thickness exceeding minimum curvature radius refused",
       "prerequisites": "Closed profile (rectangle/circle)"
@@ -5777,19 +5797,21 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: selected regions/holes, adjacent union, overlap and touching-hole refusal; cm5.course_t6: actual T6 Tutorial 1 bottom contour (selected region with a reversed half-circle use) and ring, areas and cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
         "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
-        "tests/core_modeling/course_t6.cpp:main()"
+        "tests/core_modeling/course_t6.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse (circle region only)",
+      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse (circle region only); WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
       "expected_result": "Selected individual cells/holes from complex intersecting sketch; stable region descriptors; disjoint or adjacent union",
       "upstream_repair_scenario": "Overlapping or touching hole selections rejected with diagnostic; modifying non-selected sketch curve preserves selected cell",
       "prerequisites": "Multi-region planar sketch"
@@ -5831,20 +5853,22 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: repeated selection preserves original sketch semantics; durable reuse remains CM5.c/e; cm5.course_t6: actual T6 Tutorial 1 sketch used by features 3 and 4 with different regions, not consumed, cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
         "tests/core_modeling/modeling_store.cpp:main()",
         "tests/core_modeling/modeling_repair.cpp:main()",
-        "tests/core_modeling/course_t6.cpp:main()"
+        "tests/core_modeling/course_t6.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse",
+      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse; WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
       "expected_result": "Single sketch feeds multiple Extrude/Revolve features; each feature references distinct or shared cells; sketch unconsumed",
       "upstream_repair_scenario": "Editing shared sketch updates all dependent features atomically; deleting one feature leaves sketch and sibling intact",
       "prerequisites": "Shared sketch with multiple regions"
@@ -5886,19 +5910,21 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: exact open cut curtain with ThroughAll/blind extent; cm5.course_t6: actual T6 Tutorial 2 30x30 open-line cut Through All on the right face, 18000 mm^3 removed",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
         "tests/core_modeling/modeling_features.cpp:openCuts()",
-        "tests/core_modeling/course_t6.cpp:openCutSides()"
+        "tests/core_modeling/course_t6.cpp:openCutSides()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (blind cut)",
+      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (blind cut); WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Open curve extended across target body creates unambiguous partition curtain; material removed on designated side",
       "upstream_repair_scenario": "Open curve that does not completely cross target body boundary refused with actionable error",
       "prerequisites": "Target body and open sketch wire spanning target"
@@ -5940,19 +5966,21 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: both explicit open cut sides; cm5.course_t6: actual T6 Tutorial 2 flipped side: one-direction Through All refused (would leave two bodies), both directions keeps the corner prism; the sides sum to the base volume",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
         "tests/core_modeling/modeling_features.cpp:openCuts()",
-        "tests/core_modeling/course_t6.cpp:openCutSides()"
+        "tests/core_modeling/course_t6.cpp:openCutSides()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (saved side flag and volume)",
+      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (saved side flag and volume); WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Toggling flipSide removes opposite partition of target body; volume_side1 + volume_side2 = original_body_volume",
       "upstream_repair_scenario": "Flip state preserved across save/reopen; undo/redo restores flipped partition",
       "prerequisites": "Open-profile cut on target body"

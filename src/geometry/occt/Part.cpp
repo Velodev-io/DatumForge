@@ -167,12 +167,16 @@ QMap<QString, TopoDS_Shape> subshapes(const TopoDS_Shape &s, TopAbs_ShapeEnum ki
         out.remove(k);
     return out;
 }
+// Boolean Generated()/Modified() lists follow OCCT map order, which depends on shape
+// addresses and so changes between evaluations. History stores them sorted, so replay
+// reproduces the same provenance.
 QCborArray tokens(const TopTools_ListOfShape &list) {
-    QCborArray a;
+    QStringList t;
     for (auto &s : list)
         if (s.ShapeType() == TopAbs_FACE || s.ShapeType() == TopAbs_EDGE)
-            a.append(token(s));
-    return a;
+            t.append(token(s));
+    t.sort();
+    return QCborArray::fromStringList(t);
 }
 void recordHistory(Part &part, QString id, BRepBuilderAPI_MakeShape &op,
                    const TopoDS_Shape &input) {

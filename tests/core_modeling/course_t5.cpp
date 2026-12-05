@@ -149,8 +149,8 @@ int main(int argc, char **argv) {
         }
         for (bool outward : {false, true}) {
             const char *name = outward ? "outward" : "inward";
-            auto result =
-                geometry::evaluateModeling(d, QCborArray{bossExtrude(s, rad(35), outward)});
+            auto intent = bossExtrude(s, rad(35), outward);
+            auto result = geometry::evaluateModeling(d, QCborArray{intent});
             CHECK(result.part.bodies.size() == 1);
             auto &shape = result.part.bodies[0].shape;
             auto m = result.part.measure(0);
@@ -191,6 +191,14 @@ int main(int argc, char **argv) {
             }
             std::cout << "  " << sides << " drafted side faces, all traced\n";
             CHECK(sides > 0);
+            // Accept replays the feature and requires the same provenance. Boolean history
+            // lists once followed OCCT map order, which changed between evaluations.
+            auto provenance = QCborValue(result.modelingProvenance).toCbor();
+            for (int again = 0; again < 3; ++again)
+                CHECK(
+                    QCborValue(geometry::evaluateModeling(d, QCborArray{intent}).modelingProvenance)
+                        .toCbor() == provenance);
+            std::cout << "  provenance identical over 4 evaluations\n";
             // Outward every extreme of the outline lies on a convex arc or a line, so the top
             // grows by 10 tan 35 in x and y. Inward the base section is the widest.
             double grow = outward ? 10 * slope : 0;

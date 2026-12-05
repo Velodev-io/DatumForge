@@ -22,6 +22,32 @@ namespace cad::storage {
 using domain::check;
 namespace {
 constexpr int application = 1128350800;
+// Modeling provenance compares with each history record's generated/modified lists as sets.
+// Their order came from OCCT map order before history sorted them, so files saved earlier
+// still replay.
+QCborArray canonicalProvenance(QCborArray provenance) {
+    for (qsizetype f = 0; f < provenance.size(); ++f) {
+        auto feature = provenance[f].toMap();
+        auto history = feature.value("history").toArray();
+        for (qsizetype h = 0; h < history.size(); ++h) {
+            auto record = history[h].toMap();
+            for (auto key : {"generated", "modified"}) {
+                QStringList tokens;
+                for (auto token : record.value(QString::fromLatin1(key)).toArray())
+                    tokens.append(token.toString());
+                tokens.sort();
+                record.insert(QString::fromLatin1(key), QCborArray::fromStringList(tokens));
+            }
+            history[h] = record;
+        }
+        feature.insert(QStringLiteral("history"), history);
+        provenance[f] = feature;
+    }
+    return provenance;
+}
+bool sameProvenance(const QCborArray &rebuilt, const QCborArray &stored) {
+    return rebuilt == stored || canonicalProvenance(rebuilt) == canonicalProvenance(stored);
+}
 const QString sketchManifest = "cad-semantic-v1;SI;objects=opaque-v1;strict-schema;sketch-v1;"
                                "PlaneGCS=256fc7eff3379911ab5daf88e10182c509aa8052;adapter=1";
 const QString featureManifest = sketchManifest + ";features-v1;OCCT=7.9.2;part-adapter=1";
@@ -997,8 +1023,9 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
             }
             auto rebuilt = rebuildSupports(candidate, collection, &resultCache);
             check(!collection.contains(QStringLiteral("modeling")) ||
-                      rebuilt.modelingProvenance ==
-                          collection.value("modeling").toMap().value("provenance").toArray(),
+                      sameProvenance(
+                          rebuilt.modelingProvenance,
+                          collection.value("modeling").toMap().value("provenance").toArray()),
                   "InvalidProject", "Stored modeling provenance disagrees with exact replay");
             auto stored =
                 candidate.scalar("SELECT definition FROM sketch_entities WHERE entity_id=?",
@@ -2198,8 +2225,8 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
             if (c.contains(QStringLiteral("supports"))) {
                 auto rebuilt = rebuildSupports(*db, c, &resultCache);
                 check(!c.contains(QStringLiteral("modeling")) ||
-                          rebuilt.modelingProvenance ==
-                              c.value("modeling").toMap().value("provenance").toArray(),
+                          sameProvenance(rebuilt.modelingProvenance,
+                                         c.value("modeling").toMap().value("provenance").toArray()),
                       "InvalidProject", "Model delta provenance disagrees with exact replay");
                 check(sketch::encode(rebuilt.sketches) == sketches &&
                           rebuilt.evolution == c.value("support_evolution").toArray(),

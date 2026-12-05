@@ -1,4 +1,6 @@
 #include "../support/modal.hpp"
+#include "CourseT5.hpp"
+#include "CourseT6.hpp"
 #include "FeaturePanel.hpp"
 #include "MainWindow.hpp"
 #include "ModelingFixture.hpp"
@@ -121,6 +123,160 @@ struct SessionCM5 {
             .toDouble();
     }
 };
+
+// CM5.e.2 course replay helpers. The course sketches are seeded through SetSketches and
+// SetModelSupports (seeded workflows): authoring these profiles through the sketch tools is a
+// separate dependency. Every feature is then built through the FeaturePanel fields, viewport
+// handles, contour dialog and Accept, and the exact result comes from a fresh worker
+// MeasurePart request.
+QCborMap measurement(SessionCM5 &s) {
+    if (!s.client)
+        return {};
+    QSignalSpy spy(s.client, &Client::partResult);
+    s.client->projectCommand("MeasurePart", sketch::fields({{"body", QString()},
+                                                            {"token", QString()},
+                                                            {"second_token", QString()},
+                                                            {"density_kg_m3", 0.}}));
+    if (!s.idle())
+        return {};
+    for (auto &arguments : spy) {
+        auto m = arguments[0].value<QCborMap>().value("part_measurement").toMap();
+        if (m.contains(QStringLiteral("volume_m3")))
+            return m;
+    }
+    return {};
+}
+double measuredVolume(SessionCM5 &s) {
+    auto m = measurement(s);
+    return m.contains(QStringLiteral("volume_m3")) ? m.value("volume_m3").toDouble() : -1;
+}
+QCborArray intents(SessionCM5 &s) {
+    return s.document().value("modeling").toMap().value("intents").toArray();
+}
+void seed(SessionCM5 &s, const std::vector<sketch::Sketch> &sketches) {
+    if (!s.client) {
+        QFAIL("No worker client");
+        return;
+    }
+    s.client->projectCommand("SetSketches",
+                             sketch::fields({{"sketches", sketch::encode(sketches)}}));
+    QVERIFY(s.idle());
+    s.client->projectCommand("SetModelSupports", sketch::fields({{"model", base(sketches).map()}}));
+    QVERIFY(s.idle());
+}
+template <class W> W *widget(SessionCM5 &s, const char *name) {
+    auto *w = s.window->findChild<W *>(QString::fromLatin1(name));
+    if (!w)
+        qWarning() << "Missing widget" << name;
+    return w;
+}
+void chooseProfile(SessionCM5 &s, const QString &sketchId) {
+    auto *profile = widget<QComboBox>(s, "featureProfile");
+    profile->setCurrentIndex(profile->findData(sketchId));
+}
+bool previewAndAccept(SessionCM5 &s) {
+    if (!s.client)
+        return false;
+    auto *panel = s.window->findChild<FeaturePanel *>();
+    panel->preview();
+    // An earlier handle-driven preview may already have enabled Accept; wait for this one.
+    if (!s.idle() ||
+        !wait([&] { return widget<QPushButton>(s, "acceptFeatureButton")->isEnabled(); })) {
+        qWarning() << "Preview refused:" << s.client->state().message << "/"
+                   << widget<QLabel>(s, "featureDiagnostic")->text();
+        return false;
+    }
+    panel->finish();
+    if (!s.idle() || panel->active()) {
+        qWarning() << "Accept did not complete:" << s.client->state().message << "/"
+                   << widget<QLabel>(s, "featureDiagnostic")->text();
+        return false;
+    }
+    return true;
+}
+struct Use {
+    QString entity;
+    double from = 0, to = 1;
+    bool reverse = false;
+};
+// Fills the contour dialog: each region is its outer boundary, then holes; curves in
+// traversal order with their parameter interval and direction.
+bool chooseContours(SessionCM5 &s, const std::vector<std::vector<std::vector<Use>>> &regions) {
+    widget<QComboBox>(s, "featureProfileMode")->setCurrentText("SelectedRegions");
+    bool filled = false;
+    QTimer::singleShot(0, [&] {
+        auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        if (!dialog || dialog->objectName() != "featureContourDialog")
+            return;
+        auto *curves = dialog->findChild<QComboBox *>("featureContourCurve");
+        QDoubleSpinBox *from = nullptr, *to = nullptr;
+        for (auto *spin : dialog->findChildren<QDoubleSpinBox *>())
+            (spin->prefix() == "From " ? from : to) = spin;
+        QCheckBox *reverse = nullptr;
+        for (auto *check : dialog->findChildren<QCheckBox *>())
+            if (check->text() == "Reverse traversal")
+                reverse = check;
+        if (!curves || !from || !to || !reverse)
+            return;
+        for (auto &region : regions)
+            for (size_t b = 0; b < region.size(); ++b) {
+                dialog
+                    ->findChild<QPushButton *>(b == 0 ? "featureContourAddRegion"
+                                                      : "featureContourAddHole")
+                    ->click();
+                for (auto &use : region[b]) {
+                    curves->setCurrentIndex(curves->findData(use.entity));
+                    from->setValue(0);
+                    to->setValue(use.to);
+                    from->setValue(use.from);
+                    reverse->setChecked(use.reverse);
+                    dialog->findChild<QPushButton *>("featureContourAddCurve")->click();
+                }
+            }
+        filled = true;
+        dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+    });
+    widget<QPushButton>(s, "featureSelectRegions")->click();
+    return filled;
+}
+// Undo and redo the last accepted transaction: the intents and the exact volume step back to
+// `before` and forward to `after`.
+void undoRedo(SessionCM5 &s, double before, double after, double tolerance) {
+    if (!s.client) {
+        QFAIL("No worker client");
+        return;
+    }
+    auto count = intents(s).size();
+    s.window->command("undo")->trigger();
+    QVERIFY(s.idle());
+    QCOMPARE(intents(s).size(), count - 1);
+    if (before > 0)
+        checkNear(measuredVolume(s), before, tolerance);
+    s.window->command("redo")->trigger();
+    QVERIFY(s.idle());
+    QCOMPARE(intents(s).size(), count);
+    checkNear(measuredVolume(s), after, tolerance);
+}
+// Save, close and reopen: the saved intents come back unchanged and rebuild the same solid.
+void saveReopen(SessionCM5 &s, const QString &name, double volume, double tolerance) {
+    if (!s.client) {
+        QFAIL("No worker client");
+        return;
+    }
+    auto saved = intents(s);
+    auto path = s.files.filePath(name + ".cadproj");
+    s.client->saveProject(path, true);
+    QVERIFY(s.idle());
+    s.client->closeProject();
+    QVERIFY(s.idle());
+    s.client->openProject(path);
+    QVERIFY(wait([&] { return s.client->state().projectOpen && !s.client->outstanding(); }));
+    QCOMPARE(intents(s), saved);
+    checkNear(measuredVolume(s), volume, tolerance);
+}
+double degrees(double radians) {
+    return radians * 180 / std::numbers::pi;
+}
 } // namespace
 
 class WorkflowContractsCM5 : public QObject {
@@ -1008,6 +1164,303 @@ class WorkflowContractsCM5 : public QObject {
         auto intents = doc.value("modeling").toMap().value("intents").toArray();
         QCOMPARE(intents.size(), 1);
         checkNear(s.volume(), 0.04 * 0.02 * 0.01, 1e-8);
+    }
+
+    // CM5.e.2 course replay, seeded workflows: see the helpers above.
+    // T5 Tutorial 1: Direction 1 = 10 mm at 35 degrees inward, Direction 2 = 15 mm.
+    void courseT5Tutorial1Draft() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto profile = course_t5::tutorial1();
+        auto sketch = course_t5::sketch(profile);
+        seed(s, {sketch});
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, sketch.id);
+        widget<QDoubleSpinBox>(s, "featureDepth")->setValue(10);
+        widget<QCheckBox>(s, "featureDraftEnable")->setChecked(true);
+        widget<QDoubleSpinBox>(s, "featureDraftAngle")->setValue(35);
+        widget<QCheckBox>(s, "featureDraftOutward")->setChecked(false); // course default: inward
+        widget<QCheckBox>(s, "featureDirection2Enable")->setChecked(true);
+        widget<QDoubleSpinBox>(s, "featureDepth2")->setValue(15);
+        // The viewport handles drive the same fields.
+        auto *viewport = s.window->sceneView();
+        widget<QComboBox>(s, "featureHandleParameter")->setCurrentText("Direction 1 depth");
+        viewport->dragExtrudeDepthHandle(5);
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureDepth")->value(), 15.0);
+        viewport->dragExtrudeDepthHandle(-5);
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureDepth")->value(), 10.0);
+        widget<QComboBox>(s, "featureHandleParameter")->setCurrentText("Direction 1 draft");
+        viewport->dragDraftAngleHandle(5);
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureDraftAngle")->value(), 40.0);
+        viewport->dragDraftAngleHandle(-5);
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureDraftAngle")->value(), 35.0);
+        QVERIFY(previewAndAccept(s));
+
+        auto saved = intents(s);
+        QCOMPARE(saved.size(), 1);
+        auto f = saved[0].toMap();
+        QCOMPARE(f.value("profile").toMap().value("mode").toString(), QString("AllClosed"));
+        auto d1 = f.value("direction1").toMap(), d2 = f.value("direction2").toMap();
+        QCOMPARE(d1.value("mode").toString(), QString("Blind"));
+        checkNear(d1.value("value").toDouble(), .010, 1e-12);
+        checkNear(degrees(d1.value("draft").toMap().value("angle").toDouble()), 35, 1e-9);
+        QVERIFY(!d1.value("draft").toMap().value("outward").toBool());
+        checkNear(d2.value("value").toDouble(), .015, 1e-12);
+        checkNear(d2.value("draft").toMap().value("angle").toDouble(), 0, 1e-12);
+
+        // The kernel-free oracle of cm5.course_t5.
+        const double angle = 35 * std::numbers::pi / 180;
+        const double expected =
+            (course_t5::sweptVolume(profile, 10, angle, false) + course_t5::area(profile) * 15) *
+            1e-9;
+        auto m = measurement(s);
+        checkNear(m.value("volume_m3").toDouble(), expected, expected * 1e-9);
+        undoRedo(s, -1, expected, expected * 1e-9);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t5_tutorial1", expected, expected * 1e-9);
+    }
+
+    // T5 Tutorial 2: the stepped section revolved 270 degrees about the centreline.
+    void courseT5Tutorial2Revolve() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto steps = course_t5::tutorial2();
+        auto sketch = course_t5::sketch(steps);
+        auto centreline =
+            sketch.line(sketch.point({-.13, 0}, true), sketch.point({.06, 0}, true), true);
+        seed(s, {sketch});
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Revolve");
+        QVERIFY(s.idle());
+        chooseProfile(s, sketch.id);
+        auto *axis = widget<QComboBox>(s, "featureRevolveAxis");
+        for (int i = 0; i < axis->count(); ++i)
+            if (axis->itemData(i).value<QCborMap>().value("entity").toString() == centreline)
+                axis->setCurrentIndex(i);
+        QCOMPARE(axis->currentData().value<QCborMap>().value("entity").toString(), centreline);
+        widget<QDoubleSpinBox>(s, "featureAngle")->setValue(260);
+        widget<QComboBox>(s, "featureHandleParameter")->setCurrentText("Direction 1 angle");
+        s.window->sceneView()->dragDraftAngleHandle(10);
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureAngle")->value(), 270.0);
+        QVERIFY(previewAndAccept(s));
+
+        auto f = intents(s)[0].toMap();
+        QCOMPARE(f.value("kind").toString(), QString("Revolve"));
+        QCOMPARE(f.value("axis").toMap().value("entity").toString(), centreline);
+        checkNear(f.value("direction1").toMap().value("value").toDouble(), 1.5 * std::numbers::pi,
+                  1e-12);
+        // Pappus on the section: 270 degrees times the first moment about the axis.
+        double moment = 0;
+        for (auto &e : steps.outer) {
+            double c = e.a.x * e.b.y - e.b.x * e.a.y;
+            moment += (e.a.y + e.b.y) * c / 6;
+        }
+        const double expected = 1.5 * std::numbers::pi * moment * 1e-9;
+        checkNear(measuredVolume(s), expected, expected * 1e-9);
+        undoRedo(s, -1, expected, expected * 1e-9);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t5_tutorial2", expected, expected * 1e-9);
+    }
+
+    // T5 Tutorial 3: Mid Plane 20, thin One-Direction 3 mm reversed to inward.
+    void courseT5Tutorial3Thin() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto hooks = course_t5::tutorial3();
+        auto sketch = course_t5::sketch(hooks);
+        seed(s, {sketch});
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, sketch.id);
+        widget<QComboBox>(s, "featureExtent")->setCurrentText("Midplane");
+        widget<QDoubleSpinBox>(s, "featureDepth")->setValue(20);
+        widget<QComboBox>(s, "featureThinMode")->setCurrentText("OneDirection");
+        widget<QDoubleSpinBox>(s, "featureThickness1")->setValue(2);
+        widget<QCheckBox>(s, "featureThinReverse")->setChecked(false); // inward
+        widget<QComboBox>(s, "featureHandleParameter")->setCurrentText("Thickness 1");
+        s.window->sceneView()->dragExtrudeDepthHandle(1);
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureThickness1")->value(), 3.0);
+        QVERIFY(previewAndAccept(s));
+
+        auto f = intents(s)[0].toMap();
+        QCOMPARE(f.value("direction1").toMap().value("mode").toString(), QString("Midplane"));
+        checkNear(f.value("direction1").toMap().value("value").toDouble(), .020, 1e-12);
+        auto thin = f.value("thin").toMap();
+        QCOMPARE(thin.value("mode").toString(), QString("OneDirection"));
+        checkNear(thin.value("thickness").toDouble(), .003, 1e-12);
+        QVERIFY(!thin.value("reverse").toBool());
+        // The wall: the loop minus its inward 3 mm offset, 20 mm long.
+        auto cavity = course_t5::offset(hooks, 3);
+        QVERIFY(cavity.valid);
+        const double expected =
+            (course_t5::area(hooks) - course_t5::area(cavity.profile)) * 20 * 1e-9;
+        checkNear(measuredVolume(s), expected, expected * 1e-9);
+        undoRedo(s, -1, expected, expected * 1e-9);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t5_tutorial3", expected, expected * 1e-9);
+    }
+
+    // T6 Tutorial 1, features 1-4: the third and fourth select different contours of one
+    // sketch through the contour dialog, including a reversed half of the R25 circle.
+    void courseT6Tutorial1ContoursAndReuse() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto t = course_t6::tutorial1();
+        seed(s, {t.s1, t.s2, t.s3});
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        auto feature = [&](const sketch::Sketch &sketch, QString operation, auto configure) {
+            panel->begin("Extrude");
+            QVERIFY(s.idle());
+            chooseProfile(s, sketch.id);
+            if (!operation.isEmpty())
+                widget<QComboBox>(s, "featureOperation")->setCurrentText(operation);
+            configure();
+            QVERIFY(previewAndAccept(s));
+        };
+        auto midplane = [&](double depth) {
+            widget<QComboBox>(s, "featureExtent")->setCurrentText("Midplane");
+            widget<QDoubleSpinBox>(s, "featureDepth")->setValue(depth);
+        };
+        const double tolerance = t.volume(4) * 1e-9 * 1e-9;
+        feature(t.s1, {}, [&] { midplane(70); });
+        checkNear(measuredVolume(s), t.volume(1) * 1e-9, tolerance);
+        feature(t.s2, "Add", [&] { midplane(62); });
+        checkNear(measuredVolume(s), t.volume(2) * 1e-9, tolerance);
+        feature(t.s3, "Add", [&] {
+            midplane(18);
+            QVERIFY(chooseContours(
+                s, {{{{t.bottom}, {t.rightSide}, {t.outer, .5, 1, true}, {t.leftSide}}}}));
+        });
+        checkNear(measuredVolume(s), t.volume(3) * 1e-9, tolerance);
+        feature(t.s3, "Add", [&] {
+            widget<QDoubleSpinBox>(s, "featureDepth")->setValue(12);
+            widget<QCheckBox>(s, "featureDirection2Enable")->setChecked(true);
+            widget<QDoubleSpinBox>(s, "featureDepth2")->setValue(34);
+            QVERIFY(chooseContours(s, {{{{t.outer}}, {{t.inner, 0, 1, true}}}}));
+        });
+        if (QTest::currentTestFailed())
+            return;
+        auto expected = t.volume(4) * 1e-9;
+        checkNear(measuredVolume(s), expected, tolerance);
+
+        auto saved = intents(s);
+        QCOMPARE(saved.size(), 4);
+        auto contour = saved[2].toMap().value("profile").toMap(),
+             ring = saved[3].toMap().value("profile").toMap();
+        // Both read sketch 3; it is not consumed.
+        QCOMPARE(contour.value("sketch").toString(), t.s3.id);
+        QCOMPARE(ring.value("sketch").toString(), t.s3.id);
+        QCOMPARE(s.document().value("sketches").toArray().size(), 3);
+        auto loop = contour.value("regions").toArray()[0].toArray()[0].toArray();
+        QCOMPARE(loop.size(), 4);
+        auto half = loop[2].toMap();
+        QCOMPARE(half.value("entity").toString(), t.outer);
+        checkNear(half.value("from").toDouble(), .5, 1e-12);
+        checkNear(half.value("to").toDouble(), 1, 1e-12);
+        QVERIFY(half.value("reverse").toBool());
+        auto holes = ring.value("regions").toArray()[0].toArray();
+        QCOMPARE(holes.size(), 2);
+        QVERIFY(holes[1].toArray()[0].toMap().value("reverse").toBool());
+        checkNear(saved[3].toMap().value("direction2").toMap().value("value").toDouble(), .034,
+                  1e-12);
+        auto m = measurement(s);
+        for (int i = 0; i < 3; ++i) {
+            double low[] = {-35, -28, -28}, high[] = {35, 135, 28};
+            checkNear(m.value("minimum_m").toArray()[i].toDouble(), low[i] * 1e-3, 1e-9);
+            checkNear(m.value("maximum_m").toArray()[i].toDouble(), high[i] * 1e-3, 1e-9);
+        }
+        undoRedo(s, t.volume(3) * 1e-9, expected, tolerance);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t6_tutorial1", expected, tolerance);
+    }
+
+    // T6 Tutorial 2: the open-line cut Through All and its flipped side.
+    void courseT6Tutorial2OpenCutSides() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto t = course_t6::tutorial2();
+        seed(s, {t.base, t.cut});
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, t.base.id);
+        widget<QComboBox>(s, "featureExtent")->setCurrentText("Midplane");
+        widget<QDoubleSpinBox>(s, "featureDepth")->setValue(100);
+        QVERIFY(previewAndAccept(s));
+        const double tolerance = t.whole * 1e-9 * 1e-9;
+        checkNear(measuredVolume(s), t.whole * 1e-9, tolerance);
+
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, t.cut.id);
+        widget<QComboBox>(s, "featureOperation")->setCurrentText("Cut");
+        widget<QComboBox>(s, "featureProfileMode")->setCurrentText("OpenChains");
+        widget<QComboBox>(s, "featureExtent")->setCurrentText("ThroughAll");
+        widget<QCheckBox>(s, "featureReverse")->setChecked(true); // into the part
+        widget<QCheckBox>(s, "featureFlipSide")->setChecked(false);
+        QVERIFY(previewAndAccept(s));
+        const double kept = (t.whole - t.corner) * 1e-9;
+        checkNear(measuredVolume(s), kept, tolerance);
+        auto cut = intents(s)[1].toMap();
+        QCOMPARE(cut.value("profile").toMap().value("mode").toString(), QString("OpenChains"));
+        QCOMPARE(cut.value("direction1").toMap().value("mode").toString(), QString("ThroughAll"));
+        QVERIFY(!cut.value("flip_side").toBool());
+        QVERIFY(cut.value("reverse").toBool());
+
+        // Flipped with Through All in one direction the part would fall into two bodies: the
+        // preview is refused and nothing is accepted.
+        auto revision = s.client->state().revision;
+        panel->begin({}, cut.value("id").toString());
+        QVERIFY(s.idle());
+        widget<QCheckBox>(s, "featureFlipSide")->setChecked(true);
+        panel->preview();
+        QVERIFY(s.idle());
+        QTest::qWait(200);
+        QVERIFY(!widget<QPushButton>(s, "acceptFeatureButton")->isEnabled());
+        QVERIFY2(!widget<QLabel>(s, "featureDiagnostic")->text().isEmpty(),
+                 "The refused flip shows no diagnostic");
+        // Through All in both directions keeps the corner prism alone.
+        widget<QCheckBox>(s, "featureDirection2Enable")->setChecked(true);
+        widget<QComboBox>(s, "featureExtent2")->setCurrentText("ThroughAll");
+        QVERIFY(previewAndAccept(s));
+        QVERIFY(s.client->state().revision > revision);
+        const double corner = t.corner * 1e-9;
+        checkNear(measuredVolume(s), corner, tolerance);
+        cut = intents(s)[1].toMap();
+        QVERIFY(cut.value("flip_side").toBool());
+        QCOMPARE(cut.value("direction2").toMap().value("mode").toString(), QString("ThroughAll"));
+        // Undo returns to the default side; redo to the flipped one.
+        s.window->command("undo")->trigger();
+        QVERIFY(s.idle());
+        QVERIFY(!intents(s)[1].toMap().value("flip_side").toBool());
+        checkNear(measuredVolume(s), kept, tolerance);
+        s.window->command("redo")->trigger();
+        QVERIFY(s.idle());
+        QVERIFY(intents(s)[1].toMap().value("flip_side").toBool());
+        checkNear(measuredVolume(s), corner, tolerance);
+        saveReopen(s, "course_t6_tutorial2", corner, tolerance);
     }
 };
 

@@ -1,0 +1,16 @@
+$ # src/geometry/occt/Part.cpp and DraftSweep.cpp restored to 02e6389, target rebuilt
+$ build/macos-debug/cm5_course_t5
+T5 Tutorial 1 profile area 5782.49074708 mm^2
+inward 10 deg: oracle 0.000137865392449 m^3, engine 0.000137865392449 m^3
+outward 10 deg: oracle 0.000151138427225 m^3, engine 0.000151138427225 m^3
+35 deg inward: first section change at 3.92740701854 mm
+35 deg outward: first section change at 7.14074003371 mm
+35 deg inward: neck closes at 8.01563287102 mm
+inward 35 deg: oracle 0.000119769266424 m^3, engine 0.000119769266444 m^3
+  section at 2 mm: oracle 4716.90120432, engine 4716.90120432 mm^2
+  section at 5 mm: oracle 3194.65962831, engine 3194.65962831 mm^2
+  section at 8.5 mm: oracle 1717.18260902, engine 1717.18260902 mm^2
+  section at 9.5 mm: oracle 1382.62059223, engine 1382.62059223 mm^2
+  27 drafted side faces, all traced
+FAIL: <repo>/tests/core_modeling/course_t5.cpp:200: QCborValue(geometry::evaluateModeling(d, QCborArray{intent}).modelingProvenance) .toCbor() == provenance
+(the test printed FAIL and exited non-zero; the exit status above was the pipe's)

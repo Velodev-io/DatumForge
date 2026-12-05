@@ -287,10 +287,13 @@ TopoDS_Shape sweptDraft(const TopoDS_Shape &base, BRepPrimAPI_MakePrism &prism, 
     kernel::recordShapeHistory(part, id, *op, prism.Shape());
     // Each straight wall becomes the faces on its edge's drafted plane or cone.
     for (auto &s : sides) {
-        QCborArray modified;
+        // Sorted: the Boolean result's face order is not stable between evaluations.
+        QStringList faces;
         for (TopExp_Explorer it(result, TopAbs_FACE); it.More(); it.Next())
             if (drafted(TopoDS::Face(it.Current()), s, normal, slope))
-                modified.append(kernel::topologyToken(it.Current()));
+                faces.append(kernel::topologyToken(it.Current()));
+        faces.sort();
+        auto modified = QCborArray::fromStringList(faces);
         for (auto &wall : prism.Generated(s.edge))
             part.history.append(sketch::fields({{"feature", id},
                                                 {"input", kernel::topologyToken(wall)},

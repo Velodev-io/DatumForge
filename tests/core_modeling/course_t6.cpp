@@ -1,21 +1,9 @@
-// CM5.e.1: the actual T6 Tutorial 1 model up to its fourth feature (training T6
-// "Reference Geometry", pages 5-12, Figures 6-5 to 6-13), through the exact engine, checked
-// against closed-form areas and volumes. The third and fourth features reuse one sketch
-// with different selected contours.
-//
-// Dimensions from the course, all on the Right Plane, millimetres:
-//  1. diameter 56 and 32 circles at the origin, Mid Plane 70;
-//  2. the R28 edge converted, lines 50 apart up to a line 40 above the origin, Mid Plane 62;
-//  3. and 4. one sketch: diameter 50 and 25 circles 110 above the origin, lines tangent to
-//     the 50 circle down to a line 40 above the origin. Its bottom contour is extruded Mid
-//     Plane 18; the ring between the circles Direction 1 Blind 12, Direction 2 Blind 34.
-//
-// It also runs T6 Tutorial 2's first two features (pages 26-28, Figures 6-29 to 6-32): an
-// open-profile cut on both sides of its line.
-//  1. Front Plane: a 60 bottom line, 45-degree lines up 10 to a 40 wide upright 50 high,
-//     Mid Plane 100.
-//  2. On the right planar face (x = +20): one line from 30 below the top at the face's left
-//     end to 30 along the top edge, Extruded Cut Through All into the part.
+// CM5.e.1: the actual T6 Tutorial 1 model up to its fourth feature and T6 Tutorial 2's first
+// two features, through the exact engine, checked against closed-form areas and volumes. The
+// course sketches and dimensions are in CourseT6.hpp. Tutorial 1's third and fourth features
+// reuse one sketch with different selected contours; Tutorial 2 cuts an open line on both
+// sides.
+#include "CourseT6.hpp"
 #include "ModelingFixture.hpp"
 #include "geometry/occt/ModelingFeatures.hpp"
 #include "geometry/occt/ModelingProfiles.hpp"
@@ -28,9 +16,7 @@
 using namespace cad;
 using namespace modeling_fixture;
 namespace {
-constexpr double pi = std::numbers::pi, mm = 1e-3;
-// Right Plane: normal +X, sketch horizontal -Z, vertical +Y.
-const sketch::Frame right{{0, 0, 0}, {0, 0, -1}, {0, 1, 0}};
+using course_t6::mm;
 QCborMap use(QString entity, double from = 0, double to = 1, bool reverse = false) {
     return fields({{"entity", entity}, {"from", from}, {"to", to}, {"reverse", reverse}});
 }
@@ -50,21 +36,8 @@ double volume(const model::SupportDefinition &d, const QCborArray &intents) {
 }
 // T6 Tutorial 2, features 1 and 2.
 void openCutSides() {
-    sketch::Sketch base1;
-    base1.name = "Sketch1";
-    base1.polyline({{-30 * mm, 0},
-                    {30 * mm, 0},
-                    {20 * mm, 10 * mm},
-                    {20 * mm, 60 * mm},
-                    {-20 * mm, 60 * mm},
-                    {-20 * mm, 10 * mm}},
-                   true);
-    // The sketch plane is the right face's plane, x = +20, seen from +X: u = -Z, v = +Y.
-    // The face's left end in that view is z = +50, so u = -50.
-    sketch::Sketch line;
-    line.name = "Sketch2";
-    line.frame = {{20 * mm, 0, 0}, {0, 0, -1}, {0, 1, 0}};
-    auto chain = line.polyline({{-50 * mm, 30 * mm}, {-20 * mm, 60 * mm}}, false);
+    auto t = course_t6::tutorial2();
+    auto &base1 = t.base, &line = t.cut;
     auto d = base({base1, line});
     auto f1 = extrude(base1.id);
     f1.insert(QStringLiteral("direction1"), midplane(100 * mm));
@@ -82,10 +55,7 @@ void openCutSides() {
     // The face normal points out of the part; the cut goes into it.
     cut.insert(QStringLiteral("reverse"), true);
 
-    // Closed forms (mm^3). The section is a 60/40 trapezoid 10 high under a 40 x 50 upright.
-    const double section = (60 + 40) / 2. * 10 + 40 * 50, whole = section * 100;
-    // The cut removes the 30 x 30 corner triangle across the 40 mm upright.
-    const double corner = 30 * 30 / 2. * 40;
+    const double whole = t.whole, corner = t.corner;
     std::cout << "T6 Tutorial 2: base " << whole << " mm^3, corner " << corner << " mm^3\n";
     near(volume(d, QCborArray{f1}), whole, whole * 1e-9);
     cut.insert(QStringLiteral("flip_side"), false);
@@ -109,7 +79,6 @@ void openCutSides() {
     double both = volume(d, QCborArray{f1, cut});
     near(both, whole - corner, whole * 1e-9);
     near(both + flipped, whole, whole * 1e-9);
-    CHECK(!chain.isEmpty());
 }
 double faceArea(const TopoDS_Shape &shape) {
     GProp_GProps g;
@@ -121,39 +90,11 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     return run([] {
         openCutSides();
-        // Closed-form section areas (mm^2).
-        const double a1 = pi * (28 * 28 - 16 * 16);
-        const double a2 =
-            50 * 40 - (25 * std::sqrt(28. * 28 - 25 * 25) + 28 * 28 * std::asin(25. / 28));
-        const double a3 = 50 * 70 - pi * 25 * 25 / 2;
-        const double a4 = pi * (25 * 25 - 12.5 * 12.5);
-
-        sketch::Sketch s1;
-        s1.name = "Sketch1";
-        s1.frame = right;
-        s1.circle(s1.point({0, 0}), 28 * mm);
-        s1.circle(s1.point({0, 0}), 16 * mm);
-
-        // The converted R28 edge is the arc between the two 50-apart lines.
-        sketch::Sketch s2;
-        s2.name = "Sketch2";
-        s2.frame = right;
-        const double meet = std::sqrt(28. * 28 - 25 * 25), t0 = std::atan2(meet, 25.);
-        auto r0 = s2.point({25 * mm, meet * mm}), r1 = s2.point({25 * mm, 40 * mm}),
-             l1 = s2.point({-25 * mm, 40 * mm}), l0 = s2.point({-25 * mm, meet * mm});
-        s2.line(r0, r1);
-        s2.line(r1, l1);
-        s2.line(l1, l0);
-        s2.arc(s2.point({0, 0}), 28 * mm, t0, pi - 2 * t0);
-
-        sketch::Sketch s3;
-        s3.name = "Sketch3";
-        s3.frame = right;
-        auto centre = s3.point({0, 110 * mm});
-        auto outer = s3.circle(centre, 25 * mm), inner = s3.circle(centre, 12.5 * mm);
-        auto b0 = s3.point({-25 * mm, 40 * mm}), b1 = s3.point({25 * mm, 40 * mm}),
-             t1 = s3.point({25 * mm, 110 * mm}), tl = s3.point({-25 * mm, 110 * mm});
-        auto bottom = s3.line(b0, b1), rightSide = s3.line(b1, t1), leftSide = s3.line(tl, b0);
+        auto t = course_t6::tutorial1();
+        const double a3 = t.a3, a4 = t.a4;
+        auto &s1 = t.s1, &s2 = t.s2, &s3 = t.s3;
+        auto &outer = t.outer, &inner = t.inner, &bottom = t.bottom, &rightSide = t.rightSide,
+             &leftSide = t.leftSide;
         // The bottom contour: up the right line, clockwise along the lower half of the 50
         // circle (its parameter interval 0.5 to 1, reversed), down the left line.
         auto contour =
@@ -188,8 +129,7 @@ int main(int argc, char **argv) {
 
         // The profiles do not overlap in the plane, and each feature touches the body before
         // it, so every step adds its prism and keeps one body.
-        const std::vector<double> volumes{70 * a1, 70 * a1 + 62 * a2, 70 * a1 + 62 * a2 + 18 * a3,
-                                          70 * a1 + 62 * a2 + 18 * a3 + 46 * a4};
+        const std::vector<double> volumes{t.volume(1), t.volume(2), t.volume(3), t.volume(4)};
         QCborArray intents;
         int step = 0;
         for (auto &f : {f1, f2, f3, f4}) {

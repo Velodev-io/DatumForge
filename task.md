@@ -681,14 +681,28 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
       - T6 selected contours and reuse: multi-region sketch reused across multiple features without consumption.
       - T6 open-profile cut: open line sketch cutting across base block with `flip_side = false`, removing exactly `40*20*10 = 8000 mm³`.
       - T8 standalone draft: planar box side face drafted 5 deg outward with principal Z pull axis.
-- [ ] **e.2 — Replay each course workflow natively.** Build through the tools,
+- [x] **e.2 — Replay each course workflow natively.** Build through the tools,
   exercise the handles and fields, Accept, inspect exact output and saved intents,
   undo/redo and save/reopen. Start with isolated feature fixtures if prerequisite
   sketch creation is missing; label those as seeded workflows. Record a source-
   course sketch-authoring dependency separately, continue independent CM5 tests,
   and do not close an end-to-end course claim with a seeded substitute.
-  - *Implemented & verified:*
-    - `WorkflowContractsCM5` replays each workflow natively through `FeaturePanel`, `Viewport`, and `Client`.
+  - *Earlier (stand-ins):* `WorkflowContractsCM5` replayed rectangle/box stand-ins with
+    course parameters through `FeaturePanel`, `Viewport` and `Client`.
+  - *Course replay, seeded (6 December 2026):* five new `WorkflowContractsCM5` slots
+    replay the actual course features natively on seeded course sketches: T5 Tutorials
+    1–3 and T6 Tutorials 1–2.
+    - Each uses the FeaturePanel fields, viewport handles, the contour dialog, Preview
+      and Accept.
+    - Each checks the saved intents and a fresh exact `MeasurePart` against the
+      independent oracles, then undoes and redoes, saves, closes and reopens.
+    - Verified at five native Cocoa scales on the available Mac.
+    - The replay found and fixed a defect: Accept refused the course 35° draft because
+      Boolean history order changed between evaluations. History lists are now sorted,
+      and the store compares them as sets.
+    - **Dependency recorded separately:** drawing the course sketches with the native
+      sketch tools is not replayed, so the end-to-end course claim stays open.
+    - Evidence: [CM5.e.2 native course](docs/testing/core-modeling-cm5-e2-native-course.md).
 - [x] **e.3 — Apply upstream and failure mutations.** Change sketch dimensions,
   datum offset/angle, start/termination support, body stage and revolve axis.
   Confirm reference-ended features follow new geometry while intended direction,
