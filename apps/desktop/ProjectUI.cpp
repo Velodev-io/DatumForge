@@ -280,6 +280,7 @@ void MainWindow::refreshProjectUI() {
         findChild<QWidget *>("documentProperties")->setEnabled(false);
         return;
     }
+    loadDisplayState();
     auto &s = state();
     bool idle = client->ready() && client->outstanding() == 0;
     syncing = true;

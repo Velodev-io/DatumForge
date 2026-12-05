@@ -4,6 +4,8 @@
 #include "model/History.hpp"
 #include "render/Viewport.hpp"
 #include "sketch/Curves.hpp"
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTreeWidgetItemIterator>
 #include <cmath>
 namespace cad {
@@ -78,7 +80,72 @@ void MainWindow::setSketchShown(const QString &sketch, bool absorbed, bool shown
     auto &choices = sketchVisibility[state().activeDocument];
     choices.remove(sketchVisibilityKey(sketch, !absorbed));
     choices.insert(sketchVisibilityKey(sketch, absorbed), shown);
+    saveDisplayState();
     refresh();
+}
+namespace {
+QString displayKey(const QString &document) {
+    return QStringLiteral("display/") + document;
+}
+// Sketches are shown unless a feature absorbed them; datum outputs are shown, principal and
+// sketch planes hidden.
+bool sketchDefault(const QString &key) {
+    return !key.endsWith(QStringLiteral("#absorbed"));
+}
+bool datumDefault(const QString &id) {
+    return !id.contains('/');
+}
+} // namespace
+void MainWindow::loadDisplayState() {
+    const auto &s = state();
+    if (!s.projectOpen)
+        return;
+    if (displayProject != s.context.project) {
+        displayProject = s.context.project;
+        displayLoaded.clear();
+        sketchVisibility.clear();
+        datumVisibility.clear();
+    }
+    auto document = s.activeDocument;
+    if (document.isEmpty() || displayLoaded.contains(document))
+        return;
+    displayLoaded.insert(document);
+    auto saved =
+        QJsonDocument::fromJson(settings->value(displayKey(document)).toString().toUtf8()).object();
+    auto read = [&](const char *group) {
+        QMap<QString, bool> out;
+        auto values = saved.value(QLatin1String(group)).toObject();
+        for (auto it = values.begin(); it != values.end(); ++it)
+            if (it.value().isBool())
+                out.insert(it.key(), it.value().toBool());
+        return out;
+    };
+    sketchVisibility[document] = read("sketches");
+    datumVisibility[s.context.project + "/" + document] = read("datums");
+}
+void MainWindow::saveDisplayState() {
+    const auto &s = state();
+    auto document = s.activeDocument;
+    if (!s.projectOpen || document.isEmpty())
+        return;
+    // Only choices that differ from the default are kept.
+    QJsonObject sketches, datums;
+    auto sketchChoices = sketchVisibility.value(document);
+    for (auto it = sketchChoices.cbegin(); it != sketchChoices.cend(); ++it)
+        if (it.value() != sketchDefault(it.key()))
+            sketches.insert(it.key(), it.value());
+    auto datumChoices = datumVisibility.value(s.context.project + "/" + document);
+    for (auto it = datumChoices.cbegin(); it != datumChoices.cend(); ++it)
+        if (it.value() != datumDefault(it.key()))
+            datums.insert(it.key(), it.value());
+    if (sketches.isEmpty() && datums.isEmpty())
+        settings->remove(displayKey(document));
+    else
+        settings->setValue(
+            displayKey(document),
+            QString::fromUtf8(QJsonDocument(QJsonObject{{"sketches", sketches}, {"datums", datums}})
+                                  .toJson(QJsonDocument::Compact)));
+    settings->sync();
 }
 QTreeWidgetItem *MainWindow::sketchTreeItem(const QString &sketch) const {
     // FeatureManager rows carry the sketch id in Qt::UserRole + 3 (see FeatureTree.cpp).

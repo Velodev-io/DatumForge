@@ -58,7 +58,7 @@ class MainWindow : public QMainWindow {
     QMap<QString, model::DatumGeometry> datumGeometry;
     QMap<QString, QString> datumLabels;
     QMap<QString, QMap<QString, bool>> datumVisibility;
-    QString datumProject, datumScope, selectedDatum, datumRequestedKey, datumResultKey;
+    QString datumScope, selectedDatum, datumRequestedKey, datumResultKey;
     QCborArray acceptedDatums, acceptedSections;
     friend class SectionViewDialog;
     QByteArray datumProjection;
@@ -114,6 +114,13 @@ class MainWindow : public QMainWindow {
                                                       !absorbed);
     }
     void setSketchShown(const QString &sketch, bool absorbed, bool shown);
+    // SP-N: Hide/Show choices for sketches and datums are kept per document in the user's
+    // settings, never in the model (CM4: display state does not change definitions,
+    // revisions, history or the saved file). Loaded once per document per project.
+    QString displayProject;
+    QSet<QString> displayLoaded;
+    void loadDisplayState();
+    void saveDisplayState();
     QTreeWidgetItem *sketchTreeItem(const QString &sketch) const;
     void showFeatureTreeMenu(const QPoint &position);
     // SolidWorks Suppress/Unsuppress/Delete for a modeling intent (CM5+ features), with

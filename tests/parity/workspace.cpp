@@ -12,6 +12,7 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFile>
+#include <QFileInfo>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -57,6 +58,14 @@ struct Session {
         QSettings settings(root.filePath("settings.ini"), QSettings::IniFormat);
         settings.setValue("startup/offerRecovery", false);
         settings.sync();
+        if (!launch())
+            return false;
+        client->newProject("Part", "Bracket", "mm");
+        return waitFor(
+            [&] { return !client->outstanding() && !client->state().activeDocument.isEmpty(); });
+    }
+    // Opens a main window (a new application session) on the root and its settings file.
+    bool launch() {
         window = std::make_unique<MainWindow>(root.filePath("settings.ini"), nullptr, root.path());
         window->resize(1400, 900);
         window->show();
@@ -67,11 +76,7 @@ struct Session {
                 return false;
         }
         client = window->workerClient();
-        if (!waitFor([&] { return client->ready() && !client->outstanding(); }))
-            return false;
-        client->newProject("Part", "Bracket", "mm");
-        return waitFor(
-            [&] { return !client->outstanding() && !client->state().activeDocument.isEmpty(); });
+        return waitFor([&] { return client->ready() && !client->outstanding(); });
     }
     bool idle() {
         QTest::qWait(20);
@@ -848,6 +853,92 @@ class ParityWorkspace : public QObject {
         QCOMPARE(relations(child(part(), "Front Plane")),
                  QString("Parents: None | Children: Sketch1, Sketch2"));
         QCOMPARE(relations(child(part(), "Top Plane")), QString("Parents: None | Children: None"));
+    }
+    // SP-N: Hide/Show is kept per document in the user's settings. It survives saving,
+    // closing and a new session that opens the saved project, and changes no revision.
+    void hideShowPersists() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *viewport = s.window->findChild<Viewport *>();
+        auto *browser = s.window->findChild<QTreeWidget *>("datumBrowser");
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        auto part = [&] {
+            auto *row = partRow(tree);
+            row->setExpanded(true);
+            return row;
+        };
+        auto checked = [&](const QString &id) {
+            for (int i = 0; i < browser->topLevelItemCount(); ++i)
+                if (browser->topLevelItem(i)->data(0, Qt::UserRole).toString() == id)
+                    return browser->topLevelItem(i)->checkState(0) == Qt::Checked;
+            return false;
+        };
+        auto saved = [&](const QString &document) {
+            QSettings settings(s.root.filePath("settings.ini"), QSettings::IniFormat);
+            return settings.value("display/" + document).toString();
+        };
+        auto document = s.client->state().activeDocument;
+        QVERIFY(s.idle());
+        auto revision = s.client->state().revision;
+        QVERIFY(saved(document).isEmpty());
+        QVERIFY(menuFor(tree, child(part(), "Sketch1"), "Hide").contains("Hide"));
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        QVERIFY(!checked("principal/XY"));
+        QVERIFY(menuFor(tree, child(part(), "Front Plane"), "Show").contains("Show"));
+        QVERIFY(waitFor([&] { return checked("principal/XY"); }, 3000));
+        QVERIFY(s.idle());
+        QCOMPARE(s.client->state().revision, revision);
+        // Only the choices that differ from the defaults are stored.
+        auto stored = saved(document);
+        QVERIFY2(stored.contains("principal/XY") && stored.contains("sketches") &&
+                     !stored.contains("principal/YZ"),
+                 qPrintable(stored));
+        QTemporaryDir files(QDir::tempPath() + "/cad-module9-parity-saved-XXXXXX");
+        QVERIFY(files.isValid());
+        {
+            QFile marker(files.filePath(".cad-test-root"));
+            QVERIFY(marker.open(QIODevice::WriteOnly));
+            marker.write("disposable\n");
+        }
+        auto path = files.filePath("display.cadproj");
+        s.client->saveProject(path);
+        QVERIFY2(waitFor([&] { return !s.client->outstanding() && QFileInfo::exists(path); }),
+                 qPrintable(s.client->state().message));
+        s.client->closeProject();
+        QVERIFY(
+            waitFor([&] { return !s.client->outstanding() && !s.client->state().projectOpen; }));
+
+        // A new session opens the saved project with the same choices.
+        s.window.reset();
+        QVERIFY(s.launch());
+        tree = s.window->findChild<QTreeWidget *>("modelTree");
+        viewport = s.window->findChild<Viewport *>();
+        browser = s.window->findChild<QTreeWidget *>("datumBrowser");
+        s.client->openProject(path, "Saved");
+        QVERIFY(waitFor([&] {
+            return !s.client->outstanding() && s.client->state().projectOpen &&
+                   s.client->state().activeDocument == document;
+        }));
+        QVERIFY(waitFor([&] { return checked("principal/XY"); }, 5000));
+        QVERIFY(s.idle());
+        QVERIFY(viewport->displayedSketchSegments().isEmpty());
+        QVERIFY(menuFor(tree, child(part(), "Sketch1")).contains("Show"));
+        QVERIFY(menuFor(tree, child(part(), "Front Plane")).contains("Hide"));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR") && viewport->context() &&
+            viewport->context()->isValid()) {
+            s.window->command("view.Isometric")->trigger();
+            QTest::qWait(100);
+            QVERIFY(viewport->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                                     "/parity-hide-show-kept.png"));
+        }
+        // Back to the defaults: the sketch is drawn again and the entry is removed.
+        QVERIFY(menuFor(tree, child(part(), "Sketch1"), "Show").contains("Show"));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        QVERIFY(menuFor(tree, child(part(), "Front Plane"), "Hide").contains("Hide"));
+        QVERIFY(waitFor([&] { return !checked("principal/XY"); }, 3000));
+        QVERIFY2(saved(document).isEmpty(), qPrintable(saved(document)));
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

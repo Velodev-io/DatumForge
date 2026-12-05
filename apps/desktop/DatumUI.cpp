@@ -154,11 +154,13 @@ void MainWindow::setDatumVisible(QString id, bool visible) {
     if (id.isEmpty() || !datumLabels.contains(id))
         return;
     datumVisibility[datumScope].insert(id, visible);
+    saveDisplayState();
     refreshDatumUI();
 }
 void MainWindow::refreshDatumUI() {
     if (!datumTree || syncingDatums)
         return;
+    loadDisplayState();
     syncingDatums = true;
     QCborMap active;
     for (auto v : state().documentRecords)
@@ -172,10 +174,6 @@ void MainWindow::refreshDatumUI() {
     if (scope != datumScope) {
         selectedDatum.clear();
         datumScope = scope;
-    }
-    if (datumProject != state().context.project) {
-        datumVisibility.clear();
-        datumProject = state().context.project;
     }
     datumGeometry.clear();
     datumLabels.clear();

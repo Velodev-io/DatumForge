@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-M) — evidence
+# SolidWorks parity program (SP-A to SP-N) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -381,9 +381,30 @@ Tests:
   Boss-Extrude1, Sketch1, Front Plane and Top Plane. The capture
   `parity-parent-child.png` was inspected.
 
+## SP-N — Hide/Show kept between sessions
+
+Decision record: [sw-parity-display-state.md](../decisions/sw-parity-display-state.md).
+
+- Hide/Show on sketches, datums and principal planes is kept per document in the user's
+  settings (`display/<document id>`, only the choices that differ from the defaults).
+  The choices survive saving, closing and restarting. They are not written to the
+  project file and change no revision.
+
+Tests:
+- `parity.workspace::hideShowPersists`, native:
+  - Sketch1 is hidden and Front Plane shown. The revision is unchanged, and only these
+    two choices are stored.
+  - After saving and closing, a new main window with the same settings file opens the
+    project: Sketch1 is still hidden, and Front Plane is still shown in the FeatureManager
+    and in the Datums browser.
+  - Showing Sketch1 and hiding Front Plane again removes the settings entry.
+  - The capture `parity-hide-show-kept.png` was inspected.
+  - With the application changes stashed, the test fails (red check).
+- `cm4.datum_contracts` (document switch, worker restart, revision kept) still passes.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-M, with native verification on
+Production implementation on macOS for SP-A to SP-N, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -457,3 +478,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-M `parity.workspace` native (Cocoa, OpenGL 3.3 core), 8 cases | Passed in two complete runs; `parentChildDialog` passed again after its rows were created without a parent (static-analysis fix). `parity-parent-child.png` inspected. |
 | SP-M pinned clang-format, architecture check, spec check | Pass |
 | SP-M Clang static analysis, 4 changed translation units and `src/sketch/Solver.cpp` | Pass. A reported leak of `new QTreeWidgetItem(group, ...)` was a false positive; rows are now created without a parent and added with `addChild`. |
+| **SP-N** full CTest suite, `-j2` (128 tests, 127 enabled) | 127 passed (521.8 s) |
+| SP-N `parity.workspace` native (Cocoa, OpenGL 3.3 core), 9 cases | Passed in two complete runs. The first save in `hideShowPersists` targeted the session's own work root and was refused; the test now saves to a separate marked directory. With the application changes stashed the new case fails (red check). `parity-hide-show-kept.png` inspected. |
+| SP-N `cm4.*` and `parity.*` CTests | 18 of 18 passed |
+| SP-N pinned clang-format, architecture check, spec check | Pass |
+| SP-N Clang static analysis, 4 changed translation units | Pass |

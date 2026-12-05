@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-M)
+# Active plan — SolidWorks parity (SP-A to SP-N)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -95,7 +95,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - Suppress for curves, datums and sketches;
   - legacy parent/child;
   - a Parent/Child viewer (done in SP-M);
-  - persisting Hide/Show;
+  - persisting Hide/Show (done in SP-N);
   - occlusion test for sketch picking;
   - rotating while sketching.
 - [x] **SP-L** — Stored feature names and Rename (stage 1):
@@ -120,6 +120,10 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   unknowns by memory address. `solveLocal` now keeps the unknowns in one array in
   declaration order. See
   [the CM3 record](docs/testing/core-modeling-cm3-completion.md#follow-up--deterministic-solver-order-5-december-2026).
+- [x] **SP-N** — Hide/Show kept between sessions (stage 1): Hide/Show on sketches, datums
+  and principal planes is kept per document in the user's settings. The choices survive
+  closing and restarting, and are not written to the project file (CM4 decision). See
+  [the decision record](docs/decisions/sw-parity-display-state.md).
 
 ---
 
