@@ -543,6 +543,8 @@ void Viewport::placeHeadsUp() {
     headsUp->adjustSize();
     headsUp->move(qMax(0, (width() - headsUp->width()) / 2), 6);
     headsUp->raise();
+    // Status banner (stale/failed) sits under the Heads-up toolbar instead of behind it.
+    overlay.move(12, headsUp->y() + headsUp->height() + 6);
 }
 void Viewport::resizeEvent(QResizeEvent *e) {
     QOpenGLWidget::resizeEvent(e);

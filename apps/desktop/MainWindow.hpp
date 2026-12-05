@@ -115,6 +115,11 @@ class MainWindow : public QMainWindow {
     void setSketchShown(const QString &sketch, bool absorbed, bool shown);
     QTreeWidgetItem *sketchTreeItem(const QString &sketch) const;
     void showFeatureTreeMenu(const QPoint &position);
+    // SolidWorks Suppress/Unsuppress/Delete for a modeling intent (CM5+ features).
+    QString pendingIntentChange;
+    QStringList deferredIntentChange; // id, action, name: waits for the worker to settle
+    void changeIntent(const QString &id, const QString &action, const QString &name);
+    void reportIntentChange();
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);
 

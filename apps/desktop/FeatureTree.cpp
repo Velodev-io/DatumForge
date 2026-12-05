@@ -3,9 +3,13 @@
 #include "HistoryPanel.hpp"
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
+#include "features/ModelingIntent.hpp"
 #include "model/History.hpp"
+#include "model/SupportEditing.hpp"
 #include "protocol/Client.hpp"
 #include <QMenu>
+#include <QMessageBox>
+#include <QPushButton>
 #include <functional>
 namespace cad {
 namespace {
@@ -150,6 +154,11 @@ void MainWindow::editTreeItem(QTreeWidgetItem *item) {
         if (!sketchPanel->active())
             sketchPanel->begin3D(item->data(0, SketchRole).toString());
     } else if (!item->data(0, FeatureRole).toString().isEmpty()) {
+        if (role == "Intent" && item->toolTip(0).endsWith("(suppressed)")) {
+            // Accepting the editor would rebuild the feature as active; unsuppress first.
+            notice->setText("Unsuppress " + item->text(0) + " before editing it.");
+            return;
+        }
         if (!featurePanel->active() && !sketchPanel->active())
             featurePanel->begin({}, item->data(0, FeatureRole).toString());
     }
@@ -182,8 +191,11 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
     }
     if (role == "Sketch" || role == "SpatialSketch")
         entry("Edit Sketch", idle && !busy, [this, item] { editTreeItem(item); });
+    bool suppressedRow = item->toolTip(0).endsWith("(suppressed)");
     if (role == "Feature" || role == "Intent" || role == "DerivedCurve") {
-        entry("Edit Feature", idle && !busy, [this, item] { editTreeItem(item); });
+        // A suppressed modeling feature is unsuppressed before its definition is edited.
+        entry("Edit Feature", idle && !busy && !(role == "Intent" && suppressedRow),
+              [this, item] { editTreeItem(item); });
         // A profile sketch is reachable from its consuming feature, as in SolidWorks.
         for (int i = 0; i < item->childCount(); ++i)
             if (item->child(i)->data(0, HistoryRole).toString() == "Sketch") {
@@ -230,8 +242,94 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
             });
         }
     }
+    if (role == "Intent") {
+        // SolidWorks Suppress/Unsuppress and Delete act at once (Delete asks first); the
+        // worker rebuilds and refuses the change if a later feature would fail.
+        menu.addSeparator();
+        auto feature = item->data(0, FeatureRole).toString();
+        auto name = item->text(0);
+        // The worker validates against the accepted revision, so a stale display after a
+        // refused change does not block the next one.
+        bool enabled = idle && !busy;
+        entry(suppressedRow ? "Unsuppress" : "Suppress", enabled,
+              [this, feature, name, suppressedRow] {
+                  changeIntent(feature, suppressedRow ? "Unsuppress" : "Suppress", name);
+              });
+        entry("Delete...", enabled, [this, feature, name] {
+            QMessageBox confirm(QMessageBox::Question, "Confirm Delete",
+                                "Delete " + name + "?\nIts sketches are kept.",
+                                QMessageBox::Yes | QMessageBox::No, this);
+            confirm.setObjectName("confirmDeleteFeature");
+            confirm.setDefaultButton(QMessageBox::Yes);
+            if (confirm.exec() == QMessageBox::Yes)
+                changeIntent(feature, "Delete", name);
+        });
+    }
     if (menu.isEmpty())
         return;
     menu.exec(tree->viewport()->mapToGlobal(position));
+}
+void MainWindow::changeIntent(const QString &id, const QString &action, const QString &name) {
+    if (!client->ready())
+        return;
+    if (client->outstanding()) {
+        // Selecting the row may have started background work; apply once it settles.
+        deferredIntentChange = {id, action, name};
+        return;
+    }
+    deferredIntentChange.clear();
+    QCborMap active;
+    for (auto v : state().documentRecords)
+        if (v.toMap().value("id").toString() == state().activeDocument)
+            active = v.toMap();
+    try {
+        QCborArray intents;
+        bool found = false;
+        for (auto value : active.value("modeling").toMap().value("intents").toArray()) {
+            auto intent = value.toMap();
+            if (intent.value("id").toString() == id) {
+                found = true;
+                if (action == "Delete")
+                    continue;
+                intent = features::ModelingIntent::withSuppression(intent, action == "Suppress");
+            }
+            intents.append(intent);
+        }
+        if (!found)
+            return;
+        pendingIntentChange = action + " " + name;
+        client->projectCommand("SetModelSupports",
+                               sketch::fields({{"model", model::editableSupports(active).map()},
+                                               {"intents", intents}}));
+    } catch (const std::exception &e) {
+        notice->setText(QString::fromUtf8(e.what()));
+    }
+}
+void MainWindow::reportIntentChange() {
+    if (client->outstanding())
+        return;
+    if (deferredIntentChange.size() == 3) {
+        auto deferred = std::exchange(deferredIntentChange, {});
+        changeIntent(deferred[0], deferred[1], deferred[2]);
+        return;
+    }
+    if (pendingIntentChange.isEmpty())
+        return;
+    auto change = std::exchange(pendingIntentChange, QString());
+    if (state().phase != Phase::Failed)
+        return;
+    // SolidWorks "What's Wrong": the part is unchanged because a later feature would fail.
+    auto *box = new QMessageBox(QMessageBox::Warning, "Rebuild error",
+                                "Cannot " + change.section(' ', 0, 0).toLower() + " " +
+                                    change.section(' ', 1) + ": " + state().message +
+                                    "\n\nThe part is unchanged. Suppress, edit or delete the "
+                                    "features that depend on it first.",
+                                QMessageBox::Ok, this);
+    box->setObjectName("intentChangeFailed");
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setModal(false);
+    box->show();
+    // The accepted part did not change: show it as current again, not "Rebuild required".
+    client->displayPart();
 }
 } // namespace cad

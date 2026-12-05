@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-H)
+# Active plan — SolidWorks parity (SP-A to SP-I)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -45,7 +45,7 @@ phase is verified, committed and pushed on its own review branch.
 - [x] **SP-G** — PropertyManager completion (round two, requested 5 December 2026):
   collapsible SolidWorks group boxes for Extrude/Revolve (From, Axis of Revolution,
   Direction 1/2, Thin Feature, Selected Contours, Feature Scope), unit-formatted
-  values (`10.00mm`, degree signs), Enter = OK and Esc = Cancel. Still open: group
+  values (`10.00 mm`, degree signs), Enter = OK and Esc = Cancel. Still open: group
   boxes for the other commands (Hole, Fillet, patterns, Sweep/Loft keep flat rows).
 - [x] **SP-H** — Sketches in the graphics area: clicking sketch curves in 3D selects the
   sketch (highlight + FeatureManager row, and the reverse); right-click on sketch curves
@@ -53,8 +53,14 @@ phase is verified, committed and pushed on its own review branch.
   toggled the sketch plane before), with absorbed sketches hidden by default. Also
   fixed an intermittent overlay/3D registration lag from SP-B. Still open: occlusion
   test for sketch picking, saving Hide/Show with the part, rotating while sketching,
-  3D sketches/construction geometry in 3D. Suppress/Delete for CM5+ modeling intents
-  and the rollback bar need worker/storage support (no intent suppression exists).
+  3D sketches/construction geometry in 3D.
+- [x] **SP-I** — Suppress/Unsuppress/Delete for CM5+ modeling intents (requested
+  5 December 2026): suppressed intents are intent version 2 behind reader rank 15
+  (`;intent-suppression=1`); rebuild skips them and passes modified bodies through;
+  edits that break a later feature are refused with the revision kept; FeatureManager
+  menu actions with Delete confirmation. See
+  [the decision record](docs/decisions/sw-parity-intent-suppression.md). Still open:
+  suppress/delete with children, rollback bar, Suppress for curves/datums/sketches.
 
 ---
 

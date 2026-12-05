@@ -150,8 +150,11 @@ void validateModelingRecords(const QCborMap &m) {
                   p.value("history").isArray(),
               "InvalidProject", "Modeling provenance disagrees with original intent");
         auto outputs = p.value("outputs").toArray();
-        check(!outputs.empty() && outputs.size() <= 10, "ResourceLimit",
-              "Modeling output identities exceed body admission");
+        // A suppressed intent produces no geometry: at most its passed-through target body.
+        bool suppressed = f.value("suppressed").toBool();
+        check(suppressed ? outputs.size() <= 1 && p.value("history").toArray().empty()
+                         : !outputs.empty() && outputs.size() <= 10,
+              "ResourceLimit", "Modeling output identities exceed body admission");
         QSet<QString> bodies;
         for (auto value : outputs) {
             auto body = domain::id(value.toString());

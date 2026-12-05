@@ -175,6 +175,29 @@ struct Reader {
 };
 } // namespace
 ModelingIntent ModelingIntent::parse(const QCborMap &m) {
+    if (wire::integer(m, "version") != 2)
+        return parseVersion1(m);
+    domain::check(m.value("suppressed").isBool() && m.value("suppressed").toBool(),
+                  "IncompatibleSchema", "Version 2 modeling intents are suppressed intents");
+    auto active = m;
+    active.remove(QStringLiteral("suppressed"));
+    active.insert(QStringLiteral("version"), 1);
+    auto out = parseVersion1(active);
+    out.definition.insert(QStringLiteral("version"), 2);
+    out.definition.insert(QStringLiteral("suppressed"), true);
+    return out;
+}
+QCborMap ModelingIntent::withSuppression(const QCborMap &intent, bool suppressed) {
+    auto active = parse(intent).map();
+    active.remove(QStringLiteral("suppressed"));
+    active.insert(QStringLiteral("version"), 1);
+    if (!suppressed)
+        return parse(active).map();
+    active.insert(QStringLiteral("version"), 2);
+    active.insert(QStringLiteral("suppressed"), true);
+    return parse(active).map();
+}
+ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
     domain::check(QCborValue(m).toCbor().size() <= 131072, "ResourceLimit",
                   "Modeling intent exceeds 128 KiB");
     domain::check(wire::integer(m, "version") == 1, "IncompatibleSchema",

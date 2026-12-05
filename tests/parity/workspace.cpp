@@ -13,6 +13,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMessageBox>
 #include <QOpenGLContext>
 #include <QPainter>
 #include <QPushButton>
@@ -145,6 +146,18 @@ bool rectangleOnFront(Session &s, sketch::Vec2 a, sketch::Vec2 b) {
         return false;
     s.window->command("sketch.finish")->trigger();
     return waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); }, 10000);
+}
+// Runs a feature command with its default inputs and accepts it once the preview is ready.
+bool acceptCommand(Session &s, const char *command) {
+    auto *featurePanel = s.window->findChild<FeaturePanel *>();
+    s.window->command(command)->trigger();
+    if (!waitFor([&] { return featurePanel->active(); }, 5000))
+        return false;
+    auto *ok = featurePanel->findChild<QPushButton *>("acceptFeatureButton");
+    if (!waitFor([&] { return ok->isEnabled(); }, 15000))
+        return false;
+    ok->click();
+    return waitFor([&] { return !featurePanel->active() && !s.client->outstanding(); }, 15000);
 }
 // SP-F: rejects empty-viewport evidence. Counts pixels darker than the lightest part
 // shade; the gradient background is never darker than 0.80 in any channel.
@@ -428,6 +441,85 @@ class ParityWorkspace : public QObject {
             QVERIFY(viewport->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
                                                      "/parity-sketch-shown.png"));
         }
+    }
+    // SP-I: Suppress/Unsuppress/Delete on modeling features from the FeatureManager.
+    void suppressAndDeleteModelingFeatures() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        QVERIFY(rectangleOnFront(s, {.02, .01}, {.04, .03}));
+        QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
+        QVERIFY(waitFor([&] { return s.client->mesh() && s.client->mesh()->faceIds.size() > 6; },
+                        10000));
+        auto row = [&](QString name) {
+            auto *part = partRow(tree);
+            part->setExpanded(true);
+            return child(part, name);
+        };
+        auto faces = [&] { return s.client->mesh() ? s.client->mesh()->faceIds.size() : 0; };
+        QCOMPARE(row("Cut-Extrude1")->data(0, Qt::UserRole + 8).toString(), QString("Intent"));
+
+        // Suppress: the cut disappears from the part but stays (greyed) in the tree.
+        auto suppressMenu = menuFor(tree, row("Cut-Extrude1"), "Suppress");
+        QVERIFY2(suppressMenu.contains("Suppress"), qPrintable(suppressMenu.join(", ")));
+        QVERIFY2(waitFor([&] { return s.idle() && faces() == 6; }, 15000),
+                 qPrintable(QString("%1 faces; %2; %3")
+                                .arg(faces())
+                                .arg(s.client->state().message)
+                                .arg(row("Cut-Extrude1")->toolTip(0))));
+        QVERIFY(row("Cut-Extrude1")->toolTip(0).endsWith("(suppressed)"));
+        auto capture = [&](const char *name) {
+            if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+                s.window->command("view.Isometric")->trigger();
+                QTest::qWait(300);
+                QVERIFY(
+                    s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") + "/" + name));
+            }
+        };
+        capture("parity-suppressed.png");
+        auto menu = menuFor(tree, row("Cut-Extrude1"));
+        QVERIFY2(menu.contains("Unsuppress") && menu.contains("Edit Feature (disabled)"),
+                 qPrintable(menu.join(", ")));
+        QVERIFY(menuFor(tree, row("Cut-Extrude1"), "Unsuppress").contains("Unsuppress"));
+        QVERIFY(waitFor([&] { return s.idle() && faces() > 6; }, 15000));
+        QVERIFY(!row("Cut-Extrude1")->toolTip(0).endsWith("(suppressed)"));
+
+        // Suppressing the boss would break the cut: refused with an explanation.
+        auto revision = s.client->state().revision;
+        QVERIFY(menuFor(tree, row("Boss-Extrude1"), "Suppress").contains("Suppress"));
+        QMessageBox *failure = nullptr;
+        QVERIFY(waitFor(
+            [&] { return (failure = s.window->findChild<QMessageBox *>("intentChangeFailed")); },
+            15000));
+        QVERIFY2(failure->text().startsWith("Cannot suppress Boss-Extrude1"),
+                 qPrintable(failure->text()));
+        failure->close();
+        QVERIFY(s.idle());
+        QCOMPARE(s.client->state().revision, revision);
+        // The unchanged part is displayed as current again.
+        QVERIFY(waitFor([&] { return s.idle() && !s.client->state().stale; }, 10000));
+        capture("parity-suppress-refused.png");
+        QVERIFY(!row("Boss-Extrude1")->toolTip(0).endsWith("(suppressed)") && faces() > 6);
+
+        // Delete asks for confirmation; the cut's sketch is kept and released to the top level.
+        QTimer confirm;
+        confirm.setInterval(20);
+        QObject::connect(&confirm, &QTimer::timeout, [&] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                if (box->objectName() == "confirmDeleteFeature") {
+                    confirm.stop();
+                    box->button(QMessageBox::Yes)->click();
+                }
+        });
+        confirm.start();
+        auto deleteMenu = menuFor(tree, row("Cut-Extrude1"), "Delete...");
+        QVERIFY2(deleteMenu.contains("Delete..."), qPrintable(deleteMenu.join(", ")));
+        QVERIFY(waitFor([&] { return s.idle() && faces() == 6; }, 15000));
+        QVERIFY(!row("Cut-Extrude1"));
+        QVERIFY(row("Sketch2"));
+        QVERIFY(row("Boss-Extrude1") && row("Boss-Extrude1")->childCount() == 1);
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

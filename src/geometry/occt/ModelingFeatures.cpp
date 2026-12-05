@@ -244,6 +244,41 @@ SupportResult evaluateModeling(const model::SupportDefinition &d, const QCborArr
         }
         QCborArray provenance;
         auto kind = m.value("kind").toString();
+        bool directOp = kind == "Draft" || kind == "Fillet" || kind == "Chamfer" ||
+                        kind == "CosmeticThread" || kind == "Shell";
+        if (m.value("suppressed").toBool()) {
+            // SolidWorks Suppress: no geometry. A modified target body passes through
+            // unchanged so later features on that body still rebuild; anything that needs
+            // this feature's own faces or new bodies fails and the edit is refused.
+            QCborArray outputs;
+            if (m.value("operation").toString() != "NewBody") {
+                try {
+                    auto selected = modeling::body(context, m.value("target").toMap());
+                    auto current =
+                        std::find_if(result.part.bodies.begin(), result.part.bodies.end(),
+                                     [&](auto &b) { return b.id == selected.id; });
+                    if (current != result.part.bodies.end() &&
+                        selected.shape.IsSame(current->shape)) {
+                        result.part.stages[id] = current->shape;
+                        context.bodyStages[id] = {*current};
+                        outputs.append(current->id);
+                    }
+                } catch (const domain::Error &) {
+                    // The target itself is unavailable (for example a suppressed new body).
+                }
+            }
+            result.modelingProvenance.append(sketch::fields(
+                {{"feature", id},
+                 {"kind", m.value("kind")},
+                 {"operation", directOp ? QCborValue(m.value("kind")) : m.value("operation")},
+                 {"target", m.value("target")},
+                 {"outputs", outputs},
+                 {"history", QCborArray{}}}));
+            scene.stages = result.part.stages;
+            result.part.diagnostics.append(sketch::fields(
+                {{"id", id}, {"status", "Suppressed"}, {"valid", true}, {"reused", false}}));
+            return false;
+        }
         check(QStringList{"Extrude", "Revolve", "Draft", "Hole", "CosmeticThread", "Rib",
                           "LinearPattern", "CircularPattern", "Mirror", "Fillet", "Chamfer",
                           "Shell", "Sweep", "Loft"}
@@ -367,8 +402,6 @@ SupportResult evaluateModeling(const model::SupportDefinition &d, const QCborArr
         QCborArray outputs;
         for (auto &b : context.bodyStages.value(id))
             outputs.append(b.id);
-        bool directOp = kind == "Draft" || kind == "Fillet" || kind == "Chamfer" ||
-                        kind == "CosmeticThread" || kind == "Shell";
         result.modelingProvenance.append(sketch::fields(
             {{"feature", id},
              {"kind", m.value("kind")},

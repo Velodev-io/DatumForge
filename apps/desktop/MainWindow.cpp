@@ -190,6 +190,7 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
         syncViewportSupports();
     });
     connect(client, &Client::measured, this, [this](QString text) { notice->setText(text); });
+    connect(client, &Client::changed, this, &MainWindow::reportIntentChange);
     connect(viewport, &Viewport::selected, this, &MainWindow::choose);
     // Clicking sketch curves in 3D selects the sketch's FeatureManager row.
     connect(viewport, &Viewport::sketchPicked, this, [this](QString sketch) {

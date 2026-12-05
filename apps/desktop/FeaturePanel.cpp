@@ -1281,32 +1281,8 @@ void FeaturePanel::applyGroups() {
     }
 }
 void FeaturePanel::showUnits() {
-    // Lengths carry the document unit and angles a degree sign, as in SolidWorks fields.
-    auto units = document.value("units").toString();
-    auto length = units.isEmpty() ? QStringLiteral("mm") : units;
-    for (auto *w : {depth,
-                    depth2,
-                    startOffset,
-                    surfaceOffset,
-                    surfaceOffset2,
-                    thickness1,
-                    thickness2,
-                    size,
-                    spacing,
-                    holeDiameter,
-                    holeDepth,
-                    holeCounterboreDia,
-                    holeCounterboreDepth,
-                    holeCountersinkDia,
-                    filletRadius,
-                    chamferDistance,
-                    chamferDistance2,
-                    ribThickness,
-                    shellThickness,
-                    linearSpacing1,
-                    linearSpacing2})
-        if (w && w->suffix() != length)
-            w->setSuffix(length);
+    // Angles carry a degree sign, as in SolidWorks fields; lengths already carry the
+    // document unit (set with the per-command field ranges in showFieldsForKind).
     for (auto *w : {angle, angle2, draftAngle, draft2Angle, draftStandaloneAngle, chamferAngle,
                     circAngle, holeCountersinkAngle, holeDrillAngle})
         if (w && w->suffix() != QStringLiteral("\u00b0"))

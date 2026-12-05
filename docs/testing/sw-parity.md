@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-H) — evidence
+# SolidWorks parity program (SP-A to SP-I) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -182,7 +182,7 @@ Native command:
   Feature Scope / Direction 1.
 - Values: feature number fields keep 8-decimal precision for the stored value but
   display at least two decimals without trailing zeros, with the document length
-  unit (`10.00mm`) or a degree sign on angles.
+  unit (`10.00 mm`) or a degree sign on angles.
 - Keys: Enter in the PropertyManager accepts (or computes the stale preview first if
   OK is not yet available) and Esc cancels the command.
 
@@ -225,9 +225,41 @@ Front Plane, checks `pickSketch` on an edge and off the curves, clicks the edge
 (tree row and highlight follow), clears with an empty click, hides and shows the
 sketch from the tree, and after an Extruded Boss shows the absorbed Sketch1 again.
 
+## SP-I — Suppress and Delete for modeling intents
+
+Decision record: [sw-parity-intent-suppression.md](../decisions/sw-parity-intent-suppression.md).
+
+- Format: a suppressed intent is stored as intent version 2 with `suppressed: true`;
+  active intents are unchanged. Files holding one need reader rank 15
+  (`;intent-suppression=1`); a lower manifest is refused on open.
+- Rebuild: suppressed intents produce no geometry; a modified target body passes
+  through unchanged. An edit that would leave a later feature unbuildable is refused
+  by the worker and the accepted revision is kept.
+- FeatureManager: Suppress/Unsuppress and Delete… (with confirmation) on intent rows;
+  Edit Feature is disabled on suppressed intents; refused changes open a "Rebuild
+  error" message and the accepted part is redisplayed (no stale banner).
+- Fixes found while verifying: tree actions requested while row selection had
+  started background worker work were silently dropped (now deferred until idle);
+  the viewport status banner overlapped the Heads-up toolbar (now placed beneath it);
+  SP-G's `showUnits` duplicated the existing length suffixes, so length fields
+  alternated between `mm` and ` mm` (it now only adds degree signs).
+
+Tests:
+- `parity.suppression` (new, project store in marked disposable roots): parse rules
+  for versions 1/2; suppress a through cut (plate volume restored, provenance shape),
+  undo/redo; suppressing the boss alone is refused with revision and state unchanged;
+  suppressing boss and cut together gives an empty part; save writes rank 15, reopen
+  restores the suppressed state, and a forged lower manifest is refused; delete the cut
+  (undoable) and refusal to delete the boss under it.
+- `parity.workspace::suppressAndDeleteModelingFeatures`: through the FeatureManager
+  menu: Suppress → 6-face plate and greyed row, Edit Feature disabled; Unsuppress;
+  refused Suppress of Boss-Extrude1 (message, same revision, display current again);
+  Delete… with confirmation removes Cut-Extrude1 and releases Sketch2.
+  Native captures `parity-suppressed.png` and `parity-suppress-refused.png` were inspected.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-H, with native verification on
+Production implementation on macOS for SP-A to SP-I, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -272,3 +304,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-H `parity.workspace` under `-j4` load (parity, module4, cm9; 14 runs) | One early failure before the `menuFor` popup polling and idle wait; none after |
 | SP-H pinned clang-format, architecture check, spec check | Pass |
 | SP-H Clang static analysis, 6 changed translation units | Pass |
+| **SP-I** full CTest suite, `-j3` (125 enabled incl. new `parity.suppression` and `module11.benchmarks`) | 125 passed |
+| SP-I modeling/store/parity subset (cm*, module2/5/10, parity), `-j4` | 81 of 81 passed |
+| SP-I `parity.workspace` native (Cocoa, OpenGL 3.3 core), 7 cases | Passed; suppression captures inspected |
+| SP-I pinned clang-format, architecture check, spec check | Pass |
+| SP-I Clang static analysis, 10 changed translation units | Pass |
