@@ -160,6 +160,9 @@ class MainWindow : public QMainWindow {
     void showParentChild(QTreeWidgetItem *item);
     void commitTreeRename(const TreeRename &rename, const QString &text);
     void editTreeItem(QTreeWidgetItem *item);
+    // Edit Sketch/Edit Feature asked for while selecting the row still has the worker busy:
+    // the row's KeyRole, opened once the worker settles instead of being dropped.
+    QString deferredEdit;
     void choose(const Selection &selection);
 
   public:

@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-R) — evidence
+# SolidWorks parity program (SP-A to SP-S) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -106,8 +106,8 @@ triad drawn with QPainter; `Viewport::grabFramebuffer()` does.
   pickable. Absorbed profile sketches are hidden, matching the FeatureManager.
 - Lighting is capped so a face seen head-on while sketching stays grey.
 
-Not yet done: rotating while sketching (the overlay receives the mouse), picking
-sketches in 3D, 3D sketches and construction geometry in the 3D display, per-sketch
+Not yet done: rotating while sketching (the overlay receives the mouse; done in SP-S),
+picking sketches in 3D, 3D sketches and construction geometry in the 3D display, per-sketch
 Hide/Show.
 
 Test: `parity.workspace` checks that a Part opens in 3D, that only the unabsorbed
@@ -521,9 +521,47 @@ Tests:
   without the tree ordering, it fails on the row order; without the FeatureManager change,
   the native case finds no Rollback on a sketch.
 
+## SP-S — Rotating the view while sketching
+
+Decision record: [sw-parity-rotate-sketch.md](../decisions/sw-parity-rotate-sketch.md).
+
+- In an active sketch, middle drag (or Alt+left drag) rotates, Ctrl+middle pans,
+  Shift+middle zooms, and arrow keys rotate 15 degrees. The standard views orient the view
+  and Normal To (Ctrl+8) returns to the sketch plane.
+- The canvas keeps a camera rotation relative to the plane. Drawing and picking go through
+  the orthographic plane-to-screen map, and clicks land on the plane point under the
+  cursor. The 3D view follows the canvas camera frame. With the view Normal To, the
+  mapping is exactly the earlier one.
+
+Tests:
+- `parity.workspace::rotateWhileSketching` (new), native, on a part with a boss:
+  - A new sketch on Front Plane starts Normal To and registered with the 3D view.
+  - Middle drag rotates: the plane normal now shows on screen, and canvas and 3D view
+    still project three plane points to the same pixels. The Right arrow turns the
+    screen right axis by exactly 15 degrees.
+  - In the rotated view, `local` and `screen` round-trip, the plane point under a pixel
+    is projected by the 3D view to that pixel, and a rectangle and a circle are drawn by
+    mouse. The circle rim and a rectangle edge are picked; the empty middle is not.
+  - Alt+left drag rotates without starting a rectangle. Ctrl+middle drag pans without
+    rotating.
+  - Isometric orients the camera to the standard isometric axes, Front on the Front
+    Plane sketch is exactly Normal To, and Ctrl+8 returns to Normal To.
+  - After Finish, the stored sketch has the rectangle corners and circle centre and
+    radius at the plane points clicked in the rotated view. Edit Sketch starts Normal To
+    again.
+  - `parity-sketch-rotated.png` was inspected.
+- Red check: without the main-window change (the 3D view follows the canvas camera
+  frame), the new case fails when it checks that the 3D view rotated with the sketch.
+- Fix found while verifying: the first full CTest run (offscreen) failed the new case at
+  its last step, Edit Sketch on Sketch2. The menu had selected the row, which started
+  worker work, and `editTreeItem` returned without opening the editor while it ran. The
+  failure repeated in three offscreen runs. Edit Sketch, Edit Feature and double-click
+  edits now wait for the worker and then open the editor (`deferredEdit`). With the fix,
+  all 16 offscreen cases pass.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-R, with native verification on
+Production implementation on macOS for SP-A to SP-S, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -623,3 +661,9 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-R red checks | Without the worker skip, `parity.support_rollback` fails on the datum geometry check; without the tree ordering, on the row order; without the FeatureManager change, `rollbackSketches` finds no Rollback on a sketch. |
 | SP-R pinned clang-format, architecture check, spec check | Pass |
 | SP-R Clang static analysis, 10 changed translation units | Pass |
+| **SP-S** full CTest suite, `-j2` (130 tests, 129 enabled) | First run: 128 passed (540.6 s); `parity.workspace` failed offscreen at the last step of the new case (Edit Sketch dropped while the worker was busy, see the SP-S section). After the `deferredEdit` fix: 129 passed (533.3 s). |
+| SP-S `parity.workspace` offscreen (as CTest runs it), 16 cases | Before the fix, the new case failed at the same step in three runs. After it, 16 of 16 passed. |
+| SP-S `parity.workspace` native (Cocoa, OpenGL 3.3 core), 16 cases | Passed in two complete runs (78.9 s and 77.4 s). `parity-sketch-rotated.png` inspected: in the Isometric view the rectangle and the circle (drawn as an ellipse) lie on Front Plane, registered with the boss. |
+| SP-S red check | With the main-window change stashed (the 3D view does not follow the canvas camera frame), `rotateWhileSketching` fails when it checks that the 3D view rotated with the sketch. |
+| SP-S pinned clang-format, architecture check, spec check | Pass |
+| SP-S Clang static analysis, 7 changed translation units | Pass |

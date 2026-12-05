@@ -306,8 +306,9 @@ void MainWindow::refreshCommandTabs() {
     available("sketch.delete", editing && idle && !sketchPanel->selectedEntity().isEmpty(),
               "Select geometry in an active sketch");
     available("sketch.grid", part, "Open a Part document");
+    // SP-S: while sketching the standard views orient the sketch view (no model needed).
     for (auto name : {"Isometric", "Front", "Top", "Right"})
-        available("view." + QString(name), bool(client->mesh()) && idle && !editing,
+        available("view." + QString(name), idle && (editing || bool(client->mesh())),
                   "Load a 3D reference scene");
     if (editing && !wasSketchEditing) {
         commandTabs->setCurrentIndex(1);

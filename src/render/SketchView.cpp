@@ -20,6 +20,47 @@ constexpr double pi = 3.14159265358979323846, tau = 2 * pi;
 double angle(sketch::Vec2 center, sketch::Vec2 at) {
     return std::atan2(at.y - center.y, at.x - center.x);
 }
+using Rows = std::array<sketch::Vec3, 3>;
+const Rows identity{{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+double dot(const sketch::Vec3 &a, const sketch::Vec3 &b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+sketch::Vec3 cross(const sketch::Vec3 &a, const sketch::Vec3 &b) {
+    return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+}
+sketch::Vec3 unit(sketch::Vec3 a) {
+    double n = std::sqrt(dot(a, a));
+    return {a[0] / n, a[1] / n, a[2] / n};
+}
+// Right-handed orthonormal rows from the first two; snaps to the identity so that a view
+// rotated back (or a standard view matching the plane) is exactly Normal To again.
+Rows orthonormal(sketch::Vec3 right, sketch::Vec3 up) {
+    right = unit(right);
+    double along = dot(up, right);
+    up = unit({up[0] - along * right[0], up[1] - along * right[1], up[2] - along * right[2]});
+    Rows rows{right, up, cross(right, up)};
+    bool near = true;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            near = near && std::abs(rows[i][j] - identity[i][j]) < 1e-9;
+    return near ? identity : rows;
+}
+// Camera-space rotation by `degrees` about axis 0 (right), 1 (up) or 2 (view).
+Rows rotation(int axis, double degrees) {
+    double c = std::cos(degrees * pi / 180), s = std::sin(degrees * pi / 180);
+    if (axis == 0)
+        return {{{1, 0, 0}, {0, c, -s}, {0, s, c}}};
+    if (axis == 1)
+        return {{{c, 0, s}, {0, 1, 0}, {-s, 0, c}}};
+    return {{{c, -s, 0}, {s, c, 0}, {0, 0, 1}}};
+}
+Rows multiply(const Rows &a, const Rows &b) {
+    Rows out{};
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+    return out;
+}
 } // namespace
 SketchView::SketchView(QWidget *p) : QWidget(p) {
     setObjectName("sketchViewport");
@@ -30,6 +71,8 @@ SketchView::SketchView(QWidget *p) : QWidget(p) {
 }
 void SketchView::showSketch(sketch::Sketch s, QString selected, bool editing) {
     bool changed = !present || drawing.map() != s.map();
+    // Editing a sketch starts Normal To its plane (SP-B); the user may rotate away after.
+    bool session = editing && (!present || !editable || drawing.id != s.id);
     drawing = std::move(s);
     if (changed) {
         curveDisplay.clear();
@@ -47,6 +90,10 @@ void SketchView::showSketch(sketch::Sketch s, QString selected, bool editing) {
     selectedId = selected;
     editable = editing;
     present = true;
+    if (session && tilted()) {
+        view = identity;
+        syncCamera();
+    }
     setAccessibleDescription(drawing.name + (editable ? " · Sketch draft" : " · Accepted sketch") +
                              (editable && arcTool() ? " · " + arcPrompt() : ""));
     if (editable && tool == "Smart Dimension")
@@ -171,13 +218,123 @@ bool SketchView::cancelPointerInput() {
     update();
     return active;
 }
+// With the identity rows these reduce exactly to the Normal To mapping
+// (x - cx) * scale and cx + (px - w / 2) / scale.
 QPointF SketchView::screen(sketch::Vec2 p) const {
-    return {width() / 2. + (p.x - cameraCenter.x) * scale,
-            height() / 2. - (p.y - cameraCenter.y) * scale};
+    double x = p.x - cameraCenter.x, y = p.y - cameraCenter.y;
+    return {width() / 2. + (view[0][0] * x + view[0][1] * y) * scale,
+            height() / 2. - (view[1][0] * x + view[1][1] * y) * scale};
+}
+QPointF SketchView::screen3(sketch::Vec3 p) const {
+    double x = p[0] - cameraCenter.x, y = p[1] - cameraCenter.y;
+    return {width() / 2. + (view[0][0] * x + view[0][1] * y + view[0][2] * p[2]) * scale,
+            height() / 2. - (view[1][0] * x + view[1][1] * y + view[1][2] * p[2]) * scale};
+}
+QPointF SketchView::spatialScreen(const sketch::Vec3 &world) const {
+    auto frame = viewFrame();
+    auto normal = cross(frame.u, frame.v);
+    sketch::Vec3 d{world[0] - frame.origin[0], world[1] - frame.origin[1],
+                   world[2] - frame.origin[2]};
+    return screen3({dot(frame.u, d), dot(frame.v, d), dot(normal, d)});
+}
+sketch::Vec2 SketchView::planeOffset(double x, double y) const {
+    // The orthographic view ray through camera point (x, y) meets the plane at depth t.
+    // Seen almost edge-on the ray is nearly parallel to the plane: project instead.
+    double t = std::abs(view[2][2]) > .02 ? -(view[0][2] * x + view[1][2] * y) / view[2][2] : 0.;
+    return {view[0][0] * x + view[1][0] * y + view[2][0] * t,
+            view[0][1] * x + view[1][1] * y + view[2][1] * t};
 }
 sketch::Vec2 SketchView::local(QPointF p) const {
-    return {cameraCenter.x + (p.x() - width() / 2.) / scale,
-            cameraCenter.y - (p.y() - height() / 2.) / scale};
+    auto offset = planeOffset((p.x() - width() / 2.) / scale, -(p.y() - height() / 2.) / scale);
+    return {cameraCenter.x + offset.x, cameraCenter.y + offset.y};
+}
+void SketchView::panBy(QPointF pixels) {
+    auto offset = planeOffset(pixels.x() / scale, -pixels.y() / scale);
+    cameraCenter.x -= offset.x;
+    cameraCenter.y -= offset.y;
+    update();
+    syncCamera();
+}
+bool SketchView::tilted() const {
+    return view != identity;
+}
+void SketchView::applyView(std::array<sketch::Vec3, 3> rows) {
+    view = rows;
+    if (circleCenter || inputAnchor || arcCenter)
+        cursor = snapPoint(local(previous));
+    if (arcCenter)
+        moveArc(cursor);
+    update();
+    syncCamera();
+}
+void SketchView::rotateView(double aboutUp, double aboutRight, double aboutView) {
+    auto turned = multiply(
+        multiply(rotation(0, aboutRight), multiply(rotation(1, aboutUp), rotation(2, aboutView))),
+        view);
+    applyView(orthonormal(turned[0], turned[1]));
+}
+void SketchView::orientView(sketch::Vec3 right, sketch::Vec3 up) {
+    auto plane = viewFrame();
+    auto normal = cross(plane.u, plane.v);
+    auto local = [&](const sketch::Vec3 &a) {
+        return sketch::Vec3{dot(plane.u, a), dot(plane.v, a), dot(normal, a)};
+    };
+    applyView(orthonormal(local(right), local(up)));
+}
+void SketchView::normalView() {
+    applyView(identity);
+}
+void SketchView::setActivePlane(const QString &p) {
+    auto camera = cameraFrame();
+    bool keep = tilted();
+    activePlane = p;
+    if (keep)
+        orientView(camera.u, camera.v);
+    update();
+    syncCamera();
+}
+sketch::Frame SketchView::cameraFrame() const {
+    auto plane = viewFrame();
+    if (!tilted())
+        return plane;
+    auto normal = cross(plane.u, plane.v);
+    auto world = [&](const sketch::Vec3 &a) {
+        sketch::Vec3 out;
+        for (int i = 0; i < 3; ++i)
+            out[i] = a[0] * plane.u[i] + a[1] * plane.v[i] + a[2] * normal[i];
+        return out;
+    };
+    auto rows = orthonormal(world(view[0]), world(view[1]));
+    sketch::Frame camera;
+    camera.origin = plane.origin;
+    camera.u = rows[0];
+    camera.v = rows[1];
+    return camera;
+}
+void SketchView::drawRound(QPainter &p, sketch::Vec2 center, double radius, double start,
+                           double sweep) const {
+    bool full = std::abs(sweep) >= tau - 1e-12;
+    if (!tilted()) {
+        double r = radius * scale;
+        auto c = screen(center);
+        QRectF box(c.x() - r, c.y() - r, 2 * r, 2 * r);
+        if (full)
+            p.drawEllipse(box);
+        else
+            p.drawArc(box, qRound(start * 180 / pi * 16), qRound(sweep * 180 / pi * 16));
+        return;
+    }
+    // Rotated off the plane a circle is seen as an ellipse.
+    int steps = std::max(8, int(std::ceil(std::abs(sweep) / tau * 96)));
+    QPolygonF points;
+    for (int i = 0; i <= steps; ++i) {
+        double a = start + sweep * i / steps;
+        points << screen({center.x + radius * std::cos(a), center.y + radius * std::sin(a)});
+    }
+    if (full)
+        p.drawPolygon(points);
+    else
+        p.drawPolyline(points);
 }
 sketch::Vec2 SketchView::snapPoint(sketch::Vec2 p) const {
     return drawing.snap(p, 8. / scale, property("gridEnabled").toBool() ? .001 : 0);
@@ -190,12 +347,14 @@ void SketchView::fit() {
         syncCamera();
         return;
     }
+    // Bounds on the screen axes; with the view Normal To these are the plane axes.
     double left = 1e100, right = -1e100, bottom = 1e100, top = -1e100;
     auto include = [&](sketch::Vec2 p, double r = 0.) {
-        left = std::min(left, p.x - r);
-        right = std::max(right, p.x + r);
-        bottom = std::min(bottom, p.y - r);
-        top = std::max(top, p.y + r);
+        double x = view[0][0] * p.x + view[0][1] * p.y, y = view[1][0] * p.x + view[1][1] * p.y;
+        left = std::min(left, x - r);
+        right = std::max(right, x + r);
+        bottom = std::min(bottom, y - r);
+        top = std::max(top, y + r);
     };
     for (auto &e : drawing.entities)
         if (e.kind == "Point")
@@ -206,7 +365,7 @@ void SketchView::fit() {
             for (auto point : curveDisplay.value(e.id))
                 include(point);
         }
-    cameraCenter = {(left + right) / 2., (bottom + top) / 2.};
+    cameraCenter = planeOffset((left + right) / 2., (bottom + top) / 2.);
     scale = std::clamp(std::min(std::max(40, width() - 96) / std::max(right - left, 1e-9),
                                 std::max(40, height() - 144) / std::max(top - bottom, 1e-9)),
                        .01, 1e12);
@@ -255,12 +414,8 @@ bool SketchView::event(QEvent *e) {
         auto *g = static_cast<QNativeGestureEvent *>(e);
         if (g->gestureType() == Qt::ZoomNativeGesture)
             zoomAt(g->position(), std::clamp(1. + g->value(), .1, 10.));
-        else if (g->gestureType() == Qt::PanNativeGesture) {
-            cameraCenter.x -= g->delta().x() / scale;
-            cameraCenter.y += g->delta().y() / scale;
-            update();
-            syncCamera();
-        }
+        else if (g->gestureType() == Qt::PanNativeGesture)
+            panBy(g->delta());
         e->accept();
         return true;
     }
@@ -274,6 +429,8 @@ void SketchView::syncCamera() {
                                double(height()), frame.origin[0], frame.origin[1], frame.origin[2],
                                frame.u[0],       frame.u[1],      frame.u[2],      frame.v[0],
                                frame.v[1],       frame.v[2]};
+    for (auto &row : view)
+        camera.insert(camera.end(), row.begin(), row.end());
     if (camera != lastCamera) {
         lastCamera = camera;
         emit cameraChanged(); // Receivers only schedule a 3D repaint.
@@ -297,52 +454,63 @@ void SketchView::paintEvent(QPaintEvent *) {
     }
 
     if (is3D) {
-        auto proj3D = [&](const sketch::Vec3 &v) -> sketch::Vec2 {
-            if (activePlane == "YZ")
-                return {v[1], v[2]};
-            if (activePlane == "ZX")
-                return {v[2], v[0]};
-            return {v[0], v[1]};
-        };
         for (const auto &e : spatialDrawing.entities) {
             bool selected = e.id == selectedId || dimensionOperands.contains(e.id);
             p.setPen(QPen(selected ? QColor(255, 197, 74) : ink, selected ? 3 : 2,
                           e.construction ? Qt::DashLine : Qt::SolidLine));
             if (e.kind == "Point") {
-                p.drawEllipse(screen(proj3D(e.point)), 3, 3);
+                p.drawEllipse(spatialScreen(e.point), 3, 3);
             } else if (e.kind == "Line") {
-                p.drawLine(screen(proj3D(spatialDrawing.entity(e.a).point)),
-                           screen(proj3D(spatialDrawing.entity(e.b).point)));
+                p.drawLine(spatialScreen(spatialDrawing.entity(e.a).point),
+                           spatialScreen(spatialDrawing.entity(e.b).point));
             } else if (e.kind == "Arc") {
-                p.drawLine(screen(proj3D(spatialDrawing.entity(e.a).point)),
-                           screen(proj3D(spatialDrawing.entity(e.b).point)));
+                p.drawLine(spatialScreen(spatialDrawing.entity(e.a).point),
+                           spatialScreen(spatialDrawing.entity(e.b).point));
             } else if (e.kind == "Spline") {
                 QPolygonF poly;
                 for (const auto &pole : e.poles)
-                    poly << screen(proj3D(spatialDrawing.entity(pole).point));
+                    poly << spatialScreen(spatialDrawing.entity(pole).point);
                 p.drawPolyline(poly);
             }
         }
         // Draw 3D triad and active plane indicator
         p.save();
         int triadX = 50, triadY = height() - 50, len = 28;
-        p.setPen(QPen(activePlane == "XY" || activePlane == "ZX" ? QColor(230, 60, 60)
-                                                                 : QColor(140, 60, 60),
-                      2));
-        p.drawLine(triadX, triadY, triadX + len, triadY);
-        p.drawText(triadX + len + 3, triadY + 4, "X");
+        if (tilted()) {
+            // Rotated: the world axes as the camera sees them.
+            auto frame = viewFrame();
+            auto normal = cross(frame.u, frame.v);
+            const char *names[] = {"X", "Y", "Z"};
+            const QColor colors[] = {QColor(230, 60, 60), QColor(60, 200, 60),
+                                     QColor(60, 100, 240)};
+            for (int i = 0; i < 3; ++i) {
+                sketch::Vec3 axis{};
+                axis[i] = 1;
+                sketch::Vec3 local{dot(frame.u, axis), dot(frame.v, axis), dot(normal, axis)};
+                QPointF tip(triadX + len * dot(view[0], local), triadY - len * dot(view[1], local));
+                p.setPen(QPen(colors[i], 2));
+                p.drawLine(QPointF(triadX, triadY), tip);
+                p.drawText(tip + QPointF(3, 4), names[i]);
+            }
+        } else {
+            p.setPen(QPen(activePlane == "XY" || activePlane == "ZX" ? QColor(230, 60, 60)
+                                                                     : QColor(140, 60, 60),
+                          2));
+            p.drawLine(triadX, triadY, triadX + len, triadY);
+            p.drawText(triadX + len + 3, triadY + 4, "X");
 
-        p.setPen(QPen(activePlane == "XY" || activePlane == "YZ" ? QColor(60, 200, 60)
-                                                                 : QColor(60, 130, 60),
-                      2));
-        p.drawLine(triadX, triadY, triadX, triadY - len);
-        p.drawText(triadX - 4, triadY - len - 3, "Y");
+            p.setPen(QPen(activePlane == "XY" || activePlane == "YZ" ? QColor(60, 200, 60)
+                                                                     : QColor(60, 130, 60),
+                          2));
+            p.drawLine(triadX, triadY, triadX, triadY - len);
+            p.drawText(triadX - 4, triadY - len - 3, "Y");
 
-        p.setPen(QPen(activePlane == "YZ" || activePlane == "ZX" ? QColor(60, 100, 240)
-                                                                 : QColor(60, 80, 150),
-                      2));
-        p.drawLine(triadX, triadY, triadX - int(len * 0.7), triadY + int(len * 0.7));
-        p.drawText(triadX - int(len * 0.7) - 10, triadY + int(len * 0.7) + 4, "Z");
+            p.setPen(QPen(activePlane == "YZ" || activePlane == "ZX" ? QColor(60, 100, 240)
+                                                                     : QColor(60, 80, 150),
+                          2));
+            p.drawLine(triadX, triadY, triadX - int(len * 0.7), triadY + int(len * 0.7));
+            p.drawText(triadX - int(len * 0.7) - 10, triadY + int(len * 0.7) + 4, "Z");
+        }
 
         p.setPen(QPen(dark ? Qt::white : Qt::black));
         p.drawText(triadX - 25, triadY - len - 12,
@@ -368,15 +536,9 @@ void SketchView::paintEvent(QPaintEvent *) {
             p.drawPolyline(poly);
         } else if (e.kind == "Line")
             p.drawLine(a, screen(drawing.entity(e.b).point));
-        else {
-            double r = e.radius * scale;
-            QRectF box(a.x() - r, a.y() - r, 2 * r, 2 * r);
-            if (e.kind == "Circle")
-                p.drawEllipse(box);
-            else
-                p.drawArc(box, int(e.start * 180 / 3.141592653589793 * 16),
-                          int(e.sweep * 180 / 3.141592653589793 * 16));
-        }
+        else
+            drawRound(p, drawing.entity(e.a).point, e.radius, e.kind == "Circle" ? 0 : e.start,
+                      e.kind == "Circle" ? tau : e.sweep);
     }
     if (tool == "Select / drag" && !selectedId.isEmpty()) {
         auto found = std::find_if(drawing.entities.begin(), drawing.entities.end(),
@@ -415,7 +577,7 @@ void SketchView::paintEvent(QPaintEvent *) {
     p.setPen(QPen(QColor(255, 197, 74), 2, Qt::DashLine));
     if (circleCenter) {
         double r = sketch::length(*circleCenter, cursor);
-        p.drawEllipse(screen(*circleCenter), r * scale, r * scale);
+        drawRound(p, *circleCenter, r, 0, tau);
         QString units = property("units").toString();
         if (units.isEmpty())
             units = "mm";
@@ -430,20 +592,17 @@ void SketchView::paintEvent(QPaintEvent *) {
         double radius = sketch::length(*arcCenter, arcStart ? *arcStart : cursor);
         auto start = arcStart ? *arcStart : cursor;
         auto first = screen(start);
-        QRectF box(center.x() - radius * scale, center.y() - radius * scale, radius * scale * 2,
-                   radius * scale * 2);
         p.drawLine(center, first);
         p.drawEllipse(center, 3, 3);
         p.drawEllipse(first, 3, 3);
         if (!arcStart)
-            p.drawEllipse(box);
+            drawRound(p, *arcCenter, radius, 0, tau);
         else if (sketch::length(*arcCenter, cursor) > 1e-9) {
             double end = angle(*arcCenter, cursor);
             p.drawLine(center, screen({arcCenter->x + radius * std::cos(end),
                                        arcCenter->y + radius * std::sin(end)}));
             p.setPen(QPen(QColor(255, 197, 74), 2));
-            p.drawArc(box, qRound(angle(*arcCenter, *arcStart) * 180 / pi * 16),
-                      qRound(arcSweep * 180 / pi * 16));
+            drawRound(p, *arcCenter, radius, angle(*arcCenter, *arcStart), arcSweep);
         }
         QString units = property("units").toString();
         if (units.isEmpty())
@@ -467,11 +626,8 @@ void SketchView::paintEvent(QPaintEvent *) {
         } else if (tool == "3 Point Arc")
             p.drawLine(screen(*arcCenter), screen(cursor));
         if (auto arc = arcPreview()) {
-            auto center = screen(arc->center);
-            double r = arc->radius * scale;
             p.setPen(QPen(QColor(255, 197, 74), 2));
-            p.drawArc(QRectF(center.x() - r, center.y() - r, 2 * r, 2 * r),
-                      qRound(arc->start * 180 / pi * 16), qRound(arc->sweep * 180 / pi * 16));
+            drawRound(p, arc->center, arc->radius, arc->start, arc->sweep);
             auto units = property("units").toString();
             if (units.isEmpty())
                 units = "mm";
@@ -526,13 +682,8 @@ void SketchView::paintEvent(QPaintEvent *) {
                         if (e.kind == "Line")
                             p.drawLine(screen(preview.entity(e.a).point),
                                        screen(preview.entity(e.b).point));
-                        else if (e.kind == "Arc") {
-                            auto c = screen(preview.entity(e.a).point);
-                            double r = e.radius * scale;
-                            p.drawArc(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r),
-                                      qRound(e.start * 180 / sketch::arcPi * 16),
-                                      qRound(e.sweep * 180 / sketch::arcPi * 16));
-                        }
+                        else if (e.kind == "Arc")
+                            drawRound(p, preview.entity(e.a).point, e.radius, e.start, e.sweep);
                 } catch (const domain::Error &) {
                 }
             } else
@@ -798,18 +949,11 @@ void SketchView::moveArc(sketch::Vec2 at) {
 }
 QString SketchView::pick(QPointF p) const {
     if (is3D) {
-        auto proj3D = [&](const sketch::Vec3 &v) -> sketch::Vec2 {
-            if (activePlane == "YZ")
-                return {v[1], v[2]};
-            if (activePlane == "ZX")
-                return {v[2], v[0]};
-            return {v[0], v[1]};
-        };
         QString best;
         double d = 12;
         for (const auto &e : spatialDrawing.entities) {
             if (e.kind == "Point") {
-                double distance = QLineF(p, screen(proj3D(e.point))).length();
+                double distance = QLineF(p, spatialScreen(e.point)).length();
                 if (distance < d) {
                     d = distance;
                     best = e.id;
@@ -820,8 +964,8 @@ QString SketchView::pick(QPointF p) const {
             return best;
         for (const auto &e : spatialDrawing.entities) {
             if (e.kind == "Line") {
-                auto a = screen(proj3D(spatialDrawing.entity(e.a).point));
-                auto b = screen(proj3D(spatialDrawing.entity(e.b).point));
+                auto a = spatialScreen(spatialDrawing.entity(e.a).point);
+                auto b = spatialScreen(spatialDrawing.entity(e.b).point);
                 auto ab = b - a;
                 double n = QPointF::dotProduct(ab, ab);
                 double t = n > 0 ? std::clamp(QPointF::dotProduct(p - a, ab) / n, 0., 1.) : 0.;
@@ -871,6 +1015,16 @@ QString SketchView::pick(QPointF p) const {
                 double t = std::clamp(QPointF::dotProduct(p - a, ab) / QPointF::dotProduct(ab, ab),
                                       0.0, 1.0);
                 distance = QLineF(p, a + t * ab).length();
+            } else if (tilted()) {
+                // Rotated: the nearest point on the circle, measured on the screen.
+                auto c = drawing.entity(e.a).point, v = local(p);
+                double along = std::atan2(v.y - c.y, v.x - c.x);
+                distance = QLineF(p, screen({c.x + e.radius * std::cos(along),
+                                             c.y + e.radius * std::sin(along)}))
+                               .length();
+                if (e.kind == "Arc" &&
+                    std::fmod(along - e.start + 12.566370614359172, 6.283185307179586) > e.sweep)
+                    distance = 1e20;
             } else {
                 distance = std::abs(QLineF(p, a).length() - e.radius * scale);
                 if (e.kind == "Arc") {
@@ -894,7 +1048,9 @@ QString SketchView::pick(QPointF p) const {
 void SketchView::mousePressEvent(QMouseEvent *e) {
     setFocus();
     previous = e->pos();
-    if (e->button() != Qt::LeftButton || spaceDown)
+    // Alt+left moves the view over the 3D model (trackpads), as in the 3D view.
+    if (e->button() != Qt::LeftButton || spaceDown ||
+        (overlay && (e->modifiers() & Qt::AltModifier)))
         return;
     if (editable && tool == "Smart Dimension") {
         auto at = local(e->position());
@@ -974,12 +1130,25 @@ void SketchView::mousePressEvent(QMouseEvent *e) {
     }
 }
 void SketchView::mouseMoveEvent(QMouseEvent *e) {
-    if ((e->buttons() & Qt::MiddleButton) || (spaceDown && (e->buttons() & Qt::LeftButton))) {
+    auto mods = e->modifiers();
+    bool middle = e->buttons() & Qt::MiddleButton;
+    bool altLeft = overlay && (e->buttons() & Qt::LeftButton) && (mods & Qt::AltModifier);
+    bool spacePan = spaceDown && (e->buttons() & Qt::LeftButton);
+    if (middle || altLeft || spacePan) {
         auto d = e->position() - previous;
-        cameraCenter.x -= d.x() / scale;
-        cameraCenter.y += d.y() / scale;
-        update();
-        syncCamera();
+        // SP-S: over the 3D view the SolidWorks mouse applies while sketching: middle rotates,
+        // Ctrl+middle pans, Shift+middle zooms; Alt+left rotates and Alt+Shift+left pans for
+        // trackpads. The flat canvas (no 3D view) keeps middle-button panning.
+        bool panning = spacePan || !overlay ||
+                       (middle && (mods & (Qt::ControlModifier | Qt::MetaModifier))) ||
+                       (altLeft && (mods & Qt::ShiftModifier));
+        bool zooming = !panning && middle && (mods & Qt::ShiftModifier);
+        if (panning)
+            panBy(d);
+        else if (zooming)
+            zoomAt(QPointF(width() / 2., height() / 2.), std::exp(-d.y() * .01));
+        else
+            rotateView(d.x() * .5, d.y() * .5);
     }
     previous = e->pos();
     if (editable && tool == "Smart Dimension" && e->buttons() == Qt::NoButton) {
@@ -1068,12 +1237,9 @@ void SketchView::mouseReleaseEvent(QMouseEvent *e) {
 }
 void SketchView::wheelEvent(QWheelEvent *e) {
     if (!e->pixelDelta().isNull() && !(e->modifiers() & Qt::ControlModifier)) {
-        cameraCenter.x -= e->pixelDelta().x() / scale;
-        cameraCenter.y += e->pixelDelta().y() / scale;
+        panBy(e->pixelDelta());
         if (circleCenter || inputAnchor)
             cursor = snapPoint(local(previous));
-        update();
-        syncCamera();
     } else
         zoomAt(e->position(), std::exp(e->angleDelta().y() / 1000.));
     e->accept();
@@ -1097,6 +1263,8 @@ void SketchView::contextMenuEvent(QContextMenuEvent *e) {
     auto *remove = menu.addAction(rectangle ? "Delete rectangle" : "Delete selection");
     remove->setEnabled(editable && !id.isEmpty());
     auto *fitAction = menu.addAction("Zoom to fit");
+    auto *normal = menu.addAction("Normal To");
+    normal->setEnabled(tilted());
     auto *chosen = menu.exec(e->globalPos());
     if (chosen == edit)
         emit editRequested(id);
@@ -1104,6 +1272,8 @@ void SketchView::contextMenuEvent(QContextMenuEvent *e) {
         emit deleteRequested();
     else if (chosen == fitAction)
         fit();
+    else if (chosen == normal)
+        normalView();
 }
 void SketchView::keyPressEvent(QKeyEvent *e) {
     if (is3D && e->key() == Qt::Key_Tab) {
@@ -1122,7 +1292,21 @@ void SketchView::keyPressEvent(QKeyEvent *e) {
         e->accept();
     } else if (e->key() == Qt::Key_F)
         fit();
-    else if (editable && (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace))
+    else if (overlay && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right ||
+                         e->key() == Qt::Key_Up || e->key() == Qt::Key_Down)) {
+        // SolidWorks arrow keys: rotate 15 degrees, Shift 90; Alt+Left/Right turn about the
+        // view direction.
+        double step = e->modifiers() & Qt::ShiftModifier ? 90 : 15;
+        double sign = e->key() == Qt::Key_Left || e->key() == Qt::Key_Up ? -1 : 1;
+        if (e->modifiers() & Qt::AltModifier) {
+            if (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)
+                rotateView(0, 0, -sign * step);
+        } else if (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)
+            rotateView(sign * step, 0);
+        else
+            rotateView(0, sign * step);
+        e->accept();
+    } else if (editable && (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace))
         emit deleteRequested();
     else
         QWidget::keyPressEvent(e);

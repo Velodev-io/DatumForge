@@ -9,6 +9,7 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLWidget>
 #include <QPointer>
+#include <utility>
 namespace cad {
 struct DisplayDatum {
     model::DatumGeometry geometry;
@@ -68,6 +69,7 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QMatrix4x4 projectionMatrix() const;
     QMatrix4x4 viewMatrix() const;
     QMatrix4x4 rotationMatrix() const;
+    static void standardAngles(const QString &view, float &yaw, float &pitch);
     // The view ray through a widget position (origin on the near plane, unit direction);
     // false when the view matrix is singular.
     bool viewRay(QPointF pos, QVector3D &origin, QVector3D &direction) const;
@@ -167,6 +169,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     }
     void fit();
     void setView(QString view);
+    // Screen right and up axes (world) of a standard view: Front, Top, Right or Isometric.
+    static std::pair<QVector3D, QVector3D> standardAxes(const QString &view);
     void setDatums(std::vector<DisplayDatum> values);
     bool normalTo(const sketch::Frame &frame);
     QVector<QVector3D> datumSegments(QString id) const;

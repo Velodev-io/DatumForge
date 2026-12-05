@@ -642,9 +642,20 @@ void Viewport::setView(QString view) {
     // SolidWorks standard views are orthographic: Front looks down -Z, Top down -Y with
     // +Z toward the bottom of the screen, Right down -X, Isometric from (+X, +Y, +Z).
     orthographic = true;
+    standardAngles(view, yaw, pitch);
+    fit();
+}
+void Viewport::standardAngles(const QString &view, float &yaw, float &pitch) {
     yaw = view == "Right" ? -90.f : view == "Isometric" ? -45.f : 0.f;
     pitch = view == "Top" ? 90.f : view == "Isometric" ? 35.264f : 0.f;
-    fit();
+}
+std::pair<QVector3D, QVector3D> Viewport::standardAxes(const QString &view) {
+    float yaw = 0, pitch = 0;
+    standardAngles(view, yaw, pitch);
+    QMatrix4x4 m;
+    m.rotate(pitch, 1, 0, 0);
+    m.rotate(yaw, 0, 1, 0);
+    return {m.row(0).toVector3D(), m.row(1).toVector3D()};
 }
 void Viewport::setDatums(std::vector<DisplayDatum> values) {
     datums = std::move(values);

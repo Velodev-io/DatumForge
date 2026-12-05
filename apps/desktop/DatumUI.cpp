@@ -53,6 +53,11 @@ void MainWindow::buildDatumUI() {
     connect(normal, &QAction::triggered, this, [this] {
         if (!commands.get("view.normalTo")->isEnabled())
             return;
+        // SP-S: in an active sketch Normal To returns the view to the sketch plane.
+        if (sketchPanel->active() && sketchPanel->isVisible()) {
+            sketchPanel->canvas()->normalView();
+            return;
+        }
         auto found = datumGeometry.constFind(selectedDatum);
         if (found != datumGeometry.cend() && found->kind == "DatumPlane")
             viewport->normalTo(found->frame);
@@ -296,14 +301,16 @@ void MainWindow::refreshDatumUI() {
     bool selected = datumGeometry.contains(selectedDatum);
     bool plane = selected && datumGeometry.value(selectedDatum).kind == "DatumPlane";
     auto *normal = commands.get("view.normalTo");
-    normal->setEnabled(part && idle && !editing && plane);
+    bool sketching = part && sketchPanel->active();
+    normal->setEnabled(part && idle && (sketching || (!editing && plane)));
     auto reason =
         selected && !plane
             ? "Select a plane or sketch; an axis has no unique Normal To frame"
             : "Select a current plane or sketch in the model tree or Reference geometry browser";
     normal->setProperty("unavailableReason", normal->isEnabled() ? QString() : reason);
-    normal->setToolTip(normal->isEnabled() ? "Align normal to the selected plane; preserve zoom"
-                                           : reason);
+    normal->setToolTip(!normal->isEnabled() ? reason
+                       : sketching          ? "Align normal to the sketch plane"
+                                            : "Align normal to the selected plane; preserve zoom");
     commands.get("datum.browser")->setEnabled(part && !editing);
     commands.get("datum.refresh")->setEnabled(part && idle && !editing);
     commands.get("supports.edit")->setEnabled(part && idle && !editing);

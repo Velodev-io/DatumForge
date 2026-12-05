@@ -327,9 +327,15 @@ void MainWindow::buildPartHistory(QTreeWidgetItem *row, const QCborMap &d,
     }
 }
 void MainWindow::editTreeItem(QTreeWidgetItem *item) {
-    if (!item || client->outstanding() ||
-        item->data(0, DocumentRole).toString() != state().activeDocument)
+    if (!item || item->data(0, DocumentRole).toString() != state().activeDocument)
         return;
+    if (client->outstanding()) {
+        // Selecting the row may have started background work; open the editor once it
+        // settles rather than ignoring the command.
+        deferredEdit = item->data(0, KeyRole).toString();
+        return;
+    }
+    deferredEdit.clear();
     auto role = item->data(0, HistoryRole).toString();
     if (role != "Feature" && item->toolTip(0).contains("(rolled back)")) {
         notice->setText("Roll forward past " + item->text(0) + " before editing it.");
@@ -892,6 +898,15 @@ void MainWindow::reportIntentChange() {
     if (deferredRename) {
         auto [rename, name] = *std::exchange(deferredRename, std::nullopt);
         commitTreeRename(rename, name);
+        return;
+    }
+    if (!deferredEdit.isEmpty()) {
+        auto key = std::exchange(deferredEdit, QString());
+        for (QTreeWidgetItemIterator it(tree); *it; ++it)
+            if ((*it)->data(0, KeyRole).toString() == key) {
+                editTreeItem(*it);
+                return;
+            }
         return;
     }
     if (pendingIntentChange.isEmpty())

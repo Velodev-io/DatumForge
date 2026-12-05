@@ -274,9 +274,10 @@ void MainWindow::syncSketchCamera() {
     if (!sketchPanel || !sketchPanel->isVisible())
         return;
     auto *canvas = sketchPanel->canvas();
-    auto frame = canvas->viewFrame();
-    auto c = frame.world(canvas->viewCenter());
-    viewport->lockToSketch(frame, QVector3D(float(c[0]), float(c[1]), float(c[2])) * 1000.f,
+    auto c = canvas->viewFrame().world(canvas->viewCenter());
+    // SP-S: the camera frame is the plane's, or the view the user rotated to.
+    viewport->lockToSketch(canvas->cameraFrame(),
+                           QVector3D(float(c[0]), float(c[1]), float(c[2])) * 1000.f,
                            float(500. * canvas->height() / canvas->pixelsPerMetre()));
 }
 QString MainWindow::welcomeText() {
@@ -333,7 +334,16 @@ void MainWindow::buildFrame() {
     });
     for (const auto &name : {"Isometric", "Front", "Top", "Right"}) {
         auto *a = add(QString("view.") + name, name, view);
-        connect(a, &QAction::triggered, this, [this, name] { viewport->setView(name); });
+        connect(a, &QAction::triggered, this, [this, name] {
+            // SP-S: while sketching the standard views turn the sketch view, which the 3D
+            // view follows.
+            if (sketchPanel && sketchPanel->active() && sketchPanel->isVisible()) {
+                auto [right, up] = Viewport::standardAxes(name);
+                sketchPanel->canvas()->orientView({right.x(), right.y(), right.z()},
+                                                  {up.x(), up.y(), up.z()});
+            } else
+                viewport->setView(name);
+        });
     }
     auto *measure = add("measure", "Measure selection", inspect, QKeySequence("M"));
     connect(measure, &QAction::triggered, client, &Client::measure);

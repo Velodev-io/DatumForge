@@ -3,7 +3,9 @@
 #include "sketch/Sketch.hpp"
 #include "sketch/SpatialSketch.hpp"
 #include <QWidget>
+#include <array>
 #include <optional>
+class QPainter;
 namespace cad {
 class SketchView : public QWidget {
     Q_OBJECT
@@ -24,6 +26,24 @@ class SketchView : public QWidget {
     // SP-B: drawn transparently over the 3D viewport, which follows this camera.
     bool overlay = false;
     std::vector<double> lastCamera;
+    // SP-S: the camera may be rotated off the sketch plane (SolidWorks lets the view rotate
+    // while sketching). Rows are the screen right, screen up and toward-viewer axes in plane
+    // coordinates (u, v, normal); the identity is Normal To. The view is orthographic, so
+    // plane and screen stay related by an affine map and drawing and picking keep working
+    // on the plane under the cursor.
+    std::array<sketch::Vec3, 3> view{{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+    bool tilted() const;
+    void applyView(std::array<sketch::Vec3, 3> rows);
+    // Plane offset (metres) seen at camera offset (x, y) metres from the view centre.
+    sketch::Vec2 planeOffset(double x, double y) const;
+    void panBy(QPointF pixels);
+    // Screen position of a point in plane coordinates with a height along the normal.
+    QPointF screen3(sketch::Vec3 p) const;
+    // Screen position of a 3D sketch point (world metres) seen from the active plane.
+    QPointF spatialScreen(const sketch::Vec3 &world) const;
+    // Circle or arc through screen(): an ellipse once the view is rotated.
+    void drawRound(QPainter &p, sketch::Vec2 center, double radius, double start,
+                   double sweep) const;
     // Overlay mode: tells the 3D view when the 2D camera moved. Called wherever the camera
     // changes and again at paint time, so registration never waits for a repaint.
     void syncCamera();
@@ -112,6 +132,18 @@ class SketchView : public QWidget {
     // Plane the canvas draws on, in world metres: the sketch frame, or the active
     // principal plane of a 3D sketch.
     sketch::Frame viewFrame() const;
+    // SP-S: the camera's world frame: plane origin, screen right and screen up. Equals
+    // viewFrame() while the view is Normal To the plane.
+    sketch::Frame cameraFrame() const;
+    bool normalToPlane() const {
+        return !tilted();
+    }
+    // Rotates the view about the screen up, screen right and view axes (degrees), as the
+    // 3D view does for a middle-button drag.
+    void rotateView(double aboutUp, double aboutRight, double aboutView = 0);
+    // Orients the view to world screen axes (a standard view) or back Normal To the plane.
+    void orientView(sketch::Vec3 right, sketch::Vec3 up);
+    void normalView();
     sketch::Vec2 viewCenter() const {
         return cameraCenter;
     }
@@ -119,16 +151,16 @@ class SketchView : public QWidget {
         return scale;
     }
     void set3D(bool enabled) {
+        if (enabled != is3D)
+            view = {{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}}; // A new session starts Normal To.
         is3D = enabled;
         update();
     }
     bool is3DMode() const {
         return is3D;
     }
-    void setActivePlane(const QString &p) {
-        activePlane = p;
-        update();
-    }
+    // Tab in a 3D sketch: Normal To the new plane, or the same rotated view of the model.
+    void setActivePlane(const QString &p);
     QString currentActivePlane() const {
         return activePlane;
     }

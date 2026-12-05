@@ -1256,6 +1256,166 @@ class ParityWorkspace : public QObject {
         QVERIFY2(settle({"Boss-Extrude1", "Sketch2", "Sketch3", "|"}),
                  qPrintable(rows().join(" ")));
     }
+    // SP-S: the view rotates while sketching, as in SolidWorks: middle-drag, Alt+left drag,
+    // arrow keys and the standard views. Normal To returns to the plane. The 3D view follows
+    // the sketch camera, and geometry is drawn and placed on the plane under the cursor.
+    void rotateWhileSketching() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *viewport = s.window->findChild<Viewport *>();
+        auto *sketchPanel = s.window->findChild<SketchPanel *>();
+        auto *canvas = sketchPanel->canvas();
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        auto *part = partRow(tree);
+        part->setExpanded(true);
+        menuFor(tree, child(part, "Front Plane"), "Sketch");
+        QVERIFY(waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000));
+        QVERIFY(canvas->normalToPlane());
+        // A plane point is drawn by the canvas where the 3D view projects it.
+        auto agrees = [&](sketch::Vec2 local) {
+            auto w = canvas->viewFrame().world(local);
+            auto projected = viewport->project(QVector3D(w[0], w[1], w[2]) * 1000.f);
+            auto drawn = canvas->mapTo(viewport, canvas->screen(local));
+            return (projected - drawn).manhattanLength() < 2;
+        };
+        auto registered = [&] {
+            return agrees({0, 0}) && agrees({.06, .04}) && agrees({-.03, .05});
+        };
+        // Depth along the plane normal shows only in a rotated view.
+        auto depthShown = [&] {
+            return (viewport->project({0, 0, 0}) - viewport->project({0, 0, 10}))
+                       .manhattanLength() > 2;
+        };
+        QVERIFY(waitFor(registered, 3000));
+        QVERIFY(!depthShown());
+        auto drag = [&](Qt::MouseButton button, Qt::KeyboardModifiers mods, QPoint a, QPoint b) {
+            QTest::mousePress(canvas, button, mods, a);
+            QMouseEvent move(QEvent::MouseMove, QPointF(b), canvas->mapToGlobal(QPointF(b)),
+                             Qt::NoButton, button, mods);
+            QApplication::sendEvent(canvas, &move);
+            QTest::mouseRelease(canvas, button, mods, b);
+        };
+        QPoint middle(canvas->width() / 2, canvas->height() / 2);
+
+        // Middle-drag rotates, as over the 3D view.
+        drag(Qt::MiddleButton, Qt::NoModifier, middle, middle + QPoint(60, -40));
+        QVERIFY(!canvas->normalToPlane());
+        QVERIFY(waitFor([&] { return registered() && depthShown(); }, 3000));
+        // An arrow key turns the view 15 degrees.
+        auto right = canvas->cameraFrame().u;
+        QTest::keyClick(canvas, Qt::Key_Right);
+        auto turned = canvas->cameraFrame().u;
+        double cosine = right[0] * turned[0] + right[1] * turned[1] + right[2] * turned[2];
+        QVERIFY2(std::abs(cosine - std::cos(15 * 3.14159265358979 / 180)) < 1e-9,
+                 qPrintable(QString::number(cosine, 'g', 12)));
+        QVERIFY(waitFor(registered, 3000));
+
+        // Sketching in the rotated view: a click places geometry on the plane point under
+        // the cursor, which the 3D view shows at the cursor.
+        QPoint first = middle + QPoint(-90, -50), second = middle + QPoint(70, 60);
+        for (auto px : {first, second}) {
+            auto at = canvas->local(px);
+            QVERIFY((canvas->screen(at) - QPointF(px)).manhattanLength() < 1e-6);
+            QVERIFY(agrees(at));
+        }
+        auto a = canvas->snapPoint(canvas->local(first));
+        auto b = canvas->snapPoint(canvas->local(second));
+        s.window->command("sketch.tool.Rectangle")->trigger();
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, first);
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, second);
+        QVERIFY(s.idle());
+        // A circle is seen as an ellipse and is still picked on its rim.
+        QPoint centerPx = middle + QPoint(-200, 120), rimPx = centerPx + QPoint(40, 0);
+        auto center = canvas->snapPoint(canvas->local(centerPx));
+        auto rim = canvas->snapPoint(canvas->local(rimPx));
+        s.window->command("sketch.tool.Circle")->trigger();
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, centerPx);
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, rimPx);
+        QVERIFY(s.idle());
+        double radius = sketch::length(center, rim);
+        s.window->command("sketch.tool.Select / drag")->trigger();
+        QVERIFY(!canvas->pick(canvas->screen({center.x, center.y + radius})).isEmpty());
+        QVERIFY(!canvas->pick(canvas->screen({(a.x + b.x) / 2, a.y})).isEmpty());
+        QVERIFY(canvas->pick(canvas->screen({(a.x + b.x) / 2, (a.y + b.y) / 2})).isEmpty());
+
+        // Alt+left drag rotates without sketching; Ctrl+middle pans without rotating.
+        s.window->command("sketch.tool.Rectangle")->trigger();
+        auto before = canvas->cameraFrame();
+        drag(Qt::LeftButton, Qt::AltModifier, middle, middle + QPoint(-30, 20));
+        QVERIFY(canvas->cameraFrame().u != before.u);
+        QVERIFY(!canvas->cancelPointerInput());
+        auto rows = canvas->cameraFrame();
+        auto centre = canvas->viewCenter();
+        drag(Qt::MiddleButton, Qt::ControlModifier, middle, middle + QPoint(40, 30));
+        QVERIFY(canvas->cameraFrame().u == rows.u && canvas->cameraFrame().v == rows.v);
+        QVERIFY(canvas->viewCenter().x != centre.x || canvas->viewCenter().y != centre.y);
+        QVERIFY(waitFor(registered, 3000));
+
+        // Standard views orient the sketch view; Front on a Front Plane sketch is Normal To.
+        auto *isometric = s.window->command("view.Isometric");
+        QVERIFY(waitFor([&] { return isometric->isEnabled(); }, 3000));
+        isometric->trigger();
+        auto iso = Viewport::standardAxes("Isometric");
+        auto u = canvas->cameraFrame().u;
+        QVERIFY((QVector3D(u[0], u[1], u[2]) - iso.first).length() < 1e-6);
+        QVERIFY(waitFor([&] { return registered() && depthShown(); }, 3000));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            QTest::qWait(200);
+            auto image = viewport->grabFramebuffer();
+            image.setDevicePixelRatio(1);
+            {
+                QPainter painter(&image);
+                painter.scale(image.width() / double(viewport->width()),
+                              image.height() / double(viewport->height()));
+                canvas->render(&painter, canvas->mapTo(viewport, QPoint(0, 0)), QRegion(),
+                               QWidget::DrawChildren);
+            }
+            QVERIFY(image.save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                               "/parity-sketch-rotated.png"));
+        }
+        s.window->command("view.Front")->trigger();
+        QVERIFY(canvas->normalToPlane());
+        isometric->trigger();
+        QVERIFY(!canvas->normalToPlane());
+        // Ctrl+8 (Normal To) returns to the sketch plane.
+        auto *normal = s.window->command("view.normalTo");
+        QVERIFY(waitFor([&] { return normal->isEnabled(); }, 3000));
+        QCOMPARE(normal->shortcut(), QKeySequence("Ctrl+8"));
+        normal->trigger();
+        QVERIFY(canvas->normalToPlane());
+        QVERIFY(waitFor([&] { return registered() && !depthShown(); }, 3000));
+
+        // The geometry drawn in the rotated view lies where it was clicked on the plane.
+        QVERIFY(canvas->normalToPlane());
+        canvas->rotateView(30, 20);
+        s.window->command("sketch.finish")->trigger();
+        QVERIFY(waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); }, 10000));
+        auto stored = sketch::parse(model::editableSupports(s.document()).sketches);
+        QCOMPARE(int(stored.size()), 2);
+        auto has = [&](sketch::Vec2 q) {
+            return std::any_of(stored[1].entities.begin(), stored[1].entities.end(),
+                               [&](const sketch::Entity &e) {
+                                   return e.kind == "Point" && sketch::length(e.point, q) < 1e-9;
+                               });
+        };
+        QVERIFY(has(a) && has(b) && has({a.x, b.y}) && has(center));
+        QVERIFY(std::any_of(stored[1].entities.begin(), stored[1].entities.end(),
+                            [&](const sketch::Entity &e) {
+                                return e.kind == "Circle" && std::abs(e.radius - radius) < 1e-9;
+                            }));
+        // Editing the sketch again starts Normal To its plane.
+        part = partRow(tree);
+        part->setExpanded(true);
+        // Selecting the row starts worker work; Edit Sketch waits for it, not ignored.
+        menuFor(tree, child(part, "Sketch2"), "Edit Sketch");
+        QVERIFY(waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000));
+        QVERIFY(canvas->normalToPlane());
+        QVERIFY(waitFor([&] { return registered() && !depthShown(); }, 3000));
+        sketchPanel->discard();
+        QVERIFY(s.idle());
+    }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.
     void solidWorksWorkflow() {

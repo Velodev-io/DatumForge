@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-R)
+# Active plan — SolidWorks parity (SP-A to SP-S)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -25,7 +25,7 @@ phase is verified, committed and pushed on its own review branch.
   overlay on the graphics area while editing, with the 3D camera locked Normal To the
   sketch plane and registered to the canvas zoom/pan; Parts open in 3D; accepted
   sketches not absorbed by a feature are drawn in 3D. Still open: rotating the view
-  while sketching (the overlay takes the mouse), picking sketches in 3D, 3D sketches
+  while sketching (the overlay takes the mouse; done in SP-S), picking sketches in 3D, 3D sketches
   and construction geometry in the 3D display, per-sketch Hide/Show.
 - [x] **SP-D** — PropertyManager pattern: command-named header (Boss-Extrude,
   Cut-Extrude, or the edited feature name) with OK (✓) / Cancel (✗); debounced
@@ -52,8 +52,8 @@ phase is verified, committed and pushed on its own review branch.
   offers Edit Sketch/Hide; FeatureManager Hide/Show on a sketch toggles its curves (it
   toggled the sketch plane before), with absorbed sketches hidden by default. Also
   fixed an intermittent overlay/3D registration lag from SP-B. Still open: occlusion
-  test for sketch picking, saving Hide/Show with the part, rotating while sketching,
-  3D sketches/construction geometry in 3D.
+  test for sketch picking, saving Hide/Show with the part, rotating while sketching
+  (done in SP-S), 3D sketches/construction geometry in 3D.
 - [x] **SP-I** — Suppress/Unsuppress/Delete for CM5+ modeling intents (requested
   5 December 2026): suppressed intents are intent version 2 behind reader rank 15
   (`;intent-suppression=1`); rebuild skips them and passes modified bodies through;
@@ -97,7 +97,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - a Parent/Child viewer (done in SP-M);
   - persisting Hide/Show (done in SP-N);
   - occlusion test for sketch picking (done in SP-O);
-  - rotating while sketching.
+  - rotating while sketching (done in SP-S).
 - [x] **SP-L** — Stored feature names and Rename (stage 1):
   - Rename (F2 or the menu) edits modeling feature and sketch names in place. An empty
     name or one already in use is refused.
@@ -145,6 +145,15 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   above it. Stored as the support model's `rolled_back` list (reader rank 19). See
   [the decision record](docs/decisions/sw-parity-support-rollback.md). Still open: history
   features cannot be rolled back; unused sketches have no stored tree position.
+- [x] **SP-S** — Rotating the view while sketching (stage 1): in an active sketch the
+  SolidWorks mouse, arrow keys and standard views rotate the view, and Normal To (Ctrl+8)
+  returns to the plane. Geometry is drawn and picked on the plane point under the cursor
+  in any view that is not edge-on, and the 3D view follows. See
+  [the decision record](docs/decisions/sw-parity-rotate-sketch.md). Still open: the active
+  sketch is drawn over the part even where the part hides it; a second Normal To does not
+  flip to the back of the plane. Also fixed: Edit Sketch/Edit Feature from the
+  FeatureManager were dropped while selecting the row kept the worker busy; they now
+  wait for it.
 
 ---
 
