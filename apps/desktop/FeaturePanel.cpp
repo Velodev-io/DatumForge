@@ -8,6 +8,7 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QListWidget>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -17,6 +18,26 @@
 #include <numbers>
 namespace cad {
 using sketch::fields;
+namespace {
+// SolidWorks shows "10.00mm", not "10.00000000": keep full precision for the stored value
+// but drop trailing zeros beyond two decimals in the displayed text.
+class ValueSpinBox : public QDoubleSpinBox {
+  public:
+    using QDoubleSpinBox::QDoubleSpinBox;
+    QString textFromValue(double value) const override {
+        auto text = locale().toString(value, 'f', decimals());
+        if (!isGroupSeparatorShown())
+            text.remove(locale().groupSeparator());
+        auto point = text.indexOf(locale().decimalPoint());
+        if (point >= 0) {
+            auto keep = point + locale().decimalPoint().size() + 2;
+            while (text.size() > keep && text.endsWith('0'))
+                text.chop(1);
+        }
+        return text;
+    }
+};
+} // namespace
 FeaturePanel::FeaturePanel(Client *c) : client(c) {
     setObjectName("featureProperties");
     setMinimumWidth(0);
@@ -107,7 +128,7 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     distribution = combo("featureDistribution", "Circular distribution");
     distribution->addItems({"Spacing", "Full"});
     auto spin = [&](QString id, QString label, double value, double low, double high) {
-        auto *w = new QDoubleSpinBox;
+        auto *w = new ValueSpinBox;
         w->setObjectName(id);
         w->setDecimals(8);
         w->setRange(low, high);
@@ -1163,10 +1184,151 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
             }
         }
     });
+    buildGroups();
     inputs->hide();
     accept->hide();
     previewButton->hide();
     cancelButton->hide();
+}
+void FeaturePanel::buildGroups() {
+    // SolidWorks Boss-Extrude/Revolve PropertyManager order. Rows shared with other
+    // commands (Feature Scope's target body, Direction 1's offsets) keep their headers.
+    const QList<QPair<QString, QList<QWidget *>>> layout = {
+        {"From", {startMode, startOffset, startReference}},
+        {"Axis of Revolution", {revolveAxis}},
+        {"Direction 1",
+         {extent, revolveExtent, reverseDirection, depth, angle, dir1Reference, surfaceOffset,
+          offsetReverse, draftEnable, draftAngle, draftOutward}},
+        {"Direction 2",
+         {direction2Enable, extent2, depth2, angle2, dir2Reference, surfaceOffset2, offsetReverse2,
+          draft2Enable, draft2Angle, draft2Outward}},
+        {"Thin Feature", {thinMode, thickness1, thickness2, thinReverse}},
+        {"Selected Contours", {profileMode, selectRegions, flipSide}},
+        {"Feature Scope", {operation, target}},
+    };
+    struct Row {
+        QWidget *label, *field;
+    };
+    QList<QList<Row>> taken;
+    for (auto &[title, members] : layout) {
+        QList<Row> rows;
+        for (auto *w : members) {
+            auto row = form->takeRow(w);
+            Row moved{row.labelItem ? row.labelItem->widget() : nullptr,
+                      row.fieldItem ? row.fieldItem->widget() : nullptr};
+            delete row.labelItem;
+            delete row.fieldItem;
+            rows.append(moved);
+        }
+        taken.append(rows);
+    }
+    int at = -1;
+    QFormLayout::ItemRole role;
+    form->getWidgetPosition(handleParameter, &at, &role);
+    int index = 0;
+    for (auto &[title, members] : layout) {
+        Group group;
+        group.title = title;
+        group.members = members;
+        auto *header = new QToolButton;
+        header->setObjectName("pmGroup " + group.title);
+        header->setText(group.title);
+        header->setAccessibleName(group.title);
+        header->setToolTip("Collapse or expand " + group.title);
+        header->setArrowType(Qt::DownArrow);
+        header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        header->setAutoRaise(true);
+        header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        header->setStyleSheet("QToolButton { font-weight: 600; text-align: left;"
+                              " border: 0; border-bottom: 1px solid #c8c8c8; padding: 3px 2px; }");
+        group.header = header;
+        form->insertRow(at++, header);
+        for (auto &row : taken[index]) {
+            if (row.label)
+                form->insertRow(at++, row.label, row.field);
+            else
+                form->insertRow(at++, row.field);
+        }
+        groups.append(group);
+        connect(header, &QToolButton::clicked, this,
+                [this, index] { setGroupCollapsed(groups[index], !groups[index].collapsed); });
+        ++index;
+    }
+}
+QToolButton *FeaturePanel::groupHeader(const QString &title) const {
+    for (auto &group : groups)
+        if (group.title == title)
+            return group.header;
+    return nullptr;
+}
+void FeaturePanel::setGroupCollapsed(Group &group, bool collapsed) {
+    group.collapsed = collapsed;
+    group.header->setArrowType(collapsed ? Qt::RightArrow : Qt::DownArrow);
+    for (auto *w : group.members)
+        form->setRowVisible(w, !collapsed && group.wanted.contains(w));
+}
+void FeaturePanel::applyGroups() {
+    // Runs after the command decided its rows: a collapsed group keeps them hidden, and a
+    // group whose rows the command does not use has no header.
+    for (auto &group : groups) {
+        group.wanted.clear();
+        for (auto *w : group.members)
+            if (form->isRowVisible(w))
+                group.wanted.append(w);
+        form->setRowVisible(group.header, !group.wanted.isEmpty());
+        if (group.collapsed)
+            setGroupCollapsed(group, true);
+    }
+}
+void FeaturePanel::showUnits() {
+    // Lengths carry the document unit and angles a degree sign, as in SolidWorks fields.
+    auto units = document.value("units").toString();
+    auto length = units.isEmpty() ? QStringLiteral("mm") : units;
+    for (auto *w : {depth,
+                    depth2,
+                    startOffset,
+                    surfaceOffset,
+                    surfaceOffset2,
+                    thickness1,
+                    thickness2,
+                    size,
+                    spacing,
+                    holeDiameter,
+                    holeDepth,
+                    holeCounterboreDia,
+                    holeCounterboreDepth,
+                    holeCountersinkDia,
+                    filletRadius,
+                    chamferDistance,
+                    chamferDistance2,
+                    ribThickness,
+                    shellThickness,
+                    linearSpacing1,
+                    linearSpacing2})
+        if (w && w->suffix() != length)
+            w->setSuffix(length);
+    for (auto *w : {angle, angle2, draftAngle, draft2Angle, draftStandaloneAngle, chamferAngle,
+                    circAngle, holeCountersinkAngle, holeDrillAngle})
+        if (w && w->suffix() != QStringLiteral("\u00b0"))
+            w->setSuffix(QStringLiteral("\u00b0"));
+}
+void FeaturePanel::keyPressEvent(QKeyEvent *event) {
+    // PropertyManager keys: Enter accepts (computing the preview first if it is stale) and
+    // Esc cancels the command.
+    if (editing && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
+        if (accept->isEnabled() && accept->isVisible())
+            accept->click();
+        else if (previewButton->isEnabled() && previewButton->isVisible())
+            preview();
+        event->accept();
+        return;
+    }
+    if (editing && event->key() == Qt::Key_Escape && cancelButton->isEnabled()) {
+        cancelButton->click();
+        event->accept();
+        return;
+    }
+    QWidget::keyPressEvent(event);
 }
 double FeaturePanel::unit() const {
     auto u = document.value("units").toString();
@@ -1216,6 +1378,11 @@ static domain::GeometryReference makeRef(QString object, QString role, QString e
 }
 
 void FeaturePanel::fieldsForKind() {
+    showFieldsForKind();
+    applyGroups();
+    showUnits();
+}
+void FeaturePanel::showFieldsForKind() {
     form->setRowVisible(surfaceOffset2, isModeling && direction2Enable->isChecked() &&
                                             extent2->currentText() == "OffsetFromSurface");
     form->setRowVisible(offsetReverse2, isModeling && direction2Enable->isChecked() &&

@@ -14,6 +14,7 @@
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTimer>
+#include <QToolButton>
 #include <QWidget>
 namespace cad {
 class FeaturePanel : public QWidget {
@@ -50,6 +51,19 @@ class FeaturePanel : public QWidget {
     // SP-D: SolidWorks updates the preview as inputs change; debounced to one request.
     QTimer *autoPreview = nullptr;
     bool autoPreviewOn = true;
+    // SolidWorks PropertyManager group boxes (From, Direction 1, ...): a header row that
+    // collapses the rows below it. `wanted` holds the rows the current command shows.
+    struct Group {
+        QString title;
+        QToolButton *header = nullptr;
+        QList<QWidget *> members, wanted;
+        bool collapsed = false;
+    };
+    QList<Group> groups;
+    void buildGroups();
+    void applyGroups();
+    void setGroupCollapsed(Group &group, bool collapsed);
+    void showUnits();
 
     // CM5 Controls
     QComboBox *handleParameter = nullptr;
@@ -265,6 +279,7 @@ class FeaturePanel : public QWidget {
     QComboBox *loftEndCondition = nullptr;
 
     void fieldsForKind();
+    void showFieldsForKind();
     QCborArray definitions() const;
     QCborMap definitionModeling() const;
     QCborArray definitionsModeling() const;
@@ -316,6 +331,11 @@ class FeaturePanel : public QWidget {
     void setDepthFinishedFromManipulator(double depthMM);
     void setDraftAngleFromManipulator(double angleDeg);
     void setDraftAngleFinishedFromManipulator(double angleDeg);
+    // Group header buttons by title, for tests and the PropertyManager chrome.
+    QToolButton *groupHeader(const QString &title) const;
+
+  protected:
+    void keyPressEvent(QKeyEvent *event) override;
 
   signals:
     void editingChanged();

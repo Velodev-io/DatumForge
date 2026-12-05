@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-F)
+# Active plan — SolidWorks parity (SP-A to SP-G)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -31,9 +31,8 @@ phase is verified, committed and pushed on its own review branch.
   Cut-Extrude, or the edited feature name) with OK (✓) / Cancel (✗); debounced
   automatic preview (600 ms after the last input change, retried while the worker is
   busy); default names and header follow the operation; measure/density/thread-display
-  tools moved from the feature page to an Evaluate page. Still open: collapsible
-  SolidWorks group boxes (the panel is one flat form), unit-formatted value fields
-  (depth shows 8 decimals), Enter/Esc shortcuts for OK/Cancel.
+  tools moved from the feature page to an Evaluate page. The remaining items moved
+  to SP-G.
 - [x] **SP-F** — `parity.workspace::solidWorksWorkflow` builds a part through UI
   actions only (right-click Front Plane → Sketch, Rectangle by mouse, Finish Sketch,
   Extruded Boss/Base with automatic preview and OK, second sketch, Extruded Cut) and
@@ -43,6 +42,11 @@ phase is verified, committed and pushed on its own review branch.
   (it used the first sketch, so a cut removed the whole body), and OK/Cancel return
   to the FeatureManager tab. Still open: the offscreen CTest run has no OpenGL, so
   framebuffer evidence comes from the native run documented in sw-parity.md.
+- [x] **SP-G** — PropertyManager completion (round two, requested 5 December 2026):
+  collapsible SolidWorks group boxes for Extrude/Revolve (From, Axis of Revolution,
+  Direction 1/2, Thin Feature, Selected Contours, Feature Scope), unit-formatted
+  values (`10.00mm`, degree signs), Enter = OK and Esc = Cancel. Still open: group
+  boxes for the other commands (Hole, Fillet, patterns, Sweep/Loft keep flat rows).
 
 ---
 

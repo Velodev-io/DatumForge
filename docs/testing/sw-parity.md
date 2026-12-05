@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-F) — evidence
+# SolidWorks parity program (SP-A to SP-G) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -132,8 +132,8 @@ that the 3D camera projects sketch points to the same pixels as the canvas (with
   CommandManager tab is active. The page takes the worker-idle enabled state that
   it used to inherit from the feature panel.
 
-Not yet done: collapsible group boxes, unit-formatted value fields, Enter/Esc for
-OK/Cancel.
+Collapsible group boxes, unit-formatted values and Enter/Esc were added in SP-G
+(below).
 
 Test: `parity.workspace` checks the Cut-Extrude/Boss-Extrude header, that OK becomes
 enabled from automatic preview alone (no explicit preview call), and that the
@@ -170,9 +170,31 @@ Native command:
 (writes `parity-workflow.png` and `parity-workflow-window.png`; inspected: a
 60 × 40 × 10 mm plate with a 20 × 20 mm through cut in isometric view).
 
+## SP-G — PropertyManager completion (round two)
+
+- Group boxes: the Extrude/Revolve rows are regrouped into SolidWorks PropertyManager
+  groups (From, Axis of Revolution, Direction 1, Direction 2, Thin Feature, Selected
+  Contours, Feature Scope). Each group has a header button (`groupHeader(title)`)
+  with an arrow that collapses or expands its rows. A header is shown only when the
+  active command uses at least one of its rows; collapsing remembers which rows the
+  command wanted, so expanding restores exactly those. Other commands keep their
+  flat rows, except that shared rows (target body, surface offset) appear under
+  Feature Scope / Direction 1.
+- Values: feature number fields keep 8-decimal precision for the stored value but
+  display at least two decimals without trailing zeros, with the document length
+  unit (`10.00mm`) or a degree sign on angles.
+- Keys: Enter in the PropertyManager accepts (or computes the stale preview first if
+  OK is not yet available) and Esc cancels the command.
+
+Test: `parity.workspace::featureManagerTree` checks depth text `…mm` without eight
+decimals, which group headers a Cut-Extrude shows (no Axis of Revolution), that
+collapsing Direction 1 hides Depth and expanding restores it, and that Esc cancels.
+`solidWorksWorkflow` now accepts its Extruded Cut with the Enter key. Native capture
+`parity-propertymanager.png` was inspected.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-F, with native verification on
+Production implementation on macOS for SP-A to SP-G, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -206,3 +228,7 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-F `parity.workspace` offscreen | Passed (framebuffer check logged as native-only) |
 | SP-F pinned clang-format, architecture check, spec check | Pass |
 | SP-F Clang static analysis, 3 changed translation units | Pass |
+| **SP-G** full CTest suite (124 enabled, incl. `module11.benchmarks`), 5 December 2026 | 124 passed |
+| SP-G `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; PropertyManager capture with group headers and `10.00mm` inspected |
+| SP-G pinned clang-format, architecture check, spec check | Pass |
+| SP-G Clang static analysis, 2 changed translation units | Pass |

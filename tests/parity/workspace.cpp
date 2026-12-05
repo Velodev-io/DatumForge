@@ -7,6 +7,7 @@
 #include "render/Viewport.hpp"
 #include <QApplication>
 #include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
@@ -115,6 +116,27 @@ QStringList menuFor(QTreeWidget *tree, QTreeWidgetItem *item, QString trigger = 
     emit tree->customContextMenuRequested(tree->visualItemRect(item).center());
     QTest::qWait(80);
     return texts;
+}
+// Right-click Front Plane → Sketch, draw a rectangle by mouse and Finish Sketch.
+bool rectangleOnFront(Session &s, sketch::Vec2 a, sketch::Vec2 b) {
+    auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+    auto *sketchPanel = s.window->findChild<SketchPanel *>();
+    auto *canvas = sketchPanel->canvas();
+    auto *part = partRow(tree);
+    part->setExpanded(true);
+    menuFor(tree, child(part, "Front Plane"), "Sketch");
+    if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000))
+        return false;
+    auto frame = canvas->viewFrame(); // Front Plane: X right, Y up, normal +Z
+    if (frame.u != sketch::Vec3{1, 0, 0} || frame.v != sketch::Vec3{0, 1, 0})
+        return false;
+    s.window->command("sketch.tool.Rectangle")->trigger();
+    QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(a).toPoint());
+    QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(b).toPoint());
+    if (!s.idle())
+        return false;
+    s.window->command("sketch.finish")->trigger();
+    return waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); }, 10000);
 }
 // SP-F: rejects empty-viewport evidence. Counts pixels darker than the lightest part
 // shade; the gradient background is never darker than 0.80 in any channel.
@@ -285,7 +307,24 @@ class ParityWorkspace : public QObject {
         QCOMPARE(featurePanel->findChild<QLineEdit *>("featureName")->text(),
                  QString("Boss-Extrude2"));
         QCOMPARE(pageTitle->text(), QString("Boss-Extrude"));
-        featurePanel->discard();
+        // SolidWorks group boxes: only the groups this command uses have headers, and a
+        // header collapses its rows. Values carry units instead of eight decimals.
+        auto *depthField = featurePanel->findChild<QDoubleSpinBox *>("featureDepth");
+        QVERIFY2(depthField->text().endsWith("mm") && !depthField->text().contains("000"),
+                 qPrintable(depthField->text()));
+        auto *direction1 = featurePanel->groupHeader("Direction 1");
+        QVERIFY(direction1 && direction1->isVisibleTo(featurePanel));
+        for (auto title : {"From", "Direction 2", "Thin Feature", "Feature Scope"})
+            QVERIFY2(featurePanel->groupHeader(title)->isVisibleTo(featurePanel), title);
+        QVERIFY(!featurePanel->groupHeader("Axis of Revolution")->isVisibleTo(featurePanel));
+        QVERIFY(depthField->isVisibleTo(featurePanel));
+        direction1->click();
+        QVERIFY(!depthField->isVisibleTo(featurePanel) && direction1->isVisibleTo(featurePanel));
+        direction1->click();
+        QVERIFY(depthField->isVisibleTo(featurePanel));
+        // Esc in the PropertyManager cancels the command.
+        QTest::keyClick(depthField, Qt::Key_Escape);
+        QVERIFY(waitFor([&] { return !featurePanel->active(); }, 3000));
         QVERIFY(s.idle());
         // Measure and density tools live on the Evaluate page, not the feature page.
         auto *tabs = s.window->findChild<QTabWidget *>("commandTabs");
@@ -333,24 +372,9 @@ class ParityWorkspace : public QObject {
         auto *viewport = s.window->findChild<Viewport *>();
         auto *canvas = sketchPanel->canvas();
         auto sketchOnFront = [&](sketch::Vec2 a, sketch::Vec2 b) {
-            auto *part = partRow(tree);
-            part->setExpanded(true);
-            menuFor(tree, child(part, "Front Plane"), "Sketch");
-            if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000))
-                return false;
-            auto frame = canvas->viewFrame(); // Front Plane: X right, Y up, normal +Z
-            if (frame.u != sketch::Vec3{1, 0, 0} || frame.v != sketch::Vec3{0, 1, 0})
-                return false;
-            s.window->command("sketch.tool.Rectangle")->trigger();
-            QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(a).toPoint());
-            QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(b).toPoint());
-            if (!s.idle())
-                return false;
-            s.window->command("sketch.finish")->trigger();
-            return waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); },
-                           10000);
+            return rectangleOnFront(s, a, b);
         };
-        auto acceptFeature = [&](const char *command) {
+        auto acceptFeature = [&](const char *command, bool enterKey = false) {
             s.window->command(command)->trigger();
             if (!waitFor([&] { return featurePanel->active(); }, 5000))
                 return false;
@@ -358,7 +382,11 @@ class ParityWorkspace : public QObject {
             // The preview arrives without pressing Update preview, as in SolidWorks.
             if (!waitFor([&] { return ok->isEnabled(); }, 15000))
                 return false;
-            ok->click();
+            if (enterKey) // Enter accepts the PropertyManager, like OK.
+                QTest::keyClick(featurePanel->findChild<QLineEdit *>("featureName"),
+                                Qt::Key_Return);
+            else
+                ok->click();
             return waitFor([&] { return !featurePanel->active() && !s.client->outstanding(); },
                            15000);
         };
@@ -386,7 +414,7 @@ class ParityWorkspace : public QObject {
         QVERIFY2(bossCoverage > .03, qPrintable(QString::number(bossCoverage)));
 
         QVERIFY(sketchOnFront({.02, .01}, {.04, .03}));
-        QVERIFY2(acceptFeature("extrude.cut"), qPrintable(s.client->state().message));
+        QVERIFY2(acceptFeature("extrude.cut", true), qPrintable(s.client->state().message));
         part = partRow(tree);
         part->setExpanded(true);
         auto *cut = child(part, "Cut-Extrude1");
