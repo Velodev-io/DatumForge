@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
 #include "domain/Documents.hpp"
+#include "evaluation/Plan.hpp"
 #include "features/IntentEdits.hpp"
 #include "features/ModelingIntent.hpp"
 #include "model/History.hpp"
@@ -163,6 +164,22 @@ QStringList sketchIds(const model::SupportDefinition &model) {
     QStringList out;
     for (auto v : model.sketches)
         out.append(v.toMap().value("id").toString());
+    return out;
+}
+// Sketches a history plan needs: the document's own and those its features profile from
+// other documents (as HistoryPanel::profiles).
+QCborArray historySketches(const WorkspaceState &state, const QCborMap &document) {
+    QSet<QString> wanted;
+    for (auto &f : features::parse(document.value("features").toArray()))
+        wanted.insert(f.parameters.value("sketch").toString());
+    QCborArray out;
+    for (auto value : state.documentRecords) {
+        auto d = value.toMap();
+        for (auto s : d.value("sketches").toArray())
+            if (d.value("id") == document.value("id") ||
+                wanted.contains(s.toMap().value("id").toString()))
+                out.append(s);
+    }
     return out;
 }
 } // namespace
@@ -390,22 +407,31 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
         }
     }
     if (role == "Feature") {
+        // History features behave like modeling features (SP-J): Suppress/Unsuppress act at
+        // once and take dependents and parents along, and Delete asks first. Rename uses the
+        // history panel.
         menu.addSeparator();
         auto feature = item->data(0, FeatureRole).toString();
-        bool historyEnabled = commands.get("history")->isEnabled();
-        for (auto action : {"Suppress", "Rename", "Delete"}) {
-            QString text = action;
-            if (text == "Suppress" && item->toolTip(0).endsWith("(suppressed)"))
-                text = "Unsuppress";
-            entry(text + "...", historyEnabled && !busy, [this, feature, action] {
-                QCborMap active;
-                for (auto v : state().documentRecords)
-                    if (v.toMap().value("id").toString() == state().activeDocument)
-                        active = v.toMap();
-                historyPanel->begin(active, feature);
-                historyPanel->chooseAction(action);
+        auto name = item->text(0);
+        bool enabled = commands.get("history")->isEnabled() && !busy;
+        if (!suppressedRow)
+            entry("Suppress", enabled, [this, feature, name] {
+                changeIntent({feature, "Suppress", name, false, false, true});
+            });
+        else {
+            entry("Unsuppress", enabled, [this, feature, name] {
+                changeIntent({feature, "Unsuppress", name, false, false, true});
+            });
+            entry("Unsuppress with Dependents", enabled, [this, feature, name] {
+                changeIntent({feature, "UnsuppressDependents", name, false, false, true});
             });
         }
+        entry("Delete...", enabled,
+              [this, feature, name] { confirmDeleteHistoryFeature(feature, name); });
+        entry("Rename...", enabled, [this, feature] {
+            historyPanel->begin(activeRecord(state()), feature);
+            historyPanel->chooseAction("Rename");
+        });
     }
     if (role == "Intent") {
         // SolidWorks Suppress/Unsuppress act at once and take parents/children along; Delete
@@ -647,6 +673,73 @@ void MainWindow::confirmDeleteIntent(const QString &id, const QString &name) {
         changeIntent(
             {id, "Delete", name, deleteChildren->isChecked(), deleteAbsorbed->isChecked()});
 }
+void MainWindow::changeHistoryFeature(const IntentChange &change) {
+    auto active = activeRecord(state());
+    auto before = active.value("features").toArray();
+    auto sketches = historySketches(state(), active);
+    try {
+        QCborArray after;
+        if (change.action == "Delete")
+            after = evaluation::change(sketches, before, "Delete", change.id,
+                                       sketch::fields({{"cascade", change.children}}));
+        else
+            after = evaluation::suppressFeatures(sketches, before, change.id,
+                                                 change.action == "Suppress",
+                                                 change.action == "UnsuppressDependents");
+        if (after == before)
+            return;
+        pendingIntentChange =
+            (change.action == "UnsuppressDependents" ? QString("Unsuppress") : change.action) +
+            " " + change.name;
+        client->projectCommand("CommitHistory", sketch::fields({{"features", after}}));
+    } catch (const std::exception &e) {
+        // Delete without its dependents is refused before anything is sent.
+        auto *box = new QMessageBox(QMessageBox::Warning, "Rebuild error",
+                                    "Cannot " + change.action.toLower() + " " + change.name + ": " +
+                                        QString::fromUtf8(e.what()) +
+                                        "\n\nThe part is unchanged. Delete it with Delete "
+                                        "child features, or delete the dependent features first.",
+                                    QMessageBox::Ok, this);
+        box->setObjectName("intentChangeFailed");
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->setModal(false);
+        box->show();
+    }
+}
+void MainWindow::confirmDeleteHistoryFeature(const QString &id, const QString &name) {
+    auto active = activeRecord(state());
+    QStringList children;
+    try {
+        evaluation::Plan plan(historySketches(state(), active), active.value("features").toArray());
+        for (auto &child : plan.descendants.value(id))
+            children.append(featureTreeName(child));
+    } catch (const std::exception &e) {
+        notice->setText(QString::fromUtf8(e.what()));
+        return;
+    }
+    QDialog confirm(this);
+    confirm.setObjectName("confirmDeleteFeature");
+    confirm.setWindowTitle("Confirm Delete");
+    auto *layout = new QVBoxLayout(&confirm);
+    auto *items = new QLabel(&confirm);
+    items->setObjectName("deleteItems");
+    items->setText(
+        "Delete " + name + "?" +
+        (children.isEmpty() ? QString() : "\n\nDependent features: " + children.join(", ")));
+    layout->addWidget(items);
+    auto *deleteChildren = new QCheckBox("Delete child features", &confirm);
+    deleteChildren->setObjectName("deleteChildFeatures");
+    deleteChildren->setEnabled(!children.isEmpty());
+    deleteChildren->setChecked(!children.isEmpty());
+    layout->addWidget(deleteChildren);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Yes | QDialogButtonBox::No, &confirm);
+    buttons->button(QDialogButtonBox::Yes)->setDefault(true);
+    connect(buttons, &QDialogButtonBox::accepted, &confirm, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &confirm, &QDialog::reject);
+    layout->addWidget(buttons);
+    if (confirm.exec() == QDialog::Accepted)
+        changeIntent({id, "Delete", name, deleteChildren->isChecked(), false, true});
+}
 QTreeWidgetItem *MainWindow::rollbackBarItem() const {
     for (QTreeWidgetItemIterator it(tree); *it; ++it)
         if ((*it)->data(0, HistoryRole).toString() == "RollbackBar" &&
@@ -666,6 +759,10 @@ void MainWindow::changeIntent(const IntentChange &change) {
         return;
     }
     deferredIntentChange.reset();
+    if (change.history) {
+        changeHistoryFeature(change);
+        return;
+    }
     auto active = activeRecord(state());
     auto modeling = active.value("modeling").toMap();
     auto intents = modeling.value("intents").toArray();

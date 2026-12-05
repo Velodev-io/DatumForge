@@ -1,5 +1,6 @@
 // SolidWorks-parity workspace checks against a real worker in a marked disposable root.
 #include "../core_modeling/ModelingFixture.hpp"
+#include "../module4/Fixture.hpp"
 #include "FeaturePanel.hpp"
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
@@ -990,6 +991,110 @@ class ParityWorkspace : public QObject {
                           viewport->project(edge).toPoint());
         QVERIFY(viewport->highlightedSketch().isEmpty());
         QVERIFY(waitFor([&] { return s.client->state().selection.kind == "Face"; }, 3000));
+    }
+    // SP-P: history (Module 5) features get the same SolidWorks Suppress, Unsuppress and
+    // Delete with parents and children as modeling features (SP-J).
+    void historyFeatureParentChild() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        // Base, Cut and Hole on the base; Hole X and Hole Y pattern the hole; Hole XY
+        // patterns Hole X. In the history engine every feature that changes a body also
+        // depends on the previous change of that body, so Hole Y follows Hole X and Hole XY
+        // follows Hole Y.
+        fixture4::B1 b;
+        s.client->projectCommand("SetSketches", fields({{"sketches", b.sketches()}}));
+        QVERIFY(s.idle());
+        s.client->projectCommand("SetFeatures", fields({{"features", b.features()}}));
+        QVERIFY(waitFor([&] { return s.idle() && s.client->mesh(); }, 30000));
+        auto row = [&](QString name) {
+            auto *part = partRow(tree);
+            part->setExpanded(true);
+            return child(part, name);
+        };
+        // Stored history: feature names, with * for suppressed ones.
+        auto states = [&] {
+            QStringList out;
+            for (auto v : s.document().value("features").toArray())
+                out.append(v.toMap().value("name").toString() +
+                           (v.toMap().value("suppressed").toBool() ? "*" : ""));
+            return out.join(", ");
+        };
+        // Each change rebuilds without errors (the part is not stale).
+        auto settled = [&](QString expected) {
+            return waitFor(
+                [&] { return s.idle() && states() == expected && !s.client->state().stale; },
+                30000);
+        };
+        // The hole's stored name equals its kind, so the tree numbers it.
+        QVERIFY2(row("Hole1"), qPrintable(visibleChildren(partRow(tree)).join(", ")));
+        QCOMPARE(row("Hole1")->data(0, Qt::UserRole + 8).toString(), QString("Feature"));
+        auto menu = menuFor(tree, row("Hole1"));
+        QVERIFY2(menu.contains("Suppress") && menu.contains("Delete...") &&
+                     menu.contains("Rename..."),
+                 qPrintable(menu.join(", ")));
+
+        // Suppress takes the patterns built on the hole along.
+        QVERIFY(menuFor(tree, row("Hole1"), "Suppress").contains("Suppress"));
+        QVERIFY2(settled("Base, Cut, Hole*, Hole X*, Hole Y*, Hole XY*"), qPrintable(states()));
+        QVERIFY(row("Hole XY")->toolTip(0).endsWith("(suppressed)"));
+        // Unsuppressing Hole X brings back the hole it patterns; its dependents stay
+        // suppressed.
+        menu = menuFor(tree, row("Hole X"));
+        QVERIFY2(menu.contains("Unsuppress") && menu.contains("Unsuppress with Dependents"),
+                 qPrintable(menu.join(", ")));
+        QVERIFY(menuFor(tree, row("Hole X"), "Unsuppress").contains("Unsuppress"));
+        QVERIFY2(settled("Base, Cut, Hole, Hole X, Hole Y*, Hole XY*"), qPrintable(states()));
+        // Unsuppress with Dependents on Hole Y also restores Hole XY.
+        QVERIFY(menuFor(tree, row("Hole Y"), "Unsuppress with Dependents")
+                    .contains("Unsuppress with Dependents"));
+        QVERIFY2(settled("Base, Cut, Hole, Hole X, Hole Y, Hole XY"), qPrintable(states()));
+
+        // Confirm Delete lists dependents; `answer` sets its options.
+        QString deleteText;
+        std::function<void(QDialog *)> answer;
+        QTimer confirm;
+        confirm.setInterval(20);
+        QObject::connect(&confirm, &QTimer::timeout, [&] {
+            if (auto *box = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                if (box->objectName() == "confirmDeleteFeature") {
+                    confirm.stop();
+                    deleteText = box->findChild<QLabel *>("deleteItems")->text();
+                    answer(box);
+                    box->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Yes)->click();
+                }
+        });
+        // Without its child, deleting Hole Y is refused and nothing changes.
+        auto revision = s.client->state().revision;
+        bool childOffered = false;
+        answer = [&](QDialog *box) {
+            auto *children = box->findChild<QCheckBox *>("deleteChildFeatures");
+            childOffered = children->isEnabled() && children->isChecked();
+            if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR"))
+                QVERIFY(box->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                         "/parity-history-delete.png"));
+            children->setChecked(false);
+        };
+        confirm.start();
+        QVERIFY(menuFor(tree, row("Hole Y"), "Delete...").contains("Delete..."));
+        QVERIFY2(childOffered && deleteText.contains("Dependent features: Hole XY"),
+                 qPrintable(deleteText));
+        QMessageBox *failure = nullptr;
+        QVERIFY(waitFor(
+            [&] { return (failure = s.window->findChild<QMessageBox *>("intentChangeFailed")); },
+            15000));
+        QVERIFY2(failure->text().startsWith("Cannot delete Hole Y"), qPrintable(failure->text()));
+        failure->close();
+        QVERIFY(s.idle());
+        QCOMPARE(s.client->state().revision, revision);
+        // With Delete child features, Hole Y and Hole XY go; Undo restores them.
+        answer = [](QDialog *) {};
+        confirm.start();
+        QVERIFY(menuFor(tree, row("Hole Y"), "Delete...").contains("Delete..."));
+        QVERIFY2(settled("Base, Cut, Hole, Hole X"), qPrintable(states()));
+        QVERIFY(!row("Hole Y") && !row("Hole XY"));
+        s.window->command("undo")->trigger();
+        QVERIFY2(settled("Base, Cut, Hole, Hole X, Hole Y, Hole XY"), qPrintable(states()));
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

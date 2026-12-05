@@ -2,6 +2,7 @@
 #include "model/History.hpp"
 #include "../core_modeling/ModelingFixture.hpp"
 #include "../module4/Fixture.hpp"
+#include "evaluation/Plan.hpp"
 #include "support/check.hpp"
 #include <QCoreApplication>
 using namespace cad;
@@ -90,6 +91,51 @@ void degradesSafely() {
     auto history = model::partHistory(broken);
     CHECK(history.size() == 1 && history[0].name == "Loose");
 }
+// SP-P: SolidWorks Suppress/Unsuppress for history features follows the history graph:
+// sources, the body's owner and the previous change of the same body.
+void historySuppression() {
+    fixture4::B1 b;
+    auto sketches = b.sketches();
+    auto suppressedNames = [](const QCborArray &features) {
+        QStringList out;
+        for (auto &f : features::parse(features))
+            if (f.suppressed)
+                out.append(f.name);
+        return out;
+    };
+    auto name = [&](const QStringList &ids) {
+        QStringList out;
+        for (auto &f : features::parse(b.features()))
+            if (ids.contains(f.id))
+                out.append(f.name);
+        return out;
+    };
+    QStringList changed;
+    auto off =
+        evaluation::suppressFeatures(sketches, b.features(), b.hole.id, true, false, &changed);
+    CHECK(suppressedNames(off) == QStringList({"Hole", "Hole X", "Hole Y", "Hole XY"}));
+    CHECK(name(changed) == QStringList({"Hole", "Hole X", "Hole Y", "Hole XY"}));
+    // Unsuppress restores the parents a feature needs, not its dependents.
+    changed.clear();
+    auto x = evaluation::suppressFeatures(sketches, off, b.x.id, false, false, &changed);
+    CHECK(suppressedNames(x) == QStringList({"Hole Y", "Hole XY"}));
+    CHECK(name(changed) == QStringList({"Hole", "Hole X"}));
+    // With dependents, Hole XY (which follows Hole Y on the body) comes back too.
+    auto y = evaluation::suppressFeatures(sketches, x, b.y.id, false, true);
+    CHECK(suppressedNames(y).isEmpty());
+    // Unsuppressing Hole XY alone needs Hole Y, the previous change of its body.
+    auto xy = evaluation::suppressFeatures(sketches, off, b.xy.id, false);
+    CHECK(suppressedNames(xy).isEmpty());
+    // Nothing to change returns the same definitions; a missing feature is refused.
+    CHECK(evaluation::suppressFeatures(sketches, b.features(), b.hole.id, false) == b.features());
+    bool refused = false;
+    try {
+        evaluation::suppressFeatures(sketches, b.features(), newId(), true);
+    } catch (const domain::Error &e) {
+        refused = e.code == "ReferenceMissing";
+    }
+    CHECK(refused);
+}
 } // namespace
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
@@ -98,5 +144,6 @@ int main(int argc, char **argv) {
         solidWorksNames();
         intentsShareHistory();
         degradesSafely();
+        historySuppression();
     });
 }

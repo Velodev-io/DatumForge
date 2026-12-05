@@ -128,12 +128,17 @@ class MainWindow : public QMainWindow {
     struct IntentChange {
         QString id, action, name; // action: Suppress, Unsuppress, UnsuppressDependents, Delete
         bool children = false, absorbed = false; // Delete child / absorbed features
+        bool history = false; // A history (Module 5) feature rather than a modeling intent
     };
     QString pendingIntentChange;
     std::optional<IntentChange> deferredIntentChange; // Waits for the worker to settle.
     void changeIntent(const IntentChange &change);
     void reportIntentChange();
     void confirmDeleteIntent(const QString &id, const QString &name);
+    // SP-P: the same SolidWorks Suppress/Unsuppress/Delete for history features, committed
+    // through CommitHistory (evaluation::suppressFeatures / evaluation::change).
+    void changeHistoryFeature(const IntentChange &change);
+    void confirmDeleteHistoryFeature(const QString &id, const QString &name);
     // SolidWorks rollback bar. `first` is the first rolled-back intent; empty rolls to the
     // end. Each document remembers the previous position for Roll to Previous.
     QHash<QString, QString> previousRollback;

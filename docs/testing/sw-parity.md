@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-O) — evidence
+# SolidWorks parity program (SP-A to SP-P) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -424,9 +424,35 @@ Tests:
   - With the viewport change stashed, the test fails: the hidden sketch is picked
     (red check).
 
+## SP-P — Parent/child for history features
+
+Decision record: [sw-parity-history-features.md](../decisions/sw-parity-history-features.md).
+
+- History (Module 5) feature rows get the SP-J menu:
+  - Suppress takes dependents along.
+  - Unsuppress brings back the parents a feature needs.
+  - Unsuppress with Dependents also restores its dependents.
+  - Delete... lists dependents and offers "Delete child features".
+- Parents and children come from the history engine's graph (`evaluation::Plan`): the
+  source feature, the body's creator, and the previous change of the same body.
+
+Tests:
+- `parity.history::historySuppression`, on the Module 4 B1 chain:
+  - Suppressing the hole takes Hole X, Hole Y and Hole XY along.
+  - Unsuppressing Hole X restores only the hole.
+  - Unsuppressing Hole Y with dependents also restores Hole XY.
+  - Hole XY alone brings back Hole Y, the previous change of its body.
+  - A missing feature is refused.
+- `parity.workspace::historyFeatureParentChild`, native, through the FeatureManager menu:
+  - The same Suppress and Unsuppress steps, with the part never stale.
+  - Deleting Hole Y without its child is refused with the revision kept. With "Delete
+    child features", Hole Y and Hole XY go, and Undo restores them.
+  - `parity-history-delete.png` was inspected.
+  - With the application changes stashed, the test fails (red check).
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-O, with native verification on
+Production implementation on macOS for SP-A to SP-P, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -510,3 +536,9 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-O picking-related CTests (`module1.*`, `module4*`, `cm4*`, `cm9*`, `parity*`, section) | 31 of 31 passed |
 | SP-O pinned clang-format, architecture check, spec check | Pass |
 | SP-O Clang static analysis, `src/render/Viewport.cpp` and the parity workspace test | Pass |
+| **SP-P** full CTest suite, `-j2` (128 tests, 127 enabled) | 127 passed (530.3 s) |
+| SP-P `parity.history` | Passed (new `historySuppression` checks) |
+| SP-P `parity.workspace` native (Cocoa, OpenGL 3.3 core), 11 cases | Passed in two complete runs. The first expectation (unsuppressing Hole XY restores only its source chain) was wrong for the history engine, where Hole XY also follows Hole Y on the body; the test now follows the engine's graph. With the application and engine changes stashed the new case fails (red check). `parity-history-delete.png` inspected. |
+| SP-P `module5.*` and `parity.*` CTests | 10 of 10 passed |
+| SP-P pinned clang-format, architecture check, spec check | Pass |
+| SP-P Clang static analysis, 4 changed translation units | Pass |

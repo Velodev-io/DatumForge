@@ -64,7 +64,8 @@ suppression encoding, with unchanged undo/redo and persistence.
 
 - A rollback bar.
 - Suppress for derived curves, datums and sketches.
-- Parent/child for legacy features, which are still handled by the history panel.
+- Parent/child for legacy features, which are still handled by the history panel. (Closed by
+  SP-P, [sw-parity-history-features.md](sw-parity-history-features.md).)
 - A Parent/Child dialog that lists relations without editing.
 - Keeping a child with dangling references, which SolidWorks allows with rebuild errors.
   Here the worker refuses instead.

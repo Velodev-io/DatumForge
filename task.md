@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-O)
+# Active plan — SolidWorks parity (SP-A to SP-P)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -93,7 +93,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - stored feature names (creation-order numbering, Rename) (done in SP-L);
   - rolling back sketches, datums and curves;
   - Suppress for curves, datums and sketches;
-  - legacy parent/child;
+  - legacy parent/child (done in SP-P);
   - a Parent/Child viewer (done in SP-M);
   - persisting Hide/Show (done in SP-N);
   - occlusion test for sketch picking (done in SP-O);
@@ -127,6 +127,10 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
 - [x] **SP-O** — Sketch picking respects the part (stage 1): a click selects a sketch only
   where its curves are visible; behind the part the click goes to the face in front. See
   [the decision record](docs/decisions/sw-parity-sketch-occlusion.md).
+- [x] **SP-P** — Parent/child for history features (stage 1): history (Module 5) feature
+  rows get SP-J's Suppress, Unsuppress, Unsuppress with Dependents and Confirm Delete,
+  following the history engine's dependency graph. See
+  [the decision record](docs/decisions/sw-parity-history-features.md).
 
 ---
 
