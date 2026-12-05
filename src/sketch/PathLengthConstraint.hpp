@@ -3,6 +3,7 @@
 #include "Dimensions.hpp"
 #include <GCS.h>
 #include <cmath>
+#include <functional>
 namespace cad::sketch {
 class PathLengthConstraint final : public GCS::Constraint {
   public:
@@ -92,14 +93,15 @@ class CurvePathConstraint final : public GCS::Constraint {
     }
 
   public:
-    CurvePathConstraint(Sketch &candidate, const cad::sketch::Constraint &definition,
-                        QSet<QString> joinedArcs, double *target, int tag, int join = -1,
-                        int axis = 0)
+    // `unknown` maps a sketch field to the solver's unknown for it (see solveLocal).
+    CurvePathConstraint(Sketch &candidate, const std::function<double *(double *)> &unknown,
+                        const cad::sketch::Constraint &definition, QSet<QString> joinedArcs,
+                        double *target, int tag, int join = -1, int axis = 0)
         : source(candidate), dimension(definition), joined(std::move(joinedArcs)), junction(join),
           coordinate(axis) {
         auto add = [&](Entity &e, int field, double *value) {
             bindings.push_back({e.id, field});
-            pvec.push_back(value);
+            pvec.push_back(unknown(value));
         };
         for (auto &e : candidate.entities) {
             if (e.kind == "Point") {
