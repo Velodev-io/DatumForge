@@ -795,6 +795,60 @@ class ParityWorkspace : public QObject {
         s.window->command("undo")->trigger();
         QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude2"}));
     }
+    // SP-M: Parent/Child... on a FeatureManager row lists its parents and children.
+    void parentChildDialog() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        QVERIFY(rectangleOnFront(s, {.02, .01}, {.04, .03}));
+        QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
+        QVERIFY(waitFor([&] { return s.idle() && s.client->mesh(); }, 10000));
+        auto part = [&] {
+            auto *row = partRow(tree);
+            row->setExpanded(true);
+            return row;
+        };
+        // Opens Parent/Child... on `row` and returns "Parents: a, b | Children: c".
+        auto relations = [&](QTreeWidgetItem *row, const QString &capture = {}) {
+            QString text;
+            QTimer poll;
+            poll.setInterval(20);
+            QObject::connect(&poll, &QTimer::timeout, [&] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if (!dialog || dialog->objectName() != "parentChildDialog")
+                    return;
+                poll.stop();
+                auto *list = dialog->findChild<QTreeWidget *>("parentChildTree");
+                QStringList groups;
+                for (int i = 0; i < list->topLevelItemCount(); ++i) {
+                    auto *group = list->topLevelItem(i);
+                    QStringList names;
+                    for (int j = 0; j < group->childCount(); ++j)
+                        names.append(group->child(j)->text(0));
+                    groups.append(group->text(0) + ": " + names.join(", "));
+                }
+                text = groups.join(" | ");
+                if (!capture.isEmpty() && qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR"))
+                    dialog->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") + "/" + capture);
+                dialog->reject();
+            });
+            poll.start();
+            auto menu = menuFor(tree, row, "Parent/Child...");
+            waitFor([&] { return !text.isEmpty(); }, 3000);
+            return menu.contains("Parent/Child...") ? text : QString("no menu entry");
+        };
+        QCOMPARE(relations(child(part(), "Cut-Extrude1"), "parity-parent-child.png"),
+                 QString("Parents: Boss-Extrude1, Sketch2 | Children: None"));
+        QCOMPARE(relations(child(part(), "Boss-Extrude1")),
+                 QString("Parents: Sketch1 | Children: Cut-Extrude1"));
+        QCOMPARE(relations(child(part(), "Boss-Extrude1")->child(0)),
+                 QString("Parents: Front Plane | Children: Boss-Extrude1"));
+        QCOMPARE(relations(child(part(), "Front Plane")),
+                 QString("Parents: None | Children: Sketch1, Sketch2"));
+        QCOMPARE(relations(child(part(), "Top Plane")), QString("Parents: None | Children: None"));
+    }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.
     void solidWorksWorkflow() {

@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-L)
+# Active plan — SolidWorks parity (SP-A to SP-M)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -94,7 +94,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - rolling back sketches, datums and curves;
   - Suppress for curves, datums and sketches;
   - legacy parent/child;
-  - a Parent/Child viewer;
+  - a Parent/Child viewer (done in SP-M);
   - persisting Hide/Show;
   - occlusion test for sketch picking;
   - rotating while sketching.
@@ -110,6 +110,16 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - Rename for datums, curves and 3D sketches;
   - a per-part name counter, so deleted numbers are not reused;
   - and the remaining SP-K items above.
+- [x] **SP-M** — Parent/Child Relationships dialog (stage 1): Parent/Child... on feature,
+  sketch, curve, datum and principal plane rows lists parents and children. These come
+  from references and accepted provenance, using SP-J's rules. See
+  [the decision record](docs/decisions/sw-parity-parent-child-dialog.md). This closes SP-J's
+  and SP-K's "Parent/Child viewer" item.
+- [x] **Sketch solver fix** (found while verifying SP-M): the intermittent
+  `cm3.completion` failure (`fullyDefineGroups(Slot)`) came from PlaneGCS ordering
+  unknowns by memory address. `solveLocal` now keeps the unknowns in one array in
+  declaration order. See
+  [the CM3 record](docs/testing/core-modeling-cm3-completion.md#follow-up--deterministic-solver-order-5-december-2026).
 
 ---
 

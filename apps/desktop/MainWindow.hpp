@@ -142,6 +142,8 @@ class MainWindow : public QMainWindow {
     std::optional<TreeRename> renaming;
     std::optional<std::pair<TreeRename, QString>> deferredRename; // Waits for the worker.
     void renameTreeItem(QTreeWidgetItem *item);
+    // SolidWorks Parent/Child Relationships (read-only), from model::parentChild (SP-M).
+    void showParentChild(QTreeWidgetItem *item);
     void commitTreeRename(const TreeRename &rename, const QString &text);
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);

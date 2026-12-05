@@ -7,6 +7,7 @@
 #include "features/IntentEdits.hpp"
 #include "features/ModelingIntent.hpp"
 #include "model/History.hpp"
+#include "model/Relations.hpp"
 #include "model/SupportEditing.hpp"
 #include "protocol/Client.hpp"
 #include <QAbstractItemDelegate>
@@ -449,6 +450,13 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
               [this, document] { rollTo(previousRollback.value(document), "Roll to previous"); });
         entry("Roll to End", enabled && !first.isEmpty(), [this] { rollTo({}, "Roll to end"); });
     }
+    if (QStringList{"Intent", "Feature", "Sketch", "SpatialSketch", "DerivedCurve", "DatumPlane",
+                    "DatumAxis", "PrincipalPlane"}
+            .contains(role) &&
+        !item->text(0).endsWith(" (editing)")) {
+        menu.addSeparator();
+        entry("Parent/Child...", true, [this, item] { showParentChild(item); });
+    }
     if (menu.isEmpty())
         return;
     menu.exec(tree->viewport()->mapToGlobal(position));
@@ -523,6 +531,60 @@ void MainWindow::commitTreeRename(const TreeRename &rename, const QString &text)
     } catch (const std::exception &e) {
         notice->setText(QString::fromUtf8(e.what()));
     }
+}
+namespace {
+// The FeatureManager node id of a row, as model::partHistory and model::parentChild use.
+QString nodeId(QTreeWidgetItem *item) {
+    auto role = item->data(0, HistoryRole).toString();
+    if (role == "Sketch" || role == "SpatialSketch")
+        return item->data(0, SketchRole).toString();
+    if (role == "PrincipalPlane" || role == "DatumPlane" || role == "DatumAxis")
+        return item->data(0, ObjectRole).toString();
+    return item->data(0, FeatureRole).toString();
+}
+} // namespace
+void MainWindow::showParentChild(QTreeWidgetItem *item) {
+    auto id = nodeId(item);
+    if (id.isEmpty())
+        return;
+    auto active = activeRecord(state());
+    auto relations = model::parentChild(active, id);
+    auto names = model::featureNames(active);
+    QHash<QString, QTreeWidgetItem *> rows;
+    for (QTreeWidgetItemIterator it(tree); *it; ++it)
+        if ((*it)->data(0, DocumentRole).toString() == state().activeDocument &&
+            !nodeId(*it).isEmpty())
+            rows.insert(nodeId(*it), *it);
+    QDialog dialog(this);
+    dialog.setObjectName("parentChildDialog");
+    dialog.setWindowTitle("Parent/Child Relationships");
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *selected = new QLabel("Selected item: " + item->text(0), &dialog);
+    selected->setObjectName("parentChildSelected");
+    layout->addWidget(selected);
+    auto *list = new QTreeWidget(&dialog);
+    list->setObjectName("parentChildTree");
+    list->setHeaderHidden(true);
+    for (auto [title, ids] : {std::pair{QString("Parents"), relations.parents},
+                              std::pair{QString("Children"), relations.children}}) {
+        auto *group = new QTreeWidgetItem(list, {title});
+        for (auto &node : ids) {
+            auto *row = rows.value(node);
+            auto *entry = new QTreeWidgetItem({row ? row->text(0) : names.value(node, node)});
+            if (row)
+                entry->setIcon(0, row->icon(0));
+            group->addChild(entry); // The group owns its rows.
+        }
+        if (ids.empty())
+            group->addChild(new QTreeWidgetItem({"None"}));
+        group->setExpanded(true);
+    }
+    layout->addWidget(list);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    dialog.resize(360, 320);
+    dialog.exec();
 }
 QString MainWindow::featureTreeName(const QString &feature) const {
     for (QTreeWidgetItemIterator it(tree); *it; ++it)

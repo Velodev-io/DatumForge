@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-L) — evidence
+# SolidWorks parity program (SP-A to SP-M) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -361,9 +361,29 @@ Tests:
 - `parity.workspace::rollbackBar` now expects creation-order names after the insert above
   the bar.
 
+## SP-M — Parent/Child Relationships dialog
+
+Decision record: [sw-parity-parent-child-dialog.md](../decisions/sw-parity-parent-child-dialog.md).
+
+- Parent/Child... on feature, sketch, curve, datum and principal plane rows opens a
+  read-only dialog of parents and children (`model::parentChild`).
+- Topology parents come from accepted provenance. Whole-body parents are the body's
+  creator, and sketches without a support have their principal plane as parent.
+
+Tests:
+- `parity.relations` (SP-J's fillet chain through the store, real provenance):
+  - The boss has the plate sketch as parent and all four later features as children.
+  - The cut's only child is the fillet on its edge. The second hole uses only the body,
+    and the outer fillet's edge comes from the boss.
+  - The Front Plane's children are the three sketches.
+  - Without provenance, the named stage is the parent.
+- `parity.workspace::parentChildDialog`, native: the dialog contents for Cut-Extrude1,
+  Boss-Extrude1, Sketch1, Front Plane and Top Plane. The capture
+  `parity-parent-child.png` was inspected.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-L, with native verification on
+Production implementation on macOS for SP-A to SP-M, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -430,3 +450,10 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-L `parity.workspace` native (Cocoa, OpenGL 3.3 core), 7 cases | Passed in two complete runs. In the first two-slot run, `rollbackBar` failed once while drawing its third sketch (`rectangleOnFront`); it then passed alone, natively and offscreen, and in both complete runs. `renameFeatures` first failed because a full refresh cleared the "already in use" notice; fixed by restoring only the edited row. `parity-rename.png` inspected. |
 | SP-L pinned clang-format, architecture check, spec check | Pass |
 | SP-L Clang static analysis, 7 changed translation units | Pass |
+| **SP-M** full CTest suite, `-j2` (128 tests, 127 enabled, incl. `module11.benchmarks` and the new `parity.relations`), first run | 126 passed; `cm3.completion` failed in `fullyDefineGroups(Slot)`, the intermittent failure recorded on 4 December |
+| `cm3.completion` root cause | PlaneGCS sorts unknowns by memory address, so a sketch with a redundant constraint could be solved with different round-off on two identical calls (for example x = 3.06e-19 or exactly 0). Fixed in `sketch::solveLocal`: the unknowns now live in one array in declaration order. Under 10-way load the old build failed about 1 run in 35; the fixed build passed 600 runs, and all 2,200 paired Fully Define results were bit-identical. See [the CM3 record](core-modeling-cm3-completion.md#follow-up--deterministic-solver-order-5-december-2026). |
+| **SP-M** full CTest suite, `-j2`, with the solver fix | 127 of 127 enabled passed (552.9 s), including `cm3.completion` |
+| SP-M `parity.relations` | Passed |
+| SP-M `parity.workspace` native (Cocoa, OpenGL 3.3 core), 8 cases | Passed in two complete runs; `parentChildDialog` passed again after its rows were created without a parent (static-analysis fix). `parity-parent-child.png` inspected. |
+| SP-M pinned clang-format, architecture check, spec check | Pass |
+| SP-M Clang static analysis, 4 changed translation units and `src/sketch/Solver.cpp` | Pass. A reported leak of `new QTreeWidgetItem(group, ...)` was a false positive; rows are now created without a parent and added with `addChild`. |
