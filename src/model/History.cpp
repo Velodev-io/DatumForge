@@ -157,6 +157,7 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
             n.item.type = m.value("kind").toString();
             n.item.name = m.value("name").toString();
             n.item.suppressed = m.value("suppressed").toBool();
+            n.item.rolledBack = m.value("rolled_back").toBool();
             if (!previousSolid.isEmpty())
                 n.dependencies.append(previousSolid);
             for (auto &ref : g.references)

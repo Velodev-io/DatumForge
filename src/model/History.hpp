@@ -11,6 +11,7 @@ struct HistoryItem {
     QString type; // Feature/curve kind such as Extrude, Fillet or HelixSpiral
     QString name; // FeatureManager label
     bool suppressed = false;
+    bool rolledBack = false;           // Below the SolidWorks rollback bar (modeling intents)
     std::vector<HistoryItem> children; // Profile sketches absorbed by their first consuming feature
     QString operation;                 // NewBody, Add or Cut for solid features; empty otherwise
 };

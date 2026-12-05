@@ -281,6 +281,80 @@ IntentEdit deleteIntents(const QCborArray &intents, const QCborArray &provenance
     }
     return {write(list), added};
 }
+QCborArray rollIntents(const QCborArray &intents, const QString &first) {
+    QCborArray out;
+    bool rolling = false;
+    for (auto v : intents) {
+        auto map = v.toMap();
+        rolling |= !first.isEmpty() && map.value("id").toString() == first;
+        out.append(ModelingIntent::withRollback(map, rolling));
+    }
+    return out;
+}
+namespace {
+// Moves uses of stage `from` (body `body`) to stage `to`, for an intent that targets it.
+QCborValue chain(const QCborValue &v, const QString &from, const QString &to, const QString &body) {
+    if (v.isMap()) {
+        auto m = v.toMap();
+        if (bodyMap(m) && m.value("source").toMap().value("object").toString() == from &&
+            m.value("body").toString() == body) {
+            auto source = m.value("source").toMap();
+            source.insert(QStringLiteral("object"), to);
+            m.insert(QStringLiteral("source"), source);
+            return m;
+        }
+        if (referenceMap(m) && m.value("object").toString() == from &&
+            m.value("role").toString() != "Object") {
+            m.insert(QStringLiteral("object"), to);
+            return m;
+        }
+        QCborMap out;
+        for (auto it = m.cbegin(); it != m.cend(); ++it)
+            out.insert(it.key(), chain(it.value(), from, to, body));
+        return out;
+    }
+    if (v.isArray()) {
+        QCborArray a;
+        for (auto item : v.toArray())
+            a.append(chain(item, from, to, body));
+        return a;
+    }
+    return v;
+}
+} // namespace
+QCborArray insertIntent(const QCborArray &intents, const QCborMap &intent) {
+    auto added = read(intent);
+    qsizetype at = intents.size();
+    for (qsizetype i = 0; i < intents.size(); ++i)
+        if (intents[i].toMap().value("rolled_back").toBool()) {
+            at = i;
+            break;
+        }
+    QCborArray out;
+    for (qsizetype i = 0; i < at; ++i)
+        out.append(intents[i]);
+    out.append(added.map);
+    auto body = added.map.value("target").toMap().value("body").toString();
+    for (qsizetype i = at; i < intents.size(); ++i) {
+        auto later = intents[i].toMap();
+        auto target = later.value("target");
+        bool sameStage = !added.targetSource.isEmpty() && target.isMap() &&
+                         bodyMap(target.toMap()) &&
+                         target.toMap().value("source").toMap().value("object").toString() ==
+                             added.targetSource &&
+                         target.toMap().value("body").toString() == body;
+        if (sameStage)
+            later = read(chain(later, added.targetSource, added.id, body).toMap()).map;
+        out.append(later);
+    }
+    return out;
+}
+QString rollbackPosition(const QCborArray &intents) {
+    for (auto v : intents)
+        if (v.toMap().value("rolled_back").toBool())
+            return v.toMap().value("id").toString();
+    return {};
+}
 QStringList absorbedSketches(const QCborArray &before, const QCborArray &after,
                              const QStringList &sketchIds) {
     auto used = [&](const QCborArray &intents) {

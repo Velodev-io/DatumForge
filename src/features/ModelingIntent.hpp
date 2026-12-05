@@ -10,16 +10,23 @@ class ModelingIntent {
     static ModelingIntent parseVersion1(const QCborMap &map);
 
   public:
-    // Version 1 intents are active. Version 2 is a suppressed intent: the same definition
-    // plus `suppressed: true` (SolidWorks Suppress). Rebuild skips it; it stays in history.
+    // Version 1 intents are active. Version 2 adds state flags to the same definition:
+    // `suppressed: true` (SolidWorks Suppress; rebuild skips it, a modified body passes
+    // through) and/or `rolled_back: true` (below the rollback bar; not rebuilt at all).
     static ModelingIntent parse(const QCborMap &map);
     // Returns `intent` (any version) with its suppression state set, re-validated.
     static QCborMap withSuppression(const QCborMap &intent, bool suppressed);
+    // Returns `intent` with its rollback state set, re-validated.
+    static QCborMap withRollback(const QCborMap &intent, bool rolledBack);
+    static QCborMap withState(const QCborMap &intent, bool suppressed, bool rolledBack);
     QCborMap map() const {
         return definition;
     }
     bool suppressed() const {
         return definition.value("suppressed").toBool();
+    }
+    bool rolledBack() const {
+        return definition.value("rolled_back").toBool();
     }
     evaluation::GraphNode graphNode() const {
         return node;

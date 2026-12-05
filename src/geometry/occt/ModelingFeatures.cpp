@@ -246,6 +246,20 @@ SupportResult evaluateModeling(const model::SupportDefinition &d, const QCborArr
         auto kind = m.value("kind").toString();
         bool directOp = kind == "Draft" || kind == "Fillet" || kind == "Chamfer" ||
                         kind == "CosmeticThread" || kind == "Shell";
+        if (m.value("rolled_back").toBool()) {
+            // SolidWorks rollback: features below the bar are not rebuilt at all.
+            result.modelingProvenance.append(sketch::fields(
+                {{"feature", id},
+                 {"kind", m.value("kind")},
+                 {"operation", directOp ? QCborValue(m.value("kind")) : m.value("operation")},
+                 {"target", m.value("target")},
+                 {"outputs", QCborArray{}},
+                 {"history", QCborArray{}}}));
+            scene.stages = result.part.stages;
+            result.part.diagnostics.append(sketch::fields(
+                {{"id", id}, {"status", "RolledBack"}, {"valid", true}, {"reused", false}}));
+            return false;
+        }
         if (m.value("suppressed").toBool()) {
             // SolidWorks Suppress: no geometry. A modified target body passes through
             // unchanged so later features on that body still rebuild; anything that needs

@@ -132,6 +132,7 @@ void validateModelingRecords(const QCborMap &m) {
     check(intents.size() == provenance.size(), "InvalidProject",
           "Every modeling intent requires provenance");
     QSet<QString> seen;
+    bool rolling = false;
     for (qsizetype i = 0; i < intents.size(); ++i) {
         check(intents[i].isMap() && provenance[i].isMap(), "InvalidProject",
               "Typed intent/provenance required");
@@ -150,10 +151,16 @@ void validateModelingRecords(const QCborMap &m) {
                   p.value("history").isArray(),
               "InvalidProject", "Modeling provenance disagrees with original intent");
         auto outputs = p.value("outputs").toArray();
-        // A suppressed intent produces no geometry: at most its passed-through target body.
+        // Rolled-back intents are the end of the list (below the rollback bar) and are not
+        // rebuilt. A suppressed intent produces no geometry: at most its passed-through body.
+        bool rolledBack = f.value("rolled_back").toBool();
+        check(!rolling || rolledBack, "InvalidProject",
+              "Rolled-back modeling intents must follow every rebuilt intent");
+        rolling = rolledBack;
         bool suppressed = f.value("suppressed").toBool();
-        check(suppressed ? outputs.size() <= 1 && p.value("history").toArray().empty()
-                         : !outputs.empty() && outputs.size() <= 10,
+        check(rolledBack   ? outputs.empty() && p.value("history").toArray().empty()
+              : suppressed ? outputs.size() <= 1 && p.value("history").toArray().empty()
+                           : !outputs.empty() && outputs.size() <= 10,
               "ResourceLimit", "Modeling output identities exceed body admission");
         QSet<QString> bodies;
         for (auto value : outputs) {

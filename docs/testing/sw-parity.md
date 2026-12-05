@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-J) — evidence
+# SolidWorks parity program (SP-A to SP-K) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -297,9 +297,40 @@ Tests:
   - The native captures `parity-suppressed-children.png`, `parity-delete-refused.png` and
     `parity-confirm-delete.png` were inspected.
 
+## SP-K — Rollback bar
+
+Decision record: [sw-parity-rollback-bar.md](../decisions/sw-parity-rollback-bar.md).
+
+- A FeatureManager rollback bar sits above the first rolled-back feature, or at the end.
+  Rolled-back features are greyed, not rebuilt and cannot be edited.
+- Rollback is available from a feature's menu. The bar's own menu has Roll Forward, Roll
+  to Previous and Roll to End, and the bar can be dragged.
+- New features go in above the bar, and later features on the same body move onto the new
+  stage.
+- Storage is intent version 2 with `rolled_back: true`, behind reader rank 16
+  (`;rollback=1`). Rolled-back intents must form the end of the list.
+
+Tests:
+- `parity.suppression`, extended:
+  - Encoding: rolled back alone and combined with suppressed; a `false` flag is refused;
+    `rolled_back` is refused in a version 1 intent.
+  - `rollIntents`/`rollbackPosition`.
+  - A rolled-back cut leaves the plate, with empty provenance outputs. An active intent
+    after a rolled-back one is refused.
+  - `insertIntent` puts a new cut above the bar and moves the rolled-back cut onto the new
+    stage. Roll to end then gives both holes; without the move, rolling forward is refused.
+  - Save writes rank 16, reopen keeps the bar, and a forged lower manifest is refused.
+- `parity.workspace::rollbackBar`, native:
+  - Rollback on Cut-Extrude1 moves the bar above it and the part shows 6 faces.
+  - Edit Feature is disabled on the rolled-back feature.
+  - A new Extruded Cut lands above the bar.
+  - Roll to End, Roll to Previous and Roll Forward each work.
+  - Dragging the bar onto Cut-Extrude1, and below the last row, works.
+  - The capture `parity-rollback.png` was inspected.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-J, with native verification on
+Production implementation on macOS for SP-A to SP-K, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -354,3 +385,10 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-J `parity.workspace` native (Cocoa, OpenGL 3.3 core), 7 cases | Passed (two runs); children/refusal/Confirm Delete captures inspected |
 | SP-J pinned clang-format, architecture check, spec check | Pass |
 | SP-J Clang static analysis, 4 changed translation units | Pass |
+| **SP-K** full CTest suite, `-j3` (126 enabled, incl. `module11.benchmarks`) | 124 passed. `parity.workspace` failed because `featureManagerTree` listed the new bar row (test fixed to skip it and to check that the bar is the last row). `module11.benchmarks` timed out at 600 s under `-j3` load. |
+| SP-K `module11.benchmarks`, run alone | Passed (482.5 s) |
+| SP-K `parity.suppression` and `parity.workspace` (offscreen) after the fix | Passed |
+| SP-K `parity.workspace` native (Cocoa, OpenGL 3.3 core), 6 cases | Passed; `parity-rollback.png` and the workflow window (bar below the last feature) inspected |
+| SP-K pinned clang-format, architecture check, spec check | Pass |
+| SP-K Clang static analysis, 10 changed translation units | Pass |
+| SP-K full CTest suite rerun, `-j2`, on the committed change (126 tests, 125 enabled, incl. `module11.benchmarks`) | 125 passed |

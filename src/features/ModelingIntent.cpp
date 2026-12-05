@@ -177,25 +177,48 @@ struct Reader {
 ModelingIntent ModelingIntent::parse(const QCborMap &m) {
     if (wire::integer(m, "version") != 2)
         return parseVersion1(m);
-    domain::check(m.value("suppressed").isBool() && m.value("suppressed").toBool(),
-                  "IncompatibleSchema", "Version 2 modeling intents are suppressed intents");
+    // Version 2 carries feature state flags; each present flag is `true`, and at least one
+    // is present. Older readers that know only `suppressed` refuse `rolled_back` as a key.
+    bool any = false;
     auto active = m;
-    active.remove(QStringLiteral("suppressed"));
+    for (auto flag : {"suppressed", "rolled_back"}) {
+        auto key = QString::fromLatin1(flag);
+        if (!m.contains(key))
+            continue;
+        domain::check(m.value(key).isBool() && m.value(key).toBool(), "IncompatibleSchema",
+                      "Version 2 modeling intent state flags must be true");
+        active.remove(key);
+        any = true;
+    }
+    domain::check(any, "IncompatibleSchema",
+                  "Version 2 modeling intents are suppressed or rolled back");
     active.insert(QStringLiteral("version"), 1);
     auto out = parseVersion1(active);
     out.definition.insert(QStringLiteral("version"), 2);
-    out.definition.insert(QStringLiteral("suppressed"), true);
+    for (auto flag : {"suppressed", "rolled_back"})
+        if (m.contains(QString::fromLatin1(flag)))
+            out.definition.insert(QString::fromLatin1(flag), true);
     return out;
 }
-QCborMap ModelingIntent::withSuppression(const QCborMap &intent, bool suppressed) {
+QCborMap ModelingIntent::withState(const QCborMap &intent, bool suppressed, bool rolledBack) {
     auto active = parse(intent).map();
     active.remove(QStringLiteral("suppressed"));
+    active.remove(QStringLiteral("rolled_back"));
     active.insert(QStringLiteral("version"), 1);
-    if (!suppressed)
+    if (!suppressed && !rolledBack)
         return parse(active).map();
     active.insert(QStringLiteral("version"), 2);
-    active.insert(QStringLiteral("suppressed"), true);
+    if (suppressed)
+        active.insert(QStringLiteral("suppressed"), true);
+    if (rolledBack)
+        active.insert(QStringLiteral("rolled_back"), true);
     return parse(active).map();
+}
+QCborMap ModelingIntent::withSuppression(const QCborMap &intent, bool suppressed) {
+    return withState(intent, suppressed, parse(intent).rolledBack());
+}
+QCborMap ModelingIntent::withRollback(const QCborMap &intent, bool rolledBack) {
+    return withState(intent, parse(intent).suppressed(), rolledBack);
 }
 ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
     domain::check(QCborValue(m).toCbor().size() <= 131072, "ResourceLimit",

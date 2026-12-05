@@ -87,10 +87,13 @@ struct Session {
 QTreeWidgetItem *partRow(QTreeWidget *tree) {
     return tree->topLevelItemCount() ? tree->topLevelItem(0) : nullptr;
 }
+// Visible FeatureManager rows; the rollback bar is a separator with no text and is checked
+// separately.
 QStringList visibleChildren(QTreeWidgetItem *item) {
     QStringList names;
     for (int i = 0; i < item->childCount(); ++i)
-        if (!item->child(i)->isHidden())
+        if (!item->child(i)->isHidden() &&
+            item->child(i)->data(0, Qt::UserRole + 8).toString() != "RollbackBar")
             names.append(item->child(i)->text(0));
     return names;
 }
@@ -216,6 +219,9 @@ class ParityWorkspace : public QObject {
         QCOMPARE(visibleChildren(part),
                  QStringList({"Material <not specified>", "Front Plane", "Top Plane", "Right Plane",
                               "Origin", "Boss-Extrude1", "Cut-Extrude1", "Sketch3"}));
+        // Nothing is rolled back, so the rollback bar is the last row (SolidWorks).
+        QCOMPARE(part->child(part->childCount() - 1)->data(0, Qt::UserRole + 8).toString(),
+                 QString("RollbackBar"));
         auto *bossRow = child(part, "Boss-Extrude1");
         QVERIFY(bossRow && bossRow->childCount() == 1);
         QCOMPARE(bossRow->child(0)->text(0), QString("Sketch1"));
@@ -571,6 +577,99 @@ class ParityWorkspace : public QObject {
         QVERIFY(menuFor(tree, row("Boss-Extrude1"), "Delete...").contains("Delete..."));
         QVERIFY(waitFor([&] { return s.idle() && !row("Boss-Extrude1"); }, 15000));
         QVERIFY(!row("Sketch1") && row("Sketch2") && faces() == 0);
+    }
+    // SP-K: the SolidWorks rollback bar in the FeatureManager.
+    void rollbackBar() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        QVERIFY(rectangleOnFront(s, {.02, .01}, {.04, .03}));
+        QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
+        auto faces = [&] { return s.client->mesh() ? s.client->mesh()->faceIds.size() : 0; };
+        QVERIFY(waitFor([&] { return s.idle() && faces() > 6; }, 10000));
+        // The tree is rebuilt after each change: look the part row up every time.
+        auto part = [&] {
+            auto *row = partRow(tree);
+            row->setExpanded(true);
+            return row;
+        };
+        // Intent rows and the bar in tree order; rolled-back rows end with '*'.
+        auto rows = [&] {
+            QStringList out;
+            auto *p = part();
+            for (int i = 0; i < p->childCount(); ++i) {
+                auto *row = p->child(i);
+                auto role = row->data(0, Qt::UserRole + 8).toString();
+                if (role == "RollbackBar")
+                    out.append("|");
+                else if (role == "Intent")
+                    out.append(row->text(0) +
+                               (row->toolTip(0).contains("(rolled back)") ? "*" : ""));
+            }
+            return out;
+        };
+        auto bar = [&]() -> QTreeWidgetItem * {
+            auto *p = part();
+            for (int i = 0; i < p->childCount(); ++i)
+                if (p->child(i)->data(0, Qt::UserRole + 8).toString() == "RollbackBar")
+                    return p->child(i);
+            return nullptr;
+        };
+        QCOMPARE(rows(), (QStringList{"Boss-Extrude1", "Cut-Extrude1", "|"}));
+        QVERIFY(tree->itemWidget(bar(), 0) &&
+                tree->itemWidget(bar(), 0)->objectName() == "rollbackBar");
+        auto settle = [&](QStringList expected) {
+            return waitFor([&] { return s.idle() && rows() == expected; }, 15000);
+        };
+
+        // Rollback on a feature moves the bar above it; the cut is not rebuilt.
+        QVERIFY(menuFor(tree, child(part(), "Cut-Extrude1"), "Rollback").contains("Rollback"));
+        QVERIFY2(settle({"Boss-Extrude1", "|", "Cut-Extrude1*"}), qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return faces() == 6; }, 10000));
+        QVERIFY(menuFor(tree, child(part(), "Cut-Extrude1")).contains("Edit Feature (disabled)"));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            s.window->command("view.Isometric")->trigger();
+            QTest::qWait(300);
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-rollback.png"));
+        }
+
+        // A new feature goes in above the bar (names follow tree order).
+        QVERIFY(rectangleOnFront(s, {.045, .01}, {.055, .03}));
+        QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "|", "Cut-Extrude2*"}),
+                 qPrintable(rows().join(" ")));
+        auto oneCut = faces();
+        QVERIFY(oneCut > 6);
+
+        // Roll to End rebuilds both cuts; Roll to Previous restores the bar.
+        QVERIFY(menuFor(tree, bar(), "Roll to End").contains("Roll to End"));
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2", "|"}),
+                 qPrintable(rows().join(" ") + " " + s.client->state().message));
+        QVERIFY(waitFor([&] { return faces() > oneCut; }, 10000));
+        QVERIFY(menuFor(tree, bar(), "Roll to Previous").contains("Roll to Previous"));
+        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude1", "|", "Cut-Extrude2*"}));
+        QVERIFY(menuFor(tree, bar(), "Roll Forward").contains("Roll Forward"));
+        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2", "|"}));
+
+        // Dragging the bar: drop it on the upper half of Cut-Extrude1.
+        auto drag = [&](QPoint to) {
+            auto from = tree->visualItemRect(bar()).center();
+            QTest::mousePress(tree->viewport(), Qt::LeftButton, {}, from);
+            QTest::mouseMove(tree->viewport(), to);
+            QTest::mouseRelease(tree->viewport(), Qt::LeftButton, {}, to);
+        };
+        auto rect = tree->visualItemRect(child(part(), "Cut-Extrude1"));
+        drag({rect.center().x(), rect.top() + 2});
+        QVERIFY2(settle({"Boss-Extrude1", "|", "Cut-Extrude1*", "Cut-Extrude2*"}),
+                 qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return faces() == 6; }, 10000));
+        // Dragging below the last row rolls to the end.
+        drag({tree->viewport()->width() / 2, tree->viewport()->height() - 2});
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2", "|"}),
+                 qPrintable(rows().join(" ")));
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

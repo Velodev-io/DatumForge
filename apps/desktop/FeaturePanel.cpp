@@ -1,6 +1,7 @@
 #include "FeaturePanel.hpp"
 #include "SupportEditor.hpp"
 #include "features/Catalogs.hpp"
+#include "features/IntentEdits.hpp"
 #include "features/ModelingRecords.hpp"
 #include "model/History.hpp"
 #include "model/SupportEditing.hpp"
@@ -4549,9 +4550,8 @@ QCborArray FeaturePanel::definitionsModeling() const {
             break;
         }
     }
-    if (!found)
-        all.append(m);
-    return all;
+    // A new feature goes in just above the SolidWorks rollback bar.
+    return found ? all : features::insertIntent(all, m);
 }
 
 QCborMap FeaturePanel::derivedDraftModel() const {

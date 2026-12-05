@@ -26,6 +26,15 @@ IntentEdit unsuppressIntents(const QCborArray &intents, const QCborArray &proven
 // `added` lists those children and the worker refuses the edit.
 IntentEdit deleteIntents(const QCborArray &intents, const QCborArray &provenance,
                          const QStringList &ids, bool children);
+// SolidWorks rollback bar: roll back `first` and every intent after it; empty rolls to the
+// end. Returns the intents with only their rollback state changed.
+QCborArray rollIntents(const QCborArray &intents, const QString &first);
+// Adds a new intent just above the rollback bar (at the end when there is none). Later
+// intents that used the new intent's target stage for the same body move onto the new
+// intent's stage, so they rebuild on top of it when rolled forward.
+QCborArray insertIntent(const QCborArray &intents, const QCborMap &intent);
+// The first rolled-back intent id, or empty when the bar is at the end.
+QString rollbackPosition(const QCborArray &intents);
 // Sketch ids (from `sketchIds`) used by intents in `before` and by none in `after`: the
 // SolidWorks "absorbed features" of a delete.
 QStringList absorbedSketches(const QCborArray &before, const QCborArray &after,

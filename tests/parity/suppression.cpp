@@ -42,6 +42,30 @@ void intentEncoding() {
     auto keyed = boss;
     keyed.insert(QStringLiteral("suppressed"), true);
     rejects([&] { features::ModelingIntent::parse(keyed); });
+    // SP-K: rolled back (below the rollback bar), alone or together with suppressed.
+    auto rolled = features::ModelingIntent::withRollback(boss, true);
+    CHECK(rolled.value("version").toInteger() == 2 && rolled.value("rolled_back").toBool() &&
+          !rolled.contains(QStringLiteral("suppressed")));
+    auto parsed = features::ModelingIntent::parse(rolled);
+    CHECK(parsed.rolledBack() && !parsed.suppressed());
+    auto both = features::ModelingIntent::withSuppression(rolled, true);
+    CHECK(features::ModelingIntent::parse(both).rolledBack() &&
+          features::ModelingIntent::parse(both).suppressed());
+    CHECK(features::ModelingIntent::withRollback(both, false) == suppressed);
+    CHECK(features::ModelingIntent::withSuppression(both, false) == rolled);
+    auto falseRoll = rolled;
+    falseRoll.insert(QStringLiteral("rolled_back"), false);
+    error("IncompatibleSchema", [&] { features::ModelingIntent::parse(falseRoll); });
+    auto keyedRoll = boss;
+    keyedRoll.insert(QStringLiteral("rolled_back"), true);
+    rejects([&] { features::ModelingIntent::parse(keyedRoll); });
+    // The bar position is the first rolled-back intent.
+    auto second = extrude(s.id);
+    auto bar = features::rollIntents({boss, second}, second.value("id").toString());
+    CHECK(!bar[0].toMap().contains(QStringLiteral("rolled_back")) &&
+          bar[1].toMap().value("rolled_back").toBool());
+    CHECK(features::rollbackPosition(bar) == second.value("id").toString());
+    CHECK(features::rollIntents(bar, {}) == QCborArray({boss, second}));
 }
 } // namespace
 int main(int argc, char **argv) {
@@ -278,6 +302,54 @@ int main(int argc, char **argv) {
               moved.value("edges").toArray()[0].toMap().value("object").toString() == filletId);
         set(noHole2.intents);
         CHECK(volume() > full);
+        // SP-K rollback bar: features below the bar are not rebuilt and stay in history.
+        const double secondHole = std::numbers::pi * .003 * .003 * .01;
+        d = base({plate, hole, second});
+        d.document = document;
+        set({boss, cut});
+        auto rolledCut = features::rollIntents({boss, cut}, cutId);
+        set(rolledCut);
+        near(volume(), plateVolume, 1e-12);
+        auto rolledProvenance = acceptedProvenance();
+        CHECK(rolledProvenance.size() == 2 &&
+              rolledProvenance[1].toMap().value("outputs").toArray().empty() &&
+              rolledProvenance[1].toMap().value("history").toArray().empty());
+        // An active feature cannot follow a rolled-back one.
+        revision = store.revision();
+        rejects([&] { set({features::ModelingIntent::withRollback(boss, true), cut}); });
+        CHECK(store.revision() == revision);
+        // A new feature goes above the bar; rolling to the end rebuilds everything.
+        auto above = extrude(second.id, "Cut", body(bossId));
+        above.insert(QStringLiteral("direction1"),
+                     fields({{"mode", "ThroughAll"}, {"draft", blind().value("draft")}}));
+        auto inserted = features::insertIntent(rolledCut, above);
+        CHECK(inserted.size() == 3 && inserted[1].toMap() == above);
+        // The rolled-back cut now builds on the inserted feature's stage.
+        CHECK(inserted[2].toMap().value("target").toMap() ==
+              body(above.value("id").toString(), bossId));
+        set(inserted);
+        near(volume(), plateVolume - secondHole, 1e-12);
+        set(features::rollIntents(intents(), {}));
+        near(volume(), cutVolume - secondHole, 1e-12);
+        // Without the move, rolling forward would leave the cut on a stale stage: refused.
+        revision = store.revision();
+        rejects([&] { set(features::rollIntents(QCborArray{boss, above, rolledCut[1]}, {})); });
+        CHECK(store.revision() == revision);
+        set(rolledCut);
+        // Saved rollback needs the rollback reader (rank 16); an older manifest is refused.
+        auto rolledFile = files.filePath("rolled.cadproj");
+        store.save(command("SaveProject"), rolledFile);
+        CHECK(manifest(rolledFile).contains(";rollback=1"));
         store.close();
+        store.open(rolledFile, "Saved");
+        near(volume(), plateVolume, 1e-12);
+        CHECK(features::rollbackPosition(intents()) == cutId);
+        store.close();
+        {
+            storage::Database db(rolledFile);
+            auto current = db.scalar("SELECT manifest FROM project_meta").toString();
+            db.run("UPDATE project_meta SET manifest=?", {current.remove(";rollback=1")});
+        }
+        error("IncompatibleSchema", [&] { store.open(rolledFile, "Saved"); });
     });
 }

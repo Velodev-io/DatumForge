@@ -11,13 +11,16 @@
 #include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFrame>
 #include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QPushButton>
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 #include <functional>
+#include <memory>
 namespace cad {
 namespace {
 // Item data roles shared with the selection, datum and editing handlers.
@@ -52,12 +55,79 @@ QString commandFor(const QString &type, const QString &operation = {}) {
                                             {"HelixSpiral", "curve.helix"}};
     return ids.value(type, "extrude");
 }
+class EventHook : public QObject {
+    std::function<bool(QEvent *)> hook;
+
+  public:
+    EventHook(QObject *parent, std::function<bool(QEvent *)> f)
+        : QObject(parent), hook(std::move(f)) {}
+    bool eventFilter(QObject *, QEvent *event) override {
+        return hook(event);
+    }
+};
 } // namespace
 void MainWindow::buildFeatureTree() {
     tree->setHeaderHidden(true);
     tree->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tree, &QTreeWidget::customContextMenuRequested, this, &MainWindow::showFeatureTreeMenu);
+    // Dragging the rollback bar drops it between the rows under the pointer (SolidWorks).
+    auto dragging = std::make_shared<bool>(false);
+    rollbackDrag = new EventHook(this, [this, dragging](QEvent *event) {
+        auto *mouse = dynamic_cast<QMouseEvent *>(event);
+        if (!mouse || mouse->button() == Qt::RightButton)
+            return false;
+        auto *at = tree->itemAt(mouse->position().toPoint());
+        if (event->type() == QEvent::MouseButtonPress && mouse->button() == Qt::LeftButton && at &&
+            at->data(0, HistoryRole).toString() == "RollbackBar") {
+            *dragging = true;
+            tree->viewport()->setCursor(Qt::SizeVerCursor);
+            return true;
+        }
+        if (!*dragging)
+            return false;
+        if (event->type() == QEvent::MouseMove)
+            return true;
+        if (event->type() != QEvent::MouseButtonRelease)
+            return false;
+        *dragging = false;
+        tree->viewport()->unsetCursor();
+        auto *bar = rollbackBarItem();
+        if (!bar || at == bar || !client->ready() || client->outstanding())
+            return true;
+        // The top-level FeatureManager row under the pointer, and which side of it.
+        while (at && at->parent() && at->parent() != bar->parent())
+            at = at->parent();
+        auto *part = bar->parent();
+        int index = part->childCount();
+        if (at && at->parent() == part) {
+            index = part->indexOfChild(at);
+            if (mouse->position().y() > tree->visualItemRect(at).center().y())
+                ++index;
+        }
+        QString first;
+        for (int i = index; i < part->childCount() && first.isEmpty(); ++i)
+            if (part->child(i)->data(0, HistoryRole).toString() == "Intent")
+                first = part->child(i)->data(0, FeatureRole).toString();
+        rollTo(first,
+               first.isEmpty() ? QString("Roll to end") : "Roll back to " + featureTreeName(first));
+        return true;
+    });
+    tree->viewport()->installEventFilter(rollbackDrag);
 }
+namespace {
+QCborMap activeRecord(const WorkspaceState &state) {
+    for (auto v : state.documentRecords)
+        if (v.toMap().value("id").toString() == state.activeDocument)
+            return v.toMap();
+    return {};
+}
+QStringList sketchIds(const model::SupportDefinition &model) {
+    QStringList out;
+    for (auto v : model.sketches)
+        out.append(v.toMap().value("id").toString());
+    return out;
+}
+} // namespace
 void MainWindow::buildPartHistory(QTreeWidgetItem *row, const QCborMap &d,
                                   const QString &selectedKey, const QSet<QString> &expanded) {
     auto documentId = d.value("id").toString();
@@ -112,6 +182,10 @@ void MainWindow::buildPartHistory(QTreeWidgetItem *row, const QCborMap &d,
             node->setToolTip(0, item.type.isEmpty() ? item.role : item.type);
             if (auto *action = commands.get(commandFor(item.type, item.operation)))
                 node->setIcon(0, action->icon());
+            if (item.rolledBack) {
+                node->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
+                node->setToolTip(0, node->toolTip(0) + " (rolled back)");
+            }
             if (item.suppressed) {
                 node->setForeground(0, palette().brush(QPalette::Disabled, QPalette::Text));
                 node->setToolTip(0, node->toolTip(0) + " (suppressed)");
@@ -140,6 +214,32 @@ void MainWindow::buildPartHistory(QTreeWidgetItem *row, const QCborMap &d,
         };
     for (auto &item : model::partHistory(d))
         place(row, item);
+    // SolidWorks rollback bar: above the first rolled-back feature, otherwise at the end.
+    if (!d.value("modeling").toMap().value("intents").toArray().empty()) {
+        int at = row->childCount();
+        for (int i = 0; i < row->childCount(); ++i)
+            if (row->child(i)->toolTip(0).contains("(rolled back)")) {
+                at = i;
+                break;
+            }
+        auto *bar = new QTreeWidgetItem;
+        row->insertChild(at, bar);
+        bar->setData(0, DocumentRole, documentId);
+        bar->setData(0, KeyRole, documentId + "/rollback");
+        bar->setData(0, HistoryRole, "RollbackBar");
+        bar->setData(0, Qt::AccessibleTextRole, "Rollback bar");
+        bar->setToolTip(0, "Rollback bar: drag it up or down, or right-click to roll back "
+                           "or forward");
+        bar->setFlags(Qt::ItemIsEnabled);
+        bar->setSizeHint(0, QSize(0, 10));
+        auto *line = new QFrame;
+        line->setObjectName("rollbackBar");
+        line->setToolTip(bar->toolTip(0));
+        line->setAttribute(Qt::WA_TransparentForMouseEvents);
+        line->setStyleSheet("QFrame#rollbackBar { background: transparent; border: none; "
+                            "border-top: 3px solid #2f6fd0; margin: 3px 4px 0 4px; }");
+        tree->setItemWidget(bar, 0, line);
+    }
     // A new sketch draft has no stored record yet; show it at the end like SolidWorks.
     if (!editing.isEmpty() && !editingShown && documentId == state().activeDocument) {
         auto *node = add(row, sketchPanel->sketchName() + " (editing)", editing);
@@ -161,6 +261,10 @@ void MainWindow::editTreeItem(QTreeWidgetItem *item) {
         if (!sketchPanel->active())
             sketchPanel->begin3D(item->data(0, SketchRole).toString());
     } else if (!item->data(0, FeatureRole).toString().isEmpty()) {
+        if (role == "Intent" && item->toolTip(0).contains("(rolled back)")) {
+            notice->setText("Roll forward past " + item->text(0) + " before editing it.");
+            return;
+        }
         if (role == "Intent" && item->toolTip(0).endsWith("(suppressed)")) {
             // Accepting the editor would rebuild the feature as active; unsuppress first.
             notice->setText("Unsuppress " + item->text(0) + " before editing it.");
@@ -201,7 +305,9 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
     bool suppressedRow = item->toolTip(0).endsWith("(suppressed)");
     if (role == "Feature" || role == "Intent" || role == "DerivedCurve") {
         // A suppressed modeling feature is unsuppressed before its definition is edited.
-        entry("Edit Feature", idle && !busy && !(role == "Intent" && suppressedRow),
+        bool rolledBackRow = item->toolTip(0).contains("(rolled back)");
+        entry("Edit Feature",
+              idle && !busy && !(role == "Intent" && (suppressedRow || rolledBackRow)),
               [this, item] { editTreeItem(item); });
         // A profile sketch is reachable from its consuming feature, as in SolidWorks.
         for (int i = 0; i < item->childCount(); ++i)
@@ -268,6 +374,26 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
                   [this, feature, name] { changeIntent({feature, "UnsuppressDependents", name}); });
         }
         entry("Delete...", enabled, [this, feature, name] { confirmDeleteIntent(feature, name); });
+        menu.addSeparator();
+        entry("Rollback", enabled,
+              [this, feature, name] { rollTo(feature, "Roll back to " + name); });
+    }
+    if (role == "RollbackBar") {
+        auto intents = activeRecord(state()).value("modeling").toMap().value("intents").toArray();
+        auto first = features::rollbackPosition(intents);
+        QString next;
+        for (qsizetype i = 0; i + 1 < intents.size(); ++i)
+            if (intents[i].toMap().value("id").toString() == first)
+                next = intents[i + 1].toMap().value("id").toString();
+        bool enabled = idle && !busy;
+        entry("Roll Forward", enabled && !first.isEmpty(),
+              [this, next] { rollTo(next, "Roll forward"); });
+        auto document = state().activeDocument;
+        entry("Roll to Previous",
+              enabled && previousRollback.contains(document) &&
+                  previousRollback.value(document) != first,
+              [this, document] { rollTo(previousRollback.value(document), "Roll to previous"); });
+        entry("Roll to End", enabled && !first.isEmpty(), [this] { rollTo({}, "Roll to end"); });
     }
     if (menu.isEmpty())
         return;
@@ -279,20 +405,6 @@ QString MainWindow::featureTreeName(const QString &feature) const {
             return (*it)->text(0);
     return feature;
 }
-namespace {
-QCborMap activeRecord(const WorkspaceState &state) {
-    for (auto v : state.documentRecords)
-        if (v.toMap().value("id").toString() == state.activeDocument)
-            return v.toMap();
-    return {};
-}
-QStringList sketchIds(const model::SupportDefinition &model) {
-    QStringList out;
-    for (auto v : model.sketches)
-        out.append(v.toMap().value("id").toString());
-    return out;
-}
-} // namespace
 // SolidWorks Confirm Delete: the item, its dependent features and absorbed sketches, with
 // "Delete child features" and "Delete absorbed features".
 void MainWindow::confirmDeleteIntent(const QString &id, const QString &name) {
@@ -348,6 +460,16 @@ void MainWindow::confirmDeleteIntent(const QString &id, const QString &name) {
         changeIntent(
             {id, "Delete", name, deleteChildren->isChecked(), deleteAbsorbed->isChecked()});
 }
+QTreeWidgetItem *MainWindow::rollbackBarItem() const {
+    for (QTreeWidgetItemIterator it(tree); *it; ++it)
+        if ((*it)->data(0, HistoryRole).toString() == "RollbackBar" &&
+            (*it)->data(0, DocumentRole).toString() == state().activeDocument)
+            return *it;
+    return nullptr;
+}
+void MainWindow::rollTo(const QString &first, const QString &description) {
+    changeIntent({first, "Rollback", description});
+}
 void MainWindow::changeIntent(const IntentChange &change) {
     if (!client->ready())
         return;
@@ -361,6 +483,23 @@ void MainWindow::changeIntent(const IntentChange &change) {
     auto modeling = active.value("modeling").toMap();
     auto intents = modeling.value("intents").toArray();
     auto provenance = modeling.value("provenance").toArray();
+    if (change.action == "Rollback") {
+        // The bar moves without rebuilding the rolled-back features (SolidWorks rollback).
+        auto current = features::rollbackPosition(intents);
+        if (current == change.id)
+            return;
+        try {
+            auto rolled = features::rollIntents(intents, change.id);
+            previousRollback.insert(state().activeDocument, current);
+            pendingIntentChange = change.name;
+            client->projectCommand("SetModelSupports",
+                                   sketch::fields({{"model", model::editableSupports(active).map()},
+                                                   {"intents", rolled}}));
+        } catch (const std::exception &e) {
+            notice->setText(QString::fromUtf8(e.what()));
+        }
+        return;
+    }
     if (std::none_of(intents.begin(), intents.end(),
                      [&](auto v) { return v.toMap().value("id").toString() == change.id; }))
         return;
@@ -411,9 +550,13 @@ void MainWindow::reportIntentChange() {
     auto *box = new QMessageBox(QMessageBox::Warning, "Rebuild error",
                                 "Cannot " + change.section(' ', 0, 0).toLower() + " " +
                                     change.section(' ', 1) + ": " + state().message +
-                                    "\n\nThe part is unchanged. Suppress, edit or delete the "
-                                    "features that depend on it first, or delete it with "
-                                    "Delete child features.",
+                                    (change.startsWith("Roll")
+                                         ? QString("\n\nThe part is unchanged. Edit, suppress "
+                                                   "or delete the failing feature first.")
+                                         : QString("\n\nThe part is unchanged. Suppress, edit "
+                                                   "or delete the features that depend on it "
+                                                   "first, or delete it with Delete child "
+                                                   "features.")),
                                 QMessageBox::Ok, this);
     box->setObjectName("intentChangeFailed");
     box->setAttribute(Qt::WA_DeleteOnClose);

@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-J)
+# Active plan — SolidWorks parity (SP-A to SP-K)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -70,8 +70,34 @@ phase is verified, committed and pushed on its own review branch.
     and "Delete absorbed features". Retained uses move to the deleted feature's input stage.
 
   See [the decision record](docs/decisions/sw-parity-parent-child.md). Still open: rollback
-  bar, Suppress for curves/datums/sketches, parent/child for legacy features, and a
-  Parent/Child viewer.
+  bar (done in SP-K), Suppress for curves/datums/sketches, parent/child for legacy
+  features, and a Parent/Child viewer.
+
+Completion request (5 December 2026). The user asked to "close everything" and then
+answered "do everything one by one". That authorizes four stages in order:
+1. the open parity items;
+2. the open core-modeling tasks (CM5.e, CM7.d–e, CM8.b–e);
+3. merging the review branches into main, with that answer as review approval and no
+   force-push;
+4. Module 11 onward, superseding the earlier stop.
+
+Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked.
+
+- [x] **SP-K** — Rollback bar (stage 1):
+  - The bar marks the first rolled-back intent and is saved with the part (intent
+    version 2 `rolled_back`, reader rank 16).
+  - Rollback on a feature, plus Roll Forward, Roll to Previous and Roll to End, and dragging.
+  - New features go in above the bar and later features chain onto them.
+
+  See [the decision record](docs/decisions/sw-parity-rollback-bar.md). Still open:
+  - stored feature names (creation-order numbering, Rename);
+  - rolling back sketches, datums and curves;
+  - Suppress for curves, datums and sketches;
+  - legacy parent/child;
+  - a Parent/Child viewer;
+  - persisting Hide/Show;
+  - occlusion test for sketch picking;
+  - rotating while sketching.
 
 ---
 

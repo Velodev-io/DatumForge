@@ -127,6 +127,12 @@ class MainWindow : public QMainWindow {
     void changeIntent(const IntentChange &change);
     void reportIntentChange();
     void confirmDeleteIntent(const QString &id, const QString &name);
+    // SolidWorks rollback bar. `first` is the first rolled-back intent; empty rolls to the
+    // end. Each document remembers the previous position for Roll to Previous.
+    QHash<QString, QString> previousRollback;
+    void rollTo(const QString &first, const QString &description);
+    QTreeWidgetItem *rollbackBarItem() const;
+    QObject *rollbackDrag = nullptr;
     QString featureTreeName(const QString &feature) const;
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);
