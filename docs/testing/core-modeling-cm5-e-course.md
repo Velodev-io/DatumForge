@@ -241,3 +241,78 @@ Not run: native course replay (CM5.e.2), Windows, Linux, the physical 8 GB basel
 and the deferred gates 6.1b, 6.4c and 7.4c. Results are in
 `artifacts/core-modeling/cm5-e-course-20261206/cm5-course-t5-t6.txt`. Hashes of the
 verified sources are in `source-sha256-t5-t6.txt` there.
+
+## Generated examples for the three variants without a course example (6 December 2026)
+
+Branch `review/cm5-e1-generated-20261206`, stacked on `9734b52`. Test
+`cm5.course_generated` (`tests/core_modeling/course_generated.cpp`).
+
+These examples are **generated, not course models**. Each reuses a course outline so
+the geometry is course-like. They do not count as course acceptance.
+
+| Variant | Generated example |
+| --- | --- |
+| Open thin extrude (CM-142) | The T6 Tutorial 2 base outline without its 60 mm bottom line, as a five-segment open chain on the Front Plane, Mid Plane 100 |
+| Thin revolve (CM-143) | The upper stepped edge of the T5 Tutorial 2 section, a seven-segment open chain, revolved about the horizontal centreline |
+| Standalone draft (CM-148) | The T6 Tutorial 2 base, both end faces (z = ±50) drafted 5° about the Top Plane, pull +Y |
+
+**Oracle.** For the thin cases the test builds the band between the chain and its
+one-sided mitred offsets as an exact polygon, with sharp corners and square end caps.
+Shoelace gives the area; the first moment gives Pappus volumes. The open thin
+extrude's one-sided areas are also checked against a second closed form,
+L·d − d²·Σ tan(turn/2).
+
+The draft volume is the integral of the section width times the drafted length,
+250000 ∓ tan 5° · (14000/3 + 140000) mm³.
+
+### Engine defect found and fixed
+
+**OneDirection open thin with the default side failed on every open chain of more
+than one segment**, with `InvalidGeometry` ("Selected boundary has invalid topology").
+The existing engine fixtures only used a single line.
+
+- **Cause.** `thinSection()` in `src/geometry/occt/ModelingProfiles.cpp` closed the
+  band by adding the second side as one reversed wire. Its edges were added in stored
+  order. When that side was the unchanged sketch wire (zero thickness on that side),
+  the edges did not connect to the end cap, so the band face lost its sketch-side
+  boundary.
+- **Why only that case.** The reversed side, Midplane and TwoDirection all have offset
+  wires on both sides, and those connected.
+- **Fix.** Every edge is now added in travel order, and the second side's edges are
+  reversed one by one.
+- **Red check.** With `ModelingProfiles.cpp` restored to `9734b52`, `cm5.course_generated`
+  fails with that error (`red-check-generated.txt`). With the fix, it passes.
+
+### Results (engine equal to the oracle to 1e-9 relative; observed agreement to 12 digits)
+
+| Case | Oracle | Engine |
+| --- | --- | --- |
+| Open thin, Midplane 2 | band 336.568542495 mm² (= L·t, L = 168.284271247 mm); volume 33656.8542495 mm³ | equal; section at z = 0 equal |
+| Open thin, OneDirection 2 (outside) | 341.254833996 mm²; top at y = 62 | equal |
+| Open thin, OneDirection 2 reversed (inside) | 331.882250994 mm²; top at y = 60 | equal |
+| Open thin, TwoDirection 1.5 / 0.5 | 338.911688245 mm²; top at y = 61.5 | equal |
+| Thin revolve, Midplane 2, 360° | band 420 mm²; Pappus 163519.897619 mm³ | equal |
+| Thin revolve, OneDirection 1.5, 270° | 90628.0758221 mm³ | equal |
+| Thin revolve, OneDirection 1.5 reversed, 270° | 93331.8089996 mm³ | equal |
+| Thin revolve sections at x = −100 | 270° or 360° annular sectors of the band's radii | equal |
+| Draft 5° inward | 237343.306677 mm³; section at y = 30: 3790.02720754 mm²; z reach ±50 | equal |
+| Draft 5° outward | 262656.693323 mm³; section at y = 30: 4209.97279246 mm²; z reach ±(50 + 60 tan 5°) | equal |
+
+Before the fix, the default-side thin revolve (OneDirection 1.5, 270°) also failed with
+that error. The probe stopped there, so the reversed case was not observed before the fix.
+
+### Verification
+
+- Full suite (`ctest --preset macos-debug -j2`): 132 of 132 enabled tests passed.
+  `harness.deliberate_failure` is Disabled by design. Total 674.73 s.
+- Clang analyzer on `ModelingProfiles.cpp` and `course_generated.cpp`: exit 0, no
+  warnings.
+- Pinned format, `check_core_modeling.py`, `check_source.py`, `check_isolation.py`,
+  `check_specs.py` and `git diff --check`: Pass.
+
+Not run: native replay (CM5.e.2), Windows, Linux, the physical 8 GB baseline, and the
+deferred gates 6.1b, 6.4c and 7.4c.
+
+Artifacts in `artifacts/core-modeling/cm5-e-course-20261206/`:
+`cm5-course-generated.txt`, `red-check-generated.txt`, `static-analysis-generated.txt`,
+`ctest-run4-generated.txt` and `source-sha256-generated.txt`.

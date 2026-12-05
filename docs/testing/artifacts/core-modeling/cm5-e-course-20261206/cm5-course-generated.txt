@@ -1,0 +1,17 @@
+$ build/macos-debug/cm5_course_generated
+Generated examples (not course models)
+Open thin extrude:
+open chain length 168.284271247 mm
+  Midplane 2: band 336.568542495 mm^2, engine section 336.568542495 mm^2; volume oracle 33656.8542495, engine 33656.8542495 mm^3
+  OneDirection 2: band 341.254833996 mm^2, engine section 341.254833996 mm^2; volume oracle 34125.4833996, engine 34125.4833996 mm^3
+  OneDirection 2 reversed: band 331.882250994 mm^2, engine section 331.882250994 mm^2; volume oracle 33188.2250994, engine 33188.2250994 mm^3
+  TwoDirection 1.5 / 0.5: band 338.911688245 mm^2, engine section 338.911688245 mm^2; volume oracle 33891.1688245, engine 33891.1688245 mm^3
+Thin revolve:
+  Midplane 2, 360 deg: band 420 mm^2, Pappus 163519.897619 mm^3, engine 163519.897619 mm^3
+  OneDirection 1.5, 270 deg: band 315 mm^2, Pappus 90628.0758221 mm^3, engine 90628.0758221 mm^3
+  OneDirection 1.5 reversed, 270 deg: band 315 mm^2, Pappus 93331.8089996 mm^3, engine 93331.8089996 mm^3
+Standalone draft:
+  draft 5 deg inward: oracle 237343.306677, engine 237343.306677 mm^3; section at y = 30 3790.02720754 mm^2 (oracle 3790.02720754)
+  draft 5 deg outward: oracle 262656.693323, engine 262656.693323 mm^3; section at y = 30 4209.97279246 mm^2 (oracle 4209.97279246)
+PASS
+exit=0

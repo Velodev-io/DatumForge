@@ -1,0 +1,8 @@
+$ # src/geometry/occt/ModelingProfiles.cpp restored to 9734b52, target rebuilt
+$ build/macos-debug/cm5_course_generated
+Generated examples (not course models)
+Open thin extrude:
+open chain length 168.284271247 mm
+  Midplane 2: band 336.568542495 mm^2, engine section 336.568542495 mm^2; volume oracle 33656.8542495, engine 33656.8542495 mm^3
+FAIL: Selected boundary has invalid topology
+exit=1

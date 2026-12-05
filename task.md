@@ -664,6 +664,16 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
 
       These variants stay covered only by the analytical engine fixtures (CM-142,
       CM-143, CM-148). They are not course acceptance.
+    - *Generated examples (6 December 2026), not course models:* `cm5.course_generated`
+      builds course-like examples for those three variants and checks them against
+      exact kernel-free oracles:
+      - an open thin extrude of the T6 Tutorial 2 outline without its bottom line;
+      - a thin revolve of the T5 Tutorial 2 upper stepped edge;
+      - a 5° standalone draft of the T6 Tutorial 2 end faces.
+
+      It found an engine defect: OneDirection open thin with the default side failed
+      on any chain of more than one segment. `thinSection()` now adds the band's edges
+      in travel order. Evidence: [CM5.e course](docs/testing/core-modeling-cm5-e-course.md).
   - *Earlier fixtures (stand-ins):*
     - Fixtures in `tests/core_modeling/workflow_contracts_cm5.cpp`:
       - Rectangle stand-in for T5 Tutorial 1: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.

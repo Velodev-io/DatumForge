@@ -5674,11 +5674,12 @@
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Not run for the complete native variant",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve; no dimensioned course example: T5 describes open thin in text only (page 40), so no actual-course fixture exists",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve; no dimensioned course example: T5 describes open thin in text only (page 40), so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T6 Tutorial 2 outline as a five-segment open chain, Midplane/OneDirection both sides/TwoDirection against an exact mitred band polygon; found and fixed the default-side OneDirection open thin defect",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/course_generated.cpp:openThinExtrude()"
       ],
       "native_case": "Not run: full native variant; engine-only evidence remains separate",
       "expected_result": "End-capped planar ribbon solid; end caps normal to wire endpoints; volume = wire_length * t * depth",
@@ -5728,10 +5729,11 @@
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Not run for the complete native variant",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations; no dimensioned course example: T5 describes thin revolve in text only (page 40), so no actual-course fixture exists",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations; no dimensioned course example: T5 describes thin revolve in text only (page 40), so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T5 Tutorial 2 upper stepped edge as an open chain, thin Midplane 360 deg and OneDirection both sides 270 deg against Pappus on the exact band polygon",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/course_generated.cpp:thinRevolve()"
       ],
       "native_case": "Not run: full native variant; engine-only evidence remains separate",
       "expected_result": "Revolved thin section about axis; open/closed sections; wall thickness verified; Pappus-Guldinus volume check",
@@ -5994,11 +5996,12 @@
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open; no dimensioned course example: T8 mentions draft only in its page-2 overview, so no actual-course fixture exists",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open; no dimensioned course example: T8 mentions draft only in its page-2 overview, so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T6 Tutorial 2 base end faces drafted 5 deg inward and outward about the Top Plane, volume, section and bounds against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:standaloneDraft()",
-        "tests/core_modeling/modeling_repair.cpp:main()"
+        "tests/core_modeling/modeling_repair.cpp:main()",
+        "tests/core_modeling/course_generated.cpp:standaloneDraft()"
       ],
       "native_case": "WorkflowContractsCM5::t8StandaloneDraftAndRepair (planar face only)",
       "expected_result": "Draft applied to existing body faces using neutral plane and pull direction; face angle modified by specified degrees",

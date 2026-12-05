@@ -23,6 +23,7 @@
 #include <TopExp_Explorer.hxx>
 #include <TopTools_IndexedMapOfShape.hxx>
 #include <TopoDS.hxx>
+#include <vector>
 namespace cad::geometry {
 using domain::check;
 namespace {
@@ -140,10 +141,18 @@ TopoDS_Shape thinSection(const ModelingProfile &profile, const std::vector<TopoD
                 b.Reverse();
                 std::swap(be.first, be.second);
             }
+            // Add every edge in travel order. Adding `b` as one reversed wire leaves its edges
+            // in stored order, and when `b` is the unchanged sketch wire (a zero-thickness
+            // side) they did not connect to the cap: the band lost its sketch-side boundary.
             BRepBuilderAPI_MakeWire closed;
-            closed.Add(a);
+            for (BRepTools_WireExplorer edge(a); edge.More(); edge.Next())
+                closed.Add(edge.Current());
             closed.Add(BRepBuilderAPI_MakeEdge(ae.second, be.second).Edge());
-            closed.Add(TopoDS::Wire(b.Reversed()));
+            std::vector<TopoDS_Edge> back;
+            for (BRepTools_WireExplorer edge(b); edge.More(); edge.Next())
+                back.push_back(edge.Current());
+            for (auto edge = back.rbegin(); edge != back.rend(); ++edge)
+                closed.Add(TopoDS::Edge(edge->Reversed()));
             closed.Add(BRepBuilderAPI_MakeEdge(be.first, ae.first).Edge());
             check(closed.IsDone(), "InvalidGeometry", "Thin end closure failed");
             band = boundedFace(profile.plane, closed.Wire());
