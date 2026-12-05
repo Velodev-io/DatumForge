@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-G)
+# Active plan — SolidWorks parity (SP-A to SP-H)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -47,6 +47,14 @@ phase is verified, committed and pushed on its own review branch.
   Direction 1/2, Thin Feature, Selected Contours, Feature Scope), unit-formatted
   values (`10.00mm`, degree signs), Enter = OK and Esc = Cancel. Still open: group
   boxes for the other commands (Hole, Fillet, patterns, Sweep/Loft keep flat rows).
+- [x] **SP-H** — Sketches in the graphics area: clicking sketch curves in 3D selects the
+  sketch (highlight + FeatureManager row, and the reverse); right-click on sketch curves
+  offers Edit Sketch/Hide; FeatureManager Hide/Show on a sketch toggles its curves (it
+  toggled the sketch plane before), with absorbed sketches hidden by default. Also
+  fixed an intermittent overlay/3D registration lag from SP-B. Still open: occlusion
+  test for sketch picking, saving Hide/Show with the part, rotating while sketching,
+  3D sketches/construction geometry in 3D. Suppress/Delete for CM5+ modeling intents
+  and the rollback bar need worker/storage support (no intent suppression exists).
 
 ---
 

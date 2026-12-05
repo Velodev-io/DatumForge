@@ -197,9 +197,20 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
         menu.addSeparator();
         entry("Normal To", commands.get("view.normalTo")->isEnabled(),
               [this] { commands.get("view.normalTo")->trigger(); });
-        bool shown = datumVisibility.value(datumScope).value(object, !object.contains('/'));
-        entry(shown ? "Hide" : "Show", idle,
-              [this, object, shown] { setDatumVisible(object, !shown); });
+        if (role == "Sketch") {
+            // Hide/Show on a sketch toggles its curves in the graphics area, as in SolidWorks.
+            auto sketch = item->data(0, SketchRole).toString();
+            auto parentRole =
+                item->parent() ? item->parent()->data(0, HistoryRole).toString() : QString();
+            bool absorbed = !parentRole.isEmpty();
+            bool shown = sketchShown(state().activeDocument, sketch, absorbed);
+            entry(shown ? "Hide" : "Show", !sketchPanel->active(),
+                  [this, sketch, absorbed, shown] { setSketchShown(sketch, absorbed, !shown); });
+        } else {
+            bool shown = datumVisibility.value(datumScope).value(object, !object.contains('/'));
+            entry(shown ? "Hide" : "Show", idle,
+                  [this, object, shown] { setDatumVisible(object, !shown); });
+        }
     }
     if (role == "Feature") {
         menu.addSeparator();

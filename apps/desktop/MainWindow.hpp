@@ -100,6 +100,20 @@ class MainWindow : public QMainWindow {
     void syncSketchCamera();
     bool featureCommandActive = false; // Previous refresh had a feature PropertyManager open
     void syncViewportSketches(const QCborMap &active, bool show);
+    // SolidWorks Hide/Show for sketches in the graphics area, per document. Sketches no
+    // feature absorbed are shown by default; absorbed profile sketches are hidden. A
+    // choice applies to the sketch's current state: a feature absorbing a shown sketch
+    // hides it again, as in SolidWorks.
+    QMap<QString, QMap<QString, bool>> sketchVisibility;
+    static QString sketchVisibilityKey(const QString &sketch, bool absorbed) {
+        return absorbed ? sketch + QStringLiteral("#absorbed") : sketch;
+    }
+    bool sketchShown(const QString &document, const QString &sketch, bool absorbed) const {
+        return sketchVisibility.value(document).value(sketchVisibilityKey(sketch, absorbed),
+                                                      !absorbed);
+    }
+    void setSketchShown(const QString &sketch, bool absorbed, bool shown);
+    QTreeWidgetItem *sketchTreeItem(const QString &sketch) const;
     void showFeatureTreeMenu(const QPoint &position);
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);

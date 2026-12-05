@@ -191,6 +191,13 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     });
     connect(client, &Client::measured, this, [this](QString text) { notice->setText(text); });
     connect(viewport, &Viewport::selected, this, &MainWindow::choose);
+    // Clicking sketch curves in 3D selects the sketch's FeatureManager row.
+    connect(viewport, &Viewport::sketchPicked, this, [this](QString sketch) {
+        if (auto *row = sketchTreeItem(sketch)) {
+            tree->scrollToItem(row);
+            tree->setCurrentItem(row);
+        }
+    });
     // SolidWorks shortcut menu: right-click selects what is under the cursor, then offers
     // view and evaluation commands. popup() keeps the event loop free.
     connect(viewport, &Viewport::contextRequested, this, [this](QPoint at, Selection hit) {
@@ -207,6 +214,30 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
                 connect(a, &QAction::triggered, command, &QAction::trigger);
             }
         };
+        // Sketch curves under the cursor get the SolidWorks sketch shortcuts first.
+        auto sketch = viewport->pickSketch(viewport->mapFromGlobal(at));
+        if (auto *row = sketch.isEmpty() ? nullptr : sketchTreeItem(sketch)) {
+            viewport->setHighlightedSketch(sketch);
+            // Rows nested under a feature (FeatureManager history role set) are absorbed.
+            bool absorbed =
+                row->parent() && !row->parent()->data(0, Qt::UserRole + 8).toString().isEmpty();
+            tree->setCurrentItem(row);
+            bool free = !sketchPanel->active() && !featurePanel->active() && client->ready() &&
+                        !client->outstanding();
+            auto *edit = menu->addAction(commands.get("sketch")->icon(), "Edit Sketch");
+            edit->setObjectName("viewportEditSketch");
+            edit->setEnabled(free);
+            connect(edit, &QAction::triggered, this, [this, sketch] {
+                if (auto *current = sketchTreeItem(sketch))
+                    editTreeItem(current);
+            });
+            auto *hide = menu->addAction("Hide");
+            hide->setObjectName("viewportHideSketch");
+            hide->setEnabled(!sketchPanel->active());
+            connect(hide, &QAction::triggered, this,
+                    [this, sketch, absorbed] { setSketchShown(sketch, absorbed, false); });
+            menu->addSeparator();
+        }
         addCommand(menu, "fit", "Zoom to Fit");
         auto *orientation = menu->addMenu("View Orientation");
         for (auto id : {"view.Front", "view.Top", "view.Right", "view.Isometric"})
@@ -382,6 +413,10 @@ void MainWindow::buildFrame() {
         if (syncing)
             return;
         auto items = tree->selectedItems();
+        // The selected sketch row is highlighted in the graphics area.
+        if (viewport)
+            viewport->setHighlightedSketch(
+                items.empty() ? QString() : items.first()->data(0, Qt::UserRole + 3).toString());
         if (!items.empty() && state().projectOpen) {
             auto id = items.first()->data(0, Qt::UserRole + 1).toString();
             if (!id.isEmpty() && id != state().activeDocument)

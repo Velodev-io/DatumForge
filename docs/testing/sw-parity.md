@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-G) — evidence
+# SolidWorks parity program (SP-A to SP-H) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -192,9 +192,42 @@ collapsing Direction 1 hides Depth and expanding restores it, and that Esc cance
 `solidWorksWorkflow` now accepts its Extruded Cut with the Enter key. Native capture
 `parity-propertymanager.png` was inspected.
 
+## SP-H — sketches in the graphics area: selection and Hide/Show
+
+- [Viewport](../../src/render/Viewport.cpp) keeps the owning sketch id for every
+  displayed sketch segment. `pickSketch(pos)` returns the sketch whose curves pass
+  within 6 px of the cursor; a left click on sketch curves highlights that sketch in
+  the selection colour and emits `sketchPicked` instead of a face selection (except
+  under the Datum selection filter). Picking does not test occlusion by the body.
+- The FeatureManager follows: clicking a sketch in 3D selects its tree row, and
+  selecting a sketch row highlights it in 3D. Right-click on sketch curves adds
+  **Edit Sketch** and **Hide** ahead of the view commands.
+- Hide/Show on a FeatureManager sketch row now toggles the sketch curves in the
+  graphics area (it used to toggle the sketch's plane). Sketches no feature has
+  absorbed are shown by default; absorbed profile sketches are hidden until shown.
+  The state is per document for the session; it is not saved with the part.
+
+- Fix to SP-B found while verifying: the sketch overlay told the 3D view about camera
+  changes only from its paint event, so the registered Normal To view could lag when
+  no repaint arrived. The native `featureManagerTree` zoom-registration check failed
+  in 1 of 4 runs on the committed SP-G code and 2 of 3 runs with SP-H. `SketchView`
+  now reports camera changes from fit, zoom, pan, gesture and resize as well as
+  paint; 6 consecutive native runs then passed.
+
+- Test robustness: `menuFor` in `parity.workspace` now polls for the context menu
+  instead of reading it after a fixed 50 ms, and `featureManagerTree` waits for the
+  worker to settle after selecting a plane before opening the feature menu. Under
+  `-j4` load the menu had once been read while the worker was still busy, with Edit
+  Feature disabled.
+
+Test: `parity.workspace::sketchPickingAndVisibility` sketches a rectangle on the
+Front Plane, checks `pickSketch` on an edge and off the curves, clicks the edge
+(tree row and highlight follow), clears with an empty click, hides and shows the
+sketch from the tree, and after an Extruded Boss shows the absorbed Sketch1 again.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-G, with native verification on
+Production implementation on macOS for SP-A to SP-H, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -232,3 +265,10 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-G `parity.workspace` native (Cocoa, OpenGL 3.3 core) | Passed; PropertyManager capture with group headers and `10.00mm` inspected |
 | SP-G pinned clang-format, architecture check, spec check | Pass |
 | SP-G Clang static analysis, 2 changed translation units | Pass |
+| **SP-H** full CTest suite, `-j3` (124 enabled, incl. `module11.benchmarks`) | 124 passed |
+| SP-H full CTest suite, `-j4` (two runs) | 123 passed; `module11.benchmarks` hit its 600 s timeout both times while every long test ran 20–45% slower than in the SP-G run (machine load) |
+| `module11.benchmarks` alone: SP-G baseline vs SP-H | 456 s vs 460 s (an earlier SP-H run took 554 s; treated as variance, not a regression) |
+| SP-H `parity.workspace` native (Cocoa, OpenGL 3.3 core), 6 cases | Passed 9 consecutive runs after the camera-sync fix; `parity-sketch-shown.png` inspected |
+| SP-H `parity.workspace` under `-j4` load (parity, module4, cm9; 14 runs) | One early failure before the `menuFor` popup polling and idle wait; none after |
+| SP-H pinned clang-format, architecture check, spec check | Pass |
+| SP-H Clang static analysis, 6 changed translation units | Pass |

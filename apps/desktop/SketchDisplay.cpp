@@ -4,17 +4,21 @@
 #include "model/History.hpp"
 #include "render/Viewport.hpp"
 #include "sketch/Curves.hpp"
-#include <QSet>
+#include <QTreeWidgetItemIterator>
 #include <cmath>
 namespace cad {
 namespace {
-void collectSketchRows(const std::vector<model::HistoryItem> &items, QSet<QString> &ids) {
-    for (auto &item : items)
+// Sketch rows with whether a feature absorbed them (nested under it in the tree).
+void collectSketchRows(const std::vector<model::HistoryItem> &items, QMap<QString, bool> &rows,
+                       bool absorbed = false) {
+    for (auto &item : items) {
         if (item.role == "Sketch")
-            ids.insert(item.id);
+            rows.insert(item.id, absorbed);
+        collectSketchRows(item.children, rows, true);
+    }
 }
 // Display-only tessellation in world millimetres; exact curves stay with the worker.
-void appendSketch(const sketch::Sketch &s, QVector<QVector3D> &segments) {
+void appendSketch(const sketch::Sketch &s, QVector<QVector3D> &segments, QStringList &owners) {
     auto world = [&](sketch::Vec2 p) {
         auto w = s.frame.world(p);
         return QVector3D(float(w[0]), float(w[1]), float(w[2])) * 1000.f;
@@ -23,6 +27,7 @@ void appendSketch(const sketch::Sketch &s, QVector<QVector3D> &segments) {
         for (size_t i = 1; i < points.size(); ++i) {
             segments.append(world(points[i - 1]));
             segments.append(world(points[i]));
+            owners.append(s.id);
         }
     };
     for (auto &e : s.entities) {
@@ -50,20 +55,37 @@ void appendSketch(const sketch::Sketch &s, QVector<QVector3D> &segments) {
 } // namespace
 void MainWindow::syncViewportSketches(const QCborMap &active, bool show) {
     QVector<QVector3D> segments;
+    QStringList owners;
     if (show && active.value("type").toString() == "Part") {
         try {
-            QSet<QString> visible;
-            collectSketchRows(model::partHistory(active), visible);
+            QMap<QString, bool> rows;
+            collectSketchRows(model::partHistory(active), rows);
             auto records = active.value("sketches").toArray();
             if (records.isEmpty())
                 records = active.value("model_supports").toMap().value("sketches").toArray();
+            auto document = active.value("id").toString();
             for (auto &s : sketch::parse(records))
-                if (visible.contains(s.id))
-                    appendSketch(s, segments);
+                if (rows.contains(s.id) && sketchShown(document, s.id, rows.value(s.id)))
+                    appendSketch(s, segments, owners);
         } catch (const std::exception &) {
             segments.clear(); // Malformed drafts are reported by the sketch editor instead.
+            owners.clear();
         }
     }
-    viewport->setSketchSegments(std::move(segments));
+    viewport->setSketchSegments(std::move(segments), std::move(owners));
+}
+void MainWindow::setSketchShown(const QString &sketch, bool absorbed, bool shown) {
+    auto &choices = sketchVisibility[state().activeDocument];
+    choices.remove(sketchVisibilityKey(sketch, !absorbed));
+    choices.insert(sketchVisibilityKey(sketch, absorbed), shown);
+    refresh();
+}
+QTreeWidgetItem *MainWindow::sketchTreeItem(const QString &sketch) const {
+    // FeatureManager rows carry the sketch id in Qt::UserRole + 3 (see FeatureTree.cpp).
+    for (QTreeWidgetItemIterator it(tree); *it; ++it)
+        if ((*it)->data(0, Qt::UserRole + 3).toString() == sketch &&
+            (*it)->data(0, Qt::UserRole + 1).toString() == state().activeDocument)
+            return *it;
+    return nullptr;
 }
 } // namespace cad

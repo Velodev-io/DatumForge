@@ -27,6 +27,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QLabel overlay{this};
     QPointer<QWidget> headsUp, sketchOverlay;
     QVector<QVector3D> sketchSegments; // Accepted sketches shown in 3D, mm, line pairs
+    QStringList sketchOwners;          // Sketch id per line pair in sketchSegments
+    QString highlightedSketchId;
     QString sceneLabel = "mm · Reference scene";
     QString mode = "Shaded with edges", filter = "Face", graphicsDetails;
     QVector3D center;
@@ -121,16 +123,32 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     // Orthographic Normal To the sketch plane, matching the canvas centre (mm) and
     // half-height (mm) so sketch geometry lies exactly over the model.
     bool lockToSketch(const sketch::Frame &frame, QVector3D centerMM, float halfHeightMM);
-    // Display-only sketch curves (not pickable); the worker owns exact geometry.
-    void setSketchSegments(QVector<QVector3D> segmentsMM) {
+    // Display-only sketch curves; the worker owns exact geometry. `owners` names the
+    // sketch of each segment (one entry per vertex pair) so a click selects the sketch.
+    void setSketchSegments(QVector<QVector3D> segmentsMM, QStringList owners = {}) {
         bool firstContent = !mesh && sketchSegments.isEmpty() && !segmentsMM.isEmpty();
         sketchSegments = std::move(segmentsMM);
+        sketchOwners = std::move(owners);
+        if (!sketchOwners.contains(highlightedSketchId))
+            highlightedSketchId.clear();
         if (firstContent)
             fit(); // A Part with only sketches opens framed on them.
         update();
     }
     const QVector<QVector3D> &displayedSketchSegments() const {
         return sketchSegments;
+    }
+    // Sketch whose displayed curves pass within a few pixels of `pos`, if any.
+    QString pickSketch(QPointF pos) const;
+    // Selected sketch, drawn in the selection colour (SolidWorks highlights picked sketches).
+    void setHighlightedSketch(const QString &id) {
+        if (id == highlightedSketchId)
+            return;
+        highlightedSketchId = id;
+        update();
+    }
+    QString highlightedSketch() const {
+        return highlightedSketchId;
     }
     void setOriginVisible(bool value) {
         originVisible = value;
@@ -206,6 +224,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QVector4D resolveAppearance(const QString &faceId, const QVector4D &base) const;
   signals:
     void selected(cad::Selection selection);
+    // A left click on displayed sketch curves selects that sketch.
+    void sketchPicked(QString sketchId);
     void componentDragged(QString occurrence, QVector3D deltaMM);
     void depthManipulatorMoved(double newDepthMM);
     void depthManipulatorReleased(double finalDepthMM);

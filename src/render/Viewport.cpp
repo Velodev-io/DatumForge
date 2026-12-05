@@ -465,7 +465,20 @@ void Viewport::paintGL() {
         // Unabsorbed sketches in SolidWorks sketch blue, drawn over coplanar faces.
         if (!sketchSegments.isEmpty()) {
             glDepthFunc(GL_LEQUAL);
-            draw(sketchSegments, GL_LINES, QVector4D(.13f, .38f, .78f, 1), Instance{});
+            QVector4D sketchBlue(.13f, .38f, .78f, 1), selectedBlue(.05f, .66f, .98f, 1);
+            if (highlightedSketchId.isEmpty() || sketchOwners.size() * 2 != sketchSegments.size())
+                draw(sketchSegments, GL_LINES, sketchBlue, Instance{});
+            else {
+                QVector<QVector3D> normal, selected;
+                for (int i = 0; i + 1 < sketchSegments.size(); i += 2) {
+                    auto &out = sketchOwners[i / 2] == highlightedSketchId ? selected : normal;
+                    out << sketchSegments[i] << sketchSegments[i + 1];
+                }
+                if (!normal.isEmpty())
+                    draw(normal, GL_LINES, sketchBlue, Instance{});
+                if (!selected.isEmpty())
+                    draw(selected, GL_LINES, selectedBlue, Instance{});
+            }
         }
         for (auto &d : datums)
             if (d.visible)
@@ -693,6 +706,26 @@ QPointF Viewport::project(QVector3D point) const {
     if (p.w() <= 0)
         return {-1e9, -1e9};
     return {(p.x() / p.w() + 1) * width() / 2, (1 - p.y() / p.w()) * height() / 2};
+}
+QString Viewport::pickSketch(QPointF pos) const {
+    if (stale || failed || sketchOwners.size() * 2 != sketchSegments.size())
+        return {};
+    QString hit;
+    double best = 6; // pixels
+    for (int i = 0; i + 1 < sketchSegments.size(); i += 2) {
+        auto a = project(sketchSegments[i]), b = project(sketchSegments[i + 1]), ab = b - a;
+        if (std::abs(a.x()) >= 1e8 || std::abs(b.x()) >= 1e8)
+            continue;
+        auto length2 = QPointF::dotProduct(ab, ab);
+        double t =
+            length2 > 1e-12 ? qBound(0., QPointF::dotProduct(pos - a, ab) / length2, 1.) : 0.;
+        auto pixels = QLineF(pos, a + ab * t).length();
+        if (pixels < best) {
+            best = pixels;
+            hit = sketchOwners[i / 2];
+        }
+    }
+    return hit;
 }
 Selection Viewport::pick(QPointF pos) const {
     if (stale || failed)
@@ -925,8 +958,16 @@ void Viewport::mouseReleaseEvent(QMouseEvent *e) {
         draggedOccurrence.clear();
         return;
     }
-    if (e->button() == Qt::LeftButton && (e->position().toPoint() - press).manhattanLength() < 4)
+    if (e->button() == Qt::LeftButton && (e->position().toPoint() - press).manhattanLength() < 4) {
+        // Sketch curves take the click before faces, except under the datum filter.
+        auto sketch = filter == "Datum" ? QString() : pickSketch(e->position());
+        setHighlightedSketch(sketch);
+        if (!sketch.isEmpty()) {
+            emit sketchPicked(sketch);
+            return;
+        }
         emit selected(pick(e->position()));
+    }
 }
 void Viewport::setExtrudeManipulator(QVector3D origin, QVector3D direction, double depthMM,
                                      bool reverse) {

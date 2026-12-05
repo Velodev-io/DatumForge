@@ -98,8 +98,15 @@ QTreeWidgetItem *child(QTreeWidgetItem *item, QString text) {
 // Opens the FeatureManager context menu for an item and returns its enabled action texts.
 QStringList menuFor(QTreeWidget *tree, QTreeWidgetItem *item, QString trigger = {}) {
     QStringList texts;
-    QTimer::singleShot(50, [&] {
+    // Poll for the popup: under load it may open well after a fixed delay.
+    QTimer poll;
+    poll.setInterval(20);
+    int tries = 0;
+    QObject::connect(&poll, &QTimer::timeout, [&] {
+        if (++tries > 150)
+            poll.stop();
         if (auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+            poll.stop();
             QAction *chosen = nullptr;
             for (auto *action : menu->actions())
                 if (!action->isSeparator()) {
@@ -112,6 +119,7 @@ QStringList menuFor(QTreeWidget *tree, QTreeWidgetItem *item, QString trigger = 
             menu->close();
         }
     });
+    poll.start();
     tree->scrollToItem(item);
     emit tree->customContextMenuRequested(tree->visualItemRect(item).center());
     QTest::qWait(80);
@@ -201,6 +209,9 @@ class ParityWorkspace : public QObject {
 
         auto planeMenu = menuFor(tree, child(part, "Top Plane"));
         QVERIFY2(planeMenu.contains("Sketch"), qPrintable(planeMenu.join(", ")));
+        // Selecting the plane row may start worker work (datum geometry); commands are
+        // correctly disabled until it settles.
+        QVERIFY(s.idle());
         auto featureMenu = menuFor(tree, bossRow);
         QVERIFY2(featureMenu.contains("Edit Feature") && featureMenu.contains("Edit Sketch"),
                  qPrintable(featureMenu.join(", ")));
@@ -360,6 +371,63 @@ class ParityWorkspace : public QObject {
         QVERIFY(headsUp && headsUp->parentWidget() == viewport);
         QVERIFY(headsUp->isAncestorOf(s.window->findChild<QComboBox *>("viewMode")));
         QVERIFY(headsUp->actions().contains(s.window->command("view.Isometric")));
+    }
+    // SP-H: sketches in the graphics area are selectable and follow Hide/Show.
+    void sketchPickingAndVisibility() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *viewport = s.window->findChild<Viewport *>();
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        auto *part = partRow(tree);
+        part->setExpanded(true);
+        auto *sketchRow = child(part, "Sketch1");
+        QVERIFY(sketchRow);
+        auto sketchId = sketchRow->data(0, Qt::UserRole + 3).toString();
+        // Click the bottom edge of the rectangle (y = 0 in the Front Plane).
+        s.window->command("view.Front")->trigger();
+        QTest::qWait(50);
+        auto edge = viewport->project({30, 0, 0}).toPoint();
+        QCOMPARE(viewport->pickSketch(edge), sketchId);
+        QVERIFY(viewport->pickSketch(viewport->project({30, 20, 0})).isEmpty());
+        tree->clearSelection();
+        QTest::mouseClick(viewport, Qt::LeftButton, Qt::NoModifier, edge);
+        QCOMPARE(viewport->highlightedSketch(), sketchId);
+        QVERIFY(tree->currentItem() && tree->currentItem()->text(0) == "Sketch1");
+        // A click on empty space clears the sketch highlight.
+        QTest::mouseClick(viewport, Qt::LeftButton, Qt::NoModifier, QPoint(5, 5));
+        QVERIFY(viewport->highlightedSketch().isEmpty());
+        // FeatureManager Hide/Show removes and restores the sketch curves.
+        QCOMPARE(menuFor(tree, sketchRow, "Hide").contains("Hide"), true);
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        part = partRow(tree);
+        part->setExpanded(true);
+        QVERIFY(menuFor(tree, child(part, "Sketch1"), "Show").contains("Show"));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        // An extrude absorbs Sketch1, which hides it; Show displays the absorbed sketch.
+        auto *featurePanel = s.window->findChild<FeaturePanel *>();
+        s.window->command("extrude")->trigger();
+        QVERIFY(waitFor([&] { return featurePanel->active(); }, 5000));
+        auto *ok = featurePanel->findChild<QPushButton *>("acceptFeatureButton");
+        QVERIFY(waitFor([&] { return ok->isEnabled(); }, 15000));
+        ok->click();
+        QVERIFY(
+            waitFor([&] { return !featurePanel->active() && !s.client->outstanding(); }, 15000));
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        part = partRow(tree);
+        part->setExpanded(true);
+        auto *boss = child(part, "Boss-Extrude1");
+        QVERIFY(boss && boss->childCount() == 1);
+        QVERIFY(menuFor(tree, boss->child(0), "Show").contains("Show"));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR") && viewport->context() &&
+            viewport->context()->isValid()) {
+            s.window->command("view.Isometric")->trigger();
+            QTest::qWait(100);
+            QVERIFY(viewport->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                                     "/parity-sketch-shown.png"));
+        }
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

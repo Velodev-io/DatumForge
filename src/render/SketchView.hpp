@@ -24,6 +24,9 @@ class SketchView : public QWidget {
     // SP-B: drawn transparently over the 3D viewport, which follows this camera.
     bool overlay = false;
     std::vector<double> lastCamera;
+    // Overlay mode: tells the 3D view when the 2D camera moved. Called wherever the camera
+    // changes and again at paint time, so registration never waits for a repaint.
+    void syncCamera();
     QString tool = "Select / drag";
     QString rectangleMethod = "Corner";
     std::vector<sketch::Vec2> rectangleInputs;

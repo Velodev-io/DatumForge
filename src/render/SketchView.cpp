@@ -187,6 +187,7 @@ void SketchView::fit() {
         cameraCenter = {};
         scale = 6000;
         update();
+        syncCamera();
         return;
     }
     double left = 1e100, right = -1e100, bottom = 1e100, top = -1e100;
@@ -210,6 +211,7 @@ void SketchView::fit() {
                                 std::max(40, height() - 144) / std::max(top - bottom, 1e-9)),
                        .01, 1e12);
     update();
+    syncCamera();
 }
 void SketchView::zoomAt(QPointF at, double factor) {
     auto before = local(at);
@@ -222,6 +224,7 @@ void SketchView::zoomAt(QPointF at, double factor) {
     if (arcCenter)
         moveArc(cursor);
     update();
+    syncCamera();
 }
 sketch::Frame SketchView::viewFrame() const {
     if (!is3D)
@@ -239,6 +242,11 @@ sketch::Frame SketchView::viewFrame() const {
 bool SketchView::event(QEvent *e) {
     if (e->type() == QEvent::Show)
         lastCamera.clear(); // The 3D view may have moved while the canvas was hidden.
+    if (e->type() == QEvent::Resize) {
+        bool handled = QWidget::event(e);
+        syncCamera();
+        return handled;
+    }
     if (e->type() == QEvent::FocusOut || e->type() == QEvent::WindowDeactivate) {
         spaceDown = false;
         unsetCursor();
@@ -251,11 +259,25 @@ bool SketchView::event(QEvent *e) {
             cameraCenter.x -= g->delta().x() / scale;
             cameraCenter.y += g->delta().y() / scale;
             update();
+            syncCamera();
         }
         e->accept();
         return true;
     }
     return QWidget::event(e);
+}
+void SketchView::syncCamera() {
+    if (!overlay)
+        return;
+    auto frame = viewFrame();
+    std::vector<double> camera{cameraCenter.x,   cameraCenter.y,  scale,           double(width()),
+                               double(height()), frame.origin[0], frame.origin[1], frame.origin[2],
+                               frame.u[0],       frame.u[1],      frame.u[2],      frame.v[0],
+                               frame.v[1],       frame.v[2]};
+    if (camera != lastCamera) {
+        lastCamera = camera;
+        emit cameraChanged(); // Receivers only schedule a 3D repaint.
+    }
 }
 void SketchView::paintEvent(QPaintEvent *) {
     QPainter p(this);
@@ -265,15 +287,7 @@ void SketchView::paintEvent(QPaintEvent *) {
     QColor ink = dark ? QColor(105, 210, 245) : QColor(38, 112, 174);
     if (overlay) {
         // The 3D viewport underneath shows the model, planes and origin.
-        auto frame = viewFrame();
-        std::vector<double> camera{
-            cameraCenter.x,  cameraCenter.y,  scale,           double(width()), double(height()),
-            frame.origin[0], frame.origin[1], frame.origin[2], frame.u[0],      frame.u[1],
-            frame.u[2],      frame.v[0],      frame.v[1],      frame.v[2]};
-        if (camera != lastCamera) {
-            lastCamera = camera;
-            emit cameraChanged(); // Receivers only schedule a 3D repaint.
-        }
+        syncCamera();
     } else {
         p.fillRect(rect(), background);
         p.setPen(QPen(dark ? QColor(58, 68, 82) : QColor(205, 214, 225), 1));
@@ -965,6 +979,7 @@ void SketchView::mouseMoveEvent(QMouseEvent *e) {
         cameraCenter.x -= d.x() / scale;
         cameraCenter.y += d.y() / scale;
         update();
+        syncCamera();
     }
     previous = e->pos();
     if (editable && tool == "Smart Dimension" && e->buttons() == Qt::NoButton) {
@@ -1058,6 +1073,7 @@ void SketchView::wheelEvent(QWheelEvent *e) {
         if (circleCenter || inputAnchor)
             cursor = snapPoint(local(previous));
         update();
+        syncCamera();
     } else
         zoomAt(e->position(), std::exp(e->angleDelta().y() / 1000.));
     e->accept();
