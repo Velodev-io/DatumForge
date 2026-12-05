@@ -68,6 +68,13 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QMatrix4x4 projectionMatrix() const;
     QMatrix4x4 viewMatrix() const;
     QMatrix4x4 rotationMatrix() const;
+    // The view ray through a widget position (origin on the near plane, unit direction);
+    // false when the view matrix is singular.
+    bool viewRay(QPointF pos, QVector3D &origin, QVector3D &direction) const;
+    // Nearest displayed mesh triangle on a ray, honouring the section plane, or -1. On a hit,
+    // `distance` is the ray distance and `occurrence` the triangle's instance id.
+    int nearestTriangle(QVector3D origin, QVector3D direction, float &distance,
+                        QString *occurrence = nullptr) const;
     void draw(const QVector<QVector3D> &vertices, GLenum primitive, const QVector4D &color,
               const Instance &instance);
     void drawLit(const QVector<QVector3D> &vertices, const QVector<QVector3D> &vertexNormals,
@@ -138,7 +145,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     const QVector<QVector3D> &displayedSketchSegments() const {
         return sketchSegments;
     }
-    // Sketch whose displayed curves pass within a few pixels of `pos`, if any.
+    // Sketch whose displayed curves pass within a few pixels of `pos`, if any. Curves
+    // hidden behind the part are not picked, as they are not drawn (SolidWorks).
     QString pickSketch(QPointF pos) const;
     // Selected sketch, drawn in the selection colour (SolidWorks highlights picked sketches).
     void setHighlightedSketch(const QString &id) {

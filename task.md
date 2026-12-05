@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-N)
+# Active plan — SolidWorks parity (SP-A to SP-O)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -96,7 +96,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - legacy parent/child;
   - a Parent/Child viewer (done in SP-M);
   - persisting Hide/Show (done in SP-N);
-  - occlusion test for sketch picking;
+  - occlusion test for sketch picking (done in SP-O);
   - rotating while sketching.
 - [x] **SP-L** — Stored feature names and Rename (stage 1):
   - Rename (F2 or the menu) edits modeling feature and sketch names in place. An empty
@@ -124,6 +124,9 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   and principal planes is kept per document in the user's settings. The choices survive
   closing and restarting, and are not written to the project file (CM4 decision). See
   [the decision record](docs/decisions/sw-parity-display-state.md).
+- [x] **SP-O** — Sketch picking respects the part (stage 1): a click selects a sketch only
+  where its curves are visible; behind the part the click goes to the face in front. See
+  [the decision record](docs/decisions/sw-parity-sketch-occlusion.md).
 
 ---
 

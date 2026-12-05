@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-N) — evidence
+# SolidWorks parity program (SP-A to SP-O) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -402,9 +402,31 @@ Tests:
   - With the application changes stashed, the test fails (red check).
 - `cm4.datum_contracts` (document switch, worker restart, revision kept) still passes.
 
+## SP-O — Sketch picking respects the part
+
+Decision record: [sw-parity-sketch-occlusion.md](../decisions/sw-parity-sketch-occlusion.md).
+
+- A click selects a sketch only where its curves are visible. Behind the part, the
+  click goes to the face in front. Curves on a visible face stay pickable.
+- `Viewport::pickSketch` casts the view ray through the candidate curve point and
+  compares it with the nearest displayed triangle. Face picking now uses the same ray
+  helpers and is unchanged.
+
+Tests:
+- `parity.workspace::sketchPickingOcclusion`, native:
+  - A boss is extruded from Sketch1, and Sketch2 lies on the Front Plane inside the
+    profile.
+  - Seen from the side the boss grew toward, Sketch2's edge is not picked, and a click
+    there selects a face.
+  - Seen from the other side (Normal To a frame looking along +Z), the edge lies on
+    the visible face and is picked.
+  - The capture `parity-sketch-occlusion.png` was inspected.
+  - With the viewport change stashed, the test fails: the hidden sketch is picked
+    (red check).
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-N, with native verification on
+Production implementation on macOS for SP-A to SP-O, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -483,3 +505,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-N `cm4.*` and `parity.*` CTests | 18 of 18 passed |
 | SP-N pinned clang-format, architecture check, spec check | Pass |
 | SP-N Clang static analysis, 4 changed translation units | Pass |
+| **SP-O** full CTest suite, `-j2` (128 tests, 127 enabled) | 127 passed (531.9 s) |
+| SP-O `parity.workspace` native (Cocoa, OpenGL 3.3 core), 10 cases | Passed in two complete runs. A first pair of runs had a missing capture directory, so every screenshot save failed; rerun with the directory created. With the viewport change stashed the new case fails (red check). `parity-sketch-occlusion.png` inspected. |
+| SP-O picking-related CTests (`module1.*`, `module4*`, `cm4*`, `cm9*`, `parity*`, section) | 31 of 31 passed |
+| SP-O pinned clang-format, architecture check, spec check | Pass |
+| SP-O Clang static analysis, `src/render/Viewport.cpp` and the parity workspace test | Pass |

@@ -940,6 +940,57 @@ class ParityWorkspace : public QObject {
         QVERIFY(waitFor([&] { return !checked("principal/XY"); }, 3000));
         QVERIFY2(saved(document).isEmpty(), qPrintable(saved(document)));
     }
+    // SP-O: sketch curves hidden behind the part are not picked, as they are not drawn.
+    // Curves lying on a visible face are picked.
+    void sketchPickingOcclusion() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *viewport = s.window->findChild<Viewport *>();
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        // A second sketch on the Front Plane, inside the profile, that no feature absorbs.
+        QVERIFY(rectangleOnFront(s, {.02, .01}, {.04, .03}));
+        QVERIFY(waitFor([&] { return s.idle() && s.client->mesh(); }, 10000));
+        auto *part = partRow(tree);
+        part->setExpanded(true);
+        QVERIFY(child(part, "Sketch2"));
+        auto sketch = child(part, "Sketch2")->data(0, Qt::UserRole + 3).toString();
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        // The boss grows along +Z or -Z from the Front Plane; Sketch2 lies on its z = 0 face.
+        auto mesh = s.client->mesh();
+        bool forward = mesh->maximum.z() > -mesh->minimum.z();
+        QVector3D edge(30, 10, 0); // middle of Sketch2's bottom edge, mm
+        auto pickFrom = [&](bool front) {
+            if (front)
+                s.window->command("view.Front")->trigger();
+            else {
+                sketch::Frame back; // looks along +Z
+                back.u = {-1, 0, 0};
+                back.v = {0, 1, 0};
+                viewport->normalTo(back);
+            }
+            QTest::qWait(50);
+            auto at = viewport->project(edge);
+            return viewport->rect().contains(at.toPoint()) ? viewport->pickSketch(at)
+                                                           : QString("off screen");
+        };
+        // Seen from the side the boss grew toward, Sketch2 is behind the part.
+        QCOMPARE(pickFrom(forward), QString());
+        // Seen from the other side it lies on the visible face.
+        QCOMPARE(pickFrom(!forward), sketch);
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR") && viewport->context() &&
+            viewport->context()->isValid())
+            QVERIFY(viewport->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                                     "/parity-sketch-occlusion.png"));
+        // A click where the hidden curve is selects the face in front of it.
+        pickFrom(forward);
+        tree->clearSelection();
+        QTest::mouseClick(viewport, Qt::LeftButton, Qt::NoModifier,
+                          viewport->project(edge).toPoint());
+        QVERIFY(viewport->highlightedSketch().isEmpty());
+        QVERIFY(waitFor([&] { return s.client->state().selection.kind == "Face"; }, 3000));
+    }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.
     void solidWorksWorkflow() {

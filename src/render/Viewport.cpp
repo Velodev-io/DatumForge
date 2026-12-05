@@ -712,6 +712,17 @@ QPointF Viewport::project(QVector3D point) const {
 QString Viewport::pickSketch(QPointF pos) const {
     if (stale || failed || sketchOwners.size() * 2 != sketchSegments.size())
         return {};
+    // A curve point is hidden when the part lies in front of it on the view ray through
+    // it. Curves on a face are coplanar with it and stay pickable within the tolerance.
+    auto hidden = [&](QVector3D point) {
+        QVector3D origin, direction;
+        float distance = std::numeric_limits<float>::max();
+        if (!mesh || !viewRay(project(point), origin, direction) ||
+            nearestTriangle(origin, direction, distance) < 0)
+            return false;
+        return QVector3D::dotProduct(point - origin, direction) >
+               distance + qMax(.01f, span * .001f);
+    };
     QString hit;
     double best = 6; // pixels
     for (int i = 0; i + 1 < sketchSegments.size(); i += 2) {
@@ -722,12 +733,69 @@ QString Viewport::pickSketch(QPointF pos) const {
         double t =
             length2 > 1e-12 ? qBound(0., QPointF::dotProduct(pos - a, ab) / length2, 1.) : 0.;
         auto pixels = QLineF(pos, a + ab * t).length();
-        if (pixels < best) {
+        if (pixels < best &&
+            !hidden(sketchSegments[i] * float(1 - t) + sketchSegments[i + 1] * float(t))) {
             best = pixels;
             hit = sketchOwners[i / 2];
         }
     }
     return hit;
+}
+bool Viewport::viewRay(QPointF pos, QVector3D &origin, QVector3D &direction) const {
+    bool invertible = false;
+    auto inverse = matrix().inverted(&invertible);
+    if (!invertible)
+        return false;
+    QVector3D screen(float(pos.x() * 2 / width() - 1), float(1 - pos.y() * 2 / height()), -1);
+    origin = inverse.map(screen);
+    screen.setZ(1);
+    direction = (inverse.map(screen) - origin).normalized();
+    return true;
+}
+int Viewport::nearestTriangle(QVector3D origin, QVector3D direction, float &distance,
+                              QString *occurrence) const {
+    if (!mesh)
+        return -1;
+    auto intersect = [&](QVector3D a, QVector3D b, QVector3D c) {
+        auto e1 = b - a, e2 = c - a, p = QVector3D::crossProduct(direction, e2);
+        float det = QVector3D::dotProduct(e1, p);
+        if (std::abs(det) < 1e-7)
+            return -1.f;
+        float inv = 1 / det;
+        auto s = origin - a;
+        float u = QVector3D::dotProduct(s, p) * inv;
+        if (u < 0 || u > 1)
+            return -1.f;
+        auto q = QVector3D::crossProduct(s, e1);
+        float v = QVector3D::dotProduct(direction, q) * inv;
+        if (v < 0 || u + v > 1)
+            return -1.f;
+        return QVector3D::dotProduct(e2, q) * inv;
+    };
+    int nearest = -1;
+    for (const auto &instance : mesh->instances)
+        for (int t = instance.firstTriangle;
+             t < (instance.triangleCount < 0 ? mesh->triangleRoles.size()
+                                             : instance.firstTriangle + instance.triangleCount);
+             ++t) {
+            auto a = instance.map(mesh->vertices[mesh->indices[t * 3]]),
+                 b = instance.map(mesh->vertices[mesh->indices[t * 3 + 1]]),
+                 c = instance.map(mesh->vertices[mesh->indices[t * 3 + 2]]);
+            float d = intersect(a, b, c);
+            if (d >= 0 && d < distance) {
+                if (sectionActive) {
+                    QVector3D n = sectionFlip ? -sectionNormal : sectionNormal;
+                    QVector3D p0 = sectionOrigin + sectionNormal * float(sectionOffset);
+                    if (QVector3D::dotProduct(origin + direction * d - p0, n) < 0.0f)
+                        continue;
+                }
+                distance = d;
+                nearest = t;
+                if (occurrence)
+                    *occurrence = instance.id;
+            }
+        }
+    return nearest;
 }
 Selection Viewport::pick(QPointF pos) const {
     if (stale || failed)
@@ -763,53 +831,14 @@ Selection Viewport::pick(QPointF pos) const {
     }
     if (!mesh)
         return {};
-    bool invertible = false;
-    auto inverse = matrix().inverted(&invertible);
-    if (!invertible)
+    QVector3D near, direction;
+    if (!viewRay(pos, near, direction))
         return {};
-    QVector3D screen(float(pos.x() * 2 / width() - 1), float(1 - pos.y() * 2 / height()), -1);
-    auto near = inverse.map(screen);
-    screen.setZ(1);
-    auto direction = (inverse.map(screen) - near).normalized();
     float closest = std::numeric_limits<float>::max();
     Selection hit;
-    auto intersect = [&](QVector3D a, QVector3D b, QVector3D c) {
-        auto e1 = b - a, e2 = c - a, p = QVector3D::crossProduct(direction, e2);
-        float det = QVector3D::dotProduct(e1, p);
-        if (std::abs(det) < 1e-7)
-            return -1.f;
-        float inv = 1 / det;
-        auto s = near - a;
-        float u = QVector3D::dotProduct(s, p) * inv;
-        if (u < 0 || u > 1)
-            return -1.f;
-        auto q = QVector3D::crossProduct(s, e1);
-        float v = QVector3D::dotProduct(direction, q) * inv;
-        if (v < 0 || u + v > 1)
-            return -1.f;
-        return QVector3D::dotProduct(e2, q) * inv;
-    };
-    for (const auto &instance : mesh->instances)
-        for (int t = instance.firstTriangle;
-             t < (instance.triangleCount < 0 ? mesh->triangleRoles.size()
-                                             : instance.firstTriangle + instance.triangleCount);
-             ++t) {
-            auto a = instance.map(mesh->vertices[mesh->indices[t * 3]]),
-                 b = instance.map(mesh->vertices[mesh->indices[t * 3 + 1]]),
-                 c = instance.map(mesh->vertices[mesh->indices[t * 3 + 2]]);
-            float d = intersect(a, b, c);
-            if (d >= 0 && d < closest) {
-                if (sectionActive) {
-                    QVector3D n = sectionFlip ? -sectionNormal : sectionNormal;
-                    QVector3D p0 = sectionOrigin + sectionNormal * float(sectionOffset);
-                    QVector3D hitPt = near + direction * d;
-                    if (QVector3D::dotProduct(hitPt - p0, n) < 0.0f)
-                        continue;
-                }
-                closest = d;
-                hit = {"Face", mesh->faceIds[mesh->triangleRoles[t]], instance.id};
-            }
-        }
+    QString occurrence;
+    if (auto t = nearestTriangle(near, direction, closest, &occurrence); t >= 0)
+        hit = {"Face", mesh->faceIds[mesh->triangleRoles[t]], occurrence};
     if (filter == "Body" || filter == "Component") {
         if (!hit.empty())
             return {filter,
