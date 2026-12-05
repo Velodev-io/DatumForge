@@ -619,9 +619,27 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
   and reused contours/open-cut sides, and T8 standalone draft. Check profile
   dimensions, volume/bounds/wall thickness, selected body and validity using
   independent analytical or cross-sectional results, not self-comparison alone.
-  - *Implemented & verified:*
-    - All course fixtures frozen in `tests/core_modeling/workflow_contracts_cm5.cpp`:
-      - T5 Tutorial 1 asymmetric draft: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.
+  - *Correction (6 December 2026):* the fixtures listed below are analytical
+    rectangle/box stand-ins with course parameters, not the actual course profiles.
+    The "T5 Tutorial 1 … 35 deg outward" line is a 30×20 rectangle drafted outward; it
+    does not establish the course choice.
+  - *Implemented & verified (6 December 2026), actual course profile:*
+    - `tests/core_modeling/course_t5.cpp` (`cm5.course_t5`) builds the actual T5
+      Tutorial 1 profile (`CourseT5.hpp`, area 5782.49074708 mm²) with Direction 1 =
+      10 mm at 35° **inward** (the course default; the tutorial does not choose Draft
+      outward) and Direction 2 = 15 mm undrafted. Outward is checked as well.
+    - The 35° sections change shape, so the topology-preserving draft refused the
+      feature. The new swept construction (`src/geometry/occt/DraftSweep.cpp`,
+      [decision](docs/decisions/core-modeling-cm5-drafted-sections.md)) builds it.
+    - Volumes, cross-sections at heights on both sides of every section event, bounds
+      and history traces match a kernel-free oracle. The red check without the
+      fallback fails. Evidence: [CM5.e course](docs/testing/core-modeling-cm5-e-course.md).
+    - Still open for e.1, with actual course geometry: the T5 inward 3 mm thin
+      Midplane, open thin and revolve cases, T6 contours and open-cut sides, and T8
+      standalone draft.
+  - *Earlier fixtures (stand-ins):*
+    - Fixtures in `tests/core_modeling/workflow_contracts_cm5.cpp`:
+      - Rectangle stand-in for T5 Tutorial 1: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.
       - T5 thin extrusion midplane: 20 mm total depth, 3 mm inward wall (`reverse = false`); analytical volume = `(40*20 - 34*14) * 20 = 6.48e-6 m³`.
       - T6 selected contours and reuse: multi-region sketch reused across multiple features without consumption.
       - T6 open-profile cut: open line sketch cutting across base block with `flip_side = false`, removing exactly `40*20*10 = 8000 mm³`.

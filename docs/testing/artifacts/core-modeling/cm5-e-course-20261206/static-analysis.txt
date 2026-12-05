@@ -1,0 +1,3 @@
+Analyzed tests/core_modeling/course_t5.cpp
+Analyzed src/geometry/occt/ModelingExtents.cpp
+Analyzed src/geometry/occt/DraftSweep.cpp

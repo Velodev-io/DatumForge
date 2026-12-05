@@ -2,6 +2,8 @@
 #include "ModelingProfiles.hpp"
 #include "Supports.hpp"
 #include <TopoDS_Face.hxx>
+#include <gp_Vec.hxx>
+class BRepPrimAPI_MakePrism;
 namespace cad::geometry::modeling {
 struct Context {
     SupportReferences references;
@@ -17,4 +19,7 @@ TopoDS_Shape extrude(const ModelingProfile &profile, const QCborMap &intent, con
 TopoDS_Shape draft(const TopoDS_Shape &shape, const std::vector<TopoDS_Face> &faces,
                    gp_Dir direction, gp_Pln neutral, double angle, bool outward, kernel::Part &part,
                    QString owner);
+// The drafted prism built with booleans, for sections that change shape (DraftSweep.cpp).
+TopoDS_Shape sweptDraft(const TopoDS_Shape &base, BRepPrimAPI_MakePrism &prism, gp_Vec extent,
+                        double angle, bool outward, kernel::Part &part, QString owner);
 } // namespace cad::geometry::modeling

@@ -1,0 +1,198 @@
+// CM5.e.1: the actual T5 Tutorial 1 model (training T5, Figures 5-1, 5-2, 5-15 and 5-30)
+// through the exact engine, checked against the kernel-free oracle in CourseT5.hpp.
+#include "CourseT5.hpp"
+#include "ModelingFixture.hpp"
+#include "geometry/occt/ModelingFeatures.hpp"
+#include "geometry/occt/Part.hpp"
+#include <BRepAdaptor_Surface.hxx>
+#include <BRepAlgoAPI_Common.hxx>
+#include <BRepBndLib.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepGProp.hxx>
+#include <Bnd_Box.hxx>
+#include <GProp_GProps.hxx>
+#include <QCoreApplication>
+#include <QSet>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
+#include <TopoDS_Face.hxx>
+#include <gp_Pln.hxx>
+#include <iomanip>
+using namespace cad;
+using namespace modeling_fixture;
+namespace {
+using course_t5::mm;
+using course_t5::rad;
+// Area (mm^2) of the body's section by the plane z = height (mm). The sketch is on the
+// Front Plane, so Direction 1 is +z.
+double sectionArea(const TopoDS_Shape &shape, double height) {
+    auto plane =
+        BRepBuilderAPI_MakeFace(gp_Pln(gp_Pnt(0, 0, height), gp_Dir(0, 0, 1)), -500, 500, -500, 500)
+            .Face();
+    BRepAlgoAPI_Common common(shape, plane);
+    CHECK(common.IsDone() && !common.HasErrors());
+    GProp_GProps g;
+    BRepGProp::SurfaceProperties(common.Shape(), g);
+    return g.Mass();
+}
+// Boss-Extrude1 as the course defines it: Direction 1 Blind 10 mm with the given draft,
+// Direction 2 Blind 15 mm without draft.
+QCborMap bossExtrude(const sketch::Sketch &s, double draft, bool outward) {
+    auto f = extrude(s.id);
+    f.insert(QStringLiteral("direction1"), blind(10 * mm, draft, outward));
+    f.insert(QStringLiteral("direction2"), blind(15 * mm));
+    return f;
+}
+QCborMap measure(const model::SupportDefinition &d, const QCborMap &f) {
+    return geometry::evaluateModeling(d, QCborArray{f}).part.measure(0);
+}
+void bounds(const QCborMap &m, sketch::Vec3 low, sketch::Vec3 high, double tolerance) {
+    for (int i = 0; i < 3; ++i) {
+        near(m.value("minimum_m").toArray()[i].toDouble(), low[i] * mm, tolerance);
+        near(m.value("maximum_m").toArray()[i].toDouble(), high[i] * mm, tolerance);
+    }
+}
+} // namespace
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    return run([] {
+        auto profile = course_t5::tutorial1();
+        // The oracle closes the outer loop and reproduces the course dimensions.
+        auto &outer = profile.outer;
+        for (size_t i = 0; i < outer.size(); ++i) {
+            auto end = outer[i].end(), next = outer[(i + 1) % outer.size()].start();
+            CHECK(std::hypot(end.x - next.x, end.y - next.y) < 1e-9);
+        }
+        const double area = course_t5::area(profile);
+        std::cout << std::setprecision(12) << "T5 Tutorial 1 profile area " << area << " mm^2\n";
+        CHECK(area > 0);
+        auto s = course_t5::sketch(profile);
+        auto d = base({s});
+
+        // Without draft, Direction 1 (10 mm) and Direction 2 (15 mm) make a 25 mm prism.
+        auto prism = measure(d, bossExtrude(s, 0, false));
+        near(prism.value("volume_m3").toDouble(), area * 25 * 1e-9, area * 25 * 1e-9 * 1e-9);
+        const double capTop = 69 * std::sin(rad(30)) + 13;
+        bounds(prism, {-90, -capTop, -15}, {82, capTop, 10}, 1e-9);
+
+        // A draft the profile can take without a section changing shape: inward and
+        // outward 10 degrees over 10 mm. The oracle integrates the offset sections.
+        for (bool outward : {false, true}) {
+            bool valid = false;
+            double drafted = course_t5::draftedVolume(profile, 10, rad(10), outward, &valid);
+            CHECK(valid);
+            auto m = measure(d, bossExtrude(s, rad(10), outward));
+            double expected = (drafted + area * 15) * 1e-9;
+            std::cout << (outward ? "outward" : "inward") << " 10 deg: oracle " << expected
+                      << " m^3, engine " << m.value("volume_m3").toDouble() << " m^3\n";
+            near(m.value("volume_m3").toDouble(), expected, expected * 1e-7);
+            // The draft acts on Direction 1 only: the 15 mm side keeps the sketch outline.
+            double grow = outward ? 10 * std::tan(rad(10)) : 0;
+            bounds(m, {-90 - grow, -capTop - grow, -15}, {82 + grow, capTop + grow, 10}, 1e-7);
+        }
+
+        // The course feature: 35 degrees, inward (the course states that the taper is inward
+        // unless Draft outward is chosen, and the tutorial does not choose it). Each face
+        // moves 10 tan 35 = 7.0 mm. The sections change shape: the diameter 15 holes reach
+        // the R13 slot ends at 2.75 mm (3.93 mm high), the fork-arm tip faces vanish at
+        // 5.61 mm (8.0 mm high), and the hub hole meets the R19 boss at 6.25 mm (8.93 mm
+        // high). Figure 5-1 shows that the feature builds.
+        bool valid = true;
+        course_t5::draftedVolume(profile, 10, rad(35), false, &valid);
+        CHECK(!valid);
+        auto first = [&](bool outward) {
+            double low = 0, high = 10;
+            for (int i = 0; i < 60; ++i) {
+                double h = (low + high) / 2;
+                (course_t5::offset(profile, h * std::tan(rad(35)) * (outward ? -1 : 1)).valid
+                     ? low
+                     : high) = h;
+            }
+            return low;
+        };
+        std::cout << "35 deg inward: first section change at " << first(false) << " mm\n";
+        near(first(false), 2.75 / std::tan(rad(35)), 1e-6);
+        std::cout << "35 deg outward: first section change at " << first(true) << " mm\n";
+        // Outward the four R5 fillets between the bar and the slot collapse at 5 mm (7.14 mm
+        // high) and the hub hole closes at 6.5 mm (9.28 mm high).
+        near(first(true), 5 / std::tan(rad(35)), 1e-6);
+
+        // Past those events the drafted faces keep their sharp edges: a face that vanishes
+        // is dropped and its neighbours meet, and a hole that reaches the wall opens it.
+        // Inward, the neck between the notch apex and each R5 bar fillet also closes: the
+        // apex mitre reaches the fillet just as the arm-tip faces vanish (both near 5.61 mm,
+        // 8.0 mm high), so the fork-arm tips stand apart in the top sections.
+        const double slope = std::tan(rad(35));
+        double neckLow = 0, neckHigh = 10;
+        for (int i = 0; i < 60; ++i) {
+            double h = (neckLow + neckHigh) / 2;
+            (course_t5::simple(course_t5::outerSection(profile.outer, h * slope)) ? neckLow
+                                                                                  : neckHigh) = h;
+        }
+        std::cout << "35 deg inward: neck closes at " << neckLow << " mm\n";
+        CHECK(neckLow > 7.9 && neckLow < 8.1);
+        // At the top (offset 10 tan 35 = 7.0 mm) the outer section is the main body and,
+        // inward, the two arm tips; the two arm-tip faces have gone inward and the four
+        // fillets outward.
+        for (bool outward : {false, true}) {
+            int dropped = 0;
+            bool nested = true;
+            auto top = course_t5::outerSections(profile.outer, 10 * slope * (outward ? -1 : 1),
+                                                &dropped, &nested);
+            CHECK(dropped == (outward ? 4 : 2));
+            CHECK(!nested);
+            CHECK(top.size() == (outward ? 1u : 3u));
+            for (auto &loop : top)
+                CHECK(course_t5::simple(loop));
+        }
+        for (bool outward : {false, true}) {
+            const char *name = outward ? "outward" : "inward";
+            auto result =
+                geometry::evaluateModeling(d, QCborArray{bossExtrude(s, rad(35), outward)});
+            CHECK(result.part.bodies.size() == 1);
+            auto &shape = result.part.bodies[0].shape;
+            auto m = result.part.measure(0);
+            double expected =
+                (course_t5::sweptVolume(profile, 10, rad(35), outward) + area * 15) * 1e-9;
+            std::cout << name << " 35 deg: oracle " << expected << " m^3, engine "
+                      << m.value("volume_m3").toDouble() << " m^3\n";
+            near(m.value("volume_m3").toDouble(), expected, expected * 1e-7);
+            // Sections before and after each event, and one in the undrafted Direction 2.
+            auto heights = outward ? std::vector{5., 8., 9.5} : std::vector{2., 5., 8.5, 9.5};
+            for (double h : heights) {
+                double oracle = course_t5::sectionArea(profile, h * slope * (outward ? -1 : 1));
+                double engine = sectionArea(shape, h);
+                std::cout << "  section at " << h << " mm: oracle " << oracle << ", engine "
+                          << engine << " mm^2\n";
+                near(engine, oracle, area * 1e-7);
+            }
+            near(sectionArea(shape, -7.5), area, area * 1e-7);
+            // Every drafted side face of Direction 1 is recorded as modified from a wall, so
+            // references to the walls follow the draft.
+            QSet<QString> traced;
+            for (auto record : result.part.history)
+                for (auto token : record.toMap().value("modified").toArray())
+                    traced.insert(token.toString());
+            int sides = 0;
+            for (TopExp_Explorer f(shape, TopAbs_FACE); f.More(); f.Next()) {
+                BRepAdaptor_Surface surface(TopoDS::Face(f.Current()));
+                Bnd_Box box;
+                BRepBndLib::Add(f.Current(), box);
+                double x0, y0, z0, x1, y1, z1;
+                box.Get(x0, y0, z0, x1, y1, z1);
+                bool cap = surface.GetType() == GeomAbs_Plane &&
+                           std::abs(surface.Plane().Axis().Direction().Z()) > 1 - 1e-9;
+                if (cap || z0 < -1e-3)
+                    continue;
+                ++sides;
+                CHECK(traced.contains(kernel::topologyToken(f.Current())));
+            }
+            std::cout << "  " << sides << " drafted side faces, all traced\n";
+            CHECK(sides > 0);
+            // Outward every extreme of the outline lies on a convex arc or a line, so the top
+            // grows by 10 tan 35 in x and y. Inward the base section is the widest.
+            double grow = outward ? 10 * slope : 0;
+            bounds(m, {-90 - grow, -capTop - grow, -15}, {82 + grow, capTop + grow, 10}, 1e-7);
+        }
+    });
+}
