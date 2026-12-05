@@ -245,7 +245,7 @@ if(BUILD_TESTING)
 endif()
 
 # Module 4 exact feature definitions are safe UI projections; OCCT stays in the worker.
-add_library(cad_feature_model STATIC src/features/Model.cpp src/features/ModelingIntent.cpp src/features/ModelingRecords.cpp src/features/Catalogs.cpp)
+add_library(cad_feature_model STATIC src/features/Model.cpp src/features/ModelingIntent.cpp src/features/ModelingRecords.cpp src/features/IntentEdits.cpp src/features/Catalogs.cpp)
 target_link_libraries(cad_feature_model PUBLIC cad_sketch_model)
 target_link_libraries(cad_desktop_ui PUBLIC cad_feature_model)
 add_library(cad_part STATIC src/geometry/occt/Part.cpp)

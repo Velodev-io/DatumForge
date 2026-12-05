@@ -3,13 +3,20 @@
 #include "HistoryPanel.hpp"
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
+#include "features/IntentEdits.hpp"
 #include "features/ModelingIntent.hpp"
 #include "model/History.hpp"
 #include "model/SupportEditing.hpp"
 #include "protocol/Client.hpp"
+#include <QCheckBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QTreeWidgetItemIterator>
+#include <QVBoxLayout>
 #include <functional>
 namespace cad {
 namespace {
@@ -243,64 +250,146 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
         }
     }
     if (role == "Intent") {
-        // SolidWorks Suppress/Unsuppress and Delete act at once (Delete asks first); the
-        // worker rebuilds and refuses the change if a later feature would fail.
+        // SolidWorks Suppress/Unsuppress act at once and take parents/children along; Delete
+        // asks first. The worker rebuilds and refuses the change if a feature would fail.
         menu.addSeparator();
         auto feature = item->data(0, FeatureRole).toString();
         auto name = item->text(0);
         // The worker validates against the accepted revision, so a stale display after a
         // refused change does not block the next one.
         bool enabled = idle && !busy;
-        entry(suppressedRow ? "Unsuppress" : "Suppress", enabled,
-              [this, feature, name, suppressedRow] {
-                  changeIntent(feature, suppressedRow ? "Unsuppress" : "Suppress", name);
-              });
-        entry("Delete...", enabled, [this, feature, name] {
-            QMessageBox confirm(QMessageBox::Question, "Confirm Delete",
-                                "Delete " + name + "?\nIts sketches are kept.",
-                                QMessageBox::Yes | QMessageBox::No, this);
-            confirm.setObjectName("confirmDeleteFeature");
-            confirm.setDefaultButton(QMessageBox::Yes);
-            if (confirm.exec() == QMessageBox::Yes)
-                changeIntent(feature, "Delete", name);
-        });
+        if (!suppressedRow)
+            entry("Suppress", enabled,
+                  [this, feature, name] { changeIntent({feature, "Suppress", name}); });
+        else {
+            entry("Unsuppress", enabled,
+                  [this, feature, name] { changeIntent({feature, "Unsuppress", name}); });
+            entry("Unsuppress with Dependents", enabled,
+                  [this, feature, name] { changeIntent({feature, "UnsuppressDependents", name}); });
+        }
+        entry("Delete...", enabled, [this, feature, name] { confirmDeleteIntent(feature, name); });
     }
     if (menu.isEmpty())
         return;
     menu.exec(tree->viewport()->mapToGlobal(position));
 }
-void MainWindow::changeIntent(const QString &id, const QString &action, const QString &name) {
+QString MainWindow::featureTreeName(const QString &feature) const {
+    for (QTreeWidgetItemIterator it(tree); *it; ++it)
+        if ((*it)->data(0, FeatureRole).toString() == feature)
+            return (*it)->text(0);
+    return feature;
+}
+namespace {
+QCborMap activeRecord(const WorkspaceState &state) {
+    for (auto v : state.documentRecords)
+        if (v.toMap().value("id").toString() == state.activeDocument)
+            return v.toMap();
+    return {};
+}
+QStringList sketchIds(const model::SupportDefinition &model) {
+    QStringList out;
+    for (auto v : model.sketches)
+        out.append(v.toMap().value("id").toString());
+    return out;
+}
+} // namespace
+// SolidWorks Confirm Delete: the item, its dependent features and absorbed sketches, with
+// "Delete child features" and "Delete absorbed features".
+void MainWindow::confirmDeleteIntent(const QString &id, const QString &name) {
+    auto active = activeRecord(state());
+    auto modeling = active.value("modeling").toMap();
+    auto intents = modeling.value("intents").toArray();
+    auto provenance = modeling.value("provenance").toArray();
+    QStringList children, absorbed;
+    try {
+        auto edit = features::deleteIntents(intents, provenance, {id}, true);
+        for (auto &child : edit.added)
+            children.append(featureTreeName(child));
+        for (auto &sketch : features::absorbedSketches(
+                 intents, edit.intents, sketchIds(model::editableSupports(active)))) {
+            auto *row = sketchTreeItem(sketch);
+            absorbed.append(row ? row->text(0) : sketch);
+        }
+        absorbed.sort();
+    } catch (const std::exception &e) {
+        notice->setText(QString::fromUtf8(e.what()));
+        return;
+    }
+    QDialog confirm(this);
+    confirm.setObjectName("confirmDeleteFeature");
+    confirm.setWindowTitle("Confirm Delete");
+    auto *layout = new QVBoxLayout(&confirm);
+    auto *items = new QLabel(&confirm);
+    items->setObjectName("deleteItems");
+    QString text = "Delete " + name + "?";
+    if (!children.isEmpty())
+        text += "\n\nDependent features: " + children.join(", ");
+    if (!absorbed.isEmpty())
+        text += "\nAbsorbed features: " + absorbed.join(", ");
+    items->setText(text);
+    layout->addWidget(items);
+    auto *deleteChildren = new QCheckBox("Delete child features", &confirm);
+    deleteChildren->setObjectName("deleteChildFeatures");
+    deleteChildren->setEnabled(!children.isEmpty());
+    // The worker refuses a part with failing features, so children go with their parent
+    // unless the user clears this (and the delete is then refused with an explanation).
+    deleteChildren->setChecked(!children.isEmpty());
+    auto *deleteAbsorbed = new QCheckBox("Delete absorbed features", &confirm);
+    deleteAbsorbed->setObjectName("deleteAbsorbedFeatures");
+    deleteAbsorbed->setEnabled(!absorbed.isEmpty());
+    layout->addWidget(deleteChildren);
+    layout->addWidget(deleteAbsorbed);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Yes | QDialogButtonBox::No, &confirm);
+    buttons->button(QDialogButtonBox::Yes)->setDefault(true);
+    connect(buttons, &QDialogButtonBox::accepted, &confirm, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &confirm, &QDialog::reject);
+    layout->addWidget(buttons);
+    if (confirm.exec() == QDialog::Accepted)
+        changeIntent(
+            {id, "Delete", name, deleteChildren->isChecked(), deleteAbsorbed->isChecked()});
+}
+void MainWindow::changeIntent(const IntentChange &change) {
     if (!client->ready())
         return;
     if (client->outstanding()) {
         // Selecting the row may have started background work; apply once it settles.
-        deferredIntentChange = {id, action, name};
+        deferredIntentChange = change;
         return;
     }
-    deferredIntentChange.clear();
-    QCborMap active;
-    for (auto v : state().documentRecords)
-        if (v.toMap().value("id").toString() == state().activeDocument)
-            active = v.toMap();
+    deferredIntentChange.reset();
+    auto active = activeRecord(state());
+    auto modeling = active.value("modeling").toMap();
+    auto intents = modeling.value("intents").toArray();
+    auto provenance = modeling.value("provenance").toArray();
+    if (std::none_of(intents.begin(), intents.end(),
+                     [&](auto v) { return v.toMap().value("id").toString() == change.id; }))
+        return;
     try {
-        QCborArray intents;
-        bool found = false;
-        for (auto value : active.value("modeling").toMap().value("intents").toArray()) {
-            auto intent = value.toMap();
-            if (intent.value("id").toString() == id) {
-                found = true;
-                if (action == "Delete")
-                    continue;
-                intent = features::ModelingIntent::withSuppression(intent, action == "Suppress");
-            }
-            intents.append(intent);
+        features::IntentEdit edit;
+        if (change.action == "Suppress")
+            edit = features::suppressIntents(intents, provenance, {change.id});
+        else if (change.action == "Delete")
+            edit = features::deleteIntents(intents, provenance, {change.id}, change.children);
+        else
+            edit = features::unsuppressIntents(intents, provenance, {change.id},
+                                               change.action == "UnsuppressDependents");
+        auto model = model::editableSupports(active);
+        if (change.action == "Delete" && change.absorbed) {
+            auto sketches = features::absorbedSketches(intents, edit.intents, sketchIds(model));
+            QCborArray kept;
+            for (auto v : model.sketches)
+                if (!sketches.contains(v.toMap().value("id").toString()))
+                    kept.append(v);
+            model.sketches = kept;
+            for (auto &sketch : sketches)
+                model.history.removeAll(sketch);
+            std::erase_if(model.attachments, [&](auto &a) { return sketches.contains(a.sketch); });
         }
-        if (!found)
-            return;
-        pendingIntentChange = action + " " + name;
+        pendingIntentChange =
+            (change.action == "UnsuppressDependents" ? QString("Unsuppress") : change.action) +
+            " " + change.name;
         client->projectCommand("SetModelSupports",
-                               sketch::fields({{"model", model::editableSupports(active).map()},
-                                               {"intents", intents}}));
+                               sketch::fields({{"model", model.map()}, {"intents", edit.intents}}));
     } catch (const std::exception &e) {
         notice->setText(QString::fromUtf8(e.what()));
     }
@@ -308,9 +397,9 @@ void MainWindow::changeIntent(const QString &id, const QString &action, const QS
 void MainWindow::reportIntentChange() {
     if (client->outstanding())
         return;
-    if (deferredIntentChange.size() == 3) {
-        auto deferred = std::exchange(deferredIntentChange, {});
-        changeIntent(deferred[0], deferred[1], deferred[2]);
+    if (deferredIntentChange) {
+        auto deferred = *std::exchange(deferredIntentChange, std::nullopt);
+        changeIntent(deferred);
         return;
     }
     if (pendingIntentChange.isEmpty())
@@ -323,7 +412,8 @@ void MainWindow::reportIntentChange() {
                                 "Cannot " + change.section(' ', 0, 0).toLower() + " " +
                                     change.section(' ', 1) + ": " + state().message +
                                     "\n\nThe part is unchanged. Suppress, edit or delete the "
-                                    "features that depend on it first.",
+                                    "features that depend on it first, or delete it with "
+                                    "Delete child features.",
                                 QMessageBox::Ok, this);
     box->setObjectName("intentChangeFailed");
     box->setAttribute(Qt::WA_DeleteOnClose);

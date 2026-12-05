@@ -6,7 +6,10 @@
 #include "model/SupportEditing.hpp"
 #include "render/Viewport.hpp"
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QLabel>
@@ -27,6 +30,7 @@
 #include <QToolBar>
 #include <QTreeWidget>
 #include <QWheelEvent>
+#include <functional>
 using namespace cad;
 using namespace modeling_fixture;
 using sketch::fields;
@@ -480,46 +484,93 @@ class ParityWorkspace : public QObject {
         };
         capture("parity-suppressed.png");
         auto menu = menuFor(tree, row("Cut-Extrude1"));
-        QVERIFY2(menu.contains("Unsuppress") && menu.contains("Edit Feature (disabled)"),
+        QVERIFY2(menu.contains("Unsuppress") && menu.contains("Unsuppress with Dependents") &&
+                     menu.contains("Edit Feature (disabled)"),
                  qPrintable(menu.join(", ")));
         QVERIFY(menuFor(tree, row("Cut-Extrude1"), "Unsuppress").contains("Unsuppress"));
         QVERIFY(waitFor([&] { return s.idle() && faces() > 6; }, 15000));
         QVERIFY(!row("Cut-Extrude1")->toolTip(0).endsWith("(suppressed)"));
 
-        // Suppressing the boss would break the cut: refused with an explanation.
-        auto revision = s.client->state().revision;
+        // SP-J: suppressing the boss suppresses the cut that depends on it, as in SolidWorks.
+        auto suppressed = [&](QString name) {
+            return row(name)->toolTip(0).endsWith("(suppressed)");
+        };
         QVERIFY(menuFor(tree, row("Boss-Extrude1"), "Suppress").contains("Suppress"));
+        QVERIFY2(waitFor([&] { return s.idle() && suppressed("Cut-Extrude1"); }, 15000),
+                 qPrintable(s.client->state().message));
+        QVERIFY(suppressed("Boss-Extrude1") && faces() == 0);
+        capture("parity-suppressed-children.png");
+        // Unsuppressing the cut brings back the boss it needs.
+        QVERIFY(menuFor(tree, row("Cut-Extrude1"), "Unsuppress").contains("Unsuppress"));
+        QVERIFY(waitFor([&] { return s.idle() && faces() > 6; }, 15000));
+        QVERIFY(!suppressed("Boss-Extrude1") && !suppressed("Cut-Extrude1"));
+
+        // Confirm Delete lists dependents and absorbed sketches. `answer` sets its options.
+        QString deleteText;
+        std::function<void(QDialog *)> answer;
+        QTimer confirm;
+        confirm.setInterval(20);
+        QObject::connect(&confirm, &QTimer::timeout, [&] {
+            if (auto *box = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                if (box->objectName() == "confirmDeleteFeature") {
+                    confirm.stop();
+                    deleteText = box->findChild<QLabel *>("deleteItems")->text();
+                    answer(box);
+                    box->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Yes)->click();
+                }
+        });
+        auto option = [](QDialog *box, const char *name) {
+            return box->findChild<QCheckBox *>(name);
+        };
+        // Clearing "Delete child features" would leave the cut without its body: refused.
+        auto revision = s.client->state().revision;
+        bool childOffered = false;
+        answer = [&](QDialog *box) {
+            childOffered = option(box, "deleteChildFeatures")->isEnabled() &&
+                           option(box, "deleteChildFeatures")->isChecked();
+            if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR"))
+                QVERIFY(box->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                         "/parity-confirm-delete.png"));
+            option(box, "deleteChildFeatures")->setChecked(false);
+        };
+        confirm.start();
+        QVERIFY(menuFor(tree, row("Boss-Extrude1"), "Delete...").contains("Delete..."));
+        QVERIFY2(childOffered && deleteText.contains("Dependent features: Cut-Extrude1"),
+                 qPrintable(deleteText));
         QMessageBox *failure = nullptr;
         QVERIFY(waitFor(
             [&] { return (failure = s.window->findChild<QMessageBox *>("intentChangeFailed")); },
             15000));
-        QVERIFY2(failure->text().startsWith("Cannot suppress Boss-Extrude1"),
+        QVERIFY2(failure->text().startsWith("Cannot delete Boss-Extrude1"),
                  qPrintable(failure->text()));
         failure->close();
         QVERIFY(s.idle());
         QCOMPARE(s.client->state().revision, revision);
         // The unchanged part is displayed as current again.
         QVERIFY(waitFor([&] { return s.idle() && !s.client->state().stale; }, 10000));
-        capture("parity-suppress-refused.png");
-        QVERIFY(!row("Boss-Extrude1")->toolTip(0).endsWith("(suppressed)") && faces() > 6);
+        capture("parity-delete-refused.png");
+        QVERIFY(row("Boss-Extrude1") && row("Cut-Extrude1") && faces() > 6);
 
-        // Delete asks for confirmation; the cut's sketch is kept and released to the top level.
-        QTimer confirm;
-        confirm.setInterval(20);
-        QObject::connect(&confirm, &QTimer::timeout, [&] {
-            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                if (box->objectName() == "confirmDeleteFeature") {
-                    confirm.stop();
-                    box->button(QMessageBox::Yes)->click();
-                }
-        });
+        // Delete the cut; its sketch is kept and released to the top level.
+        answer = [&](QDialog *box) {
+            QVERIFY(!option(box, "deleteChildFeatures")->isEnabled());
+            QVERIFY(option(box, "deleteAbsorbedFeatures")->isEnabled() &&
+                    !option(box, "deleteAbsorbedFeatures")->isChecked());
+        };
         confirm.start();
         auto deleteMenu = menuFor(tree, row("Cut-Extrude1"), "Delete...");
         QVERIFY2(deleteMenu.contains("Delete..."), qPrintable(deleteMenu.join(", ")));
+        QVERIFY2(deleteText.contains("Absorbed features: Sketch2"), qPrintable(deleteText));
         QVERIFY(waitFor([&] { return s.idle() && faces() == 6; }, 15000));
         QVERIFY(!row("Cut-Extrude1"));
         QVERIFY(row("Sketch2"));
         QVERIFY(row("Boss-Extrude1") && row("Boss-Extrude1")->childCount() == 1);
+        // Delete the boss with its absorbed sketch: both leave the tree.
+        answer = [&](QDialog *box) { option(box, "deleteAbsorbedFeatures")->setChecked(true); };
+        confirm.start();
+        QVERIFY(menuFor(tree, row("Boss-Extrude1"), "Delete...").contains("Delete..."));
+        QVERIFY(waitFor([&] { return s.idle() && !row("Boss-Extrude1"); }, 15000));
+        QVERIFY(!row("Sketch1") && row("Sketch2") && faces() == 0);
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

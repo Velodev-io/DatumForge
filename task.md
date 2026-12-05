@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-I)
+# Active plan — SolidWorks parity (SP-A to SP-J)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -60,7 +60,18 @@ phase is verified, committed and pushed on its own review branch.
   edits that break a later feature are refused with the revision kept; FeatureManager
   menu actions with Delete confirmation. See
   [the decision record](docs/decisions/sw-parity-intent-suppression.md). Still open:
-  suppress/delete with children, rollback bar, Suppress for curves/datums/sketches.
+  suppress/delete with children (done in SP-J), rollback bar, Suppress for
+  curves/datums/sketches.
+- [x] **SP-J** — Parent/child for Suppress, Unsuppress and Delete (5 December 2026,
+  "continue"): children come from references plus accepted kernel provenance.
+  - Suppress takes children along, and Unsuppress brings back needed parents.
+  - Unsuppress with Dependents also restores children.
+  - Confirm Delete lists dependents and absorbed sketches, with "Delete child features"
+    and "Delete absorbed features". Retained uses move to the deleted feature's input stage.
+
+  See [the decision record](docs/decisions/sw-parity-parent-child.md). Still open: rollback
+  bar, Suppress for curves/datums/sketches, parent/child for legacy features, and a
+  Parent/Child viewer.
 
 ---
 

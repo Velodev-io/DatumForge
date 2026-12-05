@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-I) — evidence
+# SolidWorks parity program (SP-A to SP-J) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -257,9 +257,49 @@ Tests:
   Delete… with confirmation removes Cut-Extrude1 and releases Sketch2.
   Native captures `parity-suppressed.png` and `parity-suppress-refused.png` were inspected.
 
+## SP-J — Parent/child for Suppress, Unsuppress and Delete
+
+Decision record: [sw-parity-parent-child.md](../decisions/sw-parity-parent-child.md).
+
+- `features::IntentEdits` decides parents and children from intent references and the
+  accepted kernel provenance. A later intent is a child if it uses topology that the earlier
+  intent generated or modified, or a body that the earlier intent created.
+- Suppress takes children along. Unsuppress brings back needed parents. Unsuppress with
+  Dependents also restores children.
+- Delete shows a Confirm Delete dialog that lists dependent and absorbed features, with
+  "Delete child features" (on by default when there are children) and "Delete absorbed
+  features" options. Uses that do not need the deleted feature's own result move to the
+  stage it modified.
+- No format change. Edits go through `SetModelSupports` and the worker still refuses
+  anything that fails to rebuild.
+
+Tests:
+- `parity.suppression`, extended. It builds a plate, a hole cut, a fillet on the hole's
+  edge, a second hole on the filleted body, and a fillet on an outer plate edge picked on
+  the second hole's stage. The worker accepts every computed edit:
+  - Suppressing the cut also suppresses only the hole fillet.
+  - Suppressing the second hole suppresses nothing else.
+  - Unsuppressing the fillet brings back the cut.
+  - Suppressing the boss suppresses all four features; Unsuppress restores only the boss,
+    and Unsuppress with Dependents restores all.
+  - Deleting the cut without children lists the fillet and is refused. With children, it
+    removes the fillet and moves the second hole onto the plate; the cut's sketch is
+    reported as absorbed.
+  - Deleting the second hole moves the outer fillet's body and edge onto the fillet's stage.
+- `parity.workspace::suppressAndDeleteModelingFeatures`, reworked. All steps go through the
+  FeatureManager menu:
+  - Suppressing the boss suppresses the cut too, and the part is empty.
+  - Unsuppressing the cut brings back the boss.
+  - Confirm Delete on the boss lists Cut-Extrude1. Clearing "Delete child features" gives
+    the "Cannot delete" message, keeps the revision and shows the part as current.
+  - Deleting the cut lists Sketch2 as absorbed and keeps it.
+  - Deleting the boss with "Delete absorbed features" removes Sketch1.
+  - The native captures `parity-suppressed-children.png`, `parity-delete-refused.png` and
+    `parity-confirm-delete.png` were inspected.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-I, with native verification on
+Production implementation on macOS for SP-A to SP-J, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -309,3 +349,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-I `parity.workspace` native (Cocoa, OpenGL 3.3 core), 7 cases | Passed; suppression captures inspected |
 | SP-I pinned clang-format, architecture check, spec check | Pass |
 | SP-I Clang static analysis, 10 changed translation units | Pass |
+| **SP-J** full CTest suite, `-j3` (125 enabled, incl. `module11.benchmarks`) | 125 passed |
+| SP-J `parity.suppression` (parent/child chain through the project store) | Passed; the worker accepted every computed edit and refused the delete without children |
+| SP-J `parity.workspace` native (Cocoa, OpenGL 3.3 core), 7 cases | Passed (two runs); children/refusal/Confirm Delete captures inspected |
+| SP-J pinned clang-format, architecture check, spec check | Pass |
+| SP-J Clang static analysis, 4 changed translation units | Pass |

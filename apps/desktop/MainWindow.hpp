@@ -15,6 +15,7 @@
 #include <QTabWidget>
 #include <QTreeWidget>
 #include <memory>
+#include <optional>
 namespace cad {
 class Client;
 class Viewport;
@@ -115,11 +116,18 @@ class MainWindow : public QMainWindow {
     void setSketchShown(const QString &sketch, bool absorbed, bool shown);
     QTreeWidgetItem *sketchTreeItem(const QString &sketch) const;
     void showFeatureTreeMenu(const QPoint &position);
-    // SolidWorks Suppress/Unsuppress/Delete for a modeling intent (CM5+ features).
+    // SolidWorks Suppress/Unsuppress/Delete for a modeling intent (CM5+ features), with
+    // parent/child handling (features::IntentEdits).
+    struct IntentChange {
+        QString id, action, name; // action: Suppress, Unsuppress, UnsuppressDependents, Delete
+        bool children = false, absorbed = false; // Delete child / absorbed features
+    };
     QString pendingIntentChange;
-    QStringList deferredIntentChange; // id, action, name: waits for the worker to settle
-    void changeIntent(const QString &id, const QString &action, const QString &name);
+    std::optional<IntentChange> deferredIntentChange; // Waits for the worker to settle.
+    void changeIntent(const IntentChange &change);
     void reportIntentChange();
+    void confirmDeleteIntent(const QString &id, const QString &name);
+    QString featureTreeName(const QString &feature) const;
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);
 

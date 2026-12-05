@@ -1,6 +1,7 @@
 // SolidWorks-parity SP-I: Suppress/Unsuppress/Delete for CM5+ modeling intents, through the
 // real project store in marked disposable roots.
 #include "../core_modeling/ModelingFixture.hpp"
+#include "features/IntentEdits.hpp"
 #include "persistence/ProjectStore.hpp"
 #include <QCoreApplication>
 #include <QDir>
@@ -156,6 +157,127 @@ int main(int argc, char **argv) {
         rejects([&] { set({cut}); });
         CHECK(store.revision() == revision);
         near(volume(), cutVolume, 1e-12);
+
+        // SP-J parent/child. Chain: plate, hole cut, fillet on the hole's edge (a child of the
+        // cut), second hole on the filleted body (only uses the body), fillet on an outer plate
+        // edge picked on the second hole's stage (uses topology the second hole left as is).
+        auto cutId = cut.value("id").toString(), bossId = boss.value("id").toString();
+        // The longest edge of `stage` among those last changed by `producer`.
+        auto edgeOf = [&](QString stage, QString producer) {
+            auto r = support_fixture::ref(stage, "Edge");
+            double longest = 0;
+            for (auto v : store.evaluatePart(document).topology({}, true)) {
+                auto e = v.toMap();
+                auto token = e.value("token").toString();
+                if (token.startsWith("edge/") && e.value("stage").toString() == producer &&
+                    e.value("measure_si").toDouble() > longest) {
+                    longest = e.value("measure_si").toDouble();
+                    r.topology = token;
+                }
+            }
+            CHECK(!r.topology.isEmpty());
+            return r;
+        };
+        auto filletOn = [&](QString stage, domain::GeometryReference edge) {
+            return fields({{"version", 1},
+                           {"id", newId()},
+                           {"kind", "Fillet"},
+                           {"target", body(stage, bossId)},
+                           {"method", "Constant"},
+                           {"propagate_tangent", true},
+                           {"radius", 0.0005},
+                           {"edges", QCborArray{edge.map()}}});
+        };
+        auto fillet = filletOn(cutId, edgeOf(cutId, cutId));
+        auto filletId = fillet.value("id").toString();
+        sketch::Sketch second;
+        second.circle(second.point({.03, .02}), .003);
+        d = base({plate, hole, second});
+        d.document = document;
+        auto cut2 = extrude(second.id, "Cut", body(filletId, bossId));
+        cut2.insert(QStringLiteral("direction1"),
+                    fields({{"mode", "ThroughAll"}, {"draft", blind().value("draft")}}));
+        auto cut2Id = cut2.value("id").toString();
+        set({boss, cut, fillet, cut2});
+        auto outer = filletOn(cut2Id, edgeOf(cut2Id, bossId));
+        auto outerId = outer.value("id").toString();
+        const QCborArray chain{boss, cut, fillet, cut2, outer};
+        set(chain);
+        auto acceptedProvenance = [&] {
+            return store.featureState(document)
+                .value("modeling")
+                .toMap()
+                .value("provenance")
+                .toArray();
+        };
+        const auto made = acceptedProvenance();
+        auto full = volume();
+        auto suppressedIds = [&] {
+            QStringList out;
+            for (auto v : intents())
+                if (features::ModelingIntent::parse(v.toMap()).suppressed())
+                    out.append(v.toMap().value("id").toString());
+            return out;
+        };
+
+        // Suppress the cut: its fillet follows; the second hole and the outer fillet stay.
+        auto edit = features::suppressIntents(chain, made, {cutId});
+        CHECK(edit.added == QStringList{filletId});
+        set(edit.intents);
+        CHECK(suppressedIds() == (QStringList{cutId, filletId}));
+        CHECK(volume() > full);
+        // Suppressing the second hole leaves the outer fillet: its edge is the plate's.
+        auto hole2 = features::suppressIntents(chain, made, {cut2Id});
+        CHECK(hole2.added.empty());
+        set(hole2.intents);
+        CHECK(suppressedIds() == QStringList{cut2Id});
+        // Unsuppress the fillet: its suppressed parent comes back too.
+        set(edit.intents);
+        auto back = features::unsuppressIntents(edit.intents, acceptedProvenance(), {filletId});
+        CHECK(back.added == QStringList{cutId} && back.intents == chain);
+        set(back.intents);
+        near(volume(), full, 1e-12);
+        // Suppress the boss: everything depends on it. Unsuppress with dependents restores it.
+        auto all = features::suppressIntents(chain, made, {bossId});
+        CHECK(all.added == (QStringList{cutId, filletId, cut2Id, outerId}));
+        set(all.intents);
+        CHECK(store.evaluatePart(document).bodies.empty());
+        auto only = features::unsuppressIntents(all.intents, acceptedProvenance(), {bossId});
+        CHECK(only.added.empty());
+        set(only.intents);
+        near(volume(), plateVolume, 1e-12);
+        auto restored =
+            features::unsuppressIntents(all.intents, acceptedProvenance(), {bossId}, true);
+        CHECK(restored.added == (QStringList{cutId, filletId, cut2Id, outerId}) &&
+              restored.intents == chain);
+        set(restored.intents);
+        near(volume(), full, 1e-12);
+
+        // Delete the cut without its children: the fillet would lose its edge; refused.
+        auto keep = features::deleteIntents(chain, made, {cutId}, false);
+        CHECK(keep.added == QStringList{filletId});
+        revision = store.revision();
+        rejects([&] { set(keep.intents); });
+        CHECK(store.revision() == revision);
+        // With children: the fillet goes and the second hole moves onto the plate.
+        auto gone = features::deleteIntents(chain, made, {cutId}, true);
+        CHECK(gone.added == QStringList{filletId} && gone.intents.size() == 3);
+        CHECK(gone.intents[1].toMap().value("target").toMap() == body(bossId));
+        set(gone.intents);
+        CHECK(volume() > full);
+        QStringList sketchIds;
+        for (auto v : d.sketches)
+            sketchIds.append(v.toMap().value("id").toString());
+        CHECK(features::absorbedSketches(chain, gone.intents, sketchIds) == QStringList{hole.id});
+        // Deleting the second hole needs no children: the outer fillet's body and edge move
+        // to the stage before it.
+        auto noHole2 = features::deleteIntents(chain, made, {cut2Id}, false);
+        CHECK(noHole2.added.empty() && noHole2.intents.size() == 4);
+        auto moved = noHole2.intents[3].toMap();
+        CHECK(moved.value("target").toMap() == body(filletId, bossId) &&
+              moved.value("edges").toArray()[0].toMap().value("object").toString() == filletId);
+        set(noHole2.intents);
+        CHECK(volume() > full);
         store.close();
     });
 }
