@@ -44,6 +44,7 @@ no force-push.
 - Feature names are not stored. They are numbered in tree order, so a feature inserted
   above the bar takes the number for its position, and an unnamed feature below the bar
   is renumbered. SolidWorks keeps names in creation order. Storing names, which would also
-  enable Rename for modeling features, is recorded as an open parity item.
+  enable Rename for modeling features, is recorded as an open parity item. (Closed by
+  SP-L, [sw-parity-feature-names.md](sw-parity-feature-names.md): names are now kept.)
 - Roll to Previous remembers positions for the session only.
 - There is no keyboard control of the bar.

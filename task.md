@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-K)
+# Active plan — SolidWorks parity (SP-A to SP-L)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -90,7 +90,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - New features go in above the bar and later features chain onto them.
 
   See [the decision record](docs/decisions/sw-parity-rollback-bar.md). Still open:
-  - stored feature names (creation-order numbering, Rename);
+  - stored feature names (creation-order numbering, Rename) (done in SP-L);
   - rolling back sketches, datums and curves;
   - Suppress for curves, datums and sketches;
   - legacy parent/child;
@@ -98,6 +98,18 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   - persisting Hide/Show;
   - occlusion test for sketch picking;
   - rotating while sketching.
+- [x] **SP-L** — Stored feature names and Rename (stage 1):
+  - Rename (F2 or the menu) edits modeling feature and sketch names in place. An empty
+    name or one already in use is refused.
+  - Names stay fixed when features are inserted above the bar or deleted. A name is
+    stored only when it differs from the tree-order name (intent version 2 `name`,
+    reader rank 17).
+
+  See [the decision record](docs/decisions/sw-parity-feature-names.md). Still open:
+  - slow double-click rename;
+  - Rename for datums, curves and 3D sketches;
+  - a per-part name counter, so deleted numbers are not reused;
+  - and the remaining SP-K items above.
 
 ---
 

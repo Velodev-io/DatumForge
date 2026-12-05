@@ -2227,9 +2227,7 @@ void FeaturePanel::begin(QString kind, QString editId) {
             draft.id = modelingDraft.value("id").toString();
             draft.kind = modelingDraft.value("kind").toString();
             kind = draft.kind;
-            draft.name = modelingDraft.contains(QStringLiteral("name"))
-                             ? modelingDraft.value("name").toString()
-                             : kind;
+            draft.name = model::featureNames(document).value(draft.id, kind);
         } else {
             draft.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             draft.kind = kind;
@@ -4551,7 +4549,18 @@ QCborArray FeaturePanel::definitionsModeling() const {
         }
     }
     // A new feature goes in just above the SolidWorks rollback bar.
-    return found ? all : features::insertIntent(all, m);
+    if (!found)
+        all = features::insertIntent(all, m);
+    // The Feature name field is stored when it differs from the tree-order name, and
+    // the other features keep their names (SolidWorks does not renumber them).
+    auto wanted = name->text().trimmed();
+    auto names = model::featureNames(document);
+    for (auto it = names.cbegin(); it != names.cend(); ++it)
+        if (it.key() != draft.id && it.value().compare(wanted, Qt::CaseInsensitive) == 0)
+            throw domain::Error("InvalidInput", "The name " + wanted + " is already in use");
+    return model::keepFeatureNames(document, all,
+                                   wanted.isEmpty() ? QHash<QString, QString>{}
+                                                    : QHash<QString, QString>{{draft.id, wanted}});
 }
 
 QCborMap FeaturePanel::derivedDraftModel() const {

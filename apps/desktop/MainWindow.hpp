@@ -134,6 +134,15 @@ class MainWindow : public QMainWindow {
     QTreeWidgetItem *rollbackBarItem() const;
     QObject *rollbackDrag = nullptr;
     QString featureTreeName(const QString &feature) const;
+    // SolidWorks Rename (F2 or the menu), edited in place in the FeatureManager, for
+    // modeling features and sketches (SP-L). Legacy features rename in the history panel.
+    struct TreeRename {
+        QString role, id, previous, key; // key: the row's KeyRole
+    };
+    std::optional<TreeRename> renaming;
+    std::optional<std::pair<TreeRename, QString>> deferredRename; // Waits for the worker.
+    void renameTreeItem(QTreeWidgetItem *item);
+    void commitTreeRename(const TreeRename &rename, const QString &text);
     void editTreeItem(QTreeWidgetItem *item);
     void choose(const Selection &selection);
 

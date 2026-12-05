@@ -75,14 +75,10 @@ std::vector<HistoryItem> storedOrder(const QCborMap &d) {
     for (auto value : d.value("modeling").toMap().value("intents").toArray()) {
         auto m = value.toMap();
         auto kind = m.value("kind").toString();
-        result.push_back(
-            {m.value("id").toString(),
-             "Intent",
-             kind,
-             label(counters, m.value("name").toString(),
-                   defaultFeatureLabel(kind, m.value("operation").toString()), {}, kind),
-             false,
-             {}});
+        result.push_back({m.value("id").toString(), "Intent", kind,
+                          label(counters, m.value("name").toString(),
+                                defaultFeatureLabel(kind, m.value("operation").toString())),
+                          m.value("suppressed").toBool(), m.value("rolled_back").toBool()});
     }
     return result;
 }
@@ -225,8 +221,8 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
                     if (value.toMap().value("id").toString() == id)
                         op = value.toMap().value("operation").toString();
                 item.operation = op;
-                item.name =
-                    label(counters, item.name, defaultFeatureLabel(item.type, op), {}, item.type);
+                // A stored intent name is always the user's (SP-L); none means tree order.
+                item.name = label(counters, item.name, defaultFeatureLabel(item.type, op));
             } else if (item.role == "DatumPlane" || item.role == "DatumAxis") {
                 item.type = datumKinds.value(id, item.role);
                 item.name = label(counters, {}, defaultFeatureLabel(item.role, {}));
@@ -277,6 +273,44 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
     } catch (...) {
         return storedOrder(d);
     }
+}
+QHash<QString, QString> featureNames(const QCborMap &d) {
+    QHash<QString, QString> names;
+    std::function<void(const std::vector<HistoryItem> &)> scan =
+        [&](const std::vector<HistoryItem> &items) {
+            for (auto &item : items) {
+                names.insert(item.id, item.name);
+                scan(item.children);
+            }
+        };
+    scan(partHistory(d));
+    return names;
+}
+QCborArray keepFeatureNames(const QCborMap &d, const QCborArray &intents,
+                            const QHash<QString, QString> &wanted) {
+    auto before = featureNames(d);
+    // Tree-order names of the new list: a stored name does not change other numbers.
+    QCborArray unnamed;
+    for (auto value : intents)
+        unnamed.append(features::ModelingIntent::withName(value.toMap(), {}));
+    auto after = d;
+    auto modeling = after.value("modeling").toMap();
+    modeling.insert(QStringLiteral("intents"), unnamed);
+    after.insert(QStringLiteral("modeling"), modeling);
+    auto natural = featureNames(after);
+    QCborArray out;
+    for (auto value : intents) {
+        auto intent = value.toMap();
+        auto id = intent.value("id").toString();
+        auto name = wanted.value(id, before.value(id)).trimmed();
+        auto stored = features::ModelingIntent::parse(intent).name();
+        if (name.isEmpty() || name == stored)
+            out.append(intent);
+        else
+            out.append(features::ModelingIntent::withName(
+                intent, name == natural.value(id) ? QString() : name));
+    }
+    return out;
 }
 QString nextFeatureName(const QCborMap &d, const QString &kind, const QString &operation) {
     auto base = defaultFeatureLabel(kind, operation);

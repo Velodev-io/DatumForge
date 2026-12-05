@@ -3,20 +3,25 @@
 #include "HistoryPanel.hpp"
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
+#include "domain/Documents.hpp"
 #include "features/IntentEdits.hpp"
 #include "features/ModelingIntent.hpp"
 #include "model/History.hpp"
 #include "model/SupportEditing.hpp"
 #include "protocol/Client.hpp"
+#include <QAbstractItemDelegate>
 #include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFrame>
+#include <QKeyEvent>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QTimer>
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 #include <functional>
@@ -70,6 +75,38 @@ void MainWindow::buildFeatureTree() {
     tree->setHeaderHidden(true);
     tree->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tree, &QTreeWidget::customContextMenuRequested, this, &MainWindow::showFeatureTreeMenu);
+    // Rename edits the name in place (SolidWorks F2). Rows are never edited otherwise.
+    tree->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tree->installEventFilter(new EventHook(this, [this](QEvent *event) {
+        auto *key = event->type() == QEvent::KeyPress ? static_cast<QKeyEvent *>(event) : nullptr;
+        if (!key || key->key() != Qt::Key_F2 || key->modifiers() != Qt::NoModifier)
+            return false;
+        renameTreeItem(tree->currentItem());
+        return true;
+    }));
+    connect(tree->itemDelegate(), &QAbstractItemDelegate::commitData, this,
+            [this](QWidget *editor) {
+                auto *line = qobject_cast<QLineEdit *>(editor);
+                if (!line || !renaming)
+                    return;
+                // The tree may be rebuilt afterwards, so leave the editor's signal first.
+                QTimer::singleShot(0, this, [this, change = *renaming, text = line->text()] {
+                    commitTreeRename(change, text);
+                });
+            });
+    connect(tree->itemDelegate(), &QAbstractItemDelegate::closeEditor, this, [this] {
+        if (!renaming)
+            return;
+        // Show the stored name again. An accepted rename arrives with the next state and
+        // rebuilds the tree; a refused one keeps its notice (a refresh would clear it).
+        QTimer::singleShot(0, this, [this, change = *std::exchange(renaming, std::nullopt)] {
+            for (QTreeWidgetItemIterator it(tree); *it; ++it)
+                if ((*it)->data(0, KeyRole).toString() == change.key) {
+                    (*it)->setFlags((*it)->flags() & ~Qt::ItemIsEditable);
+                    (*it)->setText(0, change.previous);
+                }
+        });
+    });
     // Dragging the rollback bar drops it between the rows under the pointer (SolidWorks).
     auto dragging = std::make_shared<bool>(false);
     rollbackDrag = new EventHook(this, [this, dragging](QEvent *event) {
@@ -284,6 +321,16 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
     auto role = item->data(0, HistoryRole).toString();
     QMenu menu(tree);
     menu.setObjectName("featureTreeMenu");
+    // The in-place editor opens once the menu has closed and given focus back.
+    auto renameLater = [this](QTreeWidgetItem *row) {
+        QTimer::singleShot(0, this, [this, key = row->data(0, KeyRole).toString()] {
+            for (QTreeWidgetItemIterator it(tree); *it; ++it)
+                if ((*it)->data(0, KeyRole).toString() == key) {
+                    renameTreeItem(*it);
+                    return;
+                }
+        });
+    };
     auto entry = [&](const QString &text, bool enabled, auto handler) {
         auto *action = menu.addAction(text);
         action->setObjectName("featureTree." + QString(text).remove(' ').remove('.'));
@@ -302,6 +349,10 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
     }
     if (role == "Sketch" || role == "SpatialSketch")
         entry("Edit Sketch", idle && !busy, [this, item] { editTreeItem(item); });
+    if (role == "Sketch" && !item->data(0, SketchRole).toString().isEmpty())
+        entry("Rename", idle && !busy, [renameLater, item] {
+            renameLater(item);
+        })->setShortcut(QKeySequence(Qt::Key_F2));
     bool suppressedRow = item->toolTip(0).endsWith("(suppressed)");
     if (role == "Feature" || role == "Intent" || role == "DerivedCurve") {
         // A suppressed modeling feature is unsuppressed before its definition is edited.
@@ -374,6 +425,9 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
                   [this, feature, name] { changeIntent({feature, "UnsuppressDependents", name}); });
         }
         entry("Delete...", enabled, [this, feature, name] { confirmDeleteIntent(feature, name); });
+        entry("Rename", enabled, [renameLater, item] {
+            renameLater(item);
+        })->setShortcut(QKeySequence(Qt::Key_F2));
         menu.addSeparator();
         entry("Rollback", enabled,
               [this, feature, name] { rollTo(feature, "Roll back to " + name); });
@@ -398,6 +452,77 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
     if (menu.isEmpty())
         return;
     menu.exec(tree->viewport()->mapToGlobal(position));
+}
+void MainWindow::renameTreeItem(QTreeWidgetItem *item) {
+    // Selecting the row may start background work; the new name waits for it to settle.
+    if (!item || item->data(0, DocumentRole).toString() != state().activeDocument ||
+        !client->ready() || sketchPanel->active() || featurePanel->active() ||
+        historyPanel->active())
+        return;
+    auto role = item->data(0, HistoryRole).toString();
+    if (role == "Feature") {
+        if (!commands.get("history")->isEnabled() || client->outstanding())
+            return;
+        historyPanel->begin(activeRecord(state()), item->data(0, FeatureRole).toString());
+        historyPanel->chooseAction("Rename");
+        return;
+    }
+    auto id = role == "Intent"   ? item->data(0, FeatureRole).toString()
+              : role == "Sketch" ? item->data(0, SketchRole).toString()
+                                 : QString();
+    if (id.isEmpty())
+        return;
+    renaming = TreeRename{role, id, item->text(0), item->data(0, KeyRole).toString()};
+    tree->setCurrentItem(item);
+    item->setFlags(item->flags() | Qt::ItemIsEditable);
+    tree->editItem(item, 0);
+}
+void MainWindow::commitTreeRename(const TreeRename &rename, const QString &text) {
+    auto name = text.trimmed();
+    if (name == rename.previous)
+        return;
+    auto active = activeRecord(state());
+    // SolidWorks refuses an empty name and one already used in the FeatureManager.
+    if (name.isEmpty()) {
+        notice->setText("Enter a name for " + rename.previous + ".");
+        return;
+    }
+    auto names = model::featureNames(active);
+    for (auto it = names.cbegin(); it != names.cend(); ++it)
+        if (it.key() != rename.id && it.value().compare(name, Qt::CaseInsensitive) == 0) {
+            notice->setText("The name " + name + " is already in use.");
+            return;
+        }
+    if (!client->ready())
+        return;
+    if (client->outstanding()) {
+        deferredRename = {rename, name};
+        return;
+    }
+    deferredRename.reset();
+    try {
+        auto model = model::editableSupports(active);
+        auto payload = sketch::fields({{"model", QCborMap{}}});
+        if (rename.role == "Intent") {
+            auto intents = active.value("modeling").toMap().value("intents").toArray();
+            payload.insert(QStringLiteral("intents"),
+                           model::keepFeatureNames(active, intents, {{rename.id, name}}));
+        } else {
+            QCborArray sketches;
+            for (auto value : model.sketches) {
+                auto sketch = value.toMap();
+                if (sketch.value("id").toString() == rename.id)
+                    sketch.insert(QStringLiteral("name"), domain::label(name));
+                sketches.append(sketch);
+            }
+            model.sketches = sketches;
+        }
+        payload.insert(QStringLiteral("model"), model.map());
+        pendingIntentChange = "Rename " + rename.previous;
+        client->projectCommand("SetModelSupports", payload);
+    } catch (const std::exception &e) {
+        notice->setText(QString::fromUtf8(e.what()));
+    }
 }
 QString MainWindow::featureTreeName(const QString &feature) const {
     for (QTreeWidgetItemIterator it(tree); *it; ++it)
@@ -524,6 +649,9 @@ void MainWindow::changeIntent(const IntentChange &change) {
                 model.history.removeAll(sketch);
             std::erase_if(model.attachments, [&](auto &a) { return sketches.contains(a.sketch); });
         }
+        // Other features keep their names (SolidWorks does not renumber on delete).
+        if (change.action == "Delete")
+            edit.intents = model::keepFeatureNames(active, edit.intents);
         pendingIntentChange =
             (change.action == "UnsuppressDependents" ? QString("Unsuppress") : change.action) +
             " " + change.name;
@@ -541,23 +669,29 @@ void MainWindow::reportIntentChange() {
         changeIntent(deferred);
         return;
     }
+    if (deferredRename) {
+        auto [rename, name] = *std::exchange(deferredRename, std::nullopt);
+        commitTreeRename(rename, name);
+        return;
+    }
     if (pendingIntentChange.isEmpty())
         return;
     auto change = std::exchange(pendingIntentChange, QString());
     if (state().phase != Phase::Failed)
         return;
     // SolidWorks "What's Wrong": the part is unchanged because a later feature would fail.
-    auto *box = new QMessageBox(QMessageBox::Warning, "Rebuild error",
-                                "Cannot " + change.section(' ', 0, 0).toLower() + " " +
-                                    change.section(' ', 1) + ": " + state().message +
-                                    (change.startsWith("Roll")
-                                         ? QString("\n\nThe part is unchanged. Edit, suppress "
+    auto *box = new QMessageBox(
+        QMessageBox::Warning, "Rebuild error",
+        "Cannot " + change.section(' ', 0, 0).toLower() + " " + change.section(' ', 1) + ": " +
+            state().message +
+            (change.startsWith("Rename") ? QString("\n\nThe part is unchanged.")
+             : change.startsWith("Roll") ? QString("\n\nThe part is unchanged. Edit, suppress "
                                                    "or delete the failing feature first.")
                                          : QString("\n\nThe part is unchanged. Suppress, edit "
                                                    "or delete the features that depend on it "
                                                    "first, or delete it with Delete child "
                                                    "features.")),
-                                QMessageBox::Ok, this);
+        QMessageBox::Ok, this);
     box->setObjectName("intentChangeFailed");
     box->setAttribute(Qt::WA_DeleteOnClose);
     box->setModal(false);

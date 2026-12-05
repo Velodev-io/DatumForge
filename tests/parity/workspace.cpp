@@ -636,40 +636,164 @@ class ParityWorkspace : public QObject {
                                           "/parity-rollback.png"));
         }
 
-        // A new feature goes in above the bar (names follow tree order).
+        // A new feature goes in above the bar. It takes the next number and the rolled-back
+        // cut keeps its name, as in SolidWorks (SP-L stored names).
         QVERIFY(rectangleOnFront(s, {.045, .01}, {.055, .03}));
         QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
-        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "|", "Cut-Extrude2*"}),
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude2", "|", "Cut-Extrude1*"}),
                  qPrintable(rows().join(" ")));
         auto oneCut = faces();
         QVERIFY(oneCut > 6);
 
         // Roll to End rebuilds both cuts; Roll to Previous restores the bar.
         QVERIFY(menuFor(tree, bar(), "Roll to End").contains("Roll to End"));
-        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2", "|"}),
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude2", "Cut-Extrude1", "|"}),
                  qPrintable(rows().join(" ") + " " + s.client->state().message));
         QVERIFY(waitFor([&] { return faces() > oneCut; }, 10000));
         QVERIFY(menuFor(tree, bar(), "Roll to Previous").contains("Roll to Previous"));
-        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude1", "|", "Cut-Extrude2*"}));
+        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude2", "|", "Cut-Extrude1*"}));
         QVERIFY(menuFor(tree, bar(), "Roll Forward").contains("Roll Forward"));
-        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2", "|"}));
+        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude2", "Cut-Extrude1", "|"}));
 
-        // Dragging the bar: drop it on the upper half of Cut-Extrude1.
+        // Dragging the bar: drop it on the upper half of the first cut.
         auto drag = [&](QPoint to) {
             auto from = tree->visualItemRect(bar()).center();
             QTest::mousePress(tree->viewport(), Qt::LeftButton, {}, from);
             QTest::mouseMove(tree->viewport(), to);
             QTest::mouseRelease(tree->viewport(), Qt::LeftButton, {}, to);
         };
-        auto rect = tree->visualItemRect(child(part(), "Cut-Extrude1"));
+        auto rect = tree->visualItemRect(child(part(), "Cut-Extrude2"));
         drag({rect.center().x(), rect.top() + 2});
-        QVERIFY2(settle({"Boss-Extrude1", "|", "Cut-Extrude1*", "Cut-Extrude2*"}),
+        QVERIFY2(settle({"Boss-Extrude1", "|", "Cut-Extrude2*", "Cut-Extrude1*"}),
                  qPrintable(rows().join(" ")));
         QVERIFY(waitFor([&] { return faces() == 6; }, 10000));
         // Dragging below the last row rolls to the end.
         drag({tree->viewport()->width() / 2, tree->viewport()->height() - 2});
-        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2", "|"}),
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude2", "Cut-Extrude1", "|"}),
                  qPrintable(rows().join(" ")));
+    }
+    // SP-L: Rename (F2 or the menu) edits a name in place. Names are stored, so deleting
+    // or inserting other features never renumbers a feature.
+    void renameFeatures() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        QVERIFY(rectangleOnFront(s, {.01, .01}, {.02, .03}));
+        QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
+        QVERIFY(rectangleOnFront(s, {.04, .01}, {.05, .03}));
+        QVERIFY2(acceptCommand(s, "extrude.cut"), qPrintable(s.client->state().message));
+        auto part = [&] {
+            auto *row = partRow(tree);
+            row->setExpanded(true);
+            return row;
+        };
+        auto rows = [&] {
+            QStringList out;
+            auto *p = part();
+            for (int i = 0; i < p->childCount(); ++i)
+                if (p->child(i)->data(0, Qt::UserRole + 8).toString() == "Intent")
+                    out.append(p->child(i)->text(0));
+            return out;
+        };
+        auto settle = [&](QStringList expected) {
+            return waitFor([&] { return s.idle() && rows() == expected; }, 15000);
+        };
+        auto stored = [&](int index) {
+            auto intents = s.document().value("modeling").toMap().value("intents").toArray();
+            return intents[index].toMap().value("name").toString();
+        };
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude1", "Cut-Extrude2"}),
+                 qPrintable(rows().join(" ")));
+        // Features made at the end are numbered in tree order: nothing is stored.
+        QVERIFY(stored(0).isEmpty() && stored(1).isEmpty() && stored(2).isEmpty());
+        auto editor = [&]() -> QLineEdit * {
+            QLineEdit *found = nullptr;
+            waitFor(
+                [&] {
+                    found = tree->viewport()->findChild<QLineEdit *>();
+                    return found && found->isVisible();
+                },
+                3000);
+            return found;
+        };
+        auto type = [&](QLineEdit *line, const QString &text, Qt::Key key = Qt::Key_Return) {
+            line->selectAll();
+            QTest::keyClicks(line, text);
+            QTest::keyClick(line, key);
+        };
+        auto *notice = s.window->findChild<QLabel *>("notification");
+
+        // F2 on the selected feature edits its name in place.
+        tree->setCurrentItem(child(part(), "Cut-Extrude1"));
+        QTest::keyClick(tree, Qt::Key_F2);
+        auto *line = editor();
+        QVERIFY(line);
+        QCOMPARE(line->text(), QString("Cut-Extrude1"));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            line->selectAll();
+            QTest::keyClicks(line, "Window");
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-rename.png"));
+        }
+        type(line, "Window");
+        QVERIFY2(settle({"Boss-Extrude1", "Window", "Cut-Extrude2"}), qPrintable(rows().join(" ")));
+        QCOMPARE(stored(1), QString("Window"));
+
+        // Rename from the menu. A name already in use is refused, whatever its case.
+        auto revision = s.client->state().revision;
+        QVERIFY(menuFor(tree, child(part(), "Boss-Extrude1"), "Rename").contains("Rename"));
+        QVERIFY(line = editor());
+        type(line, "window");
+        QVERIFY(waitFor([&] { return notice->text().contains("already in use"); }, 3000));
+        QVERIFY(settle({"Boss-Extrude1", "Window", "Cut-Extrude2"}));
+        QCOMPARE(s.client->state().revision, revision);
+        // Esc leaves the name unchanged.
+        tree->setCurrentItem(child(part(), "Boss-Extrude1"));
+        QTest::keyClick(tree, Qt::Key_F2);
+        QVERIFY(line = editor());
+        type(line, "Discarded", Qt::Key_Escape);
+        QVERIFY(settle({"Boss-Extrude1", "Window", "Cut-Extrude2"}));
+        QCOMPARE(s.client->state().revision, revision);
+
+        // A profile sketch renames from its own row.
+        auto *sketchRow = child(part(), "Boss-Extrude1")->child(0);
+        QCOMPARE(sketchRow->text(0), QString("Sketch1"));
+        QVERIFY(menuFor(tree, sketchRow, "Rename").contains("Rename"));
+        QVERIFY(line = editor());
+        type(line, "Base outline");
+        QVERIFY(waitFor(
+            [&] {
+                return s.idle() &&
+                       child(part(), "Boss-Extrude1")->child(0)->text(0) == "Base outline";
+            },
+            15000));
+
+        // Deleting Window leaves Cut-Extrude2 with its name, as in SolidWorks.
+        QTimer confirm;
+        confirm.setInterval(20);
+        QObject::connect(&confirm, &QTimer::timeout, [&] {
+            if (auto *box = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                if (box->objectName() == "confirmDeleteFeature") {
+                    confirm.stop();
+                    box->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Yes)->click();
+                }
+        });
+        confirm.start();
+        QVERIFY(menuFor(tree, child(part(), "Window"), "Delete...").contains("Delete..."));
+        QVERIFY2(settle({"Boss-Extrude1", "Cut-Extrude2"}), qPrintable(rows().join(" ")));
+        QCOMPARE(stored(1), QString("Cut-Extrude2"));
+        // Renaming back to the tree-order name stores nothing.
+        tree->setCurrentItem(child(part(), "Cut-Extrude2"));
+        QTest::keyClick(tree, Qt::Key_F2);
+        QVERIFY(line = editor());
+        type(line, "Cut-Extrude1");
+        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude1"}));
+        QVERIFY(stored(1).isEmpty());
+        // Undo restores the previous name.
+        s.window->command("undo")->trigger();
+        QVERIFY(settle({"Boss-Extrude1", "Cut-Extrude2"}));
     }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.

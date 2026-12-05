@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-K) — evidence
+# SolidWorks parity program (SP-A to SP-L) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -328,9 +328,42 @@ Tests:
   - Dragging the bar onto Cut-Extrude1, and below the last row, works.
   - The capture `parity-rollback.png` was inspected.
 
+## SP-L — Stored feature names and Rename
+
+Decision record: [sw-parity-feature-names.md](../decisions/sw-parity-feature-names.md).
+
+- Rename (F2 or the menu) edits modeling feature and sketch names in place. An empty name
+  or one already in use (case ignored) is refused; Esc cancels.
+- Inserting above the rollback bar or deleting never renumbers another feature.
+- A name is stored only when it differs from the tree-order name. Storage is intent
+  version 2 with `name`, behind reader rank 17 (`;feature-names=1`).
+
+Tests:
+- `parity.names`:
+  - Encoding: a name alone and with suppressed/rolled back. Empty, padded, over-long and
+    non-text names are refused, and so is `name` in a version 1 intent.
+  - `keepFeatureNames`:
+    - appending stores nothing;
+    - after a delete, Cut-Extrude2 keeps its name;
+    - an insert above the bar gives Cut-Extrude2 above the rolled-back Cut-Extrude1;
+    - renaming stores the name, and renaming back removes it;
+    - a name equal to the kind is shown as stored.
+  - Store: a name does not change the rebuild and survives suppression. The worker
+    refuses a blank name with the revision kept. Save writes rank 17, reopen keeps the
+    name, and a forged lower manifest is refused.
+- `parity.workspace::renameFeatures`, native:
+  - F2 edits Cut-Extrude1 in place, and the new name is stored.
+  - Renaming from the menu to a name in use is refused, and Esc cancels.
+  - A profile sketch is renamed.
+  - After deleting the renamed cut, Cut-Extrude2 keeps its name. Renaming it back to
+    the tree-order name stores nothing, and Undo restores it.
+  - The capture `parity-rename.png` was inspected.
+- `parity.workspace::rollbackBar` now expects creation-order names after the insert above
+  the bar.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-K, with native verification on
+Production implementation on macOS for SP-A to SP-L, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -392,3 +425,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-K pinned clang-format, architecture check, spec check | Pass |
 | SP-K Clang static analysis, 10 changed translation units | Pass |
 | SP-K full CTest suite rerun, `-j2`, on the committed change (126 tests, 125 enabled, incl. `module11.benchmarks`) | 125 passed |
+| **SP-L** full CTest suite, `-j2` (127 tests, 126 enabled, incl. `module11.benchmarks` and the new `parity.names`) | 126 passed |
+| SP-L `parity.names`, `parity.history`, `parity.suppression` | Passed |
+| SP-L `parity.workspace` native (Cocoa, OpenGL 3.3 core), 7 cases | Passed in two complete runs. In the first two-slot run, `rollbackBar` failed once while drawing its third sketch (`rectangleOnFront`); it then passed alone, natively and offscreen, and in both complete runs. `renameFeatures` first failed because a full refresh cleared the "already in use" notice; fixed by restoring only the edited row. `parity-rename.png` inspected. |
+| SP-L pinned clang-format, architecture check, spec check | Pass |
+| SP-L Clang static analysis, 7 changed translation units | Pass |

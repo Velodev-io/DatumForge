@@ -1,5 +1,7 @@
 #pragma once
+#include <QCborArray>
 #include <QCborMap>
+#include <QHash>
 #include <QString>
 #include <vector>
 namespace cad::model {
@@ -22,6 +24,15 @@ struct HistoryItem {
 std::vector<HistoryItem> partHistory(const QCborMap &documentRecord);
 // SolidWorks default label for a feature kind, e.g. Extrude/NewBody -> Boss-Extrude.
 QString defaultFeatureLabel(const QString &kind, const QString &operation);
+// FeatureManager name of every history node (absorbed sketches included), by id.
+QHash<QString, QString> featureNames(const QCborMap &documentRecord);
+// SolidWorks keeps a feature's name when other features are inserted or deleted. Returns
+// `intents` (the part's next modeling intents) with a stored name on each intent whose
+// tree-order name would differ from its current name, or from `wanted` (new or renamed
+// intents). A new name equal to the tree-order name is not stored, so renaming a feature
+// back to that name removes its stored name.
+QCborArray keepFeatureNames(const QCborMap &documentRecord, const QCborArray &intents,
+                            const QHash<QString, QString> &wanted = {});
 // Next free SolidWorks-style name for a new history node, e.g. Boss-Extrude3.
 QString nextFeatureName(const QCborMap &documentRecord, const QString &kind,
                         const QString &operation = {});
