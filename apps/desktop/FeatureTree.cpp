@@ -10,6 +10,7 @@
 #include "model/History.hpp"
 #include "model/Relations.hpp"
 #include "model/SupportEditing.hpp"
+#include "model/SupportSuppression.hpp"
 #include "protocol/Client.hpp"
 #include <QAbstractItemDelegate>
 #include <QCheckBox>
@@ -307,6 +308,15 @@ void MainWindow::editTreeItem(QTreeWidgetItem *item) {
         item->data(0, DocumentRole).toString() != state().activeDocument)
         return;
     auto role = item->data(0, HistoryRole).toString();
+    if (role == "Intent" && item->toolTip(0).contains("(rolled back)")) {
+        notice->setText("Roll forward past " + item->text(0) + " before editing it.");
+        return;
+    }
+    if (role != "Feature" && item->toolTip(0).endsWith("(suppressed)")) {
+        // Accepting the editor would rebuild it as active; unsuppress first (SolidWorks).
+        notice->setText("Unsuppress " + item->text(0) + " before editing it.");
+        return;
+    }
     if (role == "Sketch" && !item->data(0, SketchRole).toString().isEmpty()) {
         if (!sketchPanel->active()) {
             sketchPanel->chooseSketch(item->data(0, SketchRole).toString());
@@ -316,15 +326,6 @@ void MainWindow::editTreeItem(QTreeWidgetItem *item) {
         if (!sketchPanel->active())
             sketchPanel->begin3D(item->data(0, SketchRole).toString());
     } else if (!item->data(0, FeatureRole).toString().isEmpty()) {
-        if (role == "Intent" && item->toolTip(0).contains("(rolled back)")) {
-            notice->setText("Roll forward past " + item->text(0) + " before editing it.");
-            return;
-        }
-        if (role == "Intent" && item->toolTip(0).endsWith("(suppressed)")) {
-            // Accepting the editor would rebuild the feature as active; unsuppress first.
-            notice->setText("Unsuppress " + item->text(0) + " before editing it.");
-            return;
-        }
         if (!featurePanel->active() && !sketchPanel->active())
             featurePanel->begin({}, item->data(0, FeatureRole).toString());
     }
@@ -365,24 +366,26 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
                 refresh();
             });
     }
+    bool suppressedRow = item->toolTip(0).endsWith("(suppressed)");
+    // A suppressed item is unsuppressed before its definition is edited (SolidWorks).
     if (role == "Sketch" || role == "SpatialSketch")
-        entry("Edit Sketch", idle && !busy, [this, item] { editTreeItem(item); });
+        entry("Edit Sketch", idle && !busy && !suppressedRow, [this, item] { editTreeItem(item); });
     if (role == "Sketch" && !item->data(0, SketchRole).toString().isEmpty())
         entry("Rename", idle && !busy, [renameLater, item] {
             renameLater(item);
         })->setShortcut(QKeySequence(Qt::Key_F2));
-    bool suppressedRow = item->toolTip(0).endsWith("(suppressed)");
     if (role == "Feature" || role == "Intent" || role == "DerivedCurve") {
-        // A suppressed modeling feature is unsuppressed before its definition is edited.
         bool rolledBackRow = item->toolTip(0).contains("(rolled back)");
         entry("Edit Feature",
-              idle && !busy && !(role == "Intent" && (suppressedRow || rolledBackRow)),
+              idle && !busy && !(role != "Feature" && suppressedRow) &&
+                  !(role == "Intent" && rolledBackRow),
               [this, item] { editTreeItem(item); });
         // A profile sketch is reachable from its consuming feature, as in SolidWorks.
         for (int i = 0; i < item->childCount(); ++i)
             if (item->child(i)->data(0, HistoryRole).toString() == "Sketch") {
                 auto *child = item->child(i);
-                entry("Edit Sketch", idle && !busy, [this, child] { editTreeItem(child); });
+                entry("Edit Sketch", idle && !busy && !child->toolTip(0).endsWith("(suppressed)"),
+                      [this, child] { editTreeItem(child); });
                 break;
             }
     }
@@ -458,6 +461,30 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
         menu.addSeparator();
         entry("Rollback", enabled,
               [this, feature, name] { rollTo(feature, "Roll back to " + name); });
+    }
+    if (QStringList{"Sketch", "SpatialSketch", "DerivedCurve", "DatumPlane", "DatumAxis"}.contains(
+            role) &&
+        !item->text(0).endsWith(" (editing)")) {
+        // SolidWorks Suppress for sketches, curves and reference geometry (SP-Q): features
+        // using a sketch and sketches on a plane are suppressed with it. A part still kept as
+        // a legacy history (no model supports) suppresses its features in the history panel.
+        auto id = role == "DerivedCurve"     ? item->data(0, FeatureRole).toString()
+                  : role.startsWith("Datum") ? item->data(0, ObjectRole).toString()
+                                             : item->data(0, SketchRole).toString();
+        auto active = activeRecord(state());
+        bool enabled = idle && !busy && !id.isEmpty() &&
+                       (active.contains(QStringLiteral("model_supports")) ||
+                        active.value("features").toArray().isEmpty());
+        auto name = item->text(0);
+        menu.addSeparator();
+        if (!suppressedRow)
+            entry("Suppress", enabled, [this, id, name] { changeIntent({id, "Suppress", name}); });
+        else {
+            entry("Unsuppress", enabled,
+                  [this, id, name] { changeIntent({id, "Unsuppress", name}); });
+            entry("Unsuppress with Dependents", enabled,
+                  [this, id, name] { changeIntent({id, "UnsuppressDependents", name}); });
+        }
     }
     if (role == "RollbackBar") {
         auto intents = activeRecord(state()).value("modeling").toMap().value("intents").toArray();
@@ -784,36 +811,48 @@ void MainWindow::changeIntent(const IntentChange &change) {
         }
         return;
     }
+    if (change.action != "Delete") {
+        // Suppress/Unsuppress for features, sketches, curves and datums, with their parents
+        // and children across both (SP-Q).
+        try {
+            auto edit = change.action == "Suppress"
+                            ? model::suppressPart(active, {change.id})
+                            : model::unsuppressPart(active, {change.id},
+                                                    change.action == "UnsuppressDependents");
+            auto payload = sketch::fields({{"model", edit.supports.map()}});
+            if (active.contains(QStringLiteral("modeling")))
+                payload.insert(QStringLiteral("intents"), edit.intents);
+            pendingIntentChange =
+                (change.action == "UnsuppressDependents" ? QString("Unsuppress") : change.action) +
+                " " + change.name;
+            client->projectCommand("SetModelSupports", payload);
+        } catch (const std::exception &e) {
+            notice->setText(QString::fromUtf8(e.what()));
+        }
+        return;
+    }
     if (std::none_of(intents.begin(), intents.end(),
                      [&](auto v) { return v.toMap().value("id").toString() == change.id; }))
         return;
     try {
-        features::IntentEdit edit;
-        if (change.action == "Suppress")
-            edit = features::suppressIntents(intents, provenance, {change.id});
-        else if (change.action == "Delete")
-            edit = features::deleteIntents(intents, provenance, {change.id}, change.children);
-        else
-            edit = features::unsuppressIntents(intents, provenance, {change.id},
-                                               change.action == "UnsuppressDependents");
+        auto edit = features::deleteIntents(intents, provenance, {change.id}, change.children);
         auto model = model::editableSupports(active);
-        if (change.action == "Delete" && change.absorbed) {
+        if (change.absorbed) {
             auto sketches = features::absorbedSketches(intents, edit.intents, sketchIds(model));
             QCborArray kept;
             for (auto v : model.sketches)
                 if (!sketches.contains(v.toMap().value("id").toString()))
                     kept.append(v);
             model.sketches = kept;
-            for (auto &sketch : sketches)
+            for (auto &sketch : sketches) {
                 model.history.removeAll(sketch);
+                model.suppressed.removeAll(sketch);
+            }
             std::erase_if(model.attachments, [&](auto &a) { return sketches.contains(a.sketch); });
         }
         // Other features keep their names (SolidWorks does not renumber on delete).
-        if (change.action == "Delete")
-            edit.intents = model::keepFeatureNames(active, edit.intents);
-        pendingIntentChange =
-            (change.action == "UnsuppressDependents" ? QString("Unsuppress") : change.action) +
-            " " + change.name;
+        edit.intents = model::keepFeatureNames(active, edit.intents);
+        pendingIntentChange = change.action + " " + change.name;
         client->projectCommand("SetModelSupports",
                                sketch::fields({{"model", model.map()}, {"intents", edit.intents}}));
     } catch (const std::exception &e) {

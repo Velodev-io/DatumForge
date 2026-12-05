@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-P)
+# Active plan — SolidWorks parity (SP-A to SP-Q)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -61,7 +61,7 @@ phase is verified, committed and pushed on its own review branch.
   menu actions with Delete confirmation. See
   [the decision record](docs/decisions/sw-parity-intent-suppression.md). Still open:
   suppress/delete with children (done in SP-J), rollback bar, Suppress for
-  curves/datums/sketches.
+  curves/datums/sketches (done in SP-Q).
 - [x] **SP-J** — Parent/child for Suppress, Unsuppress and Delete (5 December 2026,
   "continue"): children come from references plus accepted kernel provenance.
   - Suppress takes children along, and Unsuppress brings back needed parents.
@@ -70,7 +70,7 @@ phase is verified, committed and pushed on its own review branch.
     and "Delete absorbed features". Retained uses move to the deleted feature's input stage.
 
   See [the decision record](docs/decisions/sw-parity-parent-child.md). Still open: rollback
-  bar (done in SP-K), Suppress for curves/datums/sketches, parent/child for legacy
+  bar (done in SP-K), Suppress for curves/datums/sketches (done in SP-Q), parent/child for legacy
   features, and a Parent/Child viewer.
 
 Completion request (5 December 2026). The user asked to "close everything" and then
@@ -92,7 +92,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   See [the decision record](docs/decisions/sw-parity-rollback-bar.md). Still open:
   - stored feature names (creation-order numbering, Rename) (done in SP-L);
   - rolling back sketches, datums and curves;
-  - Suppress for curves, datums and sketches;
+  - Suppress for curves, datums and sketches (done in SP-Q);
   - legacy parent/child (done in SP-P);
   - a Parent/Child viewer (done in SP-M);
   - persisting Hide/Show (done in SP-N);
@@ -131,6 +131,14 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   rows get SP-J's Suppress, Unsuppress, Unsuppress with Dependents and Confirm Delete,
   following the history engine's dependency graph. See
   [the decision record](docs/decisions/sw-parity-history-features.md).
+- [x] **SP-Q** — Suppress for sketches, curves and datums (stage 1): sketch, 3D sketch,
+  curve, plane and axis rows get Suppress, Unsuppress and Unsuppress with Dependents.
+  Children go with a suppressed item (sketches on a plane, features using a sketch) and
+  Unsuppress brings back the parents it needs. Stored as the support model's `suppressed`
+  list (reader rank 18). See
+  [the decision record](docs/decisions/sw-parity-support-suppression.md). Still open:
+  legacy history features are not suppressed with their sketch (the worker refuses);
+  rolling back sketches, datums and curves.
 
 ---
 

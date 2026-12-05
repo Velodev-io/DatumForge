@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-P) — evidence
+# SolidWorks parity program (SP-A to SP-Q) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -450,9 +450,45 @@ Tests:
   - `parity-history-delete.png` was inspected.
   - With the application changes stashed, the test fails (red check).
 
+## SP-Q — Suppress for sketches, curves and datums
+
+Decision record: [sw-parity-support-suppression.md](../decisions/sw-parity-support-suppression.md).
+
+- Sketch, 3D sketch, curve, plane and axis rows get Suppress, Unsuppress and Unsuppress
+  with Dependents.
+- Children go with a suppressed item; Unsuppress brings back the parents it needs. Feature
+  Suppress and Unsuppress use the same rules across supports and features
+  (`model::suppressPart` / `unsuppressPart`).
+- The support model stores a `suppressed` list (reader rank 18, `;support-suppression=1`).
+  The worker skips those supports while rebuilding.
+
+Tests:
+- `parity.support_suppression` (new), on a plate boss, a hole cut from a sketch on datum
+  P0, datum P1 offset from P0 and a sketch on P1:
+  - Suppressing P0 takes the hole sketch, P1, the sketch on P1 and the cut. Unsuppressing
+    the sketch on P1 brings back P1 and P0 only; P0 with dependents restores everything.
+  - Suppressing the plate sketch takes the boss and the cut. Unsuppressing the cut
+    brings back the boss and the sketch.
+  - On definitions only: suppressing the boss takes a curve projected onto its face, and
+    unsuppressing the curve brings the boss back.
+  - Encoding: written only when used; empty, unknown, repeated, non-text and feature ids
+    are refused; removing a sketch removes it from the list.
+  - Store: the rebuild skips suppressed datums (no plane geometry), the volume drops to the
+    plate's, and models that still use a suppressed support are refused with the revision
+    kept. A saved file carries rank 18 and reopens suppressed; with the token removed from
+    the manifest, open is refused.
+- `parity.workspace::suppressSketches`, native, through the FeatureManager menu:
+  - Suppressing an unused sketch greys it, stops drawing it and leaves the part unchanged;
+    its menu then offers Unsuppress and disables Edit Sketch, with no Hide/Show.
+  - Suppressing the boss's profile sketch suppresses the boss (no faces). Unsuppressing
+    the boss brings back its sketch. Undo restores the previous state.
+  - `parity-sketch-suppressed.png` was inspected.
+- Red checks: without the worker skip, the store test fails on the datum geometry check.
+  Without the tree flag, the store test and the native case fail.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-P, with native verification on
+Production implementation on macOS for SP-A to SP-Q, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -542,3 +578,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-P `module5.*` and `parity.*` CTests | 10 of 10 passed |
 | SP-P pinned clang-format, architecture check, spec check | Pass |
 | SP-P Clang static analysis, 4 changed translation units | Pass |
+| **SP-Q** full CTest suite, `-j2` (129 tests, 128 enabled) | 128 passed (573.7 s), including the new `parity.support_suppression` |
+| SP-Q `parity.workspace` native (Cocoa, OpenGL 3.3 core), 14 cases | Passed in two complete runs. `parity-sketch-suppressed.png` inspected. |
+| SP-Q red checks | Without the worker skip, `parity.support_suppression` fails on the datum geometry check. Without the FeatureManager flag, it and `suppressSketches` fail. |
+| SP-Q pinned clang-format, architecture check, spec check | Pass |
+| SP-Q Clang static analysis, 9 changed translation units | Pass |

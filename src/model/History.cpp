@@ -235,6 +235,9 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
                 } else
                     item.type = "Conversion";
             }
+            // SP-Q: suppressed sketches, curves and datums.
+            if (item.role != "Feature" && item.role != "Intent")
+                item.suppressed = support.nodeSuppressed(id);
         }
 
         // Absorb planar profile sketches into their first solid consumer.

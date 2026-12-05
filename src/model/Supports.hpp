@@ -43,6 +43,18 @@ struct SupportDefinition {
     QCborArray appearance_overrides, section_views, materials;
     QCborMap material;
     QStringList history;
+    // SolidWorks Suppress for supports (SP-Q): ids of suppressed sketches, 3D sketches,
+    // derived curves and datum definitions. They are not rebuilt; a suppressed sketch's
+    // Convert Entities and every output of a suppressed datum are skipped with it.
+    QStringList suppressed;
+    // The suppressible support a graph node belongs to: the sketch, 3D sketch, derived
+    // curve or datum definition itself, a conversion's sketch or a datum output's
+    // definition. Empty for legacy features and unknown ids.
+    QString suppressionUnit(const QString &node) const;
+    bool nodeSuppressed(const QString &node) const {
+        auto unit = suppressionUnit(node);
+        return !unit.isEmpty() && suppressed.contains(unit);
+    }
     std::vector<evaluation::GraphNode> nodes() const;
     evaluation::Graph graph(bool validateHistory = true) const;
     void sequence();

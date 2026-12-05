@@ -10,11 +10,12 @@
 #include <cmath>
 namespace cad {
 namespace {
-// Sketch rows with whether a feature absorbed them (nested under it in the tree).
+// Sketch rows with whether a feature absorbed them (nested under it in the tree). Suppressed
+// sketches are not drawn (SolidWorks).
 void collectSketchRows(const std::vector<model::HistoryItem> &items, QMap<QString, bool> &rows,
                        bool absorbed = false) {
     for (auto &item : items) {
-        if (item.role == "Sketch")
+        if (item.role == "Sketch" && !item.suppressed)
             rows.insert(item.id, absorbed);
         collectSketchRows(item.children, rows, true);
     }

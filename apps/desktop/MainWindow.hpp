@@ -124,7 +124,8 @@ class MainWindow : public QMainWindow {
     QTreeWidgetItem *sketchTreeItem(const QString &sketch) const;
     void showFeatureTreeMenu(const QPoint &position);
     // SolidWorks Suppress/Unsuppress/Delete for a modeling intent (CM5+ features), with
-    // parent/child handling (features::IntentEdits).
+    // parent/child handling (features::IntentEdits). Suppress/Unsuppress also take sketch,
+    // curve and datum ids, with parents and children across both (model::suppressPart, SP-Q).
     struct IntentChange {
         QString id, action, name; // action: Suppress, Unsuppress, UnsuppressDependents, Delete
         bool children = false, absorbed = false; // Delete child / absorbed features

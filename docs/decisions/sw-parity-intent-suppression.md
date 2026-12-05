@@ -55,4 +55,5 @@ applied once the worker settles instead of being dropped.
 ## Not done
 
 No "suppress/delete with children" option, no rollback bar, and no Suppress for
-derived curves, datums or sketches.
+derived curves, datums or sketches. (Suppress for those was added by SP-Q,
+[sw-parity-support-suppression.md](sw-parity-support-suppression.md).)

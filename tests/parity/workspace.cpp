@@ -1096,6 +1096,75 @@ class ParityWorkspace : public QObject {
         s.window->command("undo")->trigger();
         QVERIFY2(settled("Base, Cut, Hole, Hole X, Hole Y, Hole XY"), qPrintable(states()));
     }
+    // SP-Q: Suppress for sketches from the FeatureManager. A sketch's features are
+    // suppressed with it, Unsuppress on a feature brings its sketch back, and suppressed
+    // sketches are not drawn.
+    void suppressSketches() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *viewport = s.window->findChild<Viewport *>();
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        // A second sketch that no feature uses; it is the only one drawn.
+        QVERIFY(rectangleOnFront(s, {.02, .01}, {.04, .03}));
+        auto faces = [&] { return s.client->mesh() ? s.client->mesh()->faceIds.size() : 0; };
+        QVERIFY(waitFor([&] { return s.idle() && faces() == 6; }, 10000));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        auto row = [&](QString name) {
+            auto *part = partRow(tree);
+            part->setExpanded(true);
+            return child(part, name);
+        };
+        auto profile = [&] {
+            auto *boss = row("Boss-Extrude1");
+            return boss && boss->childCount() == 1 ? boss->child(0) : nullptr;
+        };
+        auto suppressed = [](QTreeWidgetItem *item) {
+            return item && item->toolTip(0).endsWith("(suppressed)");
+        };
+        auto menu = menuFor(tree, row("Sketch2"));
+        QVERIFY2(menu.contains("Suppress") && !menu.contains("Unsuppress"),
+                 qPrintable(menu.join(", ")));
+
+        // Suppress the unused sketch: greyed in the tree, no longer drawn, part unchanged.
+        auto revision = s.client->state().revision;
+        QVERIFY(menuFor(tree, row("Sketch2"), "Suppress").contains("Suppress"));
+        QVERIFY2(waitFor([&] { return s.idle() && suppressed(row("Sketch2")); }, 15000),
+                 qPrintable(s.client->state().message));
+        QCOMPARE(s.client->state().revision, revision + 1);
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        QCOMPARE(faces(), 6);
+        menu = menuFor(tree, row("Sketch2"));
+        QVERIFY2(menu.contains("Unsuppress") && menu.contains("Unsuppress with Dependents") &&
+                     menu.contains("Edit Sketch (disabled)") && !menu.contains("Hide") &&
+                     !menu.contains("Show"),
+                 qPrintable(menu.join(", ")));
+
+        // Suppress the boss's profile sketch: the boss goes with it.
+        QVERIFY(menuFor(tree, profile(), "Suppress").contains("Suppress"));
+        QVERIFY2(waitFor([&] { return s.idle() && suppressed(row("Boss-Extrude1")); }, 15000),
+                 qPrintable(s.client->state().message));
+        QVERIFY(suppressed(profile()) && faces() == 0);
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            s.window->command("view.Isometric")->trigger();
+            QTest::qWait(300);
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-sketch-suppressed.png"));
+        }
+        // Unsuppressing the boss brings back the sketch it needs; Sketch2 stays suppressed.
+        QVERIFY(menuFor(tree, row("Boss-Extrude1"), "Unsuppress").contains("Unsuppress"));
+        QVERIFY(waitFor([&] { return s.idle() && faces() == 6; }, 15000));
+        QVERIFY(!suppressed(row("Boss-Extrude1")) && !suppressed(profile()) &&
+                suppressed(row("Sketch2")));
+        // Unsuppress Sketch2: drawn again. Undo suppresses it again.
+        QVERIFY(menuFor(tree, row("Sketch2"), "Unsuppress").contains("Unsuppress"));
+        QVERIFY(waitFor([&] { return s.idle() && !suppressed(row("Sketch2")); }, 15000));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        s.window->command("undo")->trigger();
+        QVERIFY(waitFor([&] { return s.idle() && suppressed(row("Sketch2")); }, 15000));
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+    }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.
     void solidWorksWorkflow() {

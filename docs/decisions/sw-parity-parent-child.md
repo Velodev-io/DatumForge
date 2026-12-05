@@ -63,7 +63,8 @@ suppression encoding, with unchanged undo/redo and persistence.
 ## Not done
 
 - A rollback bar.
-- Suppress for derived curves, datums and sketches.
+- Suppress for derived curves, datums and sketches. (Closed by SP-Q,
+  [sw-parity-support-suppression.md](sw-parity-support-suppression.md).)
 - Parent/child for legacy features, which are still handled by the history panel. (Closed by
   SP-P, [sw-parity-history-features.md](sw-parity-history-features.md).)
 - A Parent/Child dialog that lists relations without editing.

@@ -97,6 +97,20 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
     }
     for (auto &a : d.attachments)
         attachments.insert(a.sketch, &a);
+    // SolidWorks Suppress (SP-Q): a suppressed sketch, 3D sketch, curve or datum is not
+    // rebuilt, nor are its conversions or datum outputs. Anything still using it fails to
+    // resolve, so the edit is refused.
+    const QSet<QString> off(d.suppressed.begin(), d.suppressed.end());
+    auto skipped = [&](const QString &id) {
+        if (off.isEmpty())
+            return false;
+        if (byDatum.contains(id))
+            return off.contains(byDatum.value(id)->id);
+        if (byConversion.contains(id))
+            return off.contains(byConversion.value(id)->sketch);
+        return off.contains(id) &&
+               (sketchIndex.contains(id) || spatialIndex.contains(id) || derivedIndex.contains(id));
+    };
     kernel::ResultCache cache;
     auto evaluate = [&](const QCborArray &sketches, const QCborArray &prefix) {
         return build ? build(sketches, prefix) : kernel::Part::build(sketches, prefix, &cache);
@@ -117,6 +131,8 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
                     return result;
                 continue;
             }
+            if (skipped(id))
+                continue;
             bool inspectAttachment =
                 attachments.contains(inspectOwner) &&
                 (id == inspectOwner ||
