@@ -1,0 +1,2 @@
+3eabe97f6590b4282aee45753c5d139bc790ed323b0bb7b86ec7ae41304b6d8b  src/exchange/Exchange.cpp
+da7f937e1f38703c88aa36979a4db604d669d30103bc19277de89a8b0873f4f5  tests/module6/exchange.cpp

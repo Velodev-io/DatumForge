@@ -1,0 +1,15 @@
+Connecting Rod.step [None] REFUSED InvalidGeometry: Only valid closed solid bodies are supported; choose healing explicitly or repair the source
+Connecting Rod.step [Fix] OK solids=1 faces=20 volume_mm3=57481.4
+   warnings=["Imported geometry only; proprietary feature history is not recovered.","Names, colors, layers, PMI and assembly structure are not retained by this solid-body adapter.","Source leaves 1 optional uncertainty description(s) unset; the tolerance value and unit were read.","Explicit ShapeFix applied; compare before/after invariants."]
+Crankshaft.step [None] REFUSED InvalidGeometry: Only valid closed solid bodies are supported; choose healing explicitly or repair the source
+Crankshaft.step [Fix] OK solids=1 faces=20 volume_mm3=166583
+   warnings=["Imported geometry only; proprietary feature history is not recovered.","Names, colors, layers, PMI and assembly structure are not retained by this solid-body adapter.","Source leaves 1 optional uncertainty description(s) unset; the tolerance value and unit were read.","Explicit ShapeFix applied; compare before/after invariants."]
+Cylinder Sleeve (Cutaway).step [None] REFUSED InvalidGeometry: Only valid closed solid bodies are supported; choose healing explicitly or repair the source
+Cylinder Sleeve (Cutaway).step [Fix] OK solids=1 faces=6 volume_mm3=154957
+   warnings=["Imported geometry only; proprietary feature history is not recovered.","Names, colors, layers, PMI and assembly structure are not retained by this solid-body adapter.","Source leaves 1 optional uncertainty description(s) unset; the tolerance value and unit were read.","Explicit ShapeFix applied; compare before/after invariants."]
+Piston Ring.step [None] REFUSED InvalidGeometry: Only valid closed solid bodies are supported; choose healing explicitly or repair the source
+Piston Ring.step [Fix] OK solids=1 faces=10 volume_mm3=8468.42
+   warnings=["Imported geometry only; proprietary feature history is not recovered.","Names, colors, layers, PMI and assembly structure are not retained by this solid-body adapter.","Source leaves 1 optional uncertainty description(s) unset; the tolerance value and unit were read.","Explicit ShapeFix applied; compare before/after invariants."]
+Single-Cylinder IC Engine Piston Assembly.step [None] REFUSED InvalidGeometry: Only valid closed solid bodies are supported; choose healing explicitly or repair the source
+Single-Cylinder IC Engine Piston Assembly.step [Fix] OK solids=1 faces=42 volume_mm3=95936.3
+   warnings=["Imported geometry only; proprietary feature history is not recovered.","Names, colors, layers, PMI and assembly structure are not retained by this solid-body adapter.","Source leaves 1 optional uncertainty description(s) unset; the tolerance value and unit were read.","Explicit ShapeFix applied; compare before/after invariants."]
