@@ -1,4 +1,4 @@
-# CM5.e.1 — T5 Tutorial 1 drafted extrusion on the actual course profile
+# CM5.e.1 — T5 course fixtures on the actual course profiles
 
 Date: 6 December 2026. Branch: `review/cm5-e-course-20261205`, stacked on `a8de882`.
 Platform: the available Mac only (Apple Silicon, macOS 27.2.1, Qt 6.10, OCCT 7.9).
@@ -111,3 +111,36 @@ failed with `Expected InvalidGeometry, got :`.
 
 Not run: native course replay (CM5.e.2), Windows, Linux, the physical 8 GB baseline,
 and the deferred gates 6.1b, 6.4c and 7.4c.
+
+## T5 Tutorial 3: 3 mm inward thin extrusion (6 December 2026)
+
+Branch `review/cm5-e1-thin-20261206`, stacked on `8b71ac2`. No engine change.
+
+The course defines the feature as follows (pages 38–41, Figures 5-47 and 5-48):
+
+- **Profile:** one closed loop on the Front Plane. Two R18 hooks with R9 bores, centres
+  60 apart, each opened by an 8 wide slot at the top. A line tangent to both hooks
+  closes the bottom. A line 15 above it joins the hooks through 2× R6 fillets.
+- **Extrusion:** Mid Plane, 20 mm.
+- **Thin feature:** One-Direction, 3 mm. The default is outward; the tutorial reverses
+  it to inward.
+
+`course_t5::tutorial3()` in `CourseT5.hpp` builds that loop. Every corner is convex or
+tangent, so the inward 3 mm offset is the plain mitred offset. The wall area is the
+loop area minus that offset's area.
+
+| Check | Result |
+| --- | --- |
+| Loop closes; area | 1893.03484745 mm² |
+| Inward 3 mm offset valid; wall area | 1074.01626013 mm² |
+| Volume | oracle 2.14803252025e-5 m³, engine 2.14803252025e-5 m³ (checked to 1e-9 relative) |
+| Sections at z = −9.5, 0, 6 mm | equal to the wall area (1e-9 relative) |
+| Bounds | x ±48, y −18 to √308, z ±10 |
+| Wall probes 1.5 mm inside each face | in the bridge, hook, slot sides; empty in the gaps, bore, slot and middle |
+
+One probe in the first draft of the test was wrong: it was placed on the slot wall's
+inner face (x = 37) instead of 1.5 mm inside it. It was corrected to x = 35.5.
+
+Verification: `cm5.course_t5` passes. `CourseT5.hpp` is used only by this test, and no
+production source changed, so the full suite result above still applies. The pinned
+format, coverage, source, specs and `git diff --check` were re-run.

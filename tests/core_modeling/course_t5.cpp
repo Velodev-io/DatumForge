@@ -8,6 +8,7 @@
 #include <BRepAlgoAPI_Common.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepClass3d_SolidClassifier.hxx>
 #include <BRepGProp.hxx>
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
@@ -194,5 +195,47 @@ int main(int argc, char **argv) {
             double grow = outward ? 10 * slope : 0;
             bounds(m, {-90 - grow, -capTop - grow, -15}, {82 + grow, capTop + grow, 10}, 1e-7);
         }
+
+        // T5 Tutorial 3 (Figures 5-47 and 5-48): the closed outer loop, Mid Plane 20 mm, thin
+        // One-Direction 3 mm, reversed from outward to inward. The wall is the loop minus its
+        // inward 3 mm offset; every corner is convex or tangent, so that offset is plain.
+        auto hooks = course_t5::tutorial3();
+        for (size_t i = 0; i < hooks.outer.size(); ++i) {
+            auto end = hooks.outer[i].end(),
+                 next = hooks.outer[(i + 1) % hooks.outer.size()].start();
+            CHECK(std::hypot(end.x - next.x, end.y - next.y) < 1e-9);
+        }
+        auto cavity = course_t5::offset(hooks, 3);
+        CHECK(cavity.valid);
+        const double wall = course_t5::area(hooks) - course_t5::area(cavity.profile);
+        std::cout << "T5 Tutorial 3 loop area " << course_t5::area(hooks) << " mm^2, wall " << wall
+                  << " mm^2\n";
+        auto s3 = course_t5::sketch(hooks);
+        auto thin = extrude(s3.id);
+        auto midplane = blind(20 * mm);
+        midplane.insert(QStringLiteral("mode"), "Midplane");
+        thin.insert(QStringLiteral("direction1"), midplane);
+        thin.insert(QStringLiteral("thin"),
+                    fields({{"mode", "OneDirection"}, {"thickness", 3 * mm}, {"reverse", false}}));
+        auto thinResult = geometry::evaluateModeling(base({s3}), QCborArray{thin});
+        CHECK(thinResult.part.bodies.size() == 1);
+        auto &thinShape = thinResult.part.bodies[0].shape;
+        auto tm = thinResult.part.measure(0);
+        std::cout << "thin: oracle " << wall * 20e-9 << " m^3, engine "
+                  << tm.value("volume_m3").toDouble() << " m^3\n";
+        near(tm.value("volume_m3").toDouble(), wall * 20e-9, wall * 20e-9 * 1e-9);
+        for (double z : {-9.5, 0., 6.})
+            near(sectionArea(thinShape, z), wall, wall * 1e-9);
+        // Mid Plane: 10 mm each side. The wall stays inside the sketch outline.
+        bounds(tm, {-48, -18, -10}, {48, std::sqrt(18. * 18 - 16), 10}, 1e-9);
+        // The 3 mm walls, probed 1.5 mm in from each face; the gaps between them are empty.
+        auto in = [&](double x, double y) {
+            return BRepClass3d_SolidClassifier(thinShape, gp_Pnt(x, y, 0), 1e-7).State() ==
+                   TopAbs_IN;
+        };
+        CHECK(in(0, -16.5) && !in(0, -10.5) && in(0, -4.5));     // bridge: 15 thick
+        CHECK(in(30, -16.5) && !in(30, -13.5) && in(30, -10.5)); // hook: R9 to R18
+        CHECK(!in(30, 0) && !in(0, 0));                          // bore and middle
+        CHECK(in(35.5, 11) && !in(30, 12));                      // beside the slot; slot
     });
 }

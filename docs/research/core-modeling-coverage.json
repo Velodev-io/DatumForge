@@ -5451,16 +5451,18 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: inward/outward rectangle and circular wall bands",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: inward/outward rectangle and circular wall bands; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_profiles.cpp:thinSections()"
+        "tests/core_modeling/modeling_profiles.cpp:thinSections()",
+        "tests/core_modeling/course_t5.cpp:main()"
       ],
       "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
       "expected_result": "Offset band along profile normal on one side; wall thickness equals specified thickness; area = perimeter * t",
@@ -5608,17 +5610,19 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: closed rectangle/circle thin walls",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: closed rectangle/circle thin walls; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
-        "tests/core_modeling/modeling_features.cpp:startsAndLimits()"
+        "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
+        "tests/core_modeling/course_t5.cpp:main()"
       ],
       "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
       "expected_result": "Annular solid tube; T5 3 mm inward example with 20 mm Midplane depth; inner and outer wall faces valid",

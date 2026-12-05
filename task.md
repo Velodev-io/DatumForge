@@ -634,9 +634,11 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
     - Volumes, cross-sections at heights on both sides of every section event, bounds
       and history traces match a kernel-free oracle. The red check without the
       fallback fails. Evidence: [CM5.e course](docs/testing/core-modeling-cm5-e-course.md).
-    - Still open for e.1, with actual course geometry: the T5 inward 3 mm thin
-      Midplane, open thin and revolve cases, T6 contours and open-cut sides, and T8
-      standalone draft.
+    - T5 Tutorial 3 (Figures 5-47/5-48): the actual closed loop, Mid Plane 20 mm, thin
+      One-Direction 3 mm reversed to inward. Volume, sections, bounds and wall probes
+      match a kernel-free offset oracle in `cm5.course_t5`. No engine change was needed.
+    - Still open for e.1, with actual course geometry: open thin and revolve cases, T6
+      contours and open-cut sides, and T8 standalone draft.
   - *Earlier fixtures (stand-ins):*
     - Fixtures in `tests/core_modeling/workflow_contracts_cm5.cpp`:
       - Rectangle stand-in for T5 Tutorial 1: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.

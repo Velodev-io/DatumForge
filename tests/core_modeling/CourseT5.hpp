@@ -8,6 +8,9 @@
 // block 50 high with a 30 wide notch of 28 degrees, horizontal dimensions 49, 61 and 90 from
 // the origin to the virtual sharp, the notch apex and the left edge, and 75 degrees between
 // the upper-left horizontal line and the inclined line. Front Plane, millimetres.
+//
+// Also the T5 Tutorial 3 outer loop (pages 38-41, Figures 5-47 and 5-48), for the 3 mm
+// inward thin extrusion.
 #include "sketch/Sketch.hpp"
 #include <algorithm>
 #include <cmath>
@@ -89,6 +92,35 @@ inline Profile tutorial1() {
     for (auto [centre, radius] :
          {std::pair{Vec2{0, 0}, 6.5}, std::pair{cap, 7.5}, std::pair{Vec2{cap.x, -cap.y}, 7.5}})
         p.holes.push_back({arc(centre, radius, 0, -2 * pi)});
+    return p;
+}
+// T5 Tutorial 3: two R18 hooks with R9 bores, centres 60 apart on the x axis, each opened
+// by an 8 wide slot at the top. A line tangent to both hooks closes the bottom; a line 15
+// above it joins them through 2x R6 fillets. One closed loop, counterclockwise.
+inline Profile tutorial3() {
+    const double top = std::sqrt(18. * 18 - 4 * 4), bore = std::sqrt(9. * 9 - 4 * 4);
+    const double filletX = 30 - std::sqrt(24. * 24 - 3 * 3); // R6 centre, 3 above the axis
+    const Vec2 right{30, 0}, left{-30, 0};
+    const double lip = std::atan2(top, 4), mouth = std::atan2(bore, 4);
+    // Each R6 fillet touches its hook on the line of centres, at this angle from the axis.
+    const double touch = std::atan2(3, 30 - filletX);
+    Profile p;
+    p.outer = {
+        line({-30, -18}, {30, -18}),
+        arc(right, 18, -pi / 2, lip + pi / 2),
+        line({34, top}, {34, bore}),
+        arc(right, 9, mouth, -(2 * pi - (pi - 2 * mouth))),
+        line({26, bore}, {26, top}),
+        arc(right, 18, pi - lip, lip - touch),
+        arc({filletX, 3}, 6, -touch, touch - pi / 2),
+        line({filletX, -3}, {-filletX, -3}),
+        arc({-filletX, 3}, 6, -pi / 2, touch - pi / 2),
+        arc(left, 18, touch, lip - touch),
+        line({-26, top}, {-26, bore}),
+        arc(left, 9, mouth, -(2 * pi - (pi - 2 * mouth))),
+        line({-34, bore}, {-34, top}),
+        arc(left, 18, pi - lip, lip + pi / 2),
+    };
     return p;
 }
 // Green's theorem over the elements (mm^2); holes are clockwise, so they subtract.
