@@ -84,4 +84,5 @@ A support next to a feature that was already suppressed rebuilt before and is le
 - The store test covers the feature-to-curve cascade only on definitions. Building a real
   curve on a feature's faces needs accepted face tokens; that path is not covered by a
   rebuild test.
-- Rolling back sketches, datums and curves (the next item) is still open.
+- Rolling back sketches, datums and curves (the next item) is still open. (Closed by SP-R,
+  [sw-parity-support-rollback.md](sw-parity-support-rollback.md).)

@@ -194,6 +194,16 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
             visiting.remove(id);
             ordered.append(id);
         };
+        // SolidWorks rollback bar: rows above the bar first, then the rolled-back rows. Nothing
+        // above the bar depends on a rolled-back row, so this keeps the rebuild order and the
+        // bar separates one contiguous tail.
+        auto rolledBack = [&](const QString &id) {
+            return nodes.value(id).item.role == "Intent" ? nodes.value(id).item.rolledBack
+                                                         : support.nodeRolledBack(id);
+        };
+        for (auto &id : priority)
+            if (!rolledBack(id))
+                visit(id);
         for (auto &id : priority)
             visit(id);
 
@@ -235,9 +245,11 @@ std::vector<HistoryItem> partHistory(const QCborMap &d) {
                 } else
                     item.type = "Conversion";
             }
-            // SP-Q: suppressed sketches, curves and datums.
-            if (item.role != "Feature" && item.role != "Intent")
+            // SP-Q/SP-R: suppressed and rolled-back sketches, curves and datums.
+            if (item.role != "Feature" && item.role != "Intent") {
                 item.suppressed = support.nodeSuppressed(id);
+                item.rolledBack = support.nodeRolledBack(id);
+            }
         }
 
         // Absorb planar profile sketches into their first solid consumer.

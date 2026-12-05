@@ -97,10 +97,11 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
     }
     for (auto &a : d.attachments)
         attachments.insert(a.sketch, &a);
-    // SolidWorks Suppress (SP-Q): a suppressed sketch, 3D sketch, curve or datum is not
-    // rebuilt, nor are its conversions or datum outputs. Anything still using it fails to
-    // resolve, so the edit is refused.
-    const QSet<QString> off(d.suppressed.begin(), d.suppressed.end());
+    // SolidWorks Suppress (SP-Q) and rollback (SP-R): a suppressed or rolled-back sketch,
+    // 3D sketch, curve or datum is not rebuilt, nor are its conversions or datum outputs.
+    // Anything still using it fails to resolve, so the edit is refused.
+    QSet<QString> off(d.suppressed.begin(), d.suppressed.end());
+    off.unite(QSet<QString>(d.rolled_back.begin(), d.rolled_back.end()));
     auto skipped = [&](const QString &id) {
         if (off.isEmpty())
             return false;

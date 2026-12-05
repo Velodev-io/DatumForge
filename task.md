@@ -1,4 +1,4 @@
-# Active plan — SolidWorks parity (SP-A to SP-Q)
+# Active plan — SolidWorks parity (SP-A to SP-R)
 
 Requested by the user on 4 December 2026 after the parity review. Goal: the app
 should work and look like SolidWorks, not only expose equivalent geometry. Each
@@ -91,7 +91,7 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
 
   See [the decision record](docs/decisions/sw-parity-rollback-bar.md). Still open:
   - stored feature names (creation-order numbering, Rename) (done in SP-L);
-  - rolling back sketches, datums and curves;
+  - rolling back sketches, datums and curves (done in SP-R);
   - Suppress for curves, datums and sketches (done in SP-Q);
   - legacy parent/child (done in SP-P);
   - a Parent/Child viewer (done in SP-M);
@@ -138,7 +138,13 @@ Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked
   list (reader rank 18). See
   [the decision record](docs/decisions/sw-parity-support-suppression.md). Still open:
   legacy history features are not suppressed with their sketch (the worker refuses);
-  rolling back sketches, datums and curves.
+  rolling back sketches, datums and curves (done in SP-R).
+- [x] **SP-R** — Rolling back sketches, curves and datums (stage 1): the rollback bar goes
+  above any history row, and every row below it is rolled back (not rebuilt or drawn,
+  editing disabled). Rows above the bar come first, so a sketch made while it is up is
+  above it. Stored as the support model's `rolled_back` list (reader rank 19). See
+  [the decision record](docs/decisions/sw-parity-support-rollback.md). Still open: history
+  features cannot be rolled back; unused sketches have no stored tree position.
 
 ---
 

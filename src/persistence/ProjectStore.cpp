@@ -50,8 +50,11 @@ const QString cm11Manifest = cm10Manifest + ";rollback=1";
 const QString cm12Manifest = cm11Manifest + ";feature-names=1";
 // SolidWorks-parity SP-Q: suppressed sketches, curves and datums (support `suppressed` list).
 const QString cm13Manifest = cm12Manifest + ";support-suppression=1";
+// SolidWorks-parity SP-R: rolled-back sketches, curves and datums (support `rolled_back`).
+const QString cm14Manifest = cm13Manifest + ";support-rollback=1";
 int manifestRequirement(QString value) {
-    return value == cm13Manifest                  ? 18
+    return value == cm14Manifest                  ? 19
+           : value == cm13Manifest                ? 18
            : value == cm12Manifest                ? 17
            : value == cm11Manifest                ? 16
            : value == cm10Manifest                ? 15
@@ -157,6 +160,12 @@ int sketchRequirement(const QCborValue &value) {
             map.contains(QStringLiteral("conversions")) &&
             !map.value("suppressed").toArray().isEmpty())
             result = std::max(result, 18);
+        // A support model with rolled-back sketches, curves or datums. (An intent's
+        // `rolled_back` is a boolean, not a list.)
+        if (map.contains(QStringLiteral("datums")) && map.contains(QStringLiteral("attachments")) &&
+            map.contains(QStringLiteral("conversions")) &&
+            !map.value("rolled_back").toArray().isEmpty())
+            result = std::max(result, 19);
         if (map.contains(QStringLiteral("entities")) &&
             map.contains(QStringLiteral("constraints")) && map.value("version").toInteger() >= 2)
             result = std::max(result, int(map.value("version").toInteger()));
@@ -355,7 +364,8 @@ void compatible(Database &db) {
                       cm10Manifest,
                       cm11Manifest,
                       cm12Manifest,
-                      cm13Manifest}
+                      cm13Manifest,
+                      cm14Manifest}
               .contains(db.scalar("SELECT manifest FROM project_meta").toString()),
           "IncompatibleSchema",
           "Unsupported semantic/object encoding; original file was not changed");
@@ -776,11 +786,16 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                                    "occurrences o JOIN entities e ON e.id=o.entity_id")) {
         auto doc = row[0].toString();
         check(assemblyDefinitions.value(doc).first == "Assembly" && row[1].toString() == doc &&
-                  QStringList{assemblyManifest, drawingManifest, coreManifest, constructionManifest,
-                              primitiveManifest, editManifest, dimensionManifest,
-                              associatedDimensionManifest, interactionManifest, supportManifest,
-                              modelingManifest, cm6Manifest, cm7Manifest, cm8Manifest, cm9Manifest,
-                              cm10Manifest, cm11Manifest, cm12Manifest, cm13Manifest}
+                  QStringList{assemblyManifest,    drawingManifest,
+                              coreManifest,        constructionManifest,
+                              primitiveManifest,   editManifest,
+                              dimensionManifest,   associatedDimensionManifest,
+                              interactionManifest, supportManifest,
+                              modelingManifest,    cm6Manifest,
+                              cm7Manifest,         cm8Manifest,
+                              cm9Manifest,         cm10Manifest,
+                              cm11Manifest,        cm12Manifest,
+                              cm13Manifest,        cm14Manifest}
                       .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
               "InvalidProject", "Invalid assembly collection owner/manifest");
         auto m = assembly::Model::parse(decode(row[2]));
@@ -804,7 +819,7 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                               primitiveManifest, editManifest, dimensionManifest,
                               associatedDimensionManifest, interactionManifest, supportManifest,
                               modelingManifest, cm6Manifest, cm7Manifest, cm8Manifest, cm9Manifest,
-                              cm10Manifest, cm11Manifest, cm12Manifest, cm13Manifest}
+                              cm10Manifest, cm11Manifest, cm12Manifest, cm13Manifest, cm14Manifest}
                       .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
               "InvalidProject", "Invalid drawing collection owner/manifest");
         auto model = drawing::Model::parse(decode(row[3]));
@@ -881,7 +896,8 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                               cm10Manifest,
                               cm11Manifest,
                               cm12Manifest,
-                              cm13Manifest}
+                              cm13Manifest,
+                              cm14Manifest}
                       .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
               "InvalidProject", "Invalid feature collection context or manifest");
         auto collection = decode(row[0]);
@@ -938,6 +954,8 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
             }
             check(model.suppressed.isEmpty() || semanticRequirement >= 18, "IncompatibleSchema",
                   "Suppressed support reader manifest required");
+            check(model.rolled_back.isEmpty() || semanticRequirement >= 19, "IncompatibleSchema",
+                  "Rolled-back support reader manifest required");
             for (const auto &s : sketch::parseSpatial(model.spatial_sketches)) {
                 check(!sketchIds.contains(s.id), "InvalidProject",
                       "Spatial sketch identity collision");
@@ -1005,7 +1023,7 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                         interactionManifest, supportManifest,      modelingManifest,
                         cm6Manifest,         cm7Manifest,          cm8Manifest,
                         cm9Manifest,         cm10Manifest,         cm11Manifest,
-                        cm12Manifest,        cm13Manifest}
+                        cm12Manifest,        cm13Manifest,         cm14Manifest}
                         .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
                 "IncompatibleSchema", "History manifest required");
             check(collection.value("stale").isBool(), "InvalidProject",
@@ -2231,7 +2249,7 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
                         "definition=excluded.definition",
                         {entity, encode(collection)});
             db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN "
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     {historyManifest,     exchangeManifest,
                      assemblyManifest,    drawingManifest,
                      coreManifest,        constructionManifest,
@@ -2242,7 +2260,7 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
                      cm7Manifest,         cm8Manifest,
                      cm9Manifest,         cm10Manifest,
                      cm11Manifest,        cm12Manifest,
-                     cm13Manifest});
+                     cm13Manifest,        cm14Manifest});
         } else if (type == "set_features") {
             auto a = d.value("features").toArray();
             buildPart(*db, profileSketches(wire::text(d, "document"), a), a, &resultCache);
@@ -2269,7 +2287,7 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
                     "definition=excluded.definition",
                     {entity, bytes});
             db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN "
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     {sketchManifest,      featureManifest,      historyManifest,
                      exchangeManifest,    assemblyManifest,     drawingManifest,
                      coreManifest,        constructionManifest, primitiveManifest,
@@ -2277,7 +2295,7 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
                      interactionManifest, supportManifest,      modelingManifest,
                      cm6Manifest,         cm7Manifest,          cm8Manifest,
                      cm9Manifest,         cm10Manifest,         cm11Manifest,
-                     cm12Manifest,        cm13Manifest});
+                     cm12Manifest,        cm13Manifest,         cm14Manifest});
         } else if (type == "set_parameter")
             db->run("INSERT INTO parameters VALUES(?,?,?,?) ON CONFLICT(owner,name) DO UPDATE SET "
                     "dimension=excluded.dimension,value_si=excluded.value_si",
@@ -2325,7 +2343,8 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
     // history may still contain extended sketches even when the active state does not.
     auto required = std::max(retainedRequirement, sketchRequirement(d));
     if (required >= 2)
-        db->run("UPDATE project_meta SET manifest=?", {required >= 18   ? cm13Manifest
+        db->run("UPDATE project_meta SET manifest=?", {required >= 19   ? cm14Manifest
+                                                       : required >= 18 ? cm13Manifest
                                                        : required >= 17 ? cm12Manifest
                                                        : required >= 16 ? cm11Manifest
                                                        : required >= 15 ? cm10Manifest
@@ -2976,7 +2995,7 @@ void ProjectStore::migrationCopy(QString source, QString destination, const Boun
               prior != supportManifest && prior != modelingManifest && prior != cm6Manifest &&
               prior != cm7Manifest && prior != cm8Manifest && prior != cm9Manifest &&
               prior != cm10Manifest && prior != cm11Manifest && prior != cm12Manifest &&
-              prior != cm13Manifest,
+              prior != cm13Manifest && prior != cm14Manifest,
           "IncompatibleSchema", "Project already uses the current semantic manifest");
     spaceFor(QFileInfo(destination).absolutePath(), QFileInfo(source).size() * 2);
     QTemporaryFile staged(QFileInfo(destination).absolutePath() + "/.cad-migration-XXXXXX");
@@ -3106,7 +3125,7 @@ QCborMap ProjectStore::importGeometry(const wire::Envelope &request, QString pat
     auto next = revision() + 1;
     apply(after, next);
     db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN "
-            "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             {db->scalar("SELECT count(*) FROM drawing_views").toInt() > 0
                  ? drawingManifest
                  : (db->scalar("SELECT count(*) FROM occurrences").toInt() > 0 ? assemblyManifest
@@ -3114,7 +3133,7 @@ QCborMap ProjectStore::importGeometry(const wire::Envelope &request, QString pat
              coreManifest, constructionManifest, primitiveManifest, editManifest, dimensionManifest,
              associatedDimensionManifest, interactionManifest, supportManifest, modelingManifest,
              cm6Manifest, cm7Manifest, cm8Manifest, cm9Manifest, cm10Manifest, cm11Manifest,
-             cm12Manifest, cm13Manifest});
+             cm12Manifest, cm13Manifest, cm14Manifest});
     auto cursor = db->scalar("SELECT history_cursor FROM project_meta").toLongLong();
     db->run("DELETE FROM history WHERE position>?", {cursor});
     db->run("UPDATE project_meta SET revision=?,history_cursor=?", {next, cursor + 1});

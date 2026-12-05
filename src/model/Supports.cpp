@@ -318,12 +318,13 @@ QString SupportDefinition::suppressionUnit(const QString &node) const {
     return {};
 }
 evaluation::Graph SupportDefinition::graph(bool validateHistory) const {
-    check(suppressed.size() <= 132 &&
-              QSet<QString>(suppressed.begin(), suppressed.end()).size() == suppressed.size(),
-          "InvalidInput", "Unique bounded suppressed supports required");
-    for (auto &id : suppressed)
-        check(suppressionUnit(id) == id, "ReferenceMissing",
-              "Suppressed sketch, curve or datum is missing");
+    for (auto *ids : {&suppressed, &rolled_back}) {
+        check(ids->size() <= 132 && QSet<QString>(ids->begin(), ids->end()).size() == ids->size(),
+              "InvalidInput", "Unique bounded suppressed or rolled-back supports required");
+        for (auto &id : *ids)
+            check(suppressionUnit(id) == id, "ReferenceMissing",
+                  "Suppressed or rolled-back sketch, curve or datum is missing");
+    }
     auto local = nodes();
     QSet<QString> identities;
     for (const auto &node : local)
@@ -343,8 +344,9 @@ evaluation::Graph SupportDefinition::graph(bool validateHistory) const {
     return graph;
 }
 void SupportDefinition::sequence() {
-    // A removed support is no longer suppressed.
-    suppressed.removeIf([&](const QString &id) { return suppressionUnit(id) != id; });
+    // A removed support is no longer suppressed or rolled back.
+    for (auto *ids : {&suppressed, &rolled_back})
+        ids->removeIf([&](const QString &id) { return suppressionUnit(id) != id; });
     auto dependencies = graph(false);
     auto priority = history;
     for (auto id : dependencies.order())
@@ -398,12 +400,14 @@ QCborMap SupportDefinition::map() const {
         result.insert(QStringLiteral("materials"), materials);
     if (!material.isEmpty())
         result.insert(QStringLiteral("material"), material);
-    if (!suppressed.isEmpty()) {
-        QCborArray ids;
-        for (auto &id : suppressed)
-            ids.append(id);
-        result.insert(QStringLiteral("suppressed"), ids);
-    }
+    for (auto [key, list] :
+         {std::pair{"suppressed", &suppressed}, std::pair{"rolled_back", &rolled_back}})
+        if (!list->isEmpty()) {
+            QCborArray ids;
+            for (auto &id : *list)
+                ids.append(id);
+            result.insert(QString::fromLatin1(key), ids);
+        }
     check(QCborValue(result).toCbor().size() <= qsizetype(limits::control), "ResourceLimit",
           "Support preview exceeds control admission");
     graph();
@@ -428,6 +432,8 @@ SupportDefinition SupportDefinition::parse(const QCborMap &m) {
         expectedKeys.insert(QStringLiteral("material"));
     if (m.contains(QStringLiteral("suppressed")))
         expectedKeys.insert(QStringLiteral("suppressed"));
+    if (m.contains(QStringLiteral("rolled_back")))
+        expectedKeys.insert(QStringLiteral("rolled_back"));
     wire::keys(m, expectedKeys);
     check(wire::integer(m, "version") == 1, "IncompatibleSchema",
           "Unsupported support preview version");
@@ -504,14 +510,18 @@ SupportDefinition SupportDefinition::parse(const QCborMap &m) {
         check(value.isString(), "InvalidInput", "History object identity required");
         d.history.append(domain::id(value.toString()));
     }
-    if (m.contains(QStringLiteral("suppressed"))) {
-        // Written only when something is suppressed.
-        check(m.value("suppressed").isArray() && !m.value("suppressed").toArray().isEmpty() &&
-                  m.value("suppressed").toArray().size() <= 132,
-              "InvalidInput", "Non-empty bounded suppressed support list required");
-        for (auto value : m.value("suppressed").toArray()) {
-            check(value.isString(), "InvalidInput", "Suppressed support identity required");
-            d.suppressed.append(domain::id(value.toString()));
+    for (auto [key, list] :
+         {std::pair{"suppressed", &d.suppressed}, std::pair{"rolled_back", &d.rolled_back}}) {
+        // Written only when something is suppressed or rolled back.
+        auto name = QString::fromLatin1(key);
+        if (!m.contains(name))
+            continue;
+        check(m.value(name).isArray() && !m.value(name).toArray().isEmpty() &&
+                  m.value(name).toArray().size() <= 132,
+              "InvalidInput", "Non-empty bounded support state list required");
+        for (auto value : m.value(name).toArray()) {
+            check(value.isString(), "InvalidInput", "Support state identity required");
+            list->append(domain::id(value.toString()));
         }
     }
     d.graph();

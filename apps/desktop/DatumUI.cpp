@@ -198,13 +198,16 @@ void MainWindow::refreshDatumUI() {
             datumGeometry.insert(d.id, d);
             datumLabels.insert(d.id, QString("XYZ")[i] + QString(" Axis"));
         }
-        QStringList suppressed;
-        if (active.contains(QStringLiteral("model_supports")))
-            suppressed =
-                model::SupportDefinition::parse(active.value("model_supports").toMap()).suppressed;
+        QStringList suppressed, rolledBack;
+        if (active.contains(QStringLiteral("model_supports"))) {
+            auto supports = model::SupportDefinition::parse(active.value("model_supports").toMap());
+            suppressed = supports.suppressed;
+            rolledBack = supports.rolled_back;
+        }
         for (auto &s : sketch::parse(active.value("sketches").toArray())) {
-            if (suppressed.contains(s.id))
-                continue; // A suppressed sketch has no plane to show or view normal to.
+            // A suppressed or rolled-back sketch has no plane to show or view normal to.
+            if (suppressed.contains(s.id) || rolledBack.contains(s.id))
+                continue;
             model::DatumGeometry d;
             d.id = "sketch/" + s.id;
             d.kind = "DatumPlane";
@@ -223,7 +226,9 @@ void MainWindow::refreshDatumUI() {
                             outputs[i].right(8) +
                             (outputs.size() > 1 ? QString(" (%1/%2)").arg(i + 1).arg(outputs.size())
                                                 : QString()) +
-                            (suppressed.contains(datum.id) ? QString(" (suppressed)") : QString()));
+                            (suppressed.contains(datum.id)   ? QString(" (suppressed)")
+                             : rolledBack.contains(datum.id) ? QString(" (rolled back)")
+                                                             : QString()));
             }
             if (datumResultKey == datumKey())
                 for (auto &d : model::DatumGeometry::parse(acceptedDatums))
@@ -270,10 +275,12 @@ void MainWindow::refreshDatumUI() {
         auto id = item->data(0, Qt::UserRole).toString();
         item->setCheckState(0, visible(id) ? Qt::Checked : Qt::Unchecked);
         item->setSelected(id == selectedDatum);
-        item->setToolTip(0, datumGeometry.contains(id) ||
-                                    datumLabels.value(id).endsWith(QStringLiteral("(suppressed)"))
-                                ? datumLabels.value(id)
-                                : "Awaiting exact datum geometry; use Refresh after failure");
+        item->setToolTip(0,
+                         datumGeometry.contains(id) ||
+                                 datumLabels.value(id).endsWith(QStringLiteral("(suppressed)")) ||
+                                 datumLabels.value(id).endsWith(QStringLiteral("(rolled back)"))
+                             ? datumLabels.value(id)
+                             : "Awaiting exact datum geometry; use Refresh after failure");
     }
     for (auto *item : tree->findItems("*", Qt::MatchWildcard | Qt::MatchRecursive)) {
         auto id = item->data(0, Qt::UserRole + 6).toString();

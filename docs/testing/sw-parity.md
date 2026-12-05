@@ -1,4 +1,4 @@
-# SolidWorks parity program (SP-A to SP-Q) — evidence
+# SolidWorks parity program (SP-A to SP-R) — evidence
 
 Requested by the user on 4 December 2026 after the parity review. The plan and
 phase status live in [task.md](../../task.md). Each phase is verified on the
@@ -486,9 +486,44 @@ Tests:
 - Red checks: without the worker skip, the store test fails on the datum geometry check.
   Without the tree flag, the store test and the native case fail.
 
+## SP-R — Rolling back sketches, curves and datums
+
+Decision record: [sw-parity-support-rollback.md](../decisions/sw-parity-support-rollback.md).
+
+- The rollback bar goes above any history row; every row below it is rolled back (not
+  rebuilt or drawn, editing disabled). Rolled-back rows follow the others in the tree.
+- The support model stores a `rolled_back` list (reader rank 19, `;support-rollback=1`).
+  `model::rollPart` computes the rows below the bar from the tree order.
+
+Tests:
+- `parity.support_rollback` (new), on the SP-Q part:
+  - Rolling back to the cut takes its sketch and the later unused sketch. Rolling back to
+    P1 takes every feature and sketch after it. A nested profile sketch stands for its
+    feature, and Roll to End clears everything.
+  - A sketch made with the bar up is listed above it; after Roll to End unused sketches
+    follow the features.
+  - The two outputs of an offset datum roll back together, and the bar moves to the first.
+  - A history feature cannot be rolled back; a later sketch can. Unknown rows are refused.
+  - Encoding: written only when used; empty, unknown, repeated and non-list values are
+    refused; removing a sketch removes it from the list.
+  - Store: the cut and then the boss stop rebuilding, P1 has no geometry, a model that
+    uses a rolled-back sketch is refused with the revision kept. A saved file carries
+    rank 19 and reopens with the bar in place; with the token removed from the manifest,
+    open is refused.
+- `parity.workspace::rollbackSketches`, native, through the FeatureManager:
+  - Rollback on an unused sketch puts it below the bar and stops drawing it; Edit Sketch is
+    disabled. Rollback on the boss empties the part; Roll Forward rebuilds the boss only.
+  - A sketch made with the bar up is above the bar and drawn. Roll to End, then dragging
+    the bar above Sketch2, rolls back both sketches; Undo rolls forward again.
+  - `parity-rollback-sketches.png` was inspected.
+- `parity.support_suppression` now shares the part fixture (`tests/parity/PartFixture.hpp`).
+- Red checks: without the worker skip, the store test fails on the datum geometry check;
+  without the tree ordering, it fails on the row order; without the FeatureManager change,
+  the native case finds no Rollback on a sketch.
+
 ## Program status
 
-Production implementation on macOS for SP-A to SP-Q, with native verification on
+Production implementation on macOS for SP-A to SP-R, with native verification on
 this Mac only. Windows, Linux and the physical 8 GB baseline are unverified and
 remain Blocked, as do the deferred gates 6.1b, 6.4c and 7.4c. Open items are listed
 per phase in [task.md](../../task.md). This is not full acceptance.
@@ -583,3 +618,8 @@ per phase in [task.md](../../task.md). This is not full acceptance.
 | SP-Q red checks | Without the worker skip, `parity.support_suppression` fails on the datum geometry check. Without the FeatureManager flag, it and `suppressSketches` fail. |
 | SP-Q pinned clang-format, architecture check, spec check | Pass |
 | SP-Q Clang static analysis, 9 changed translation units | Pass |
+| **SP-R** full CTest suite, `-j2` (130 tests, 129 enabled) | 129 passed (551.8 s), including the new `parity.support_rollback` |
+| SP-R `parity.workspace` native (Cocoa, OpenGL 3.3 core), 15 cases | Passed in two complete runs. `parity-rollback-sketches.png` inspected. In an earlier partial native run (four cases) `renameFeatures` failed once at its first `rectangleOnFront` step, before any rollback; it passed when rerun alone twice, three times paired with `rollbackBar`, and in both complete runs. Recorded as an intermittent UI timing failure, not reproduced. |
+| SP-R red checks | Without the worker skip, `parity.support_rollback` fails on the datum geometry check; without the tree ordering, on the row order; without the FeatureManager change, `rollbackSketches` finds no Rollback on a sketch. |
+| SP-R pinned clang-format, architecture check, spec check | Pass |
+| SP-R Clang static analysis, 10 changed translation units | Pass |

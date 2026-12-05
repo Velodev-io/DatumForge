@@ -41,6 +41,7 @@ no force-push.
 ## Not done
 
 - Sketches, datums and curves below the bar are not rolled back; only modeling intents are.
+  (Closed by SP-R, [sw-parity-support-rollback.md](sw-parity-support-rollback.md).)
 - Feature names are not stored. They are numbered in tree order, so a feature inserted
   above the bar takes the number for its position, and an unnamed feature below the bar
   is renumbered. SolidWorks keeps names in creation order. Storing names, which would also

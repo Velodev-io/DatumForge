@@ -9,6 +9,7 @@
 #include "features/ModelingIntent.hpp"
 #include "model/History.hpp"
 #include "model/Relations.hpp"
+#include "model/Rollback.hpp"
 #include "model/SupportEditing.hpp"
 #include "model/SupportSuppression.hpp"
 #include "protocol/Client.hpp"
@@ -73,6 +74,21 @@ class EventHook : public QObject {
         return hook(event);
     }
 };
+// The FeatureManager node id of a row, as model::partHistory and model::parentChild use.
+QString nodeId(QTreeWidgetItem *item) {
+    auto role = item->data(0, HistoryRole).toString();
+    if (role == "Sketch" || role == "SpatialSketch")
+        return item->data(0, SketchRole).toString();
+    if (role == "PrincipalPlane" || role == "DatumPlane" || role == "DatumAxis")
+        return item->data(0, ObjectRole).toString();
+    return item->data(0, FeatureRole).toString();
+}
+// History rows the rollback bar can sit above (SP-K, SP-R).
+bool rollbackRow(QTreeWidgetItem *item) {
+    return QStringList{"Feature",      "Intent",     "Sketch",   "SpatialSketch",
+                       "DerivedCurve", "DatumPlane", "DatumAxis"}
+        .contains(item->data(0, HistoryRole).toString());
+}
 } // namespace
 void MainWindow::buildFeatureTree() {
     tree->setHeaderHidden(true);
@@ -146,8 +162,8 @@ void MainWindow::buildFeatureTree() {
         }
         QString first;
         for (int i = index; i < part->childCount() && first.isEmpty(); ++i)
-            if (part->child(i)->data(0, HistoryRole).toString() == "Intent")
-                first = part->child(i)->data(0, FeatureRole).toString();
+            if (rollbackRow(part->child(i)))
+                first = nodeId(part->child(i));
         rollTo(first,
                first.isEmpty() ? QString("Roll to end") : "Roll back to " + featureTreeName(first));
         return true;
@@ -268,10 +284,17 @@ void MainWindow::buildPartHistory(QTreeWidgetItem *row, const QCborMap &d,
                                           [&](auto &c) { return c.id == editing; }));
             return node;
         };
-    for (auto &item : model::partHistory(d))
+    auto history = model::partHistory(d);
+    for (auto &item : history)
         place(row, item);
-    // SolidWorks rollback bar: above the first rolled-back feature, otherwise at the end.
-    if (!d.value("modeling").toMap().value("intents").toArray().empty()) {
+    // SolidWorks rollback bar: above the first rolled-back row, otherwise at the end. A part
+    // kept as a legacy history (history features, no model supports) has none.
+    bool rollable =
+        !d.value("modeling").toMap().value("intents").toArray().empty() ||
+        ((d.contains(QStringLiteral("model_supports")) || d.value("features").toArray().empty()) &&
+         std::any_of(history.begin(), history.end(),
+                     [](const model::HistoryItem &item) { return item.role != "Feature"; }));
+    if (rollable) {
         int at = row->childCount();
         for (int i = 0; i < row->childCount(); ++i)
             if (row->child(i)->toolTip(0).contains("(rolled back)")) {
@@ -308,7 +331,7 @@ void MainWindow::editTreeItem(QTreeWidgetItem *item) {
         item->data(0, DocumentRole).toString() != state().activeDocument)
         return;
     auto role = item->data(0, HistoryRole).toString();
-    if (role == "Intent" && item->toolTip(0).contains("(rolled back)")) {
+    if (role != "Feature" && item->toolTip(0).contains("(rolled back)")) {
         notice->setText("Roll forward past " + item->text(0) + " before editing it.");
         return;
     }
@@ -367,24 +390,27 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
             });
     }
     bool suppressedRow = item->toolTip(0).endsWith("(suppressed)");
-    // A suppressed item is unsuppressed before its definition is edited (SolidWorks).
+    bool rolledBackRow = item->toolTip(0).contains("(rolled back)");
+    // A suppressed or rolled-back item is unsuppressed or rolled forward before its
+    // definition is edited (SolidWorks).
     if (role == "Sketch" || role == "SpatialSketch")
-        entry("Edit Sketch", idle && !busy && !suppressedRow, [this, item] { editTreeItem(item); });
+        entry("Edit Sketch", idle && !busy && !suppressedRow && !rolledBackRow,
+              [this, item] { editTreeItem(item); });
     if (role == "Sketch" && !item->data(0, SketchRole).toString().isEmpty())
         entry("Rename", idle && !busy, [renameLater, item] {
             renameLater(item);
         })->setShortcut(QKeySequence(Qt::Key_F2));
     if (role == "Feature" || role == "Intent" || role == "DerivedCurve") {
-        bool rolledBackRow = item->toolTip(0).contains("(rolled back)");
         entry("Edit Feature",
-              idle && !busy && !(role != "Feature" && suppressedRow) &&
-                  !(role == "Intent" && rolledBackRow),
+              idle && !busy && !(role != "Feature" && (suppressedRow || rolledBackRow)),
               [this, item] { editTreeItem(item); });
         // A profile sketch is reachable from its consuming feature, as in SolidWorks.
         for (int i = 0; i < item->childCount(); ++i)
             if (item->child(i)->data(0, HistoryRole).toString() == "Sketch") {
                 auto *child = item->child(i);
-                entry("Edit Sketch", idle && !busy && !child->toolTip(0).endsWith("(suppressed)"),
+                entry("Edit Sketch",
+                      idle && !busy && !child->toolTip(0).endsWith("(suppressed)") &&
+                          !child->toolTip(0).contains("(rolled back)"),
                       [this, child] { editTreeItem(child); });
                 break;
             }
@@ -485,14 +511,19 @@ void MainWindow::showFeatureTreeMenu(const QPoint &position) {
             entry("Unsuppress with Dependents", enabled,
                   [this, id, name] { changeIntent({id, "UnsuppressDependents", name}); });
         }
+        // SP-R: the bar goes above any top-level row, not only features.
+        if (item->parent() && !item->parent()->parent()) {
+            menu.addSeparator();
+            entry("Rollback", enabled, [this, id, name] { rollTo(id, "Roll back to " + name); });
+        }
     }
     if (role == "RollbackBar") {
-        auto intents = activeRecord(state()).value("modeling").toMap().value("intents").toArray();
-        auto first = features::rollbackPosition(intents);
+        auto active = activeRecord(state());
+        auto first = model::rollbackPosition(active);
+        auto rows = model::rollbackRows(active);
         QString next;
-        for (qsizetype i = 0; i + 1 < intents.size(); ++i)
-            if (intents[i].toMap().value("id").toString() == first)
-                next = intents[i + 1].toMap().value("id").toString();
+        if (auto at = rows.indexOf(first); at >= 0 && at + 1 < rows.size())
+            next = rows[at + 1];
         bool enabled = idle && !busy;
         entry("Roll Forward", enabled && !first.isEmpty(),
               [this, next] { rollTo(next, "Roll forward"); });
@@ -585,17 +616,6 @@ void MainWindow::commitTreeRename(const TreeRename &rename, const QString &text)
         notice->setText(QString::fromUtf8(e.what()));
     }
 }
-namespace {
-// The FeatureManager node id of a row, as model::partHistory and model::parentChild use.
-QString nodeId(QTreeWidgetItem *item) {
-    auto role = item->data(0, HistoryRole).toString();
-    if (role == "Sketch" || role == "SpatialSketch")
-        return item->data(0, SketchRole).toString();
-    if (role == "PrincipalPlane" || role == "DatumPlane" || role == "DatumAxis")
-        return item->data(0, ObjectRole).toString();
-    return item->data(0, FeatureRole).toString();
-}
-} // namespace
 void MainWindow::showParentChild(QTreeWidgetItem *item) {
     auto id = nodeId(item);
     if (id.isEmpty())
@@ -641,7 +661,7 @@ void MainWindow::showParentChild(QTreeWidgetItem *item) {
 }
 QString MainWindow::featureTreeName(const QString &feature) const {
     for (QTreeWidgetItemIterator it(tree); *it; ++it)
-        if ((*it)->data(0, FeatureRole).toString() == feature)
+        if (rollbackRow(*it) && nodeId(*it) == feature)
             return (*it)->text(0);
     return feature;
 }
@@ -795,17 +815,19 @@ void MainWindow::changeIntent(const IntentChange &change) {
     auto intents = modeling.value("intents").toArray();
     auto provenance = modeling.value("provenance").toArray();
     if (change.action == "Rollback") {
-        // The bar moves without rebuilding the rolled-back features (SolidWorks rollback).
-        auto current = features::rollbackPosition(intents);
+        // The bar moves without rebuilding the rolled-back rows (SolidWorks rollback). Rows
+        // below it are features, sketches, curves and datums alike (SP-R).
+        auto current = model::rollbackPosition(active);
         if (current == change.id)
             return;
         try {
-            auto rolled = features::rollIntents(intents, change.id);
+            auto rolled = model::rollPart(active, change.id);
+            auto payload = sketch::fields({{"model", rolled.supports.map()}});
+            if (active.contains(QStringLiteral("modeling")))
+                payload.insert(QStringLiteral("intents"), rolled.intents);
             previousRollback.insert(state().activeDocument, current);
             pendingIntentChange = change.name;
-            client->projectCommand("SetModelSupports",
-                                   sketch::fields({{"model", model::editableSupports(active).map()},
-                                                   {"intents", rolled}}));
+            client->projectCommand("SetModelSupports", payload);
         } catch (const std::exception &e) {
             notice->setText(QString::fromUtf8(e.what()));
         }

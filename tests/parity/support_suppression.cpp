@@ -1,120 +1,25 @@
 // SolidWorks-parity SP-Q: Suppress/Unsuppress for sketches, curves and datums, with their
 // parents and children across supports and modeling features, through the real project
 // store in marked disposable roots.
-#include "../core_modeling/ModelingFixture.hpp"
+#include "PartFixture.hpp"
 #include "geometry/occt/Supports.hpp"
 #include "model/DerivedCurve.hpp"
-#include "model/History.hpp"
 #include "model/SupportSuppression.hpp"
-#include "persistence/ProjectStore.hpp"
 #include <QCoreApplication>
-#include <QDir>
-#include <QFile>
-#include <QTemporaryDir>
-#include <functional>
 #include <numbers>
-using namespace cad;
-using namespace modeling_fixture;
 using support_fixture::error;
-using support_fixture::ref;
 namespace {
-void mark(QTemporaryDir &root) {
-    CHECK(root.isValid());
-    QFile f(root.filePath(".cad-test-root"));
-    CHECK(f.open(QIODevice::WriteOnly));
-    f.write("disposable\n");
-}
-QString manifest(const QString &path) {
-    storage::Database db(path);
-    return db.scalar("SELECT manifest FROM project_meta").toString();
-}
-// A Part document record as the UI sees it.
-QCborMap record(const model::SupportDefinition &support, const QCborArray &intents,
-                const QCborArray &provenance = {}) {
-    return fields(
-        {{"type", "Part"},
-         {"sketches", support.sketches},
-         {"features", QCborArray{}},
-         {"model_supports", support.map()},
-         {"modeling", fields({{"version", 1}, {"intents", intents}, {"provenance", provenance}})}});
-}
+using namespace part_fixture;
+using part_fixture::record;
 QCborMap record(const model::PartSuppression &s) {
     return record(s.supports, s.intents);
 }
-QSet<QString> set(const QStringList &ids) {
-    return {ids.begin(), ids.end()};
-}
 QSet<QString> offIntents(const QCborArray &intents) {
-    QSet<QString> out;
-    for (auto v : intents)
-        if (v.toMap().value("suppressed").toBool())
-            out.insert(v.toMap().value("id").toString());
-    return out;
+    return flagged(intents);
 }
-// Ids of the FeatureManager rows shown suppressed, nested rows included.
 QSet<QString> suppressedRows(const QCborMap &d) {
-    QSet<QString> out;
-    std::function<void(const std::vector<model::HistoryItem> &)> scan =
-        [&](const std::vector<model::HistoryItem> &items) {
-            for (auto &item : items) {
-                if (item.suppressed)
-                    out.insert(item.id);
-                scan(item.children);
-            }
-        };
-    scan(model::partHistory(d));
-    return out;
+    return rows(d, [](const model::HistoryItem &item) { return item.suppressed; });
 }
-model::Datum principal(const QString &plane) {
-    model::Datum d;
-    d.kind = "DatumPlane";
-    d.mode = "Principal";
-    d.parameters = fields({{"plane", plane}});
-    return d;
-}
-model::Datum offset(const QString &from, double distance) {
-    model::Datum d;
-    d.kind = "DatumPlane";
-    d.mode = "Offset";
-    d.parameters = fields({{"distance", distance}, {"count", 1}});
-    d.references = {ref(from, "Plane")};
-    return d;
-}
-model::Attachment attach(const QString &sketch, const QString &plane) {
-    model::Attachment a;
-    a.sketch = sketch;
-    a.reference = ref(plane, "Plane");
-    return a;
-}
-// The part: a plate boss, a hole cut through it from a sketch on datum P0 (the XY plane),
-// datum P1 offset from P0 and a sketch on P1 that nothing uses.
-struct Fixture {
-    sketch::Sketch plate, hole, top;
-    model::Datum p0 = principal("XY"), p1;
-    model::SupportDefinition supports;
-    QCborMap boss, cut;
-    QString bossId, cutId;
-    explicit Fixture(const QString &document = "Self") {
-        plate.rectangle({0, 0}, {.04, .03});
-        hole.circle(hole.point({.01, .01}), .003);
-        top.rectangle({.005, .005}, {.015, .01});
-        p1 = offset(p0.id, .02);
-        supports.document = document;
-        supports.sketches = sketch::encode({plate, hole, top});
-        supports.datums = {p0, p1};
-        supports.attachments = {attach(hole.id, p0.id), attach(top.id, p1.id)};
-        supports.sequence();
-        boss = extrude(plate.id);
-        bossId = boss.value("id").toString();
-        cut = extrude(hole.id, "Cut", body(bossId));
-        cut.insert(QStringLiteral("direction1"),
-                   fields({{"mode", "ThroughAll"}, {"draft", blind().value("draft")}}));
-        cutId = cut.value("id").toString();
-    }
-    QCborArray intents() const {
-        return {boss, cut};
-    }
-};
 // Parent/child closure on definitions alone.
 void closure() {
     Fixture f;
@@ -225,50 +130,19 @@ int main(int argc, char **argv) {
     return run([] {
         closure();
         encoding();
-        QTemporaryDir root(QDir::tempPath() + "/cad-module9-parity-supports-XXXXXX"),
-            files(QDir::tempPath() + "/cad-module9-parity-supports-saved-XXXXXX");
-        mark(root);
-        mark(files);
-        storage::ProjectStore store(root.path());
-        auto project = newId(), document = newId();
-        store.create(project);
-        auto command = [&](QString name, QCborMap payload = QCborMap{}) {
-            wire::Envelope e;
-            e.command = name;
-            e.context.project = project;
-            e.context.document = document;
-            e.revision = store.revision();
-            e.payload = payload;
-            return e;
-        };
-        store.execute(command("CreateDocument", fields({{"id", document},
-                                                        {"properties_entity", newId()},
-                                                        {"type", "Part"},
-                                                        {"name", "Supports"},
-                                                        {"units", "mm"}})));
-        Fixture f(document);
-        const double plateVolume = .04 * .03 * .01,
+        Store s("supports");
+        Fixture f(s.document);
+        auto &store = s.store;
+        auto &files = s.files;
+        const double plateVolume = Fixture::plateVolume,
                      cutVolume = plateVolume - std::numbers::pi * .003 * .003 * .01;
+        auto command = [&](QString name) { return s.command(name); };
         auto commit = [&](const model::SupportDefinition &supports, const QCborArray &intents) {
-            store.execute(command("SetModelSupports",
-                                  fields({{"model", supports.map()}, {"intents", intents}})));
+            s.commit(supports, intents);
         };
-        auto volume = [&] {
-            auto part = store.evaluatePart(document);
-            return part.bodies.empty() ? 0. : part.measure(0).value("volume_m3").toDouble();
-        };
-        // The accepted part as the UI sees it.
-        auto current = [&] {
-            auto state = store.featureState(document);
-            auto supports = model::SupportDefinition::parse(state.value("supports").toMap());
-            auto modeling = state.value("modeling").toMap();
-            return record(supports, modeling.value("intents").toArray(),
-                          modeling.value("provenance").toArray());
-        };
-        auto stored = [&] {
-            return model::SupportDefinition::parse(
-                store.featureState(document).value("supports").toMap());
-        };
+        auto volume = [&] { return s.volume(); };
+        auto current = [&] { return s.current(); };
+        auto stored = [&] { return s.stored(); };
         commit(f.supports, f.intents());
         near(volume(), cutVolume, 1e-12);
         auto plain = files.filePath("plain.cadproj");

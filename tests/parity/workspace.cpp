@@ -1165,6 +1165,97 @@ class ParityWorkspace : public QObject {
         QVERIFY(waitFor([&] { return s.idle() && suppressed(row("Sketch2")); }, 15000));
         QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
     }
+    // SP-R: the rollback bar goes above sketches as well as features. Rows below it are
+    // greyed, not rebuilt and not drawn; a sketch made while the bar is up goes above it.
+    void rollbackSketches() {
+        Session s;
+        QVERIFY(s.start());
+        auto *tree = s.window->findChild<QTreeWidget *>("modelTree");
+        auto *viewport = s.window->findChild<Viewport *>();
+        QVERIFY(rectangleOnFront(s, {0, 0}, {.06, .04}));
+        QVERIFY2(acceptCommand(s, "extrude"), qPrintable(s.client->state().message));
+        QVERIFY(rectangleOnFront(s, {.02, .01}, {.04, .03}));
+        auto faces = [&] { return s.client->mesh() ? s.client->mesh()->faceIds.size() : 0; };
+        QVERIFY(waitFor([&] { return s.idle() && faces() == 6; }, 10000));
+        auto part = [&] {
+            auto *row = partRow(tree);
+            row->setExpanded(true);
+            return row;
+        };
+        // History rows and the bar in tree order; rolled-back rows end with '*'.
+        auto rows = [&] {
+            QStringList out;
+            auto *p = part();
+            for (int i = 0; i < p->childCount(); ++i) {
+                auto *row = p->child(i);
+                auto role = row->data(0, Qt::UserRole + 8).toString();
+                if (role == "RollbackBar")
+                    out.append("|");
+                else if (role == "Intent" || role == "Sketch")
+                    out.append(row->text(0) +
+                               (row->toolTip(0).contains("(rolled back)") ? "*" : ""));
+            }
+            return out;
+        };
+        auto bar = [&]() -> QTreeWidgetItem * {
+            auto *p = part();
+            for (int i = 0; i < p->childCount(); ++i)
+                if (p->child(i)->data(0, Qt::UserRole + 8).toString() == "RollbackBar")
+                    return p->child(i);
+            return nullptr;
+        };
+        auto settle = [&](QStringList expected) {
+            return waitFor([&] { return s.idle() && rows() == expected; }, 15000);
+        };
+        QCOMPARE(rows(), (QStringList{"Boss-Extrude1", "Sketch2", "|"}));
+        QVERIFY(!viewport->displayedSketchSegments().isEmpty());
+
+        // Rollback on the sketch: it goes below the bar and is no longer drawn.
+        auto menu = menuFor(tree, child(part(), "Sketch2"), "Rollback");
+        QVERIFY2(menu.contains("Rollback"), qPrintable(menu.join(", ")));
+        QVERIFY2(settle({"Boss-Extrude1", "|", "Sketch2*"}), qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        QCOMPARE(faces(), 6);
+        menu = menuFor(tree, child(part(), "Sketch2"));
+        QVERIFY2(menu.contains("Edit Sketch (disabled)"), qPrintable(menu.join(", ")));
+        // Rollback on the boss: the part is empty.
+        QVERIFY(menuFor(tree, child(part(), "Boss-Extrude1"), "Rollback").contains("Rollback"));
+        QVERIFY2(settle({"|", "Boss-Extrude1*", "Sketch2*"}), qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return s.idle() && faces() == 0; }, 10000));
+        // Roll Forward rebuilds the boss only.
+        QVERIFY(menuFor(tree, bar(), "Roll Forward").contains("Roll Forward"));
+        QVERIFY2(settle({"Boss-Extrude1", "|", "Sketch2*"}), qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return s.idle() && faces() == 6; }, 10000));
+
+        // A sketch made now goes above the bar and is drawn.
+        QVERIFY(rectangleOnFront(s, {.045, .01}, {.055, .03}));
+        QVERIFY2(settle({"Boss-Extrude1", "Sketch3", "|", "Sketch2*"}),
+                 qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return !viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            s.window->command("view.Isometric")->trigger();
+            QTest::qWait(300);
+            QVERIFY(s.window->grab().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                          "/parity-rollback-sketches.png"));
+        }
+        // Roll to End: unused sketches follow the features in creation order.
+        QVERIFY(menuFor(tree, bar(), "Roll to End").contains("Roll to End"));
+        QVERIFY2(settle({"Boss-Extrude1", "Sketch2", "Sketch3", "|"}),
+                 qPrintable(rows().join(" ")));
+        // Dragging the bar above Sketch2 rolls back both sketches; Undo rolls forward again.
+        auto rect = tree->visualItemRect(child(part(), "Sketch2"));
+        auto from = tree->visualItemRect(bar()).center();
+        QPoint to(rect.center().x(), rect.top() + 2);
+        QTest::mousePress(tree->viewport(), Qt::LeftButton, {}, from);
+        QTest::mouseMove(tree->viewport(), to);
+        QTest::mouseRelease(tree->viewport(), Qt::LeftButton, {}, to);
+        QVERIFY2(settle({"Boss-Extrude1", "|", "Sketch2*", "Sketch3*"}),
+                 qPrintable(rows().join(" ")));
+        QVERIFY(waitFor([&] { return viewport->displayedSketchSegments().isEmpty(); }, 3000));
+        s.window->command("undo")->trigger();
+        QVERIFY2(settle({"Boss-Extrude1", "Sketch2", "Sketch3", "|"}),
+                 qPrintable(rows().join(" ")));
+    }
     // SP-F: the SolidWorks workflow through UI actions only: sketch on Front Plane,
     // Extruded Boss/Base, sketch again, Extruded Cut. No model records are injected.
     void solidWorksWorkflow() {
