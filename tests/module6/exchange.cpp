@@ -2,13 +2,17 @@
 #include "support/check.hpp"
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
+#include <BRepPrimAPI_MakeCylinder.hxx>
 #include <BRepPrimAPI_MakeSphere.hxx>
+#include <BRepPrimAPI_MakeTorus.hxx>
+#include <Interface_Static.hxx>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtEndian>
 #include <Quantity_Color.hxx>
@@ -135,6 +139,86 @@ int main(int argc, char **argv) {
                   STEPControl_AsIs) == IFSelect_RetDone);
         CHECK(surfaceWriter.Write(QFile::encodeName(surface).constData()) == IFSelect_RetDone);
         rejects([&] { exchange::read(surface, "STEP"); });
+        // Single-solid exporters (for example zoo.dev AP242) wrap the solid's representation in
+        // one identity MAPPED_ITEM for presentation, leave the optional uncertainty description
+        // unset and omit edge pcurves. That is one solid, not an assembly or instancing.
+        auto pcurveless = [&](const TopoDS_Shape &shape) {
+            auto source = root.filePath("mapped-source.step");
+            STEPControl_Writer writer;
+            Interface_Static::SetIVal("write.surfacecurve.mode", 0);
+            CHECK(writer.Transfer(shape, STEPControl_AsIs) == IFSelect_RetDone);
+            Interface_Static::SetIVal("write.surfacecurve.mode", 1);
+            CHECK(writer.Write(QFile::encodeName(source).constData()) == IFSelect_RetDone);
+            QFile f(source);
+            CHECK(f.open(QIODevice::ReadOnly));
+            auto bytes = f.readAll();
+            CHECK(!bytes.isEmpty() && !bytes.contains("PCURVE"));
+            return bytes;
+        };
+        auto plain = pcurveless(BRepPrimAPI_MakeCylinder(5, 10).Shape());
+        auto mappedVariant = [&](QString name, QByteArray extra) {
+            auto text = QString::fromLatin1(plain);
+            QRegularExpression uncertainty(
+                R"((UNCERTAINTY_MEASURE_WITH_UNIT\([^;]*,\s*'distance_accuracy_value',\s*)'[^']*'\))");
+            CHECK(text.contains(uncertainty));
+            text.replace(uncertainty, "\\1$)");
+            auto rep =
+                QRegularExpression(
+                    R"(#(\d+)\s*=\s*ADVANCED_BREP_SHAPE_REPRESENTATION\('[^']*',\([^)]*\),#(\d+)\))")
+                    .match(text);
+            CHECK(rep.hasMatch());
+            auto wrapper = QString("#9001=CARTESIAN_POINT('origin',(0.,0.,0.));\n"
+                                   "#9002=DIRECTION('up',(0.,0.,1.));\n"
+                                   "#9003=DIRECTION('right',(1.,0.,0.));\n"
+                                   "#9004=AXIS2_PLACEMENT_3D('identity',#9001,#9002,#9003);\n"
+                                   "#9005=REPRESENTATION_MAP(#9004,#%1);\n"
+                                   "#9006=MAPPED_ITEM('',#9005,#9004);\n"
+                                   "#9007=(CHARACTERIZED_OBJECT(*,*)CHARACTERIZED_REPRESENTATION()"
+                                   "DRAUGHTING_MODEL()REPRESENTATION('',(#9006),#%2)"
+                                   "SHAPE_REPRESENTATION()TESSELLATED_SHAPE_REPRESENTATION());\n")
+                               .arg(rep.captured(1), rep.captured(2)) +
+                           QString::fromLatin1(extra) + "ENDSEC;\nEND-ISO-10303-21;\n";
+            auto end = text.lastIndexOf("ENDSEC;");
+            CHECK(end > 0);
+            text = text.left(end) + wrapper;
+            auto path = root.filePath(name);
+            QFile f(path);
+            CHECK(f.open(QIODevice::WriteOnly));
+            auto bytes = text.toLatin1();
+            CHECK(f.write(bytes) == bytes.size());
+            return path;
+        };
+        auto mapped = mappedVariant("mapped-single.step", {});
+        exchange::preflight(mapped, "STEP");
+        // No healing keeps the solid without pcurves; the existing validity gate refuses it.
+        rejects([&] { exchange::read(mapped, "STEP", "File", "None"); });
+        auto mappedResult = exchange::read(mapped, "STEP", "File", "Fix");
+        recordFile(mapped, mappedResult.report);
+        auto mappedInvariants = exchange::invariants(mappedResult.shape);
+        CHECK(mappedInvariants.value("solids").toInteger() == 1);
+        CHECK(mappedInvariants.value("faces").toInteger() == 3);
+        near(mappedInvariants.value("volume_mm3").toDouble(), M_PI * 25 * 10, 1e-4);
+        bool unsetDescriptionWarned = false;
+        for (auto warning : mappedResult.report.value("warnings").toArray())
+            unsetDescriptionWarned |= warning.toString().contains("uncertainty description");
+        CHECK(unsetDescriptionWarned);
+        // A pcurve-less torus bounds to a void box before healing; that must be a typed
+        // refusal (None) or a measured import (Fix), never an escaping kernel exception.
+        plain = pcurveless(BRepPrimAPI_MakeTorus(21, 9).Shape());
+        auto ring = mappedVariant("mapped-ring.step", {});
+        rejects([&] { exchange::read(ring, "STEP", "File", "None"); });
+        auto ringResult = exchange::read(ring, "STEP", "File", "Fix");
+        recordFile(ring, ringResult.report);
+        CHECK(exchange::invariants(ringResult.shape).value("solids").toInteger() == 1);
+        near(exchange::invariants(ringResult.shape).value("volume_mm3").toDouble(),
+             2 * M_PI * M_PI * 21 * 9 * 9, 1e-3);
+        // Repeated or nested mapping is still instancing and stays refused before parsing.
+        auto repeated =
+            mappedVariant("mapped-repeated.step", "#9008=MAPPED_ITEM('',#9005,#9004);\n");
+        rejects([&] { exchange::preflight(repeated, "STEP"); });
+        auto nested =
+            mappedVariant("mapped-nested.step", "#9008=REPRESENTATION_MAP(#9004,#9007);\n");
+        rejects([&] { exchange::preflight(nested, "STEP"); });
         auto bad = root.filePath("invalid.step");
         auto put = [&](QByteArray bytes) {
             QFile f(bad);
@@ -148,6 +232,8 @@ int main(int argc, char **argv) {
         put("ISO-10303-21;\n" + QByteArray(65537, 'A') + ";\n");
         rejects([&] { exchange::preflight(bad, "STEP"); });
         put("ISO-10303-21;\n#1=EXTERNAL_SOURCE('file');\n");
+        rejects([&] { exchange::preflight(bad, "STEP"); });
+        put("ISO-10303-21;\n#1=NEXT_ASSEMBLY_USAGE_OCCURRENCE('','','',#2,#3,$);\n");
         rejects([&] { exchange::preflight(bad, "STEP"); });
         {
             QFile f(bad);
@@ -178,6 +264,8 @@ int main(int argc, char **argv) {
                 .toJson());
         std::cout
             << "B4: 8 unit-tagged STEP/IGES round trips; 6 faces, 1 solid, 6000 mm3 / 2200 mm2; "
-               "STL mm/in coordinates, malformed/oversized/expansion/cancel corpus passed\n";
+               "STL mm/in coordinates, malformed/oversized/expansion/cancel corpus passed; "
+               "single mapped-wrapper pcurve-less cylinder/torus import with Fix, refused with "
+               "None, repeated/nested mapping and assembly occurrence refused\n";
     });
 }
