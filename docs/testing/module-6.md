@@ -164,6 +164,28 @@ local file. See [the record](artifacts/module-6/single-mapped-solid-20261206/REA
 This follow-up does not change the Blocked 6.1b/6.4c resource, parser-allocation
 or platform gates.
 
+## Open STEP/IGES from File > Open (6 December 2026)
+
+Requested by the user: **Open project** previously listed only `.cadproj`, so
+STEP/IGES files were greyed out. The picker now offers `CAD files (*.cadproj
+*.step *.stp *.iges *.igs)` plus per-format filters. Choosing a `.cadproj`
+inspects and opens it as before. Choosing STEP/IGES asks for an explicit healing
+choice (**Import with healing (Fix)**, the default button, **Import without
+healing**, or Cancel), then creates a new Part project named after the file
+(display units mm) and, once the worker reports it installed, imports the source
+with file units through the existing `ImportGeometry` job and shows the exchange
+report. The usual unsaved-project warning still precedes replacing an open
+project; canceling the healing choice changes nothing. The source stays an
+authoritative imported body; nothing is converted in place and no `.cadproj` is
+written until the user saves.
+
+`module6.open_cad_file` drives the real picker and dialogs offscreen: STEP with
+Fix into a new `Bracket` Part, then IGES without healing replacing the unsaved
+project after the warning, then a canceled healing choice leaving the project and
+revision unchanged. Before the UI change it failed because the picker went
+straight to project inspection without a healing choice or import. Evidence:
+[open-cad-file record](artifacts/module-6/open-cad-file-20261206/README.md).
+
 ## Subsequent Module 7 scope
 
 The user explicitly authorized Module 7 on 21 October 2026 and deferred

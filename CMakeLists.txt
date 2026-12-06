@@ -364,6 +364,8 @@ if(BUILD_TESTING)
   add_dependencies(module6_contracts cad-worker)
   add_test(NAME module6.contracts COMMAND module6_contracts lifecycle)
   set_tests_properties(module6.contracts PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+  add_test(NAME module6.open_cad_file COMMAND module6_contracts openCadFile)
+  set_tests_properties(module6.open_cad_file PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
 endif()
 
 # Module 7: semantic rigid assemblies are kernel-free in the desktop.

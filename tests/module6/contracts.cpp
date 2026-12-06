@@ -8,6 +8,7 @@
 #include <QFileDialog>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSettings>
@@ -15,6 +16,7 @@
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 using namespace cad;
 namespace {
 bool wait(std::function<bool()> predicate) {
@@ -50,6 +52,113 @@ class ExchangeContracts : public QObject {
         if (!qEnvironmentVariableIsSet("CAD_NATIVE_TESTS"))
             QSKIP("Native session required");
         exercise(true);
+    }
+    // File > Open accepts STEP/IGES: a new Part project is created and the source imported
+    // with the explicitly chosen healing; .cadproj remains in the same picker.
+    void openCadFile() {
+        QTemporaryDir root(QDir::tempPath() + "/cad-module6-native-XXXXXX"),
+            files(QDir::tempPath() + "/cad-module6-files-XXXXXX");
+        for (auto *dir : {&root, &files}) {
+            QVERIFY(dir->isValid());
+            QFile mark(dir->filePath(".cad-test-root"));
+            QVERIFY(mark.open(QIODevice::WriteOnly));
+            mark.write("disposable\n");
+        }
+        auto prefs = files.filePath("settings.ini");
+        {
+            QSettings settings(prefs, QSettings::IniFormat);
+            settings.setValue("startup/offerRecovery", false);
+            settings.sync();
+        }
+        auto box = BRepPrimAPI_MakeBox(10, 20, 30).Shape();
+        auto step = files.filePath("Bracket.step"), iges = files.filePath("Plate.igs");
+        exchange::write(box, step, "STEP", "mm", .2);
+        exchange::write(box, iges, "IGES", "mm", .2);
+        MainWindow w(prefs, nullptr, root.path());
+        w.show();
+        auto *c = w.workerClient();
+        QVERIFY(wait([&] { return c->ready() && !c->outstanding(); }));
+        QStringList filters, seen;
+        // Answer each modal the Open command raises: picker, unsaved warning, healing choice.
+        auto open = [&](QString path, QString healingButton) {
+            QTimer driver;
+            driver.setInterval(20);
+            connect(&driver, &QTimer::timeout, &w, [&] {
+                auto *modal = QApplication::activeModalWidget();
+                if (!modal)
+                    return;
+                if (auto *dialog = qobject_cast<QFileDialog *>(modal)) {
+                    filters = dialog->nameFilters();
+                    seen << "picker";
+                    dialog->setDirectory(QFileInfo(path).absolutePath());
+                    if (auto *editor = dialog->findChild<QLineEdit *>("fileNameEdit"))
+                        editor->setText(path);
+                    QMetaObject::invokeMethod(dialog, "accept", Qt::DirectConnection);
+                } else if (modal->objectName() == "unsavedProjectWarning") {
+                    seen << "unsaved";
+                    for (auto *button : modal->findChildren<QPushButton *>())
+                        if (button->text() == "Keep recoverable")
+                            button->click();
+                } else if (auto *healing = qobject_cast<QMessageBox *>(modal);
+                           healing && modal->objectName() == "openNeutralHealing") {
+                    seen << "healing";
+                    auto *button = healingButton == "cancel"
+                                       ? healing->button(QMessageBox::Cancel)
+                                       : modal->findChild<QPushButton *>(healingButton);
+                    if (button)
+                        button->click();
+                }
+            });
+            driver.start();
+            w.command("open")->trigger();
+            driver.stop();
+        };
+        auto imported = [&] {
+            return wait([&] {
+                return !c->outstanding() && document(c).value("features").toArray().size() == 1;
+            });
+        };
+        open(step, "openNeutralFix");
+        QCOMPARE(seen, QStringList({"picker", "healing"}));
+        QVERIFY(filters.join(' ').contains("*.cadproj"));
+        QVERIFY(filters.join(' ').contains("*.stp") && filters.join(' ').contains("*.igs"));
+        QVERIFY2(imported(), qPrintable(c->state().message));
+        QVERIFY(c->state().projectOpen);
+        auto part = document(c);
+        QCOMPARE(part.value("type").toString(), QString("Part"));
+        QCOMPARE(part.value("name").toString(), QString("Bracket"));
+        auto feature = part.value("features").toArray().first().toMap();
+        QCOMPARE(feature.value("kind").toString(), QString("Imported"));
+        auto parameters = feature.value("parameters").toMap();
+        QCOMPARE(parameters.value("format").toString(), QString("STEP"));
+        QCOMPARE(parameters.value("healing").toString(), QString("Fix"));
+        QCOMPARE(parameters.value("source_name").toString(), QString("Bracket.step"));
+        QVERIFY(c->mesh());
+        QVERIFY(wait([&] { return w.findChild<QWidget *>("exchangeProperties")->isVisible(); }));
+        auto first = c->state().context.project;
+        // A second open replaces the unsaved, recoverable project after the usual warning.
+        seen.clear();
+        open(iges, "openNeutralNone");
+        QCOMPARE(seen, QStringList({"unsaved", "picker", "healing"}));
+        QVERIFY2(imported(), qPrintable(c->state().message));
+        QVERIFY(c->state().context.project != first);
+        QCOMPARE(document(c).value("name").toString(), QString("Plate"));
+        parameters =
+            document(c).value("features").toArray().first().toMap().value("parameters").toMap();
+        QCOMPARE(parameters.value("format").toString(), QString("IGES"));
+        QCOMPARE(parameters.value("healing").toString(), QString("None"));
+        // Canceling the healing choice leaves the open project untouched.
+        auto revision = c->state().revision;
+        auto current = c->state().context.project;
+        seen.clear();
+        open(step, "cancel");
+        QCOMPARE(seen, QStringList({"unsaved", "picker", "healing"}));
+        QVERIFY(wait([&] { return !c->outstanding(); }));
+        QCOMPARE(c->state().context.project, current);
+        QCOMPARE(c->state().revision, revision);
+        c->closeProject();
+        QVERIFY(wait([&] { return !c->outstanding(); }));
+        w.close();
     }
 
   private:

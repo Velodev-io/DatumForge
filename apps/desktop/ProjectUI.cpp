@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QMenuBar>
@@ -82,6 +83,50 @@ void MainWindow::chooseSave(bool saveAs) {
         client->saveProject(path, saveAs);
     }
 }
+void MainWindow::openNeutral(QString path, QString format) {
+    if (!client->ready() || client->outstanding())
+        return;
+    // Healing stays an explicit choice, as in Import; units come from the file.
+    QMessageBox box(this);
+    box.setObjectName("openNeutralHealing");
+    box.setWindowTitle("Open " + format + " file");
+    box.setText(QString("Open %1 as a new Part project?").arg(QFileInfo(path).fileName()));
+    box.setInformativeText(
+        "The geometry is imported as a solid body using the file's units. Choose explicit "
+        "ShapeFix healing for sources that omit edge parameter curves (for example zoo.dev "
+        "exports); without healing such sources are refused. History, names, colors, PMI and "
+        "assembly structure are not imported.");
+    auto *fix = box.addButton("Import with healing (Fix)", QMessageBox::AcceptRole);
+    fix->setObjectName("openNeutralFix");
+    auto *none = box.addButton("Import without healing", QMessageBox::AcceptRole);
+    none->setObjectName("openNeutralNone");
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(fix);
+    box.exec();
+    auto *clicked = box.clickedButton();
+    if (clicked != fix && clicked != none)
+        return;
+    auto name = QFileInfo(path).completeBaseName().trimmed().left(128);
+    if (name.isEmpty())
+        name = "Imported part";
+    pendingOpen = PendingOpen{path, format, clicked == fix ? "Fix" : "None"};
+    client->newProject("Part", name, "mm", state().projectOpen);
+    if (!client->outstanding())
+        pendingOpen.reset();
+}
+void MainWindow::continueOpen() {
+    if (!pendingOpen || !pendingOpen->created || client->outstanding() || !state().projectOpen)
+        return;
+    auto open = *pendingOpen;
+    pendingOpen.reset();
+    client->importGeometry(open.path, open.format, "File", open.healing, {});
+    // Show the import progress/report beside the new part, as the Import command does. The
+    // exchange command's availability refreshes on this same change, so defer one turn.
+    QTimer::singleShot(0, this, [this] {
+        if (auto *exchange = commands.get("exchange"); exchange && exchange->isEnabled())
+            exchange->trigger();
+    });
+}
 void MainWindow::showRecoveries(QCborArray offers) {
     QStringList labels, ids;
     int invalid = 0;
@@ -139,11 +184,31 @@ void MainWindow::buildProjectUI() {
     connect(commands.get("open"), &QAction::triggered, this, [this] {
         if (!confirmRecoverable("Open another project"))
             return;
-        auto path =
-            QFileDialog::getOpenFileName(this, "Open project", {}, "CAD projects (*.cadproj)");
-        if (!path.isEmpty())
+        auto path = QFileDialog::getOpenFileName(
+            this, "Open project or CAD file", {},
+            "CAD files (*.cadproj *.step *.stp *.iges *.igs);;CAD projects (*.cadproj);;"
+            "STEP (*.step *.stp);;IGES (*.iges *.igs)");
+        if (path.isEmpty())
+            return;
+        auto suffix = QFileInfo(path).suffix().toLower();
+        if (suffix == "step" || suffix == "stp")
+            openNeutral(path, "STEP");
+        else if (suffix == "iges" || suffix == "igs")
+            openNeutral(path, "IGES");
+        else
             client->inspectProject(path);
     });
+    connect(client, &Client::jobFinished, this, [this](QString command, QString result) {
+        if (!pendingOpen || command != "NewProject")
+            return;
+        if (result == "Succeeded") {
+            pendingOpen->created = true;
+            continueOpen();
+        } else {
+            pendingOpen.reset();
+        }
+    });
+    connect(client, &Client::changed, this, [this] { continueOpen(); });
     connect(commands.get("save"), &QAction::triggered, this, [this] { chooseSave(); });
     connect(add("saveAs", "Save As…", file, QKeySequence::SaveAs), &QAction::triggered, this,
             [this] { chooseSave(true); });
