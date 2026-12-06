@@ -88,6 +88,15 @@ class MainWindow : public QMainWindow {
     void buildProjectUI();
     void refreshProjectUI();
     bool confirmRecoverable(QString action);
+    // Opening a STEP/IGES file creates a new Part project, then imports the
+    // source into it once the worker reports the project installed.
+    struct PendingOpen {
+        QString path, format, healing;
+        bool created = false;
+    };
+    std::optional<PendingOpen> pendingOpen;
+    void openNeutral(QString path, QString format);
+    void continueOpen();
     void chooseSave(bool saveAs = false);
     void showRecoveries(QCborArray offers);
     void buildFrame();
