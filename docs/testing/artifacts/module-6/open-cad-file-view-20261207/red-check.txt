@@ -1,0 +1,5 @@
+PASS   : ExchangeContracts::initTestCase()
+FAIL!  : ExchangeContracts::openCadFile() 'wait(isometric)' returned FALSE. ()
+   Loc: [/Users/binova/Documents/Projects/Suru/Solidworks Clone/tests/module6/contracts.cpp(154)]
+PASS   : ExchangeContracts::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 32009ms

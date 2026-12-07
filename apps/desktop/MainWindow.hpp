@@ -95,6 +95,7 @@ class MainWindow : public QMainWindow {
         bool created = false;
     };
     std::optional<PendingOpen> pendingOpen;
+    bool frameOpenedFile = false;
     void openNeutral(QString path, QString format);
     void continueOpen();
     void chooseSave(bool saveAs = false);

@@ -186,6 +186,17 @@ revision unchanged. Before the UI change it failed because the picker went
 straight to project inspection without a healing choice or import. Evidence:
 [open-cad-file record](artifacts/module-6/open-cad-file-20261206/README.md).
 
+### Opened files are framed in the Isometric view (7 December 2026)
+
+The user's `Crankshaft.step` opened end-on (Front), hiding everything behind the
+first web. The idle sketch overlay's resize event had locked the 3D camera Normal
+To its default Front plane before any Part existed. `syncSketchCamera` now acts
+only while a sketch is edited, and a file opened from File > Open is shown in the
+Isometric standard view and fitted when its mesh arrives. `module6.open_cad_file`
+asserts the Isometric screen axes after the first open and after a second open
+made from the Front view; it failed on the first assertion before the change.
+Evidence: [open-cad-file-view record](artifacts/module-6/open-cad-file-view-20261207/README.md).
+
 ## Subsequent Module 7 scope
 
 The user explicitly authorized Module 7 on 21 October 2026 and deferred

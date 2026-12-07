@@ -181,6 +181,12 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     connect(client, &Client::projectChanged, this, &MainWindow::refreshProjectUI);
     connect(client, &Client::meshChanged, this, [this](MeshPtr mesh) {
         viewport->setMesh(mesh);
+        // A STEP/IGES file opened from File > Open is framed in the Isometric view, whatever
+        // the previous document's camera was.
+        if (mesh && frameOpenedFile) {
+            frameOpenedFile = false;
+            viewport->setView("Isometric");
+        }
         if (mesh) {
             widthInput->setValue(mesh->maximum.x() - mesh->minimum.x());
             heightInput->setValue(mesh->maximum.y() - mesh->minimum.y());
@@ -271,7 +277,9 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
 }
 MainWindow::~MainWindow() = default;
 void MainWindow::syncSketchCamera() {
-    if (!sketchPanel || !sketchPanel->isVisible())
+    // Only an edited sketch owns the camera: the idle overlay still receives resize events,
+    // which must not turn the model view Normal To the default (Front) plane.
+    if (!sketchPanel || !sketchPanel->active() || !sketchPanel->isVisible())
         return;
     auto *canvas = sketchPanel->canvas();
     auto c = canvas->viewFrame().world(canvas->viewCenter());

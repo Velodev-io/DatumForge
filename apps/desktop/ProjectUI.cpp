@@ -119,6 +119,7 @@ void MainWindow::continueOpen() {
         return;
     auto open = *pendingOpen;
     pendingOpen.reset();
+    frameOpenedFile = true;
     client->importGeometry(open.path, open.format, "File", open.healing, {});
     // Show the import progress/report beside the new part, as the Import command does. The
     // exchange command's availability refreshes on this same change, so defer one turn.
@@ -199,6 +200,8 @@ void MainWindow::buildProjectUI() {
             client->inspectProject(path);
     });
     connect(client, &Client::jobFinished, this, [this](QString command, QString result) {
+        if (command == "ImportGeometry" && result != "Succeeded")
+            frameOpenedFile = false;
         if (!pendingOpen || command != "NewProject")
             return;
         if (result == "Succeeded") {

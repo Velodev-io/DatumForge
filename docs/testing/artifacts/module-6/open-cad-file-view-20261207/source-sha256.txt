@@ -1,0 +1,4 @@
+922efa11ab0f8339211535faa5d8aebda3b263cd7eee7af29a885295b46ff41e  apps/desktop/MainWindow.cpp
+02b82b092bfdbfa60e0aff488364cd585d9c293da5601a379853c294b5d2caa2  apps/desktop/MainWindow.hpp
+33b0f18b8ef1413ab05244456761f3626a7c1617d08c803a3e739442a919ff33  apps/desktop/ProjectUI.cpp
+e39611db314e3ab5b9f14c9112ee4cbe162fbfc8322b5ae9cf533d4683f01999  tests/module6/contracts.cpp

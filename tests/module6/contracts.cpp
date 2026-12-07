@@ -17,6 +17,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QVector2D>
 using namespace cad;
 namespace {
 bool wait(std::function<bool()> predicate) {
@@ -118,6 +119,22 @@ class ExchangeContracts : public QObject {
                 return !c->outstanding() && document(c).value("features").toArray().size() == 1;
             });
         };
+        // The opened solid is shown in the Isometric view: each model axis points along its
+        // Isometric screen direction (looking down an axis would project it to a point).
+        auto *viewport = w.findChild<Viewport *>();
+        QVERIFY(viewport);
+        auto isometric = [&] {
+            auto [right, up] = Viewport::standardAxes("Isometric");
+            for (auto axis : {QVector3D(1, 0, 0), QVector3D(0, 1, 0), QVector3D(0, 0, 1)}) {
+                auto shown = viewport->project(axis * 10) - viewport->project({});
+                QVector2D drawn(shown),
+                    wanted(QVector3D::dotProduct(right, axis), -QVector3D::dotProduct(up, axis));
+                if (drawn.length() < 1 ||
+                    (drawn.normalized() - wanted.normalized()).length() > 1e-3)
+                    return false;
+            }
+            return true;
+        };
         open(step, "openNeutralFix");
         QCOMPARE(seen, QStringList({"picker", "healing"}));
         QVERIFY(filters.join(' ').contains("*.cadproj"));
@@ -135,14 +152,23 @@ class ExchangeContracts : public QObject {
         QCOMPARE(parameters.value("source_name").toString(), QString("Bracket.step"));
         QVERIFY(c->mesh());
         QVERIFY(wait([&] { return w.findChild<QWidget *>("exchangeProperties")->isVisible(); }));
+        QVERIFY(wait(isometric));
+        if (qEnvironmentVariableIsSet("CAD_ARTIFACT_DIR")) {
+            QTest::qWait(300);
+            viewport->grabFramebuffer().save(qEnvironmentVariable("CAD_ARTIFACT_DIR") +
+                                             "/open-cad-file-isometric.png");
+        }
         auto first = c->state().context.project;
         // A second open replaces the unsaved, recoverable project after the usual warning.
         seen.clear();
+        w.command("view.Front")->trigger();
+        QVERIFY(!isometric());
         open(iges, "openNeutralNone");
         QCOMPARE(seen, QStringList({"unsaved", "picker", "healing"}));
         QVERIFY2(imported(), qPrintable(c->state().message));
         QVERIFY(c->state().context.project != first);
         QCOMPARE(document(c).value("name").toString(), QString("Plate"));
+        QVERIFY(wait(isometric));
         parameters =
             document(c).value("features").toArray().first().toMap().value("parameters").toMap();
         QCOMPARE(parameters.value("format").toString(), QString("IGES"));
