@@ -1,6 +1,6 @@
 # DatumForge — specification set
 
-**Version:** 0.1 · **Date:** 19 October 2026 · **Status:** Prior Modules 1–3 Mac evidence preserved; Module 3 input repair and authorized Module 4.0 UI verified on available Mac; full matrix Blocked; Module 4 exact features verified on available Mac; Module 5 verified for available-Mac scope; full resource/platform acceptance Blocked; Module 6 authorized on 21 October 2026; available-Mac Part exchange/copy verification recorded; full resource/platform gates Blocked; Module 7 explicitly authorized on 21 October 2026; assembly implementation and available-Mac verification complete; Modules 8–10 authorized on 22 October 2026; available-Mac verification complete; full acceptance Blocked; stop before Module 11.
+**Version:** 0.1 · **Date:** 19 October 2026 · **Status:** Prior Modules 1–3 Mac evidence preserved; Module 3 input repair and authorized Module 4.0 UI verified on available Mac; full matrix Blocked; Module 4 exact features verified on available Mac; Module 5 verified for available-Mac scope; full resource/platform acceptance Blocked; Module 6 authorized on 21 October 2026; available-Mac Part exchange/copy verification recorded; full resource/platform gates Blocked; Module 7 explicitly authorized on 21 October 2026; assembly implementation and available-Mac verification complete; Modules 8–10 authorized on 22 October 2026; available-Mac verification complete; full acceptance Blocked; Modules 11–12 later authorized and verified on the available Mac in November 2026; the earlier stop before Module 11 no longer applies. Status reviewed 8 December 2026.
 
 This project will deliver a native, offline-first mechanical CAD application for macOS, Windows, and Linux, with a SolidWorks-familiar workspace and an **8 GB system RAM minimum**. DatumForge is the product name; the local workspace name does not imply complete SolidWorks compatibility.
 
@@ -33,8 +33,8 @@ The format follows the earlier DeskCore plan: **Module 0 → Module 1 → Module
 | Public SolidWorks research and UI atlas | Available; see References for limitations |
 | SRS, SDD, TECH_SPEC, Step Zero | Written as proposed specifications |
 | Dependency integration / native application | Native shell/worker, persistence and planar sketch/constraint/expression editing implemented on Mac; see [Module 3 evidence](testing/module-3.md) |
-| Windows, Linux, or Mac product builds | Mac development build tested; Windows/Linux Blocked; installed release builds Not run |
-| Real 8 GB workload validation | Not run |
+| Windows, Linux, or Mac product builds | Mac development build tested; macOS arm64 release package built and its installed smoke suite passes ([Module 12 evidence](testing/module-12.md)); ad-hoc signed, notarization Blocked; Windows/Linux/macOS x86_64 Blocked |
+| Real 8 GB workload validation | Run on the physical 8 GB Mac ([Module 11 evidence](testing/module-11.md)); Windows/Linux 8 GB systems and the 6.1b/6.4c/7.4c resource gates Blocked |
 | Document metadata, saved/recoverable revisions, semantic undo/redo | Available-Mac foundation tested; full requirement acceptance Blocked |
 | Planar sketches, constraints and expressions | Available-Mac implementation including [later input/direct-editing repair](testing/module-3-input-repair.md); see [Module 3 evidence](testing/module-3.md) |
 | Command tabs / left PropertyManager / direct sketch editing | Available-Mac [input repair](testing/module-3-input-repair.md) and [4.0 workspace evidence](testing/module-4.md); physical-device/full platform acceptance Blocked |
@@ -42,14 +42,21 @@ The format follows the earlier DeskCore plan: **Module 0 → Module 1 → Module
 | Dependencies, history and reference repair | Available-Mac [Module 5 evidence](testing/module-5.md); full live-object/resource/platform acceptance Blocked |
 | Neutral exchange / portable Part copies | Module 6 implementation; [available-Mac verification](testing/module-6.md) recorded; assembly closure extends in Module 7; drawings and broader resource/platform acceptance remain pending |
 | Rigid assemblies, mates, loading and interference | Module 7 implemented; [available-Mac verification](testing/module-7.md) complete; 7.4c full resource acceptance remains Blocked; full resource/platform acceptance Blocked |
-| Drawings, unified interaction and recovery hardening | Modules 8–10 implemented; available-Mac verification complete; full platform/resource/assistive-technology acceptance Blocked; stop before Module 11 |
-| CM0–CM9 core-modeling expansion | Authorized; CM1 rectangle/slot methods, exact conic/spline editors, broader sketch relations and cross-sketch Pierce implemented with versioned persistence and available-Mac verification; CM2 straight-line trim/extend has available-Mac slice verification; whole CM2 remains in progress; CM3 driving/reference/component dimensions and the native editor have available-Mac slice verification; CM3 centerline/ordinate/circular arc-length additions have available-Mac engine/persistence and scoped native verification, with failed attempts and broader interaction-repeatability limits retained; the approved CM3 completion now implements true path length, grouped ordinates, dimension controls, confirmed inference, constrained dragging and Fully Define, with [available-Mac completion verification](testing/core-modeling-cm3-completion.md) passed (76 enabled tests, static checks and five native scales, with affected-test follow-up); projected/external operands and full course/resource/platform acceptance remain open; see [execution evidence](testing/core-modeling.md) |
+| Drawings, unified interaction and recovery hardening | Modules 8–10 implemented; available-Mac verification complete; full platform/resource/assistive-technology acceptance Blocked |
+| Performance acceptance and packaging | Modules 11–12 implemented; available-Mac verification in [Module 11](testing/module-11.md) and [Module 12](testing/module-12.md) evidence; other platforms Blocked |
+| CM0–CM9 core-modeling expansion | Authorized; CM4, CM6, CM7 and CM8 tasks and CM5.a–d have production implementation and available-Mac verification; CM3 passes the same checks with its records filed as Blocked for full acceptance; CM1 and CM2 have verified slices; CM5.e is open for native drawing of the course sketches and coverage closure; CM9 works for a small bundled catalog, with its redistribution and broad-coverage gates open; no coverage row is closed for full acceptance; see the [roadmap status](CORE_MODELING.md#status-at-8-december-2026) and [execution evidence](testing/core-modeling.md) |
+| SolidWorks parity SP-A to SP-S | Implemented with native verification on this Mac; see [parity evidence](testing/sw-parity.md) |
+| Smart Dimension parity | Task A complete; Task B mode implemented, matrix rows not closed; Tasks C–G not started; see [evidence](testing/smart-dimension-parity.md) |
+| STEP/IGES File > Open and MCP server slice 1 | Implemented on review branches in December 2026; the [MCP server](decisions/mcp-server.md) is outside R1 acceptance |
+| Merge state | `main` holds all work listed here; pull request #2 merged the review-branch stack on 8 December 2026 |
 
-Module 0 experiments remain isolated under tests and tools. The user authorized Modules 1 and 2 on 19 October 2026. Their available-Mac implementation and tests are recorded separately. Cross-platform completion remains Blocked. The user explicitly authorized Module 3 in the subsequent instruction; its implementation and verification are recorded in [Module 3 evidence](testing/module-3.md). The subsequent instruction on 20 October authorizes Module 3 input/direct-editing repair followed by Module 4.0a–c UI and verification. The user subsequently authorized all remaining Module 4 tasks starting with 4.1a on 20 October 2026. Module 5 was subsequently authorized and has available-Mac verification; Module 6 was authorized on 21 October 2026; Module 7 was explicitly authorized on 21 October 2026, leaving Module 6.1b/6.4c for later; that historical stop was superseded by explicit Modules 8–10 authorization on 22 October 2026; stop before Module 11. Unavailable platform and hardware checks remain Blocked.
+Module 0 experiments remain isolated under tests and tools. The user authorized Modules 1 and 2 on 19 October 2026. Their available-Mac implementation and tests are recorded separately. Cross-platform completion remains Blocked. The user explicitly authorized Module 3 in the subsequent instruction; its implementation and verification are recorded in [Module 3 evidence](testing/module-3.md). The subsequent instruction on 20 October authorizes Module 3 input/direct-editing repair followed by Module 4.0a–c UI and verification. The user subsequently authorized all remaining Module 4 tasks starting with 4.1a on 20 October 2026. Module 5 was subsequently authorized and has available-Mac verification; Module 6 was authorized on 21 October 2026; Module 7 was explicitly authorized on 21 October 2026, leaving Module 6.1b/6.4c for later; that historical stop was superseded by explicit Modules 8–10 authorization on 22 October 2026, with a stop before Module 11 that later authorizations removed. Unavailable platform and hardware checks remain Blocked.
+
+The checklist for the whole project is [PROJECT_STATUS.md](../PROJECT_STATUS.md). The sections below are a dated record; a statement there that Module 11 is excluded or not started describes the date it was written.
 
 ## Workspace UI scope
 
-The user requested explicit UI scheduling on 20 October 2026. [Module 4.0a–c](TECH_SPEC.md#40--align-the-native-modeling-workspace-before-adding-solid-tools) adds Features/Sketch/Evaluate command tabs, a left PropertyManager shared with the model tree, and the overall modeling layout before solid-feature controls. Module 9 completes consistency and accessibility across document types. The user subsequently authorized this implementation order. These UI tasks are implemented and verified for available-Mac scope in [workspace evidence](testing/module-4.md), with full native/device acceptance Blocked. The next instruction explicitly authorized remaining Module 4 exact features; [feature adapter decisions](decisions/module-4-features.md) define that implementation. The current authorized boundary is before Module 11; Module 5 feasible implementation and available-Mac verification are complete; 5.4c full resource acceptance remains Blocked.
+The user requested explicit UI scheduling on 20 October 2026. [Module 4.0a–c](TECH_SPEC.md#40--align-the-native-modeling-workspace-before-adding-solid-tools) adds Features/Sketch/Evaluate command tabs, a left PropertyManager shared with the model tree, and the overall modeling layout before solid-feature controls. Module 9 completes consistency and accessibility across document types. The user subsequently authorized this implementation order. These UI tasks are implemented and verified for available-Mac scope in [workspace evidence](testing/module-4.md), with full native/device acceptance Blocked. The next instruction explicitly authorized remaining Module 4 exact features; [feature adapter decisions](decisions/module-4-features.md) define that implementation. The authorized boundary at that time was before Module 11; Module 5 feasible implementation and available-Mac verification are complete; 5.4c full resource acceptance remains Blocked.
 
 ## Checking the specification set
 
@@ -62,7 +69,7 @@ with no commit or push. [Drawing contracts](decisions/module-8-drawings.md),
 [recovery contracts](decisions/module-10-recovery.md) record implementation scope.
 Durable evidence is maintained in [Module 8](testing/module-8.md),
 [Module 9](testing/module-9.md) and [Module 10](testing/module-10.md).
-Module 6.1b/6.4c and 7.4c remain deferred and Blocked. Module 11 is not started.
+Module 6.1b/6.4c and 7.4c remain deferred and Blocked. Module 11 was not started at that time.
 
 [Centerpoint Arc interaction repair](testing/module-3-centerpoint-arc.md) records the explicit 22 October follow-up to Module 3.1b, including the selected SolidWorks-style pointer sequence and separate validation evidence. It does not start Module 11.
 
@@ -146,4 +153,19 @@ CM5 native review defects have [scoped repairs and available-Mac verification](t
 CM6 review repairs and closure are recorded in [current CM6 evidence](testing/core-modeling-cm6-review.md).
 Supported production/available-Mac verification is complete, with closed-face
 repetition verified, while face blends and catalog data remain Blocked per R1/R2.
-CM6 is complete on available-Mac development build; no later module is started.
+CM6 is complete on available-Mac development build; no later module was started at that time.
+
+## Work after CM6
+
+- CM7, CM8 and CM9 have evidence in [CM7](testing/core-modeling-cm7-review.md),
+  [CM8](testing/core-modeling-cm8-review.md) and [CM9](testing/core-modeling-cm9-review.md).
+  CM9's catalog gates are open; see the [roadmap](CORE_MODELING.md#cm9--catalogs-materialevaluation-and-model-display).
+- Modules 11 and 12 were authorized on 22 and 23 November 2026:
+  [Module 11 evidence](testing/module-11.md), [Module 12 evidence](testing/module-12.md),
+  [installation guide](user-guide/INSTALLATION.md).
+- The SolidWorks parity program SP-A to SP-S ran on 4–5 December 2026:
+  [evidence](testing/sw-parity.md).
+- CM5.e was reopened on 6 December 2026: [course evidence](testing/core-modeling-cm5-e-course.md),
+  [native replay](testing/core-modeling-cm5-e2-native-course.md).
+- On 5 December 2026 the user approved merging the review branches into `main`.
+  Pull request #2 merged the stack on 8 December 2026.

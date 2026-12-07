@@ -2177,8 +2177,8 @@
     ]
   },
   "CM5.e": {
-    "status": "Pass",
-    "scope": "CM5.e complete course workflow verification, associative upstream mutation and reference repair on the available Mac development build: T5 Tutorial 1 asymmetric draft, T5 thin extrusion midplane, T6 selected contours and open cut, T8 standalone draft and repair, and upstream sketch dimension rebuild across save/reopen. Verified with 98 enabled CTests passing. Physical Windows/Linux verification and 8 GB RAM memory tests deferred to post-development completion per user directive.",
+    "status": "In progress",
+    "scope": "Reopened on 6 December 2026 and recorded here on 8 December 2026: the cases described below are rectangle/box stand-ins with course parameters, not the course profiles. Since then the T5 Tutorials 1-3 and T6 contour/reuse/open-cut fixtures on the actual course profiles, generated examples for open thin, thin revolve and standalone draft, and a seeded native replay at five Cocoa scales pass on the available Mac. Open: drawing the course sketches natively and coverage closure (e.5). Earlier record: CM5.e complete course workflow verification, associative upstream mutation and reference repair on the available Mac development build: T5 Tutorial 1 asymmetric draft, T5 thin extrusion midplane, T6 selected contours and open cut, T8 standalone draft and repair, and upstream sketch dimension rebuild across save/reopen. Verified with 98 enabled CTests passing. Physical Windows/Linux verification and 8 GB RAM memory tests deferred to post-development completion per user directive.",
     "implementation_status": "Pass: production course workflow test suites and associative rebuild verification in workflow_contracts_cm5.cpp",
     "development_verification_status": "Pass: all 98 enabled CTests passed (100%), ten Clang analyses, format and architecture checks passed",
     "experiments_status": "Production OCCT exact geometry fixtures and course workflow replays; no Module 0 shortcut",
@@ -2186,6 +2186,8 @@
     "full_acceptance_status": "Deferred: physical Windows/Linux verification and physical 8 GB memory stress tests deferred to post-development completion",
     "review_status": "Reviewed and merged into main (commit 1d42a10)",
     "evidence": [
+      "docs/testing/core-modeling-cm5-e2-native-course.md",
+      "docs/testing/core-modeling-cm5-e-course.md",
       "docs/testing/core-modeling-cm5-review.md",
       "tests/core_modeling/workflow_contracts_cm5.cpp",
       "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
@@ -2460,7 +2462,7 @@
   },
   "CM9.a": {
     "status": "In progress",
-    "scope": "Candidate-source licensing/provenance review begun; no imported datasets and no broad standard-family/edition or redistribution gate closed.",
+    "scope": "Catalog acquisition and provenance register frozen on 22 November 2026; it lists each bundled dataset as Permitted. No independent check of redistribution rights or of the bundled values against the cited standards is recorded, so the redistribution and broad-coverage gate is not closed.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -2469,36 +2471,40 @@
     ]
   },
   "CM9.b": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "In progress",
+    "scope": "Offline/custom catalog resolution, material properties, exact mass/inertia/section evaluation and display modes/section views implemented and verified on the available Mac development build on 22 November 2026 (120 enabled CTests, five native scales). The bundled hole catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT, most standards M8 only; broad catalog coverage is open.",
     "evidence": [
+      "docs/testing/core-modeling-cm9-review.md",
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
       "docs/research/core-modeling-coverage.json"
     ]
   },
   "CM9.c": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "In progress",
+    "scope": "Resolved hole snapshots, appearance overrides and named sections persist behind manifest rank 14 and replay without the live catalog; verified on the available Mac development build on 22 November 2026. Whole-task completion waits on the CM9.a/CM9.e catalog gates.",
     "evidence": [
+      "docs/testing/core-modeling-cm9-review.md",
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
       "docs/research/core-modeling-coverage.json"
     ]
   },
   "CM9.d": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "In progress",
+    "scope": "Native Hole, Materials, Evaluate and View workflows verified in mm/in at five effective scales on the available Mac on 22 November 2026. Catalog search covers only the sizes the bundled catalog holds.",
     "evidence": [
+      "docs/testing/core-modeling-cm9-review.md",
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
       "docs/research/core-modeling-coverage.json"
     ]
   },
   "CM9.e": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "In progress",
+    "scope": "Evaluation, appearance, display and section-view rows have development-build evidence from 22 November 2026. The requirement for broad catalog coverage rather than a few sample entries is not met: the bundled hole catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT.",
     "evidence": [
+      "docs/testing/core-modeling-cm9-review.md",
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
       "docs/research/core-modeling-coverage.json"

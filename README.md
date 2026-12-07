@@ -4,6 +4,29 @@ Native, offline mechanical CAD project for macOS, Windows and Linux, with an
 8 GB physical RAM baseline. Release support is provisional.
 Start with [the specification index](docs/README.md). See [branches and publication checks](docs/PUBLISHING.md).
 
+## Current status (8 December 2026)
+
+[PROJECT_STATUS.md](PROJECT_STATUS.md) is the checklist for the whole project.
+
+- **Works on macOS arm64 only.** Modules 0–12 are implemented and verified on the
+  available Mac, a physical 8 GB Apple M2. A standalone `DatumForge.app` and disk
+  image are packaged and pass the installed smoke suite; see the
+  [installation guide](docs/user-guide/INSTALLATION.md). The package is ad-hoc
+  signed, not notarized.
+- **Windows and Linux are Blocked.** Neither has been built or tested.
+- **Core modeling (CM0–CM9)** is implemented through sweeps, lofts and shells.
+  CM5.e course verification and the CM9 catalog gates are open; see the
+  [roadmap](docs/CORE_MODELING.md).
+- **SolidWorks parity (SP-A to SP-S)** is implemented: FeatureManager tree,
+  PropertyManager, sketching in the 3D view, rollback bar, Suppress, Hide/Show and
+  Parent/Child. See [parity evidence](docs/testing/sw-parity.md).
+- **File > Open reads STEP and IGES files**, and an [MCP server](docs/decisions/mcp-server.md)
+  lets an AI client sketch, extrude, measure and save a part.
+- **Merged.** `main` holds all of the work above since pull request #2 on 8 December 2026.
+- Gates 6.1b, 6.4c and 7.4c and all unrun platform, device and resource checks stay Blocked.
+
+## Earlier module record
+
 **Modules 1–3 are implemented on the available Mac:** native shell/reference
 viewport, one exact-geometry worker, persistent documents, semantic undo/redo,
 Save/Save As, recovery, planar sketch editing, PlaneGCS constraints and typed
@@ -11,7 +34,7 @@ expressions. See [Module 3 evidence and blockers](docs/testing/module-3.md).
 Module 3 input repairs and the authorized Module 4.0 workspace add command tabs,
 a left PropertyManager and direct shape editing. See [workspace evidence and
 blockers](docs/testing/module-4.md). Windows/Linux and full R1 acceptance remain
-Blocked or Not run. Remaining Module 4 exact features are authorized and implemented; available-Mac verification passes; full platform/device gates remain Blocked. Module 5 dependency/history/repair implementation is verified for available-Mac scope; full resource/platform acceptance remains Blocked. See [Module 5 evidence](docs/testing/module-5.md); Module 6 is authorized and implemented; available-Mac verification is recorded in [Module 6 evidence](docs/testing/module-6.md). Module 7 is authorized and implemented; see [assembly evidence](docs/testing/module-7.md). Modules 8–10 are explicitly authorized and implemented; available-Mac verification is complete; full acceptance remains Blocked. Stop before Module 11.
+Blocked or Not run. Remaining Module 4 exact features are authorized and implemented; available-Mac verification passes; full platform/device gates remain Blocked. Module 5 dependency/history/repair implementation is verified for available-Mac scope; full resource/platform acceptance remains Blocked. See [Module 5 evidence](docs/testing/module-5.md); Module 6 is authorized and implemented; available-Mac verification is recorded in [Module 6 evidence](docs/testing/module-6.md). Module 7 is authorized and implemented; see [assembly evidence](docs/testing/module-7.md). Modules 8–10 are explicitly authorized and implemented; available-Mac verification is complete; full acceptance remains Blocked. Modules 11 and 12 followed in November 2026; see [Module 11](docs/testing/module-11.md) and [Module 12](docs/testing/module-12.md) evidence.
 
 Build and launch from this checkout:
 
@@ -21,6 +44,12 @@ cmake --build --preset macos-debug
 open build/macos-debug/cad-desktop.app
 python3 tools/verify_modules8_10.py --native --clean
 ```
+
+The walkthrough below was written for Modules 1–10. The SolidWorks parity work
+changed command names, menus and view navigation: middle-drag rotates,
+Ctrl+middle-drag pans, Shift+middle-drag zooms, and Alt+drag works on trackpads.
+Where the two differ, [parity evidence](docs/testing/sw-parity.md) describes the
+current behavior.
 
 Use **New** to create a document, edit its name/units/typed parameters in the
 Document tab, and use Save or Save As for a standalone `.cadproj` snapshot.
