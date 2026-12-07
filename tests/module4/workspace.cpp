@@ -12,6 +12,9 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMenu>
 #include <QNativeGestureEvent>
 #include <QScrollArea>
 #include <QSettings>
@@ -60,6 +63,199 @@ class Workspace : public QObject {
   private slots:
     void layout() {
         exercise(false);
+    }
+    // SolidWorks line chains: Esc, double-click, End chain, click-drag and the A key.
+    void lineChain() {
+        QTemporaryDir root(QDir::tempPath() + "/cad-module4-chain-XXXXXX");
+        QVERIFY(root.isValid());
+        mark(root.path());
+        auto prefs = root.filePath("settings.ini");
+        QSettings settings(prefs, QSettings::IniFormat);
+        settings.setValue("startup/offerRecovery", false);
+        settings.sync();
+        MainWindow w(prefs, nullptr, root.path());
+        w.show();
+        w.raise();
+        w.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        auto *c = w.workerClient();
+        QVERIFY(wait([&] { return c->ready(); }));
+        c->newProject("Part", "Line chain regression");
+        QVERIFY(wait([&] { return c->state().projectOpen && !c->outstanding(); }));
+        w.command("sketch")->trigger();
+        auto *panel = w.findChild<SketchPanel *>();
+        auto *view = panel->canvas();
+        auto *entities = w.findChild<QListWidget *>("sketchEntities");
+        auto at = [&](sketch::Vec2 p) { return view->screen(p).toPoint(); };
+        auto click = [&](sketch::Vec2 p) {
+            QTest::mouseClick(view, Qt::LeftButton, Qt::NoModifier, at(p));
+        };
+        auto send = [&](QEvent::Type type, sketch::Vec2 p, Qt::MouseButton button,
+                        Qt::MouseButtons buttons) {
+            QPointF q = view->screen(p);
+            QMouseEvent e(type, q, view->mapToGlobal(q), button, buttons, Qt::NoModifier);
+            QApplication::sendEvent(view, &e);
+        };
+        auto move = [&](sketch::Vec2 p) { send(QEvent::MouseMove, p, Qt::NoButton, Qt::NoButton); };
+        // Leaving an endpoint and returning to it is the Line to Tangent Arc gesture.
+        auto awayAndBack = [&](sketch::Vec2 end) {
+            move({end.x + .005, end.y});
+            move(end);
+        };
+        auto settle = [&] {
+            QTest::qWait(60);
+            QVERIFY(wait([&] { return !c->outstanding(); }));
+            QTest::qWait(30);
+        };
+        // Delivered as a real key press: to whichever widget holds the keyboard.
+        auto escape = [&] { QTest::keyClick(w.windowHandle(), Qt::Key_Escape); };
+        auto toSelect = [&] {
+            for (int i = 0; i < 3 && panel->toolName() != "Select / drag"; ++i)
+                QTest::keyClick(view, Qt::Key_Escape);
+            QCOMPARE(panel->toolName(), QString("Select / drag"));
+        };
+
+        // Creating geometry refreshes the workspace; the keyboard must stay on the canvas,
+        // with the manager pane shown or hidden, so that Esc reaches the sketch.
+        double y = -.03;
+        for (bool hidden : {false, true}) {
+            w.findChild<QDockWidget *>("modelDock")->setVisible(!hidden);
+            QTest::qWait(50);
+            panel->setTool("Line");
+            click({-.02, y});
+            click({0, y});
+            settle();
+            QCOMPARE(QApplication::focusWidget(), view);
+            int count = entities->count();
+            escape(); // Ends the chain; Line stays active.
+            QCOMPARE(panel->toolName(), QString("Line"));
+            awayAndBack({0, y});
+            QCOMPARE(panel->toolName(), QString("Line"));
+            QVERIFY(!view->sizingArc());
+            click({.02, y + .005}); // Only starts a separate line.
+            settle();
+            QCOMPARE(entities->count(), count);
+            toSelect();
+            y += .01;
+        }
+        w.findChild<QDockWidget *>("modelDock")->show();
+        QTest::qWait(50);
+
+        // Esc in a transitioned arc drops the arc and returns to the Line tool.
+        panel->setTool("Line");
+        click({-.02, y});
+        click({0, y});
+        settle();
+        int count = entities->count();
+        awayAndBack({0, y});
+        QCOMPARE(panel->toolName(), QString("Tangent Arc"));
+        QVERIFY(view->sizingArc());
+        QTest::keyClick(view, Qt::Key_Escape);
+        QCOMPARE(panel->toolName(), QString("Line"));
+        QVERIFY(!view->sizingArc());
+        awayAndBack({0, y});
+        QCOMPARE(panel->toolName(), QString("Line"));
+        QCOMPARE(entities->count(), count);
+        toSelect();
+        y += .01;
+
+        // A toggles the chain between Line and Tangent Arc without returning to the endpoint.
+        panel->setTool("Line");
+        click({-.02, y});
+        click({0, y});
+        settle();
+        count = entities->count();
+        move({.01, y + .002});
+        QTest::keyClick(view, Qt::Key_A);
+        QCOMPARE(panel->toolName(), QString("Tangent Arc"));
+        QVERIFY(view->sizingArc());
+        QTest::keyClick(view, Qt::Key_A);
+        QCOMPARE(panel->toolName(), QString("Line"));
+        QVERIFY(!view->sizingArc());
+        click({.01, y + .002}); // Still chained to the first line: one point and one line.
+        settle();
+        QCOMPARE(entities->count(), count + 2);
+        QTest::keyClick(view, Qt::Key_A);
+        QCOMPARE(panel->toolName(), QString("Tangent Arc"));
+        move({.02, y + .006});
+        click({.02, y + .006}); // The arc completes and the Line chain resumes.
+        settle();
+        QCOMPARE(panel->toolName(), QString("Line"));
+        QVERIFY(entities->count() > count + 2);
+        toSelect();
+        y += .012;
+
+        // Double-click places the last vertex, ends the chain and keeps the Line tool.
+        panel->setTool("Line");
+        count = entities->count();
+        click({-.02, y});
+        send(QEvent::MouseButtonPress, {0, y}, Qt::LeftButton, Qt::LeftButton);
+        send(QEvent::MouseButtonRelease, {0, y}, Qt::LeftButton, Qt::NoButton);
+        send(QEvent::MouseButtonDblClick, {0, y}, Qt::LeftButton, Qt::LeftButton);
+        send(QEvent::MouseButtonRelease, {0, y}, Qt::LeftButton, Qt::NoButton);
+        settle();
+        QCOMPARE(entities->count(), count + 3);
+        QCOMPARE(panel->toolName(), QString("Line"));
+        awayAndBack({0, y});
+        QCOMPARE(panel->toolName(), QString("Line"));
+        click({.02, y + .004});
+        settle();
+        QCOMPARE(entities->count(), count + 3);
+        toSelect();
+        y += .01;
+
+        // Press-drag-release draws one line and does not chain.
+        panel->setTool("Line");
+        count = entities->count();
+        QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, at({-.02, y}));
+        send(QEvent::MouseMove, {-.01, y}, Qt::NoButton, Qt::LeftButton);
+        QTest::mouseRelease(view, Qt::LeftButton, Qt::NoModifier, at({0, y}));
+        settle();
+        QCOMPARE(entities->count(), count + 3);
+        QCOMPARE(panel->toolName(), QString("Line"));
+        awayAndBack({0, y});
+        QCOMPARE(panel->toolName(), QString("Line"));
+        click({.02, y + .004});
+        settle();
+        QCOMPARE(entities->count(), count + 3);
+        toSelect();
+        y += .01;
+
+        // Right-click, End chain: the same as a double-click.
+        panel->setTool("Line");
+        click({-.02, y});
+        click({0, y});
+        settle();
+        count = entities->count();
+        bool offered = false;
+        QTimer poll;
+        poll.setInterval(5);
+        connect(&poll, &QTimer::timeout, this, [&] {
+            auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            if (!menu)
+                return;
+            poll.stop();
+            for (auto *action : menu->actions())
+                if (action->text() == "End chain" && action->isEnabled()) {
+                    offered = true;
+                    action->trigger();
+                }
+            menu->close();
+        });
+        poll.start();
+        QPoint menuAt = at({.01, y + .004});
+        QContextMenuEvent context(QContextMenuEvent::Mouse, menuAt, view->mapToGlobal(menuAt));
+        QApplication::sendEvent(view, &context);
+        poll.stop();
+        QVERIFY(offered);
+        QCOMPARE(panel->toolName(), QString("Line"));
+        awayAndBack({0, y});
+        QCOMPARE(panel->toolName(), QString("Line"));
+        click({.02, y + .004});
+        settle();
+        QCOMPARE(entities->count(), count);
+        toSelect();
+        panel->discard();
     }
     void nativeWorkspace() {
         if (!qEnvironmentVariableIsSet("CAD_NATIVE_TESTS"))

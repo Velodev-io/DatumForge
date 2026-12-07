@@ -73,6 +73,10 @@ class SketchView : public QWidget {
     QPoint previous, pressedAt;
     QPoint lastDragGlobal;
     bool primitivePressed = false, secondPress = false, spaceDown = false;
+    // The canvas held the keyboard when a refresh hid or disabled it for a moment.
+    bool refocus = false;
+    void keepFocus(bool wanted);
+    void restoreFocus();
     void zoomAt(QPointF at, double factor);
     void finishCircle(QPointF at);
     void moveArc(sketch::Vec2 at);
@@ -84,6 +88,7 @@ class SketchView : public QWidget {
 
   protected:
     bool event(QEvent *) override;
+    bool eventFilter(QObject *, QEvent *) override;
     void paintEvent(QPaintEvent *) override;
     void mouseDoubleClickEvent(QMouseEvent *) override;
     void contextMenuEvent(QContextMenuEvent *) override;
@@ -114,6 +119,11 @@ class SketchView : public QWidget {
     }
     void beginTangent(QString curve, int end);
     void continueFrom(QString curve, int end);
+    // Curve end a Line/Polyline chain continues from, if a chain is live.
+    std::optional<std::pair<QString, int>> chainEnd() const {
+        return continuation ? std::optional(std::pair{continuation->curve, continuation->end})
+                            : std::nullopt;
+    }
     QPointF screen(sketch::Vec2 p) const;
     sketch::Vec2 local(QPointF p) const;
     QString pick(QPointF p) const;
@@ -181,6 +191,10 @@ class SketchView : public QWidget {
     void arcJoined(double x, double y, double radius, double start, double sweep, QString source,
                    int ownEnd, int sourceEnd, bool normal);
     void tangentTransition(QString source, int end);
+    // Double-click, End chain or a click-drag line: the chain stops, the tool stays.
+    void chainEnded();
+    // A: switch a live chain between Line and Tangent Arc.
+    void lineArcToggled();
     void dragStarted(QString entity, double x, double y);
     void dragFinished();
     void dragCanceled();

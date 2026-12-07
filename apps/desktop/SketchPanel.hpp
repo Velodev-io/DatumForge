@@ -84,6 +84,11 @@ class SketchPanel : public QWidget {
     QString document, selectedId, workerEpoch;
     QStringList relationSelectionOrder;
     QString resumeLineTool;
+    // Curve end the transitioned arc started from; valid while resumeLineTool is set.
+    std::pair<QString, int> transitionSource;
+    void beginLineArc(QString source, int end);
+    void resumeLineChain(QString curve, int end);
+    void leaveLineArc();
     std::optional<std::pair<QString, int>> pendingArcJoin;
     bool lineContinuationAnchor = false;
     qint64 revision = -1;
@@ -147,6 +152,8 @@ class SketchPanel : public QWidget {
     void editSelected(QString entity = {});
     bool selectionEditable() const;
     void setTool(QString name);
+    // Stops a Line/Polyline chain and keeps the tool active.
+    void endChain();
     void undoDraftEdit();
     void redoDraftEdit();
     double unit() const {

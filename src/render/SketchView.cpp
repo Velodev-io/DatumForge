@@ -69,6 +69,29 @@ SketchView::SketchView(QWidget *p) : QWidget(p) {
     setMouseTracking(true);
     setMinimumSize(240, 200);
 }
+void SketchView::keepFocus(bool wanted) {
+    if (wanted == refocus)
+        return;
+    refocus = wanted;
+    if (wanted)
+        qApp->installEventFilter(this);
+    else
+        qApp->removeEventFilter(this);
+}
+void SketchView::restoreFocus() {
+    if (!refocus || !isVisible() || !isEnabled())
+        return;
+    keepFocus(false);
+    if (editable)
+        setFocus(Qt::OtherFocusReason);
+}
+bool SketchView::eventFilter(QObject *, QEvent *e) {
+    // A click outside the canvas while it is away means the user chose another widget.
+    if (e->type() == QEvent::MouseButtonPress &&
+        !rect().contains(mapFromGlobal(static_cast<QMouseEvent *>(e)->globalPosition()).toPoint()))
+        keepFocus(false);
+    return false;
+}
 void SketchView::showSketch(sketch::Sketch s, QString selected, bool editing) {
     bool changed = !present || drawing.map() != s.map();
     // Editing a sketch starts Normal To its plane (SP-B); the user may rotate away after.
@@ -409,6 +432,20 @@ bool SketchView::event(QEvent *e) {
     if (e->type() == QEvent::FocusOut || e->type() == QEvent::WindowDeactivate) {
         spaceDown = false;
         unsetCursor();
+    }
+    // Workspace refreshes hide and re-show the 3D view, and the canvas is disabled while
+    // the worker is busy. Either moves the keyboard to another widget, where Esc and A
+    // would no longer reach the sketch; take it back when the canvas returns.
+    if (e->type() == QEvent::FocusOut && editable && (!isVisible() || !isEnabled()))
+        keepFocus(true);
+    if (e->type() == QEvent::FocusIn)
+        keepFocus(false);
+    if (refocus && (e->type() == QEvent::Show || e->type() == QEvent::EnabledChange)) {
+        bool handled = QWidget::event(e);
+        restoreFocus();
+        if (refocus)
+            QMetaObject::invokeMethod(this, [this] { restoreFocus(); }, Qt::QueuedConnection);
+        return handled;
     }
     if (e->type() == QEvent::NativeGesture) {
         auto *g = static_cast<QNativeGestureEvent *>(e);
@@ -1223,6 +1260,9 @@ void SketchView::mouseReleaseEvent(QMouseEvent *e) {
         else if (inputAnchor) {
             auto p = snapPoint(local(e->position()));
             emit clicked(p.x, p.y);
+            // SolidWorks click-drag: one line, no chain; the tool stays active.
+            if (tool == "Line")
+                emit chainEnded();
         }
     }
     primitivePressed = false;
@@ -1245,6 +1285,11 @@ void SketchView::wheelEvent(QWheelEvent *e) {
     e->accept();
 }
 void SketchView::mouseDoubleClickEvent(QMouseEvent *e) {
+    // The first press of the double-click placed the vertex; this ends the chain.
+    if (editable && e->button() == Qt::LeftButton && (tool == "Line" || tool == "Polyline")) {
+        emit chainEnded();
+        return;
+    }
     if (editable && e->button() == Qt::LeftButton)
         for (auto i = dimensionHits.cbegin(); i != dimensionHits.cend(); ++i)
             if (i.value().contains(e->position())) {
@@ -1258,6 +1303,12 @@ void SketchView::contextMenuEvent(QContextMenuEvent *e) {
     auto id = pick(e->pos());
     emit selected(id);
     QMenu menu(this);
+    if (editable && (tool == "Line" || tool == "Polyline")) {
+        auto *end = menu.addAction("End chain");
+        end->setEnabled(inputAnchor.has_value());
+        connect(end, &QAction::triggered, this, &SketchView::chainEnded);
+        menu.addSeparator();
+    }
     auto *edit = menu.addAction("Edit sketch");
     bool rectangle = !id.isEmpty() && sketch::rectangleOf(drawing, id).has_value();
     auto *remove = menu.addAction(rectangle ? "Delete rectangle" : "Delete selection");
@@ -1292,6 +1343,8 @@ void SketchView::keyPressEvent(QKeyEvent *e) {
         e->accept();
     } else if (e->key() == Qt::Key_F)
         fit();
+    else if (editable && e->key() == Qt::Key_A && e->modifiers() == Qt::NoModifier)
+        emit lineArcToggled();
     else if (overlay && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right ||
                          e->key() == Qt::Key_Up || e->key() == Qt::Key_Down)) {
         // SolidWorks arrow keys: rotate 15 degrees, Shift 90; Alt+Left/Right turn about the

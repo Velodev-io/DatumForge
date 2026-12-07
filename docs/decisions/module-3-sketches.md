@@ -166,7 +166,13 @@ to discard a draft. A pending commit cannot be described as canceled. Enter acce
 only a solved preview with viewport focus; Enter in a value editor does not commit.
 Escape first cancels pending circle/vertex input and retains completed draft
 geometry; otherwise it leaves the drawing tool and clears selection without
-discarding completed geometry. The explicit Cancel Sketch button discards the
+discarding completed geometry. Escape in a Tangent Arc reached from a Line or
+Polyline chain drops the arc and returns to that tool. A Line/Polyline chain also
+ends, with the tool still active, on a double-click (which places the last vertex)
+or right-click End chain; a press-drag-release Line is a single line without a
+chain. A switches a live chain between Line and Tangent Arc. The canvas takes the
+keyboard back after a workspace refresh hides it or a worker request disables it,
+unless the user clicked another widget meanwhile. The explicit Cancel Sketch button discards the
 whole edit. Every accepted dimension edit, constraint deletion,
 undo and redo is one durable semantic operation.
 

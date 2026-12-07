@@ -634,13 +634,16 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                         rebuild();
                     });
             });
-    connect(view, &SketchView::tangentTransition, this, [this](QString source, int end) {
-        if (!editing || (tool->currentText() != "Line" && tool->currentText() != "Polyline"))
+    connect(view, &SketchView::tangentTransition, this, &SketchPanel::beginLineArc);
+    connect(view, &SketchView::chainEnded, this, &SketchPanel::endChain);
+    connect(view, &SketchView::lineArcToggled, this, [this] {
+        if (!editing || committing)
             return;
-        auto previous = tool->currentText();
-        tool->setCurrentText("Tangent Arc");
-        resumeLineTool = previous;
-        view->beginTangent(source, end);
+        if (tool->currentText() == "Tangent Arc") {
+            if (!resumeLineTool.isEmpty())
+                guard([&] { resumeLineChain(transitionSource.first, transitionSource.second); });
+        } else if (auto end = view->chainEnd())
+            beginLineArc(end->first, end->second);
     });
     connect(view, &SketchView::arcJoined, this,
             [this](double a, double b, double radius, double start, double sweep, QString source,
@@ -664,17 +667,8 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                         current() = std::move(candidate);
                         remember(std::move(before));
                         rebuild();
-                        if (!resumeLineTool.isEmpty()) {
-                            auto next = resumeLineTool;
-                            auto finish =
-                                sketch::curveEnd(current(), current().entity(arc), 1 - ownEnd);
-                            tool->setCurrentText(next);
-                            pendingArcJoin = std::pair{arc, 1 - ownEnd};
-                            clicks = {finish};
-                            lineContinuationAnchor = true;
-                            rebuild();
-                            view->continueFrom(arc, 1 - ownEnd);
-                        }
+                        if (!resumeLineTool.isEmpty())
+                            resumeLineChain(arc, 1 - ownEnd);
                     });
             });
     connect(view, &SketchView::selected, this, &SketchPanel::selectEntity);
@@ -1518,17 +1512,64 @@ void SketchPanel::cancelInput() {
         context->setText("Line edit preview canceled · draft retained");
         return;
     }
+    // Esc in an arc reached from a Line chain drops the arc and returns to that tool.
+    auto resumed = resumeLineTool;
     bool pending = view->cancelPointerInput() || !clicks.empty();
     clicks.clear();
     pendingArcJoin.reset();
-    resumeLineTool.clear();
+    leaveLineArc();
     lineContinuationAnchor = false;
-    if (!pending) {
+    if (!pending && resumed.isEmpty()) {
         tool->setCurrentText("Select / drag");
         selectedId.clear();
     }
     rebuild();
-    context->setText(pending ? "Current input canceled" : "Select geometry to edit");
+    context->setText(!resumed.isEmpty() ? "Arc canceled · " + resumed + " tool active"
+                     : pending          ? "Current input canceled"
+                                        : "Select geometry to edit");
+}
+void SketchPanel::beginLineArc(QString source, int end) {
+    if (!editing || (tool->currentText() != "Line" && tool->currentText() != "Polyline"))
+        return;
+    auto previous = tool->currentText();
+    tool->setCurrentText("Tangent Arc");
+    resumeLineTool = previous;
+    transitionSource = {source, end};
+    view->beginTangent(source, end);
+}
+void SketchPanel::resumeLineChain(QString curve, int end) {
+    auto next = resumeLineTool;
+    auto &source = current().entity(curve);
+    auto finish = sketch::curveEnd(current(), source, end);
+    bool arc = source.kind == "Arc";
+    tool->setCurrentText(next);
+    // A line shares the endpoint entity; an arc end needs the explicit join.
+    if (arc)
+        pendingArcJoin = std::pair{curve, end};
+    clicks = {finish};
+    lineContinuationAnchor = true;
+    rebuild();
+    view->continueFrom(curve, end);
+}
+void SketchPanel::leaveLineArc() {
+    if (resumeLineTool.isEmpty())
+        return;
+    auto next = resumeLineTool;
+    resumeLineTool.clear();
+    if (tool->currentText() == "Tangent Arc")
+        tool->setCurrentText(next);
+}
+void SketchPanel::endChain() {
+    auto name = tool->currentText();
+    if (!editing || committing || (name != "Line" && name != "Polyline"))
+        return;
+    bool pending = view->cancelPointerInput() || !clicks.empty();
+    clicks.clear();
+    pendingArcJoin.reset();
+    lineContinuationAnchor = false;
+    rebuild();
+    if (pending)
+        context->setText("Chain ended · " + name + " tool active");
 }
 void SketchPanel::updateToolFields() {
     auto *form = qobject_cast<QFormLayout *>(x->parentWidget()->layout());
@@ -1892,7 +1933,7 @@ void SketchPanel::undoDraftEdit() {
     view->cancelPointerInput();
     pendingArcJoin.reset();
     lineContinuationAnchor = false;
-    resumeLineTool.clear();
+    leaveLineArc();
     clicks.clear();
     draftRedo.push_back(current());
     current() = std::move(draftUndo.back());
@@ -1923,7 +1964,7 @@ void SketchPanel::redoDraftEdit() {
     view->cancelPointerInput();
     pendingArcJoin.reset();
     lineContinuationAnchor = false;
-    resumeLineTool.clear();
+    leaveLineArc();
     clicks.clear();
     draftUndo.push_back(current());
     current() = std::move(draftRedo.back());

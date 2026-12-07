@@ -277,8 +277,9 @@ void MainWindow::refreshCommandTabs() {
         if (QString(name) == "Arc" && editing && idle)
             a->setToolTip("Centerpoint Arc — click center, move/click start, move/click end");
         if ((QString(name) == "Line" || QString(name) == "Polyline") && editing && idle)
-            a->setToolTip(QString(name) + " — click vertices; move away and return to the last "
-                                          "endpoint for Tangent Arc; click tool again to select");
+            a->setToolTip(QString(name) +
+                          " — click vertices; double-click ends the chain; press A or return to "
+                          "the last endpoint for Tangent Arc; click tool again to select");
         a->setChecked(editing && sketchPanel->toolName() == name);
     }
     available("sketch.edit",
