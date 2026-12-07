@@ -21,6 +21,7 @@
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
+#include <Standard_Failure.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
@@ -459,17 +460,31 @@ TopoDS_Shape extrude(const ModelingProfile &profile, const QCborMap &m, const Co
             mode = "Blind";
         }
         if ((mode == "Blind" || mode == "Midplane") && startMode != "Surface") {
+            // A straight prism drafted from the profile plane. The topology-preserving
+            // draft fails when the sections change shape (a face vanishes or a hole
+            // breaks through); the swept construction then builds the same solid.
+            auto drafted = [&](const TopoDS_Shape &face, BRepPrimAPI_MakePrism &prism,
+                               gp_Vec extent) {
+                auto tool = prism.Shape();
+                bool outward = drafting.value("outward").toBool();
+                try {
+                    return draft(tool, sideFaces(tool, gp_Dir(direction)), gp_Dir(extent),
+                                 gp_Pln(origin, gp_Dir(direction)), angle, outward, part, id);
+                } catch (const domain::Error &error) {
+                    if (error.code != "InvalidGeometry")
+                        throw;
+                } catch (const Standard_Failure &) {
+                }
+                return sweptDraft(face, prism, extent, angle, outward, part, id);
+            };
             if (mode == "Midplane" && angle != 0) {
                 TopoDS_Shape halves;
                 for (double sign : {1., -1.}) {
                     BRepPrimAPI_MakePrism prism(base, direction * (sign * depth / 2));
                     check(prism.IsDone(), "InvalidGeometry", "Midplane half extrusion failed");
                     kernel::recordShapeHistory(part, id, prism, base);
-                    auto half = prism.Shape();
-                    half = draft(half, sideFaces(half, gp_Dir(direction)), gp_Dir(direction * sign),
-                                 gp_Pln(origin, gp_Dir(direction)), angle,
-                                 drafting.value("outward").toBool(), part, id);
-                    halves = join(halves, half, part, id);
+                    halves = join(halves, drafted(base, prism, direction * (sign * depth / 2)),
+                                  part, id);
                 }
                 return halves;
             }
@@ -477,10 +492,9 @@ TopoDS_Shape extrude(const ModelingProfile &profile, const QCborMap &m, const Co
             BRepPrimAPI_MakePrism prism(face, direction * depth);
             check(prism.IsDone(), "InvalidGeometry", "Exact extrusion failed");
             kernel::recordShapeHistory(part, id, prism, face);
-            auto tool = prism.Shape();
-            return draft(tool, sideFaces(tool, gp_Dir(direction)), gp_Dir(direction),
-                         gp_Pln(origin, gp_Dir(direction)), angle,
-                         drafting.value("outward").toBool(), part, id);
+            if (angle == 0)
+                return prism.Shape();
+            return drafted(face, prism, direction * depth);
         }
         if (mode == "UpToNext" || mode == "UpToBody") {
             auto until = mode == "UpToNext"

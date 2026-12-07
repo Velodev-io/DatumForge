@@ -615,15 +615,32 @@
   },
   "FR-040": {
     "test": "T-40",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/decisions/module-12-packaging.md",
+      "docs/user-guide/INSTALLATION.md",
+      "docs/user-guide/RELEASE_CHECKLIST.md",
+      "docs/testing/artifacts/module-12/runs/20261124T200701Z/verification.json",
+      "tools/package_release.py",
+      "tools/verify_module12.py",
+      "tests/module12/contracts.cpp"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "Native macOS arm64 standalone application bundle (DatumForge.app, 88 MB) and disk image (DatumForge-0.1.0-mac-arm64.dmg) packaged with 36 bundled runtime libraries (Qt 6.10.0, OCCT 7.9.2, dynamic libcad_planegcs.dylib), ad-hoc codesigned, verified in clean isolated environment without dev tools or DYLD_* under sandbox-exec network denial (both offscreen and native Cocoa), plus AC-01–AC-07 smoke suite on shipped cad-worker. Full multi-platform T-40 remains Blocked pending Windows x86_64, Linux, macOS x86_64/13.0, and Apple Developer ID notarization gates."
   },
   "NFR-001": {
     "test": "T-41",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/source-identity.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/b0-launch-settle.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "Physical 8 GB Apple M2 reference host verified: B0 idle settle 215.3 MiB steady / 228.5 MiB peak (≤350 MiB), B1 footprint 62.0 MiB steady / 62.1 MiB peak (≤2 GiB), B2 footprint 134.0 MiB steady / 159.0 MiB peak (≤2 GiB), B3 footprint 167.3 MiB steady / 173.8 MiB peak (≤3 GiB steady, ≤4 GiB peak). Zero swap thrashing. Full native cross-platform acceptance remains Blocked."
   },
   "NFR-002": {
     "test": "T-42",
@@ -636,34 +653,56 @@
       "docs/testing/artifacts/module-7/runs/20261021T183127.304947Z/evidence-consistency.json",
       "docs/testing/artifacts/module-7/runs/20261021T183127.304947Z/b3-correctness.json",
       "docs/testing/artifacts/module-7/runs/20261021T183127.304947Z/visual-review.json",
-      "docs/testing/artifacts/module-7/runs/20261021T183127.304947Z/memory-summary.json"
+      "docs/testing/artifacts/module-7/runs/20261021T183127.304947Z/memory-summary.json",
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json"
     ],
     "owner": "See TRACEABILITY.md",
-    "reason": " Module 7 available-Mac rigid assembly/mate/interference/portable/recovery and B3 sharing/cache subsets pass; full native/device and physical/shared/GPU/steady/peak/FPS acceptance remain Blocked."
+    "reason": "macOS reference Apple Silicon verified; Windows 11 x64 and Ubuntu LTS native runners remain Blocked."
   },
   "NFR-003": {
     "test": "T-43",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/b0-launch-settle.json"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "Cold launch median 734.1 ms, p95 1577.7 ms (≤5.0 s); warm launch median 720.8 ms, p95 763.4 ms (≤3.0 s) on physical reference Mac. Full cross-platform acceptance remains Blocked."
   },
   "NFR-004": {
     "test": "T-44",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "B1 input ack p95 0.24 ms, B2 input ack p95 0.56 ms, B3 input ack p95 2.09 ms (≤100 ms); B2 navigation 2303.2 FPS (frame time p95 0.46 ms), B3 navigation 719.7 FPS (frame time p95 1.44 ms) (≥30 FPS, ≤50 ms). Full cross-platform acceptance remains Blocked."
   },
   "NFR-005": {
     "test": "T-45",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "B1 single-feature edit preview median 24.5 ms, p95 39.0 ms (≤250 ms); accepted edit median 51.6 ms, p95 75.4 ms (≤2.0 s). Full cross-platform acceptance remains Blocked."
   },
   "NFR-006": {
     "test": "T-46",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "B2 100-feature save median 957.6 ms, p95 1256.1 ms (≤3.0 s); B2 reopen median 4103.9 ms, p95 4402.8 ms (≤5.0 s); B3 100-instance coarse reopen median 1046.2 ms, p95 1506.7 ms (≤10.0 s). Full cross-platform acceptance remains Blocked."
   },
   "NFR-007": {
     "test": "T-47",
@@ -799,9 +838,19 @@
   },
   "NFR-015": {
     "test": "T-55",
-    "status": "Not run",
-    "evidence": [],
-    "owner": "See TRACEABILITY.md"
+    "status": "Blocked",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/decisions/module-12-packaging.md",
+      "docs/user-guide/INSTALLATION.md",
+      "docs/user-guide/RELEASE_CHECKLIST.md",
+      "docs/testing/artifacts/module-12/runs/20261124T200701Z/verification.json",
+      "tools/package_release.py",
+      "tools/verify_module12.py",
+      "tests/module12/contracts.cpp"
+    ],
+    "owner": "See TRACEABILITY.md",
+    "reason": "Native macOS arm64 release package bundles complete third-party license notices (NOTICES.txt, LICENSES/), version manifest (version-manifest.json), dynamic libcad_planegcs.dylib, excludes test-only endpoints (--benchmark-launch, --benchmark-settle, --recovery-root, CAD_WORKER_EXECUTABLE, transport_test, deliberate_failure), and preserves user projects on migration/uninstall. Full multi-platform T-55 remains Blocked pending Windows/Linux packages and Apple Developer ID notarization."
   },
   "NFR-016": {
     "test": "T-56",

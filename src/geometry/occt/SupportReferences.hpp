@@ -2,6 +2,7 @@
 #include "Part.hpp"
 #include "SketchCurve.hpp"
 #include "domain/GeometryReference.hpp"
+#include "sketch/SpatialSketch.hpp"
 #include <gp_Pnt.hxx>
 #include <gp_Vec.hxx>
 namespace cad::geometry {
@@ -14,6 +15,7 @@ struct SupportCurve {
     double first = 0, last = 1, parameterScale = 1;
     bool edge = false;
     std::optional<gp_Pnt> point;
+    QString projectionToken = {};
 };
 gp_Pnt kernelPoint(sketch::Vec3 point);
 sketch::Vec3 siPoint(gp_Pnt point);
@@ -27,6 +29,7 @@ class SupportReferences {
   public:
     QString document = "Self";
     QMap<QString, sketch::Sketch> sketches;
+    QMap<QString, sketch::SpatialSketch> spatialSketches;
     QMap<QString, sketch::Frame> planes;
     QMap<QString, SupportAxis> axes;
     QMap<QString, std::vector<SupportCurve>> derived;

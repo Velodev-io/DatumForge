@@ -252,6 +252,20 @@ void HistoryPanel::begin(QCborMap d, QString selected) {
                         "an explicit replacement.");
     emit editingChanged();
 }
+void HistoryPanel::chooseAction(const QString &name) {
+    if (!editing)
+        return;
+    auto index = action->findText(name);
+    if (index >= 0)
+        action->setCurrentIndex(index);
+    if (name == "Suppress") {
+        bool suppressed = false;
+        for (auto v : document.value("features").toArray())
+            if (v.toMap().value("id").toString() == feature->currentData().toString())
+                suppressed = v.toMap().value("suppressed").toBool();
+        suppress->setChecked(!suppressed);
+    }
+}
 void HistoryPanel::preview() {
     try {
         auto a = action->currentText();

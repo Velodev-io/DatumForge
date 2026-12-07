@@ -1,6 +1,10 @@
 #include "Supports.hpp"
 #include "Convert.hpp"
+#include "SpatialCurve.hpp"
+#include "features/Catalogs.hpp"
+#include "model/DerivedCurve.hpp"
 #include "sketch/Solver.hpp"
+#include "sketch/SpatialSolver.hpp"
 #include <Standard_Failure.hxx>
 namespace cad::geometry {
 using domain::check;
@@ -19,8 +23,13 @@ sketch::Frame attachmentFrame(const model::Attachment &a, const SupportReference
 }
 SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportBuild &build,
                                const exchange::Control &control, QString inspectOwner,
-                               int inspectSlot) {
-    d.map(); // Validate the complete graph/history and transport admission first.
+                               int inspectSlot, QString inspectPath, QStringList executionOrder,
+                               const IntentEvaluation &evaluateIntent) {
+    d.map();
+    if (!evaluateIntent) {
+        evaluation::Graph(d.nodes(), d.history, d.document);
+        executionOrder = d.history;
+    }
     control.checkpoint("Preparing model supports", 0);
     auto base = sketch::parse(d.sketches);
     auto features = features::parse(d.features);
@@ -50,7 +59,6 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
     }
     for (auto &f : features) {
         byFeature.insert(f.id, &f);
-        scene.stageOrder.insert(f.id, d.history.indexOf(f.id));
         admit(f.id);
     }
     for (auto &datum : d.datums) {
@@ -65,8 +73,45 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
         byConversion.insert(c.id, &c);
         admit(c.id);
     }
+    for (qsizetype i = 0; i < executionOrder.size(); ++i) {
+        const auto &id = executionOrder[i];
+        if (!d.history.contains(id))
+            admit(id);
+        scene.stageOrder.insert(id, i);
+    }
+    auto parsedSpatial = sketch::parseSpatial(d.spatial_sketches);
+    QMap<QString, size_t> spatialIndex;
+    for (size_t i = 0; i < parsedSpatial.size(); ++i) {
+        spatialIndex.insert(parsedSpatial[i].id, i);
+        admit(parsedSpatial[i].id);
+        for (const auto &e : parsedSpatial[i].entities)
+            admit(e.id);
+        for (const auto &c : parsedSpatial[i].constraints)
+            admit(c.id);
+    }
+    auto parsedDerived = model::parseDerivedCurves(d.derived_curves);
+    QMap<QString, size_t> derivedIndex;
+    for (size_t i = 0; i < parsedDerived.size(); ++i) {
+        derivedIndex.insert(parsedDerived[i].id, i);
+        admit(parsedDerived[i].id);
+    }
     for (auto &a : d.attachments)
         attachments.insert(a.sketch, &a);
+    // SolidWorks Suppress (SP-Q) and rollback (SP-R): a suppressed or rolled-back sketch,
+    // 3D sketch, curve or datum is not rebuilt, nor are its conversions or datum outputs.
+    // Anything still using it fails to resolve, so the edit is refused.
+    QSet<QString> off(d.suppressed.begin(), d.suppressed.end());
+    off.unite(QSet<QString>(d.rolled_back.begin(), d.rolled_back.end()));
+    auto skipped = [&](const QString &id) {
+        if (off.isEmpty())
+            return false;
+        if (byDatum.contains(id))
+            return off.contains(byDatum.value(id)->id);
+        if (byConversion.contains(id))
+            return off.contains(byConversion.value(id)->sketch);
+        return off.contains(id) &&
+               (sketchIndex.contains(id) || spatialIndex.contains(id) || derivedIndex.contains(id));
+    };
     kernel::ResultCache cache;
     auto evaluate = [&](const QCborArray &sketches, const QCborArray &prefix) {
         return build ? build(sketches, prefix) : kernel::Part::build(sketches, prefix, &cache);
@@ -76,17 +121,115 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
     QSet<QString> evaluatedDatums;
     QCborArray prefix;
     SupportResult result;
-    result.order = d.history;
+    result.order = executionOrder;
     try {
-        for (qsizetype position = 0; position < d.history.size(); ++position) {
-            control.checkpoint("Evaluating model supports", int(position * 100 / d.history.size()));
-            auto id = d.history[position];
+        for (qsizetype position = 0; position < executionOrder.size(); ++position) {
+            control.checkpoint("Evaluating model supports",
+                               int(position * 100 / executionOrder.size()));
+            auto id = executionOrder[position];
+            if (evaluateIntent && !d.history.contains(id)) {
+                if (evaluateIntent(id, result, scene))
+                    return result;
+                continue;
+            }
+            if (skipped(id))
+                continue;
             bool inspectAttachment =
                 attachments.contains(inspectOwner) &&
                 (id == inspectOwner ||
                  (byConversion.contains(id) && byConversion.value(id)->sketch == inspectOwner));
             if (inspectAttachment || id == inspectOwner ||
                 (byDatum.contains(id) && byDatum.value(id)->id == inspectOwner)) {
+                if (derivedIndex.contains(inspectOwner) && id == inspectOwner) {
+                    const auto &candidate = parsedDerived[derivedIndex.value(id)];
+                    if (inspectPath == "branch" || (inspectPath.isEmpty() &&
+                                                    (candidate.sketchOnSketch.has_value() ||
+                                                     candidate.sketchOnFaces.has_value()) &&
+                                                    inspectSlot == -1)) {
+                        result.inspection = inspectBranchCandidates(candidate, scene);
+                        return result;
+                    }
+                    if (candidate.sketchOnSketch.has_value()) {
+                        int s = inspectPath == "sketch1"   ? 0
+                                : inspectPath == "sketch2" ? 1
+                                                           : inspectSlot;
+                        check(s >= 0 && s < 2, "InvalidInput",
+                              "Choose a valid sketch-on-sketch slot");
+                        auto ref = s == 0 ? candidate.sketchOnSketch->sketch1
+                                          : candidate.sketchOnSketch->sketch2;
+                        result.inspection = scene.inspect(ref);
+                        return result;
+                    }
+                    if (candidate.sketchOnFaces.has_value()) {
+                        const auto &def = *candidate.sketchOnFaces;
+                        if (inspectPath == "direction" && def.direction.has_value()) {
+                            result.inspection = scene.inspect(*def.direction);
+                            return result;
+                        }
+                        if (inspectPath == "sketch") {
+                            result.inspection = scene.inspect(def.sketch);
+                            return result;
+                        }
+                        if (inspectPath.startsWith("faces/")) {
+                            auto fidx = size_t(inspectPath.section('/', 1, 1).toULongLong());
+                            check(fidx < def.faces.size(), "InvalidInput",
+                                  "Choose a valid face slot");
+                            result.inspection = scene.inspect(def.faces[fidx]);
+                            return result;
+                        }
+                        check(inspectSlot >= 0 &&
+                                  inspectSlot <= int(def.faces.size()) + (def.direction ? 1 : 0),
+                              "InvalidInput", "Choose a valid slot");
+                        auto ref = inspectSlot == 0 ? def.sketch
+                                   : inspectSlot <= int(def.faces.size())
+                                       ? def.faces[size_t(inspectSlot - 1)]
+                                       : *def.direction;
+                        result.inspection = scene.inspect(ref);
+                        return result;
+                    }
+                    if (candidate.compositeCurve.has_value()) {
+                        const auto &def = *candidate.compositeCurve;
+                        size_t memIdx = inspectPath.startsWith("members/")
+                                            ? size_t(inspectPath.section('/', 1, 1).toULongLong())
+                                            : size_t(inspectSlot);
+                        check(memIdx < def.members.size(), "InvalidInput",
+                              "Choose a valid member slot");
+                        result.inspection = scene.inspect(def.members[memIdx].source);
+                        return result;
+                    }
+                    if (candidate.helixSpiral.has_value()) {
+                        const auto &def = *candidate.helixSpiral;
+                        int s = inspectPath == "axis"     ? 0
+                                : inspectPath == "center" ? 1
+                                                          : inspectSlot;
+                        check(s == 0 || (s == 1 && def.center.has_value()), "InvalidInput",
+                              "Choose a valid slot");
+                        auto ref = s == 0 ? def.axis : *def.center;
+                        result.inspection = scene.inspect(ref);
+                        return result;
+                    }
+                }
+                if (spatialIndex.contains(inspectOwner) && id == inspectOwner) {
+                    const auto &candidate = parsedSpatial[spatialIndex.value(id)];
+                    if (inspectPath.startsWith("constraints/")) {
+                        auto cid = inspectPath.section('/', 1, 1);
+                        for (const auto &cn : candidate.constraints) {
+                            if (cn.id == cid && cn.plane.has_value()) {
+                                result.inspection = scene.inspect(*cn.plane);
+                                return result;
+                            }
+                        }
+                        throw domain::Error("ReferenceMissing",
+                                            "Constraint plane reference not found: " + cid);
+                    }
+                    if (inspectSlot >= 0 && size_t(inspectSlot) < candidate.constraints.size()) {
+                        check(candidate.constraints[size_t(inspectSlot)].plane.has_value(),
+                              "InvalidInput", "Constraint does not have a plane reference");
+                        result.inspection =
+                            scene.inspect(*candidate.constraints[size_t(inspectSlot)].plane);
+                        return result;
+                    }
+                }
                 const std::vector<domain::GeometryReference> *operands = nullptr;
                 std::vector<domain::GeometryReference> attached;
                 if (inspectAttachment) {
@@ -176,6 +319,20 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
                     scene.sketches.insert(s.id, s);
                     base[sketchIndex.value(s.id)] = s;
                 }
+            } else if (spatialIndex.contains(id)) {
+                auto candidate = parsedSpatial[spatialIndex.value(id)];
+                auto solved = sketch::solveSpatial(
+                    candidate, nullptr,
+                    [&](const domain::GeometryReference &pref) { return scene.plane(pref); });
+                check(solved.valid, "SolveFailure",
+                      "Spatial sketch failed to solve: " + solved.message);
+                auto exactCurves = evaluateSpatialSketch(solved.sketch);
+                scene.spatialSketches.insert(id, solved.sketch);
+                scene.derived.insert(id, exactCurves);
+            } else if (derivedIndex.contains(id)) {
+                const auto &candidate = parsedDerived[derivedIndex.value(id)];
+                auto exactCurves = evaluateDerivedCurve(candidate, scene);
+                scene.derived.insert(id, exactCurves);
             } else {
                 check(byFeature.contains(id), "ReferenceMissing",
                       "Model history node is unavailable");
@@ -187,11 +344,36 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
                 scene.history = result.part.history;
             }
         }
+        for (const auto &v : d.section_views) {
+            auto sv = features::SectionView::parse(v.toMap());
+            if (sv.id == inspectOwner) {
+                result.inspection = scene.inspect(sv.support);
+                return result;
+            }
+            if (sv.active) {
+                result.sectionFrames.insert(sv.id, scene.plane(sv.support));
+            }
+        }
+        for (const auto &v : d.appearance_overrides) {
+            auto o = features::AppearanceOverride::parse(v.toMap());
+            if (o.id == inspectOwner) {
+                check(o.level == "Face" && !o.faceReference.topology.isEmpty(), "InvalidInput",
+                      "Only face appearance overrides have geometric references");
+                result.inspection = scene.inspect(o.faceReference);
+                return result;
+            }
+            if (o.level == "Face" && !o.faceReference.topology.isEmpty()) {
+                scene.topology(o.faceReference);
+            }
+        }
         check(inspectOwner.isEmpty(), "ReferenceMissing", "Support operand owner is missing");
         result.evolution = scene.evolution;
         result.sketches = base;
+        result.spatialSketches = scene.spatialSketches;
         result.planes = scene.planes;
         result.axes = scene.axes;
+        result.derived = scene.derived;
+        result.part.sectionFrames = result.sectionGeometry();
         control.checkpoint("Model supports ready", 100);
         result.map(); // Refuse oversized output before publication.
         return result;
@@ -215,6 +397,14 @@ QCborArray SupportResult::datumGeometry() const {
                               {"direction", features::array(it->direction)}}));
     return datums;
 }
+QCborArray SupportResult::sectionGeometry() const {
+    QCborArray frames;
+    for (auto it = sectionFrames.cbegin(); it != sectionFrames.cend(); ++it)
+        frames.append(fields({{"id", it.key()},
+                              {"origin", features::array(it->origin)},
+                              {"normal", features::array(sketch::cross(it->u, it->v))}}));
+    return frames;
+}
 QCborMap SupportResult::map(qint64 revision) const {
     QCborArray history;
     for (auto id : order)
@@ -230,6 +420,12 @@ QCborMap SupportResult::map(qint64 revision) const {
           part.bodies.empty()
               ? fields({{"revision", revision}, {"valid", false}, {"reason", "No solid features"}})
               : part.measure(revision)}});
+    if (!spatialSketches.isEmpty()) {
+        QCborArray spatial;
+        for (auto it = spatialSketches.cbegin(); it != spatialSketches.cend(); ++it)
+            spatial.append(it->map());
+        result.insert(QStringLiteral("spatial_sketches"), spatial);
+    }
     check(QCborValue(result).toCbor().size() <= qsizetype(limits::control), "ResourceLimit",
           "Support preview output exceeds control admission");
     return result;

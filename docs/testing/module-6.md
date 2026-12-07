@@ -133,6 +133,70 @@ The final native matrix verifies the revised layout. The first full verification
   selected-subassembly closure belongs to Modules 7–8 and is explicitly refused
   here when those document types exist.
 
+## Single-solid mapped-wrapper import follow-up (6 December 2026)
+
+Requested by the user after zoo.dev AP242 single-part STEP exports were refused.
+Those files hold one `MANIFOLD_SOLID_BREP` behind one identity `MAPPED_ITEM`
+presentation wrapper, leave the optional `UNCERTAINTY_MEASURE_WITH_UNIT`
+description unset (`$`) and omit edge pcurves.
+
+| Change | Behavior |
+|---|---|
+| Preflight | Admits at most one `REPRESENTATION_MAP` and one `MAPPED_ITEM` per source (one map used once cannot nest or repeat). Repeated or nested mapping, `NEXT_ASSEMBLY_USAGE_OCCURRENCE`, external sources/definitions and document files stay refused before parsing. Tokens spanning the 64-byte chunk carry are counted once. |
+| Model check | Only the pinned OCCT 7.9.2 sole failure `Parameter n0.4 (description) not a quoted String` on a `StepBasic_UncertaintyMeasureWithUnit` is tolerated, with an explicit report warning; every other model failure still refuses partial import. |
+| Healing | Unchanged policy: `None` keeps the pcurve-less solid and the validity gate refuses it with a typed `InvalidGeometry`; explicit `Fix` rebuilds pcurves and must still pass the 0.0001 mm tolerance and closed-solid admission. |
+| Kernel failures | `Standard_Failure` (not a `std::exception`) raised while importing is converted to a typed `InvalidGeometry` instead of escaping the worker's handlers. Pre-healing invariants report empty `bounds_mm` when `BRepBndLib` throws or yields a void box for an unhealed source. |
+
+Focused test `module6.exchange` adds an OCCT-written pcurve-less cylinder and torus
+wrapped exactly like the zoo.dev exports: preflight admits one wrapper, `None` is
+refused, `Fix` yields one solid at the analytic volume with the uncertainty warning,
+and a second `MAPPED_ITEM` or second `REPRESENTATION_MAP` is refused, as is a
+`NEXT_ASSEMBLY_USAGE_OCCURRENCE`. Before the importer change the test failed at the
+old blanket mapped-item refusal.
+
+Five local zoo.dev files (not committed; `*.step` is ignored) were also read
+through `exchange::read`: each is refused with `None` and imports with `Fix` as one
+valid solid whose volume matches OCCT's default-processing reader and an
+independent mesh volume within 0.05%. One of them (a tube with a planar end face)
+made `BRepBndLib::Add` throw `Bnd_Box is void` before healing; no OCCT-written
+fixture reproduced that, so the void-bounds guard is verified only against that
+local file. See [the record](artifacts/module-6/single-mapped-solid-20261206/README.md).
+This follow-up does not change the Blocked 6.1b/6.4c resource, parser-allocation
+or platform gates.
+
+## Open STEP/IGES from File > Open (6 December 2026)
+
+Requested by the user: **Open project** previously listed only `.cadproj`, so
+STEP/IGES files were greyed out. The picker now offers `CAD files (*.cadproj
+*.step *.stp *.iges *.igs)` plus per-format filters. Choosing a `.cadproj`
+inspects and opens it as before. Choosing STEP/IGES asks for an explicit healing
+choice (**Import with healing (Fix)**, the default button, **Import without
+healing**, or Cancel), then creates a new Part project named after the file
+(display units mm) and, once the worker reports it installed, imports the source
+with file units through the existing `ImportGeometry` job and shows the exchange
+report. The usual unsaved-project warning still precedes replacing an open
+project; canceling the healing choice changes nothing. The source stays an
+authoritative imported body; nothing is converted in place and no `.cadproj` is
+written until the user saves.
+
+`module6.open_cad_file` drives the real picker and dialogs offscreen: STEP with
+Fix into a new `Bracket` Part, then IGES without healing replacing the unsaved
+project after the warning, then a canceled healing choice leaving the project and
+revision unchanged. Before the UI change it failed because the picker went
+straight to project inspection without a healing choice or import. Evidence:
+[open-cad-file record](artifacts/module-6/open-cad-file-20261206/README.md).
+
+### Opened files are framed in the Isometric view (7 December 2026)
+
+The user's `Crankshaft.step` opened end-on (Front), hiding everything behind the
+first web. The idle sketch overlay's resize event had locked the 3D camera Normal
+To its default Front plane before any Part existed. `syncSketchCamera` now acts
+only while a sketch is edited, and a file opened from File > Open is shown in the
+Isometric standard view and fitted when its mesh arrives. `module6.open_cad_file`
+asserts the Isometric screen axes after the first open and after a second open
+made from the Front view; it failed on the first assertion before the change.
+Evidence: [open-cad-file-view record](artifacts/module-6/open-cad-file-view-20261207/README.md).
+
 ## Subsequent Module 7 scope
 
 The user explicitly authorized Module 7 on 21 October 2026 and deferred

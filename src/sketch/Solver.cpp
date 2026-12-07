@@ -15,6 +15,7 @@
 #include <GeomAPI_ExtremaCurveCurve.hxx>
 #include <GeomAPI_ProjectPointOnCurve.hxx>
 #include <QElapsedTimer>
+#include <QHash>
 #include <Standard_Failure.hxx>
 #include <deque>
 namespace cad::sketch {
@@ -481,6 +482,31 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
         }
         auto vars = variables(candidate);
         check(vars.size() <= 256, "ResourceLimit", "At most 256 numerical sketch variables");
+        // PlaneGCS orders unknowns by address (std::set<double *>), and its redundant
+        // solving iterates from a satisfied state, so a solve's round-off depends on that
+        // order. Unknowns therefore live in one array in declaration order and are copied
+        // back after the solve: every run of the same sketch solves identically (CM3 Fully
+        // Define is deterministic).
+        std::vector<double> unknownValues;
+        unknownValues.reserve(4096);
+        std::vector<std::pair<double *, double *>> bound; // sketch field, solver unknown
+        QHash<double *, double *> unknownOf;
+        auto unknown = [&](double value) {
+            check(unknownValues.size() < unknownValues.capacity(), "ResourceLimit",
+                  "At most 256 numerical variables including arc endpoints");
+            unknownValues.push_back(value);
+            return &unknownValues.back();
+        };
+        auto slot = [&](double *field) -> double * {
+            if (auto found = unknownOf.constFind(field); found != unknownOf.cend())
+                return found.value();
+            auto *value = unknown(*field);
+            unknownOf.insert(field, value);
+            bound.emplace_back(field, value);
+            return value;
+        };
+        for (auto &v : vars)
+            v = slot(v);
         std::deque<double> constants;
         auto constant = [&](double n) {
             constants.push_back(n);
@@ -514,15 +540,14 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
         for (auto &g : candidate.groups)
             if (g.kind == "Slot" && curvedSlot(g.method))
                 joinedArcs.insert(g.diagonals[0]);
-        std::deque<double> endpointVariables;
         auto endpointVariable = [&](double value) {
-            endpointVariables.push_back(value);
-            vars.push_back(&endpointVariables.back());
-            return &endpointVariables.back();
+            auto *variable = unknown(value);
+            vars.push_back(variable);
+            return variable;
         };
         for (auto &e : candidate.entities)
             if (e.kind == "Point")
-                points.insert(e.id, GCS::Point{&e.point.x, &e.point.y});
+                points.insert(e.id, GCS::Point{slot(&e.point.x), slot(&e.point.y)});
         for (auto &e : candidate.entities) {
             if (e.kind == "Line") {
                 GCS::Line l;
@@ -533,7 +558,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                 GCS::Ellipse curve;
                 curve.center = points[e.a];
                 curve.focus1 = points[e.b];
-                curve.radmin = &e.radius;
+                curve.radmin = slot(&e.radius);
                 ellipses.insert(e.id, curve);
             } else if (e.kind == "Parabola") {
                 GCS::ArcOfParabola curve;
@@ -562,7 +587,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
             } else if (e.kind == "Circle" || e.kind == "Arc") {
                 GCS::Circle c;
                 c.center = points[e.a];
-                c.rad = &e.radius;
+                c.rad = slot(&e.radius);
                 circles.insert(e.id, c);
                 if (joinedArcs.contains(e.id)) {
                     auto first = curveEnd(candidate, e, 0), last = curveEnd(candidate, e, 1);
@@ -572,8 +597,9 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                     arc.start = {endpointVariable(first.x), endpointVariable(first.y)};
                     arc.end = {endpointVariable(last.x), endpointVariable(last.y)};
                     e.sweep += e.start; // GCS uses an absolute end angle during this solve only.
-                    arc.startAngle = &e.start;
-                    arc.endAngle = &e.sweep;
+                    *slot(&e.sweep) = e.sweep;
+                    arc.startAngle = slot(&e.start);
+                    arc.endAngle = slot(&e.sweep);
                     arcs.insert(e.id, arc);
                 }
             }
@@ -594,8 +620,8 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
             }
         if (dragTargets) {
             for (auto &[id, target] : dragTargets->radii)
-                system.addConstraintEqual(&candidate.entity(id).radius, constant(target / scale),
-                                          -1);
+                system.addConstraintEqual(slot(&candidate.entity(id).radius),
+                                          constant(target / scale), -1);
             if (!dragTargets->circle.isEmpty()) {
                 GCS::Point cursor{constant((dragTargets->cursor.x - origin.x) / scale),
                                   constant((dragTargets->cursor.y - origin.y) / scale)};
@@ -639,7 +665,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                      q = curveValue(candidate, candidate.entity(b), c.second);
                 GCS::Point contact{endpointVariable((p.x + q.x) / 2),
                                    endpointVariable((p.y + q.y) / 2)};
-                for (auto pair : {std::pair{a, &c.value}, std::pair{b, &c.second}}) {
+                for (auto pair : {std::pair{a, slot(&c.value)}, std::pair{b, slot(&c.second)}}) {
                     auto &entity = candidate.entity(pair.first);
                     auto range = curveRange(entity);
                     if (entity.kind == "Arc" && joinedArcs.contains(pair.first))
@@ -655,7 +681,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                                                                  range.second, tag));
                 }
                 system.addConstraintAngleViaPointAndTwoParams(
-                    exactCurve(a), exactCurve(b), contact, &c.value, &c.second,
+                    exactCurve(a), exactCurve(b), contact, slot(&c.value), slot(&c.second),
                     constant(c.reversed ? tau / 2 : 0), tag);
             } else if (c.kind == "SlotGeometry") {
                 auto g = constructionOf(candidate, a);
@@ -687,7 +713,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                     system.addConstraint(new PathLengthConstraint(edges, target, tag));
                 else
                     system.addConstraint(
-                        new CurvePathConstraint(candidate, c, joinedArcs, target, tag));
+                        new CurvePathConstraint(candidate, slot, c, joinedArcs, target, tag));
                 for (int i = 0; i < c.members.size() - (c.closed ? 0 : 1); ++i) {
                     int next = (i + 1) % c.members.size();
                     auto &a = candidate.entity(c.members[i]),
@@ -698,7 +724,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                         (c.directions[i] ? a.a : a.b) == (c.directions[next] ? b.b : b.a))
                         continue;
                     for (int axis = 0; axis < 2; ++axis)
-                        system.addConstraint(new CurvePathConstraint(candidate, c, joinedArcs,
+                        system.addConstraint(new CurvePathConstraint(candidate, slot, c, joinedArcs,
                                                                      target, tag, i, axis));
                 }
             } else if (c.kind == "CenterlineDiameter") {
@@ -715,20 +741,21 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
             } else if (c.kind == "ArcLength") {
                 auto &arc = candidate.entity(a);
                 system.addConstraint(new ArcLengthConstraint(
-                    &arc.radius, joinedArcs.contains(a) ? &arc.start : constant(0), &arc.sweep,
-                    constant(c.value), tag));
+                    slot(&arc.radius), joinedArcs.contains(a) ? slot(&arc.start) : constant(0),
+                    slot(&arc.sweep), constant(c.value), tag));
             } else if (c.kind == "Diameter")
                 system.addConstraintCircleRadius(circles[a], constant(c.value / 2), tag);
             else if (c.kind == "StartAngle" || c.kind == "TrimStart")
-                system.addConstraintEqual(&candidate.entity(a).start, constant(c.value), tag);
+                system.addConstraintEqual(slot(&candidate.entity(a).start), constant(c.value), tag);
             else if (c.kind == "TrimSpan")
-                system.addConstraintEqual(&candidate.entity(a).sweep, constant(c.value), tag);
+                system.addConstraintEqual(slot(&candidate.entity(a).sweep), constant(c.value), tag);
             else if (c.kind == "Sweep") {
                 if (joinedArcs.contains(a))
                     system.addConstraintDifference(arcs[a].startAngle, arcs[a].endAngle,
                                                    constant(c.value), tag);
                 else
-                    system.addConstraintEqual(&candidate.entity(a).sweep, constant(c.value), tag);
+                    system.addConstraintEqual(slot(&candidate.entity(a).sweep), constant(c.value),
+                                              tag);
             } else if (c.kind == "ArcTangent" || c.kind == "ArcNormal" ||
                        c.kind == "ArcCoincident") {
                 auto p = endpoint(a, int(c.value)), q = endpoint(b, int(c.second));
@@ -793,7 +820,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                 else if (kind == "Parabola")
                     system.addConstraintPointOnParabolicArc(points[a], parabolas[b], tag);
                 else if (kind == "Spline")
-                    system.addConstraintPointOnBSpline(points[a], splines[b], &c.second, tag);
+                    system.addConstraintPointOnBSpline(points[a], splines[b], slot(&c.second), tag);
                 else
                     system.addConstraintPointOnCircle(points[a], circles[b], tag);
             } else if (c.kind == "Horizontal") {
@@ -838,7 +865,8 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
             else if (c.kind == "Distance")
                 system.addConstraintP2PDistance(points[a], points[b], constant(c.value), tag);
             else if (c.kind == "MinorRadius")
-                system.addConstraintEqual(&candidate.entity(a).radius, constant(c.value), tag);
+                system.addConstraintEqual(slot(&candidate.entity(a).radius), constant(c.value),
+                                          tag);
             else if (c.kind == "Radius")
                 system.addConstraintCircleRadius(circles[a], constant(c.value), tag);
             else if (c.kind == "Tangent") {
@@ -882,6 +910,8 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
         check(system.solve(true, GCS::DogLeg, !redundants.empty()) == GCS::Success, "SolveFailure",
               "PlaneGCS failed to converge");
         system.applySolution();
+        for (auto &[field, value] : bound)
+            *field = *value;
         for (auto *v : vars)
             check(std::isfinite(*v), "SolveFailure", "Nonfinite solver output");
         for (auto &e : candidate.entities)

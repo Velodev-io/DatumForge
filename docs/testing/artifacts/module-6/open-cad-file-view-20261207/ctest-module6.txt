@@ -1,0 +1,13 @@
+Test project /Users/binova/Documents/Projects/Suru/Solidworks Clone/build/macos-debug
+    Start 41: module6.exchange
+1/4 Test #41: module6.exchange .................   Passed    0.40 sec
+    Start 42: module6.persistence
+2/4 Test #42: module6.persistence ..............   Passed    0.59 sec
+    Start 43: module6.contracts
+3/4 Test #43: module6.contracts ................   Passed    3.39 sec
+    Start 44: module6.open_cad_file
+4/4 Test #44: module6.open_cad_file ............   Passed    1.16 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   5.55 sec

@@ -23,6 +23,8 @@
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_Writer.hxx>
 #include <ShapeFix_Shape.hxx>
+#include <Standard_Failure.hxx>
+#include <StepBasic_UncertaintyMeasureWithUnit.hxx>
 #include <StlAPI_Writer.hxx>
 #include <TColStd_SequenceOfAsciiString.hxx>
 #include <TopExp.hxx>
@@ -111,6 +113,7 @@ void admit(const TopoDS_Shape &shape) {
           "UnsupportedOperation", "Detached surfaces or curves are not solid-body imports");
     Bnd_Box bounds;
     BRepBndLib::Add(shape, bounds, false);
+    check(!bounds.IsVoid(), "InvalidGeometry", "Imported solid has no measurable bounds");
     double a, b, c, d, e, f;
     bounds.Get(a, b, c, d, e, f);
     for (double v : {a, b, c, d, e, f})
@@ -143,7 +146,7 @@ void preflight(QString path, QString kind, const Control &control) {
           "Source admission is 100 MiB");
     // Bound parser records before OCCT allocation. This is an admission envelope,
     // not a claim that arbitrary kernel allocation is bounded by source bytes.
-    qint64 entities = 0, record = 0, bytes = 0;
+    qint64 entities = 0, record = 0, bytes = 0, maps = 0, mapped = 0;
     QByteArray tail, first;
     while (!input.atEnd()) {
         control.checkpoint("Checking source", int(bytes * 20 / input.size()));
@@ -151,13 +154,28 @@ void preflight(QString path, QString kind, const Control &control) {
         check(!chunk.isEmpty(), "InvalidInput", "Source read failed");
         if (first.isEmpty())
             first = chunk.left(128);
+        auto carried = tail.size();
         auto scan = (tail + chunk).toUpper();
         check(!scan.contains("EXTERNAL_SOURCE") && !scan.contains("EXTERNALLY_DEFINED") &&
                   !scan.contains("DOCUMENT_FILE") &&
-                  !scan.contains("NEXT_ASSEMBLY_USAGE_OCCURRENCE") && !scan.contains("MAPPED_ITEM"),
+                  !scan.contains("NEXT_ASSEMBLY_USAGE_OCCURRENCE"),
               "UnsupportedOperation",
-              "External references and assembly/mapped occurrences are unsupported by this part "
+              "External references and assembly occurrences are unsupported by this part "
               "importer");
+        // Count each token once: a match lying wholly in the carried tail was counted already.
+        auto fresh = [&](QByteArrayView token) {
+            qint64 found = 0;
+            for (auto at = scan.indexOf(token); at >= 0; at = scan.indexOf(token, at + 1))
+                found += at + token.size() > carried;
+            return found;
+        };
+        maps += fresh("REPRESENTATION_MAP");
+        mapped += fresh("MAPPED_ITEM");
+        // One map used once cannot nest or repeat, so it adds no instancing expansion. Single-
+        // solid exporters use exactly that as a presentation wrapper; the post-transfer body
+        // admission still applies to whatever it yields.
+        check(maps <= 1 && mapped <= 1, "UnsupportedOperation",
+              "Repeated or nested mapped occurrences are unsupported by this part importer");
         tail = scan.right(64);
         for (char ch : chunk) {
             ++record;
@@ -185,17 +203,29 @@ QCborMap invariants(const TopoDS_Shape &shape) {
     GProp_GProps volume, area;
     BRepGProp::VolumeProperties(shape, volume);
     BRepGProp::SurfaceProperties(shape, area);
+    // Unhealed sources without edge pcurves can make BRepBndLib throw "Bnd_Box is void"
+    // (observed on a zoo.dev AP242 tube end face) or yield a void box. These invariants also
+    // describe the pre-healing shape, so report no bounds rather than abort the import.
     Bnd_Box box;
-    BRepBndLib::Add(shape, box, false);
-    double a, b, c, d, e, f;
-    box.Get(a, b, c, d, e, f);
+    try {
+        BRepBndLib::Add(shape, box, false);
+    } catch (const Standard_Failure &) {
+        box.SetVoid();
+    }
+    QCborArray bounds;
+    if (!box.IsVoid()) {
+        double a, b, c, d, e, f;
+        box.Get(a, b, c, d, e, f);
+        bounds = {a, b, c, d, e, f};
+    }
     return fields({{"solids", count(shape, TopAbs_SOLID)},
                    {"faces", count(shape, TopAbs_FACE)},
                    {"volume_mm3", volume.Mass()},
                    {"area_mm2", area.Mass()},
-                   {"bounds_mm", QCborArray{a, b, c, d, e, f}}});
+                   {"bounds_mm", bounds}});
 }
-Import read(QString path, QString kind, QString units, QString healing, const Control &control) {
+static Import translate(QString path, QString kind, QString units, QString healing,
+                        const Control &control) {
     preflight(path, kind, control);
     check(units == "File" || QStringList{"mm", "cm", "m", "in"}.contains(units), "UnitMismatch",
           "Choose file units or an explicit override");
@@ -205,15 +235,28 @@ Import read(QString path, QString kind, QString units, QString healing, const Co
     Handle(Progress) progress = new Progress(control);
     TopoDS_Shape shape;
     QString declared;
-    int translatorWarnings = 0;
+    int translatorWarnings = 0, unsetUncertaintyDescriptions = 0;
     auto modelChecked = [&](XSControl_Reader &reader) {
         check(reader.Model()->NbEntities() <= 200000, "ResourceLimit",
               "Parser entity admission exceeded");
         auto checks = reader.WS()->ModelCheckList(false);
         for (checks.Start(); checks.More(); checks.Next()) {
-            check(checks.Value()->NbFails() == 0, "InvalidInput",
+            auto entry = checks.Value();
+            // ISO 10303-41 declares the uncertainty description OPTIONAL, but the pinned OCCT
+            // reader fails an unset ($) one. Only that exact sole failure on that metadata
+            // entity is tolerated; the value and unit are separate parameters whose failure
+            // would add further fails and is still refused.
+            if (entry->NbFails() == 1 && !entry->Entity().IsNull() &&
+                entry->Entity()->IsKind(STANDARD_TYPE(StepBasic_UncertaintyMeasureWithUnit)) &&
+                std::string_view(entry->CFail(1)) ==
+                    "Parameter n0.4 (description) not a quoted String") {
+                ++unsetUncertaintyDescriptions;
+                translatorWarnings += entry->NbWarnings();
+                continue;
+            }
+            check(entry->NbFails() == 0, "InvalidInput",
                   "Source contains malformed entities; partial import refused");
-            translatorWarnings += checks.Value()->NbWarnings();
+            translatorWarnings += entry->NbWarnings();
         }
     };
     auto translated = [&](XSControl_Reader &reader) {
@@ -282,6 +325,10 @@ Import read(QString path, QString kind, QString units, QString healing, const Co
         warnings.append(QString("Translator reported %1 warning(s); validate the imported geometry "
                                 "before downstream use.")
                             .arg(translatorWarnings));
+    if (unsetUncertaintyDescriptions)
+        warnings.append(QString("Source leaves %1 optional uncertainty description(s) unset; the "
+                                "tolerance value and unit were read.")
+                            .arg(unsetUncertaintyDescriptions));
     if (units != "File")
         warnings.append("File units explicitly overridden; dimensions were rescaled.");
     if (healing == "Fix")
@@ -295,6 +342,18 @@ Import read(QString path, QString kind, QString units, QString healing, const Co
                            {"warnings", warnings},
                            {"translator_warning_count", translatorWarnings},
                            {"engine", "OCCT 7.9.2;exchange=1"}})};
+}
+Import read(QString path, QString kind, QString units, QString healing, const Control &control) {
+    // Standard_Failure is not a std::exception; keep kernel refusals of hostile or unhealed
+    // sources inside the typed error contract instead of escaping the worker's handlers.
+    try {
+        return translate(path, kind, units, healing, control);
+    } catch (const Standard_Failure &failure) {
+        throw domain::Error("InvalidGeometry",
+                            QString("Geometry kernel refused the imported shape (%1); choose "
+                                    "healing explicitly or repair the source")
+                                .arg(QString::fromLatin1(failure.GetMessageString())));
+    }
 }
 QCborMap write(const TopoDS_Shape &input, QString path, QString kind, QString units,
                double deflectionMM, const Control &control) {

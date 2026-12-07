@@ -1,12 +1,18 @@
 #pragma once
 #include "sketch/ArcGeometry.hpp"
 #include "sketch/Sketch.hpp"
+#include "sketch/SpatialSketch.hpp"
 #include <QWidget>
+#include <array>
 #include <optional>
+class QPainter;
 namespace cad {
 class SketchView : public QWidget {
     Q_OBJECT
     sketch::Sketch drawing;
+    bool is3D = false;
+    QString activePlane = "XY";
+    sketch::SpatialSketch spatialDrawing;
     QMap<QString, std::vector<sketch::Vec2>> curveDisplay;
     QString selectedId, dragging;
     QStringList dimensionOperands;
@@ -17,6 +23,30 @@ class SketchView : public QWidget {
     sketch::Vec2 cameraCenter;
     bool editable = false;
     bool present = false;
+    // SP-B: drawn transparently over the 3D viewport, which follows this camera.
+    bool overlay = false;
+    std::vector<double> lastCamera;
+    // SP-S: the camera may be rotated off the sketch plane (SolidWorks lets the view rotate
+    // while sketching). Rows are the screen right, screen up and toward-viewer axes in plane
+    // coordinates (u, v, normal); the identity is Normal To. The view is orthographic, so
+    // plane and screen stay related by an affine map and drawing and picking keep working
+    // on the plane under the cursor.
+    std::array<sketch::Vec3, 3> view{{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+    bool tilted() const;
+    void applyView(std::array<sketch::Vec3, 3> rows);
+    // Plane offset (metres) seen at camera offset (x, y) metres from the view centre.
+    sketch::Vec2 planeOffset(double x, double y) const;
+    void panBy(QPointF pixels);
+    // Screen position of a point in plane coordinates with a height along the normal.
+    QPointF screen3(sketch::Vec3 p) const;
+    // Screen position of a 3D sketch point (world metres) seen from the active plane.
+    QPointF spatialScreen(const sketch::Vec3 &world) const;
+    // Circle or arc through screen(): an ellipse once the view is rotated.
+    void drawRound(QPainter &p, sketch::Vec2 center, double radius, double start,
+                   double sweep) const;
+    // Overlay mode: tells the 3D view when the 2D camera moved. Called wherever the camera
+    // changes and again at paint time, so registration never waits for a repaint.
+    void syncCamera();
     QString tool = "Select / drag";
     QString rectangleMethod = "Corner";
     std::vector<sketch::Vec2> rectangleInputs;
@@ -43,6 +73,10 @@ class SketchView : public QWidget {
     QPoint previous, pressedAt;
     QPoint lastDragGlobal;
     bool primitivePressed = false, secondPress = false, spaceDown = false;
+    // The canvas held the keyboard when a refresh hid or disabled it for a moment.
+    bool refocus = false;
+    void keepFocus(bool wanted);
+    void restoreFocus();
     void zoomAt(QPointF at, double factor);
     void finishCircle(QPointF at);
     void moveArc(sketch::Vec2 at);
@@ -54,6 +88,7 @@ class SketchView : public QWidget {
 
   protected:
     bool event(QEvent *) override;
+    bool eventFilter(QObject *, QEvent *) override;
     void paintEvent(QPaintEvent *) override;
     void mouseDoubleClickEvent(QMouseEvent *) override;
     void contextMenuEvent(QContextMenuEvent *) override;
@@ -84,6 +119,11 @@ class SketchView : public QWidget {
     }
     void beginTangent(QString curve, int end);
     void continueFrom(QString curve, int end);
+    // Curve end a Line/Polyline chain continues from, if a chain is live.
+    std::optional<std::pair<QString, int>> chainEnd() const {
+        return continuation ? std::optional(std::pair{continuation->curve, continuation->end})
+                            : std::nullopt;
+    }
     QPointF screen(sketch::Vec2 p) const;
     sketch::Vec2 local(QPointF p) const;
     QString pick(QPointF p) const;
@@ -92,7 +132,56 @@ class SketchView : public QWidget {
     }
     void fit();
     sketch::Vec2 snapPoint(sketch::Vec2 point) const;
+    void setOverlay(bool enabled) {
+        overlay = enabled;
+        update();
+    }
+    bool overlayMode() const {
+        return overlay;
+    }
+    // Plane the canvas draws on, in world metres: the sketch frame, or the active
+    // principal plane of a 3D sketch.
+    sketch::Frame viewFrame() const;
+    // SP-S: the camera's world frame: plane origin, screen right and screen up. Equals
+    // viewFrame() while the view is Normal To the plane.
+    sketch::Frame cameraFrame() const;
+    bool normalToPlane() const {
+        return !tilted();
+    }
+    // Rotates the view about the screen up, screen right and view axes (degrees), as the
+    // 3D view does for a middle-button drag.
+    void rotateView(double aboutUp, double aboutRight, double aboutView = 0);
+    // Orients the view to world screen axes (a standard view) or back Normal To the plane.
+    void orientView(sketch::Vec3 right, sketch::Vec3 up);
+    void normalView();
+    sketch::Vec2 viewCenter() const {
+        return cameraCenter;
+    }
+    double pixelsPerMetre() const {
+        return scale;
+    }
+    void set3D(bool enabled) {
+        if (enabled != is3D)
+            view = {{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}}; // A new session starts Normal To.
+        is3D = enabled;
+        update();
+    }
+    bool is3DMode() const {
+        return is3D;
+    }
+    // Tab in a 3D sketch: Normal To the new plane, or the same rotated view of the model.
+    void setActivePlane(const QString &p);
+    QString currentActivePlane() const {
+        return activePlane;
+    }
+    void setSpatialDrawing(const sketch::SpatialSketch &s) {
+        spatialDrawing = s;
+        update();
+    }
   signals:
+    // Plane, centre, zoom or size changed since the last paint.
+    void cameraChanged();
+    void planeSwitched();
     void clicked(double x, double y);
     void completePrimitive();
     void selected(QString id);
@@ -102,6 +191,10 @@ class SketchView : public QWidget {
     void arcJoined(double x, double y, double radius, double start, double sweep, QString source,
                    int ownEnd, int sourceEnd, bool normal);
     void tangentTransition(QString source, int end);
+    // Double-click, End chain or a click-drag line: the chain stops, the tool stays.
+    void chainEnded();
+    // A: switch a live chain between Line and Tangent Arc.
+    void lineArcToggled();
     void dragStarted(QString entity, double x, double y);
     void dragFinished();
     void dragCanceled();

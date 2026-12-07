@@ -1,11 +1,15 @@
 #include "FeaturePanel.hpp"
 #include "SupportEditor.hpp"
+#include "features/Catalogs.hpp"
+#include "features/IntentEdits.hpp"
 #include "features/ModelingRecords.hpp"
+#include "model/History.hpp"
 #include "model/SupportEditing.hpp"
 #include <QDialogButtonBox>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QListWidget>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -15,24 +19,74 @@
 #include <numbers>
 namespace cad {
 using sketch::fields;
+namespace {
+// SolidWorks shows "10.00mm", not "10.00000000": keep full precision for the stored value
+// but drop trailing zeros beyond two decimals in the displayed text.
+class ValueSpinBox : public QDoubleSpinBox {
+  public:
+    using QDoubleSpinBox::QDoubleSpinBox;
+    QString textFromValue(double value) const override {
+        auto text = locale().toString(value, 'f', decimals());
+        if (!isGroupSeparatorShown())
+            text.remove(locale().groupSeparator());
+        auto point = text.indexOf(locale().decimalPoint());
+        if (point >= 0) {
+            auto keep = point + locale().decimalPoint().size() + 2;
+            while (text.size() > keep && text.endsWith('0'))
+                text.chop(1);
+        }
+        return text;
+    }
+};
+} // namespace
 FeaturePanel::FeaturePanel(Client *c) : client(c) {
     setObjectName("featureProperties");
     setMinimumWidth(0);
     auto *layout = new QVBoxLayout(this);
+    // SolidWorks PropertyManager header: command name with OK (check) and Cancel (cross).
+    auto *header = new QHBoxLayout;
     title = new QLabel("Exact Part");
     title->setObjectName("featureTitle");
-    layout->addWidget(title);
+    title->setStyleSheet("font-weight: 600; font-size: 14px;");
+    header->addWidget(title, 1);
+    accept = new QPushButton(QString::fromUtf8("\u2713"));
+    accept->setToolTip("OK: accept the feature");
+    accept->setAccessibleName("OK");
+    accept->setStyleSheet("QPushButton { color: #1f8a3b; font-weight: 700; font-size: 16px; }"
+                          "QPushButton:disabled { color: #9fb8a6; }");
+    cancelButton = new QPushButton(QString::fromUtf8("\u2715"));
+    cancelButton->setToolTip("Cancel");
+    cancelButton->setAccessibleName("Cancel");
+    cancelButton->setStyleSheet("QPushButton { color: #c62828; font-weight: 700; font-size: 15px; }"
+                                "QPushButton:disabled { color: #d6a5a5; }");
+    for (auto *button : {accept, cancelButton})
+        button->setFixedSize(34, 28);
+    header->addWidget(accept);
+    header->addWidget(cancelButton);
+    layout->addLayout(header);
     auto *buttons = new QHBoxLayout;
-    previewButton = new QPushButton("Preview");
-    accept = new QPushButton("Accept feature");
-    cancelButton = new QPushButton("Cancel");
+    previewButton = new QPushButton("Update preview");
+    previewButton->setToolTip("Recompute the preview now");
     previewButton->setObjectName("previewFeatureButton");
     accept->setObjectName("acceptFeatureButton");
     cancelButton->setObjectName("cancelFeatureButton");
     buttons->addWidget(previewButton);
-    buttons->addWidget(accept);
-    buttons->addWidget(cancelButton);
+    buttons->addStretch(1);
     layout->addLayout(buttons);
+    autoPreview = new QTimer(this);
+    autoPreview->setObjectName("featureAutoPreview");
+    autoPreview->setSingleShot(true);
+    autoPreview->setInterval(600);
+    connect(autoPreview, &QTimer::timeout, this, [this] {
+        if (!editing || validPreview || commitPending || !autoPreviewOn)
+            return;
+        if (client->outstanding()) {
+            autoPreview->start(); // The worker is busy; try again once it settles.
+            return;
+        }
+        if (previewButton->isEnabled() && previewButton->isVisible())
+            preview();
+    });
     diagnostic = new QLabel;
     diagnostic->setObjectName("featureDiagnostic");
     diagnostic->setWordWrap(true);
@@ -58,6 +112,16 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     profile = combo("featureProfile", "Closed sketch profile");
     operation = combo("featureOperation", "Operation");
     operation->addItems({"NewBody", "Add", "Cut"});
+    connect(operation, &QComboBox::currentTextChanged, this, [this](const QString &op) {
+        // Boss-Extrude1 becomes Cut-Extrude1 when the operation changes, as in SolidWorks.
+        if (!autoName.isEmpty() && editing && !draft.kind.isEmpty())
+            title->setText(model::defaultFeatureLabel(draft.kind, op));
+        if (autoName.isEmpty() || name->text() != autoName || draft.kind.isEmpty())
+            return;
+        autoName = model::nextFeatureName(document, draft.kind, op);
+        name->setText(autoName);
+        draft.name = autoName;
+    });
     target = combo("featureTarget", "Target body");
     source = combo("featureSource", "Source feature / edge result");
     extent = combo("featureExtent", "Extent");
@@ -65,7 +129,7 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     distribution = combo("featureDistribution", "Circular distribution");
     distribution->addItems({"Spacing", "Full"});
     auto spin = [&](QString id, QString label, double value, double low, double high) {
-        auto *w = new QDoubleSpinBox;
+        auto *w = new ValueSpinBox;
         w->setObjectName(id);
         w->setDecimals(8);
         w->setRange(low, high);
@@ -187,11 +251,144 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     connect(holeThreadDesignation, &QLineEdit::textChanged, this, [this] { invalidate(); });
     holeThreadPitch = spin("holeThreadPitch", "Thread pitch", 1.5, 1e-4, 1e4);
     holeThreadDepth = spin("holeThreadDepth", "Thread depth", 20, 1e-4, 1e4);
+
+    // CM9 Catalog Controls
+    holeCatalogSearch = new QLineEdit;
+    holeCatalogSearch->setObjectName("holeCatalogSearch");
+    holeCatalogSearch->setPlaceholderText("Search hole catalog...");
+    form->addRow("Catalog search", holeCatalogSearch);
+    connect(holeCatalogSearch, &QLineEdit::textChanged, this, [this](const QString &text) {
+        if (!installing)
+            holeCatalogModified = true;
+        if (text.trimmed().isEmpty())
+            return;
+        auto term = text.trimmed();
+        int idx = holeSize->findText(term, Qt::MatchContains);
+        if (idx >= 0) {
+            holeSize->setCurrentIndex(idx);
+            return;
+        }
+        for (int i = 0; i < holeStandard->count(); ++i) {
+            if (holeStandard->itemText(i).contains(term, Qt::CaseInsensitive)) {
+                holeStandard->setCurrentIndex(i);
+                return;
+            }
+        }
+    });
+
+    holeDataset = combo("holeDataset", "Standard catalog");
+    holeStandard = combo("holeStandard", "Standard specification");
+    holeType = combo("holeType", "Fastener type");
+    holeSize = combo("holeSize", "Fastener size");
+    holeFit = combo("holeFit", "Fit class");
+
+    holeProvenance = new QLabel;
+    holeProvenance->setObjectName("holeProvenance");
+    holeProvenance->setWordWrap(true);
+    form->addRow("Fastener provenance", holeProvenance);
+
     holeCustomSizing = check("holeCustomSizing", "Override with custom sizing");
-    holeCustomSizing->setChecked(true);
+    holeCustomSizing->setChecked(false);
     holeCatalog = new QLabel;
     holeCatalog->setWordWrap(true);
     form->addRow("Accepted catalog sizing", holeCatalog);
+
+    installHoleCatalog();
+
+    connect(holeDataset, &QComboBox::currentTextChanged, this, [this](const QString &ds) {
+        if (!installing)
+            holeCatalogModified = true;
+        QSignalBlocker b2(holeStandard), b3(holeType), b4(holeSize), b5(holeFit);
+        holeStandard->clear();
+        for (const auto &std : features::availableHoleStandards(ds))
+            holeStandard->addItem(std);
+        auto currentStd = holeStandard->currentText();
+        holeType->clear();
+        for (const auto &t : features::availableHoleTypes(ds, currentStd))
+            holeType->addItem(t);
+        auto currentT = holeType->currentText();
+        holeSize->clear();
+        for (const auto &sz : features::availableHoleSizes(ds, currentStd, currentT))
+            holeSize->addItem(sz);
+        auto currentSz = holeSize->currentText();
+        holeFit->clear();
+        for (const auto &f : features::availableHoleFits(ds, currentStd, currentT, currentSz))
+            holeFit->addItem(f);
+        updateHoleCatalogSizing();
+        invalidate();
+    });
+
+    connect(holeStandard, &QComboBox::currentTextChanged, this, [this](const QString &std) {
+        if (!installing)
+            holeCatalogModified = true;
+        QSignalBlocker b3(holeType), b4(holeSize), b5(holeFit);
+        auto ds = holeDataset->currentText();
+        holeType->clear();
+        for (const auto &t : features::availableHoleTypes(ds, std))
+            holeType->addItem(t);
+        auto currentT = holeType->currentText();
+        holeSize->clear();
+        for (const auto &sz : features::availableHoleSizes(ds, std, currentT))
+            holeSize->addItem(sz);
+        auto currentSz = holeSize->currentText();
+        holeFit->clear();
+        for (const auto &f : features::availableHoleFits(ds, std, currentT, currentSz))
+            holeFit->addItem(f);
+        updateHoleCatalogSizing();
+        invalidate();
+    });
+
+    connect(holeType, &QComboBox::currentTextChanged, this, [this](const QString &t) {
+        if (!installing)
+            holeCatalogModified = true;
+        QSignalBlocker b4(holeSize), b5(holeFit);
+        auto ds = holeDataset->currentText();
+        auto std = holeStandard->currentText();
+        holeSize->clear();
+        for (const auto &sz : features::availableHoleSizes(ds, std, t))
+            holeSize->addItem(sz);
+        auto currentSz = holeSize->currentText();
+        holeFit->clear();
+        for (const auto &f : features::availableHoleFits(ds, std, t, currentSz))
+            holeFit->addItem(f);
+        updateHoleCatalogSizing();
+        invalidate();
+    });
+
+    connect(holeSize, &QComboBox::currentTextChanged, this, [this](const QString &sz) {
+        if (!installing)
+            holeCatalogModified = true;
+        QSignalBlocker b5(holeFit);
+        auto ds = holeDataset->currentText();
+        auto std = holeStandard->currentText();
+        auto t = holeType->currentText();
+        holeFit->clear();
+        for (const auto &f : features::availableHoleFits(ds, std, t, sz))
+            holeFit->addItem(f);
+        updateHoleCatalogSizing();
+        invalidate();
+    });
+
+    connect(holeFit, &QComboBox::currentIndexChanged, this, [this] {
+        if (!installing)
+            holeCatalogModified = true;
+        updateHoleCatalogSizing();
+        invalidate();
+    });
+    connect(holeFit, &QComboBox::currentTextChanged, this, [this] {
+        if (!installing)
+            holeCatalogModified = true;
+        updateHoleCatalogSizing();
+        invalidate();
+    });
+
+    connect(holeCustomSizing, &QCheckBox::toggled, this, [this](bool custom) {
+        if (!installing && !custom)
+            holeCatalogModified = true;
+        if (!custom)
+            updateHoleCatalogSizing();
+        invalidate();
+    });
     holeDiameter = spin("holeDiameter", "Hole diameter (mm)", 10.0, 1e-4, 1e4);
     holeDepth = spin("holeDepth", "Hole depth (mm)", 25.0, 1e-4, 1e4);
     holeCounterboreDia = spin("holeCounterboreDia", "Counterbore diameter (mm)", 14.0, 1e-4, 1e4);
@@ -356,6 +553,249 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     threadTermination = combo("threadTermination", "Thread termination");
     threadTermination->addItems({"UpToNext", "Blind", "ThroughAll"});
     threadDepth = spin("threadDepth", "Thread depth", 25, 1e-4, 1e4);
+
+    // CM7 Derived Curve Controls
+    projectedMode = combo("projectedMode", "Projected curve mode");
+    projectedMode->addItems({"SketchOnSketch", "SketchOnFaces"});
+    connect(projectedMode, &QComboBox::currentIndexChanged, this, [this] {
+        fieldsForKind();
+        invalidate();
+    });
+
+    projectedSketch1 = combo("projectedSketch1", "First sketch");
+    connect(projectedSketch1, &QComboBox::currentIndexChanged, this, [this] { invalidate(); });
+    projectedSketch2 = combo("projectedSketch2", "Second sketch");
+    connect(projectedSketch2, &QComboBox::currentIndexChanged, this, [this] { invalidate(); });
+
+    projectedFaceSketch = combo("projectedFaceSketch", "Source sketch");
+    connect(projectedFaceSketch, &QComboBox::currentIndexChanged, this, [this] { invalidate(); });
+
+    projectedFaces = new QListWidget;
+    projectedFaces->setObjectName("projectedFaces");
+    projectedFaces->setMaximumHeight(100);
+    form->addRow("Faces to project onto", projectedFaces);
+    connect(projectedFaces, &QListWidget::itemChanged, this, [this] { invalidate(); });
+
+    projectedVectorMode = combo("projectedVectorMode", "Projection direction mode");
+    projectedVectorMode->addItems({"AlongVector", "NormalToFace"});
+    connect(projectedVectorMode, &QComboBox::currentIndexChanged, this, [this] {
+        fieldsForKind();
+        invalidate();
+    });
+
+    projectedDirection = combo("projectedDirection", "Projection vector direction");
+    connect(projectedDirection, &QComboBox::currentIndexChanged, this, [this] { invalidate(); });
+
+    projectedBranch = ispin("projectedBranch", "Branch index", 0, 0, 16);
+    connect(projectedBranch, &QSpinBox::valueChanged, this, [this] { invalidate(); });
+
+    projectedBranchLabel = new QLabel;
+    projectedBranchLabel->setObjectName("projectedBranchLabel");
+    form->addRow("Branch selection", projectedBranchLabel);
+
+    projectedReversed = check("projectedReversed", "Reverse curve direction");
+    projectedStartParam = spin("projectedStartParam", "Start parameter (0..1)", 0.0, 0.0, 1.0);
+    projectedEndParam = spin("projectedEndParam", "End parameter (0..1)", 1.0, 0.0, 1.0);
+
+    compositeMembers = new QListWidget;
+    compositeMembers->setObjectName("compositeMembers");
+    compositeMembers->setMaximumHeight(120);
+    form->addRow("Composite members", compositeMembers);
+    connect(compositeMembers, &QListWidget::itemChanged, this, [this] { invalidate(); });
+
+    compositeAddMember = new QPushButton("Add member");
+    compositeAddMember->setObjectName("compositeAddMember");
+    form->addRow(compositeAddMember);
+
+    compositeRemoveMember = new QPushButton("Remove member");
+    compositeRemoveMember->setObjectName("compositeRemoveMember");
+    form->addRow(compositeRemoveMember);
+
+    compositeReverseMember = new QPushButton("Toggle reverse");
+    compositeReverseMember->setObjectName("compositeReverseMember");
+    form->addRow(compositeReverseMember);
+
+    compositeClosed = check("compositeClosed", "Closed path");
+    compositeDiagnostic = new QLabel;
+    compositeDiagnostic->setObjectName("compositeDiagnostic");
+    form->addRow("Path diagnostic", compositeDiagnostic);
+
+    helixMode = combo("helixMode", "Helix / spiral mode");
+    helixMode->addItems({"PitchAndRevolution", "HeightAndRevolution", "HeightAndPitch", "Spiral"});
+    connect(helixMode, &QComboBox::currentIndexChanged, this, [this] {
+        fieldsForKind();
+        invalidate();
+    });
+
+    helixAxis = combo("helixAxis", "Helix axis");
+    connect(helixAxis, &QComboBox::currentIndexChanged, this, [this] { invalidate(); });
+
+    helixCenter = combo("helixCenter", "Helix center (optional)");
+    connect(helixCenter, &QComboBox::currentIndexChanged, this, [this] { invalidate(); });
+
+    helixRadius = spin("helixRadius", "Starting radius (mm)", 15.0, 1e-4, 1e4);
+    helixPitch = spin("helixPitch", "Pitch (mm)", 5.0, 1e-4, 1e4);
+    helixHeight = spin("helixHeight", "Height (mm)", 20.0, 0.0, 1e4);
+    helixRevolutions = spin("helixRevolutions", "Revolutions", 4.0, 1e-4, 1000.0);
+    helixStartAngle = spin("helixStartAngle", "Start angle (deg)", 0.0, 0.0, 360.0);
+    helixTaperAngle = spin("helixTaperAngle", "Taper angle (deg)", 0.0, -89.0, 89.0);
+    helixClockwise = check("helixClockwise", "Clockwise");
+    helixClockwise->setChecked(true);
+
+    // CM8 Shell
+    shellThickness = spin("shellThickness", "Shell thickness (mm)", 5.0, 1e-4, 1e4);
+    shellInward = check("shellInward", "Shell inward");
+    shellInward->setChecked(true);
+    shellRemoveFaces = new QListWidget;
+    shellRemoveFaces->setObjectName("shellRemoveFaces");
+    shellRemoveFaces->setMaximumHeight(130);
+    form->addRow("Faces to remove", shellRemoveFaces);
+    connect(shellRemoveFaces, &QListWidget::itemChanged, this, [this] { invalidate(); });
+
+    shellOverrides =
+        table("shellOverrides", "Multi-thickness face overrides", {"Face", "Thickness (mm)"});
+    addShellOverride = new QPushButton("Add face override");
+    addShellOverride->setObjectName("addShellOverride");
+    removeShellOverride = new QPushButton("Remove selected face override");
+    removeShellOverride->setObjectName("removeShellOverride");
+    form->addRow(addShellOverride);
+    form->addRow(removeShellOverride);
+    connect(addShellOverride, &QPushButton::clicked, this, [this] {
+        int r = shellOverrides->rowCount();
+        shellOverrides->insertRow(r);
+        auto *faceItem = new QTableWidgetItem("face/0");
+        shellOverrides->setItem(r, 0, faceItem);
+        auto *thickItem = new QTableWidgetItem("10.0");
+        shellOverrides->setItem(r, 1, thickItem);
+        invalidate();
+    });
+    connect(removeShellOverride, &QPushButton::clicked, this, [this] {
+        int r = shellOverrides->currentRow();
+        if (r >= 0) {
+            shellOverrides->removeRow(r);
+            invalidate();
+        }
+    });
+
+    // CM8 Sweep
+    sweepProfileType = combo("sweepProfileType", "Sweep profile type");
+    sweepProfileType->addItems({"Circular", "Sketch"});
+    connect(sweepProfileType, &QComboBox::currentIndexChanged, this, [this] {
+        fieldsForKind();
+        invalidate();
+    });
+    sweepDiameter = spin("sweepDiameter", "Circular diameter (mm)", 20.0, 1e-4, 1e4);
+    sweepPath = combo("sweepPath", "Sweep path");
+    sweepPathReverse = check("sweepPathReverse", "Reverse sweep path");
+    sweepGuides = new QListWidget;
+    sweepGuides->setObjectName("sweepGuides");
+    sweepGuides->setMaximumHeight(120);
+    form->addRow("Guide curves", sweepGuides);
+    connect(sweepGuides, &QListWidget::itemChanged, this, [this] { invalidate(); });
+    sweepCornerTransition = combo("sweepCornerTransition", "Corner transition");
+    sweepCornerTransition->addItems({"Round", "Sharp"});
+    sweepStartTangency = combo("sweepStartTangency", "Start tangency");
+    sweepStartTangency->addItems({"None", "PathTangent"});
+    sweepEndTangency = combo("sweepEndTangency", "End tangency");
+    sweepEndTangency->addItems({"None", "PathTangent"});
+    sweepPreviewSections = ispin("sweepPreviewSections", "Preview sections (0–32)", 0, 0, 32);
+
+    // CM8 Loft
+    loftOutput = combo("loftOutput", "Loft output");
+    loftOutput->addItems({"Solid", "Surface"});
+    connect(loftOutput, &QComboBox::currentIndexChanged, this, [this] {
+        fieldsForKind();
+        invalidate();
+    });
+    loftSections = new QListWidget;
+    loftSections->setObjectName("loftSections");
+    loftSections->setMaximumHeight(130);
+    form->addRow("Loft sections (ordered)", loftSections);
+    connect(loftSections, &QListWidget::itemChanged, this, [this] { invalidate(); });
+    addLoftSection = new QPushButton("Add section to loft");
+    addLoftSection->setObjectName("addLoftSection");
+    removeLoftSection = new QPushButton("Remove selected section");
+    removeLoftSection->setObjectName("removeLoftSection");
+    moveUpLoftSection = new QPushButton("Move section up");
+    moveUpLoftSection->setObjectName("moveUpLoftSection");
+    moveDownLoftSection = new QPushButton("Move section down");
+    moveDownLoftSection->setObjectName("moveDownLoftSection");
+    form->addRow(addLoftSection);
+    form->addRow(removeLoftSection);
+    form->addRow(moveUpLoftSection);
+    form->addRow(moveDownLoftSection);
+    connect(addLoftSection, &QPushButton::clicked, this, [this] {
+        if (profile->count() > 0) {
+            auto *item = new QListWidgetItem(profile->currentText(), loftSections);
+            item->setData(Qt::UserRole, profile->currentData());
+            item->setCheckState(Qt::Checked);
+            invalidate();
+        }
+    });
+    connect(removeLoftSection, &QPushButton::clicked, this, [this] {
+        int r = loftSections->currentRow();
+        if (r >= 0) {
+            delete loftSections->takeItem(r);
+            invalidate();
+        }
+    });
+    connect(moveUpLoftSection, &QPushButton::clicked, this, [this] {
+        int r = loftSections->currentRow();
+        if (r > 0) {
+            auto *item = loftSections->takeItem(r);
+            loftSections->insertItem(r - 1, item);
+            loftSections->setCurrentRow(r - 1);
+            invalidate();
+        }
+    });
+    connect(moveDownLoftSection, &QPushButton::clicked, this, [this] {
+        int r = loftSections->currentRow();
+        if (r >= 0 && r < loftSections->count() - 1) {
+            auto *item = loftSections->takeItem(r);
+            loftSections->insertItem(r + 1, item);
+            loftSections->setCurrentRow(r + 1);
+            invalidate();
+        }
+    });
+    loftCenterline = combo("loftCenterline", "Centerline curve");
+    loftCenterlineReverse = check("loftCenterlineReverse", "Reverse centerline");
+    loftGuides = new QListWidget;
+    loftGuides->setObjectName("loftGuides");
+    loftGuides->setMaximumHeight(120);
+    form->addRow("Loft guide curves", loftGuides);
+    connect(loftGuides, &QListWidget::itemChanged, this, [this] { invalidate(); });
+    loftConnectors = table("loftConnectors", "Connector correspondence",
+                           {"Connector ID", "Points (parameters)"});
+    addLoftConnector = new QPushButton("Add connector handle");
+    addLoftConnector->setObjectName("addLoftConnector");
+    removeLoftConnector = new QPushButton("Remove selected connector");
+    removeLoftConnector->setObjectName("removeLoftConnector");
+    form->addRow(addLoftConnector);
+    form->addRow(removeLoftConnector);
+    connect(addLoftConnector, &QPushButton::clicked, this, [this] {
+        int r = loftConnectors->rowCount();
+        loftConnectors->insertRow(r);
+        auto *idItem = new QTableWidgetItem(QUuid::createUuid().toString(QUuid::WithoutBraces));
+        loftConnectors->setItem(r, 0, idItem);
+        QStringList defaultPts;
+        int secCount = std::max(2, loftSections->count());
+        for (int i = 0; i < secCount; ++i)
+            defaultPts.append("0.0");
+        auto *ptsItem = new QTableWidgetItem(defaultPts.join(", "));
+        loftConnectors->setItem(r, 1, ptsItem);
+        invalidate();
+    });
+    connect(removeLoftConnector, &QPushButton::clicked, this, [this] {
+        int r = loftConnectors->currentRow();
+        if (r >= 0) {
+            loftConnectors->removeRow(r);
+            invalidate();
+        }
+    });
+    loftStartCondition = combo("loftStartCondition", "Start condition");
+    loftStartCondition->addItems({"None", "NormalToSection"});
+    loftEndCondition = combo("loftEndCondition", "End condition");
+    loftEndCondition->addItems({"None", "NormalToSection"});
 
     selectDraftFaces = new QPushButton("Select faces to draft…");
     selectDraftFaces->setObjectName("featureSelectDraftFaces");
@@ -537,7 +977,7 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         validPreview = true;
         auto m = preview.value("measurement").toMap();
         result.insert(QStringLiteral("part_measurement"), m);
-        diagnostic->setText("Exact preview ready · review or click Accept feature");
+        diagnostic->setText("Exact preview ready · review, then OK (✓) to accept");
         measurement->setText(QString("Exact preview revision %1\nVolume: %2 m³")
                                  .arg(m.value("revision").toInteger())
                                  .arg(m.value("volume_m3").toDouble(), 0, 'g', 12));
@@ -560,6 +1000,33 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     connect(client, &Client::supportReferenceResolution, this, [this](QCborMap resolution) {
         if (!editing)
             return;
+        if (branchPreviewPending && resolution.value("owner") == curveDraft.id &&
+            resolution.value("path") == "branch") {
+            branchPreviewPending = false;
+            const auto candidates = resolution.value("replacements").toArray();
+            int index = projectedBranch->value();
+            projectedBranchLabel->setText(QString("%1 branches available").arg(candidates.size()));
+            const auto token = resolution.value("reference").toMap().value("token").toString();
+            if (token.startsWith("edge/")) {
+                index = -1;
+                for (qsizetype i = 0; i < candidates.size(); ++i)
+                    if (candidates[i].toMap().value("token") == token) {
+                        index = int(i);
+                        break;
+                    }
+            }
+            if (index < 0 || index >= candidates.size()) {
+                diagnostic->setText("Choose a branch from the available projection results.");
+                return;
+            }
+            const auto chosen = model::BranchSelection::parse(candidates[index].toMap());
+            if (curveDraft.sketchOnSketch)
+                curveDraft.sketchOnSketch->branch = chosen;
+            else
+                curveDraft.sketchOnFaces->branch = chosen;
+            previewDerivedDraft();
+            return;
+        }
         repairCandidate->clear();
         repairResolution = resolution;
         QCborArray list = resolution.contains(QStringLiteral("replacements"))
@@ -707,20 +1174,138 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         if (editing) {
             bool idle = !client->outstanding();
             accept->setEnabled(idle && validPreview &&
-                               client->state().phase == Phase::PreviewReady);
+                               (isDerivedCurve || client->state().phase == Phase::PreviewReady));
             previewButton->setEnabled(idle);
             if (client->state().phase == Phase::Failed) {
                 supportPreviewPending = false;
+                branchPreviewPending = false;
                 validPreview = false;
                 commitPending = false;
                 diagnostic->setText(client->state().message);
             }
         }
     });
+    buildGroups();
     inputs->hide();
     accept->hide();
     previewButton->hide();
     cancelButton->hide();
+}
+void FeaturePanel::buildGroups() {
+    // SolidWorks Boss-Extrude/Revolve PropertyManager order. Rows shared with other
+    // commands (Feature Scope's target body, Direction 1's offsets) keep their headers.
+    const QList<QPair<QString, QList<QWidget *>>> layout = {
+        {"From", {startMode, startOffset, startReference}},
+        {"Axis of Revolution", {revolveAxis}},
+        {"Direction 1",
+         {extent, revolveExtent, reverseDirection, depth, angle, dir1Reference, surfaceOffset,
+          offsetReverse, draftEnable, draftAngle, draftOutward}},
+        {"Direction 2",
+         {direction2Enable, extent2, depth2, angle2, dir2Reference, surfaceOffset2, offsetReverse2,
+          draft2Enable, draft2Angle, draft2Outward}},
+        {"Thin Feature", {thinMode, thickness1, thickness2, thinReverse}},
+        {"Selected Contours", {profileMode, selectRegions, flipSide}},
+        {"Feature Scope", {operation, target}},
+    };
+    struct Row {
+        QWidget *label, *field;
+    };
+    QList<QList<Row>> taken;
+    for (auto &[title, members] : layout) {
+        QList<Row> rows;
+        for (auto *w : members) {
+            auto row = form->takeRow(w);
+            Row moved{row.labelItem ? row.labelItem->widget() : nullptr,
+                      row.fieldItem ? row.fieldItem->widget() : nullptr};
+            delete row.labelItem;
+            delete row.fieldItem;
+            rows.append(moved);
+        }
+        taken.append(rows);
+    }
+    int at = -1;
+    QFormLayout::ItemRole role;
+    form->getWidgetPosition(handleParameter, &at, &role);
+    int index = 0;
+    for (auto &[title, members] : layout) {
+        Group group;
+        group.title = title;
+        group.members = members;
+        auto *header = new QToolButton;
+        header->setObjectName("pmGroup " + group.title);
+        header->setText(group.title);
+        header->setAccessibleName(group.title);
+        header->setToolTip("Collapse or expand " + group.title);
+        header->setArrowType(Qt::DownArrow);
+        header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        header->setAutoRaise(true);
+        header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        header->setStyleSheet("QToolButton { font-weight: 600; text-align: left;"
+                              " border: 0; border-bottom: 1px solid #c8c8c8; padding: 3px 2px; }");
+        group.header = header;
+        form->insertRow(at++, header);
+        for (auto &row : taken[index]) {
+            if (row.label)
+                form->insertRow(at++, row.label, row.field);
+            else
+                form->insertRow(at++, row.field);
+        }
+        groups.append(group);
+        connect(header, &QToolButton::clicked, this,
+                [this, index] { setGroupCollapsed(groups[index], !groups[index].collapsed); });
+        ++index;
+    }
+}
+QToolButton *FeaturePanel::groupHeader(const QString &title) const {
+    for (auto &group : groups)
+        if (group.title == title)
+            return group.header;
+    return nullptr;
+}
+void FeaturePanel::setGroupCollapsed(Group &group, bool collapsed) {
+    group.collapsed = collapsed;
+    group.header->setArrowType(collapsed ? Qt::RightArrow : Qt::DownArrow);
+    for (auto *w : group.members)
+        form->setRowVisible(w, !collapsed && group.wanted.contains(w));
+}
+void FeaturePanel::applyGroups() {
+    // Runs after the command decided its rows: a collapsed group keeps them hidden, and a
+    // group whose rows the command does not use has no header.
+    for (auto &group : groups) {
+        group.wanted.clear();
+        for (auto *w : group.members)
+            if (form->isRowVisible(w))
+                group.wanted.append(w);
+        form->setRowVisible(group.header, !group.wanted.isEmpty());
+        if (group.collapsed)
+            setGroupCollapsed(group, true);
+    }
+}
+void FeaturePanel::showUnits() {
+    // Angles carry a degree sign, as in SolidWorks fields; lengths already carry the
+    // document unit (set with the per-command field ranges in showFieldsForKind).
+    for (auto *w : {angle, angle2, draftAngle, draft2Angle, draftStandaloneAngle, chamferAngle,
+                    circAngle, holeCountersinkAngle, holeDrillAngle})
+        if (w && w->suffix() != QStringLiteral("\u00b0"))
+            w->setSuffix(QStringLiteral("\u00b0"));
+}
+void FeaturePanel::keyPressEvent(QKeyEvent *event) {
+    // PropertyManager keys: Enter accepts (computing the preview first if it is stale) and
+    // Esc cancels the command.
+    if (editing && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) {
+        if (accept->isEnabled() && accept->isVisible())
+            accept->click();
+        else if (previewButton->isEnabled() && previewButton->isVisible())
+            preview();
+        event->accept();
+        return;
+    }
+    if (editing && event->key() == Qt::Key_Escape && cancelButton->isEnabled()) {
+        cancelButton->click();
+        event->accept();
+        return;
+    }
+    QWidget::keyPressEvent(event);
 }
 double FeaturePanel::unit() const {
     auto u = document.value("units").toString();
@@ -731,8 +1316,11 @@ void FeaturePanel::invalidate() {
         return;
     validPreview = false;
     accept->setEnabled(false);
-    diagnostic->setText("Inputs changed · preview required");
+    diagnostic->setText(autoPreviewOn ? "Inputs changed · updating preview"
+                                      : "Inputs changed · preview required");
     updateManipulator();
+    if (autoPreviewOn)
+        autoPreview->start();
 }
 void FeaturePanel::install(QCborMap active, bool idle) {
     bool showThreads = true;
@@ -752,7 +1340,9 @@ void FeaturePanel::install(QCborMap active, bool idle) {
     document = active;
     evaluation->setVisible(!editing);
     setEnabled(!active.empty() && idle);
-    title->setText("Exact Part");
+    // The Evaluate page is a separate widget once hosted by the main window.
+    evaluation->setEnabled(!active.empty() && idle);
+    title->setText("No active command");
 }
 static domain::GeometryReference makeRef(QString object, QString role, QString entity = {},
                                          QString topo = {}) {
@@ -765,6 +1355,11 @@ static domain::GeometryReference makeRef(QString object, QString role, QString e
 }
 
 void FeaturePanel::fieldsForKind() {
+    showFieldsForKind();
+    applyGroups();
+    showUnits();
+}
+void FeaturePanel::showFieldsForKind() {
     form->setRowVisible(surfaceOffset2, isModeling && direction2Enable->isChecked() &&
                                             extent2->currentText() == "OffsetFromSurface");
     form->setRowVisible(offsetReverse2, isModeling && direction2Enable->isChecked() &&
@@ -789,6 +1384,9 @@ void FeaturePanel::fieldsForKind() {
     bool isCircularPattern = (kind == "CircularPattern");
     bool isMirror = (kind == "Mirror");
     bool isCosmeticThread = (kind == "CosmeticThread");
+    bool isShell = (kind == "Shell");
+    bool isSweep = (kind == "Sweep");
+    bool isLoft = (kind == "Loft");
     bool isTreatment = isFillet || isChamfer;
     bool isPattern = isLinearPattern || isCircularPattern || isMirror;
 
@@ -899,6 +1497,13 @@ void FeaturePanel::fieldsForKind() {
                               holeThreadDepth,
                               holeCustomSizing,
                               holeCatalog,
+                              holeCatalogSearch,
+                              holeDataset,
+                              holeStandard,
+                              holeType,
+                              holeSize,
+                              holeFit,
+                              holeProvenance,
                               filletVariableEdge,
                               filletTransition,
                               filletRadii,
@@ -906,10 +1511,117 @@ void FeaturePanel::fieldsForKind() {
                               addFilletPoint,
                               removeFilletPoint,
                               chamferReferenceFace,
-                              chamferPropagateTangent};
+                              chamferPropagateTangent,
+                              projectedMode,
+                              projectedSketch1,
+                              projectedSketch2,
+                              projectedFaceSketch,
+                              projectedFaces,
+                              projectedVectorMode,
+                              projectedDirection,
+                              projectedBranch,
+                              projectedBranchLabel,
+                              projectedReversed,
+                              projectedStartParam,
+                              projectedEndParam,
+                              compositeMembers,
+                              compositeAddMember,
+                              compositeRemoveMember,
+                              compositeReverseMember,
+                              compositeClosed,
+                              compositeDiagnostic,
+                              helixMode,
+                              helixAxis,
+                              helixCenter,
+                              helixRadius,
+                              helixPitch,
+                              helixHeight,
+                              helixRevolutions,
+                              helixStartAngle,
+                              helixTaperAngle,
+                              helixClockwise,
+                              shellThickness,
+                              shellInward,
+                              shellRemoveFaces,
+                              shellOverrides,
+                              addShellOverride,
+                              removeShellOverride,
+                              sweepProfileType,
+                              sweepDiameter,
+                              sweepPath,
+                              sweepPathReverse,
+                              sweepGuides,
+                              sweepCornerTransition,
+                              sweepStartTangency,
+                              sweepEndTangency,
+                              sweepPreviewSections,
+                              loftOutput,
+                              loftSections,
+                              addLoftSection,
+                              removeLoftSection,
+                              moveUpLoftSection,
+                              moveDownLoftSection,
+                              loftCenterline,
+                              loftCenterlineReverse,
+                              loftGuides,
+                              loftConnectors,
+                              addLoftConnector,
+                              removeLoftConnector,
+                              loftStartCondition,
+                              loftEndCondition};
         for (QWidget *w : widgets)
             show(w, false);
     };
+
+    if (isDerivedCurve) {
+        hideAll();
+        show(source, false);
+        show(distribution, false);
+        show(size, false);
+        show(spacing, false);
+        show(count, false);
+        show(through, false);
+        for (int i = 0; i < 3; ++i) {
+            show(origin[i], false);
+            show(axis[i], false);
+        }
+        if (draft.kind == "ProjectedCurve") {
+            show(projectedMode, true);
+            show(projectedBranch, true);
+            show(projectedBranchLabel, true);
+            show(projectedReversed, true);
+            show(projectedStartParam, true);
+            show(projectedEndParam, true);
+            if (projectedMode->currentText() == "SketchOnSketch") {
+                show(projectedSketch1, true);
+                show(projectedSketch2, true);
+            } else {
+                show(projectedFaceSketch, true);
+                show(projectedFaces, true);
+                show(projectedVectorMode, true);
+                show(projectedDirection, projectedVectorMode->currentText() == "AlongVector");
+            }
+        } else if (draft.kind == "CompositeCurve") {
+            show(compositeMembers, true);
+            show(compositeAddMember, true);
+            show(compositeRemoveMember, true);
+            show(compositeReverseMember, true);
+            show(compositeClosed, true);
+            show(compositeDiagnostic, true);
+        } else if (draft.kind == "HelixSpiral") {
+            show(helixMode, true);
+            show(helixAxis, true);
+            show(helixCenter, true);
+            show(helixRadius, true);
+            show(helixPitch, true);
+            show(helixHeight, true);
+            show(helixRevolutions, true);
+            show(helixStartAngle, true);
+            show(helixTaperAngle, true);
+            show(helixClockwise, true);
+        }
+        return;
+    }
 
     if (isModeling) {
         // Hide legacy controls
@@ -998,10 +1710,16 @@ void FeaturePanel::fieldsForKind() {
             show(holePlacementFace, true);
             show(holeFamily, true);
             show(holePoints, true);
-            bool catalog = modelingDraft.value("sizing").toMap().value("mode") == "Catalog";
-            show(holeCustomSizing, catalog);
-            show(holeCatalog, catalog);
-            bool editable = !catalog || holeCustomSizing->isChecked();
+            show(holeCatalogSearch, true);
+            show(holeDataset, true);
+            show(holeStandard, true);
+            show(holeType, true);
+            show(holeSize, true);
+            show(holeFit, true);
+            show(holeProvenance, true);
+            show(holeCustomSizing, true);
+            show(holeCatalog, true);
+            bool editable = holeCustomSizing->isChecked();
             for (auto *w : {holeDiameter, holeDepth, holeCounterboreDia, holeCounterboreDepth,
                             holeCountersinkDia, holeCountersinkAngle, holeDrillAngle,
                             holeTapDiameter, holeTaperAngle, holeThreadPitch, holeThreadDepth})
@@ -1125,6 +1843,57 @@ void FeaturePanel::fieldsForKind() {
             show(threadPitch, true);
             show(threadTermination, true);
             show(threadDepth, threadTermination->currentText() == "Blind");
+        } else if (isShell) {
+            show(target, true);
+            show(shellThickness, true);
+            show(shellInward, true);
+            show(shellRemoveFaces, true);
+            show(shellOverrides, true);
+            show(addShellOverride, true);
+            show(removeShellOverride, true);
+        } else if (isSweep) {
+            show(operation, true);
+            show(target, operation->currentText() != "NewBody");
+            show(sweepProfileType, true);
+            show(profile, sweepProfileType->currentText() == "Sketch");
+            show(sweepDiameter, sweepProfileType->currentText() == "Circular");
+            show(sweepPath, true);
+            show(sweepPathReverse, true);
+            show(sweepGuides, true);
+            show(sweepCornerTransition, true);
+            show(sweepStartTangency, true);
+            show(sweepEndTangency, true);
+            show(thinMode, true);
+            show(thickness1, thinMode->currentText() != "Solid");
+            show(thickness2, thinMode->currentText() == "TwoDirection");
+            show(thinReverse, thinMode->currentText() == "OneDirection");
+            show(sweepPreviewSections, true);
+        } else if (isLoft) {
+            show(operation, loftOutput->currentText() == "Solid");
+            show(target,
+                 loftOutput->currentText() == "Solid" && operation->currentText() != "NewBody");
+            show(loftOutput, true);
+            show(profile, true);
+            show(loftSections, true);
+            show(addLoftSection, true);
+            show(removeLoftSection, true);
+            show(moveUpLoftSection, true);
+            show(moveDownLoftSection, true);
+            show(loftCenterline, true);
+            show(loftCenterlineReverse, true);
+            show(loftGuides, true);
+            show(loftConnectors, true);
+            show(addLoftConnector, true);
+            show(removeLoftConnector, true);
+            show(loftStartCondition, true);
+            show(loftEndCondition, true);
+            show(thinMode, loftOutput->currentText() == "Solid");
+            show(thickness1,
+                 loftOutput->currentText() == "Solid" && thinMode->currentText() != "Solid");
+            show(thickness2,
+                 loftOutput->currentText() == "Solid" && thinMode->currentText() == "TwoDirection");
+            show(thinReverse,
+                 loftOutput->currentText() == "Solid" && thinMode->currentText() == "OneDirection");
         }
     } else {
         hideAll();
@@ -1222,10 +1991,12 @@ void FeaturePanel::fieldsForKind() {
 void FeaturePanel::begin(QString kind, QString editId) {
     if (editing || document.empty() || client->outstanding())
         return;
+    autoName.clear();
     bool advanced = kind == "Extrude" || kind == "Revolve" || kind == "Draft" || kind == "Hole" ||
                     kind == "Fillet" || kind == "Chamfer" || kind == "Rib" ||
                     kind == "LinearPattern" || kind == "CircularPattern" || kind == "Mirror" ||
-                    kind == "CosmeticThread";
+                    kind == "CosmeticThread" || kind == "Shell" || kind == "Sweep" ||
+                    kind == "Loft";
     if (editId.isEmpty() && !advanced &&
         !document.value("modeling").toMap().value("intents").toArray().empty()) {
         diagnostic->setText("This legacy operation cannot follow solid intents.");
@@ -1245,8 +2016,11 @@ void FeaturePanel::begin(QString kind, QString editId) {
                        !document.value("modeling").toMap().value("intents").toArray().empty();
 
     isModeling = false;
+    isDerivedCurve = false;
     modelingDraft = {};
+    curveDraft = {};
     draft = features::Feature{};
+    holeCatalogModified = editId.isEmpty();
 
     if (!editId.isEmpty()) {
         if (document.contains(QStringLiteral("modeling"))) {
@@ -1258,7 +2032,20 @@ void FeaturePanel::begin(QString kind, QString editId) {
                 }
             }
         }
-        if (!isModeling) {
+        if (!isModeling && document.contains(QStringLiteral("model_supports"))) {
+            auto sup = model::SupportDefinition::parse(document.value("model_supports").toMap());
+            for (const auto &c : model::parseDerivedCurves(sup.derived_curves)) {
+                if (c.id == editId) {
+                    isDerivedCurve = true;
+                    curveDraft = c;
+                    kind = c.kind == "HelixSpiral"      ? "HelixSpiral"
+                           : c.kind == "CompositeCurve" ? "CompositeCurve"
+                                                        : "ProjectedCurve";
+                    break;
+                }
+            }
+        }
+        if (!isModeling && !isDerivedCurve) {
             auto definitions = document.value("features").toArray();
             for (auto f : definitions) {
                 if (f.toMap().value("id").toString() == editId) {
@@ -1268,7 +2055,11 @@ void FeaturePanel::begin(QString kind, QString editId) {
             }
         }
     } else {
-        if (kind == "Draft" || kind == "Rib" || kind == "CosmeticThread") {
+        if (kind == "ProjectedCurve" || kind == "CompositeCurve" || kind == "HelixSpiral") {
+            isDerivedCurve = true;
+            isModeling = false;
+        } else if (kind == "Draft" || kind == "Rib" || kind == "CosmeticThread" ||
+                   kind == "Shell" || kind == "Sweep" || kind == "Loft") {
             isModeling = true;
         } else if (hasModeling) {
             isModeling = true;
@@ -1279,23 +2070,175 @@ void FeaturePanel::begin(QString kind, QString editId) {
         }
     }
 
+    if (isDerivedCurve) {
+        draft.id = editId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : editId;
+        draft.kind = kind;
+        draft.name = editId.isEmpty() ? model::nextFeatureName(document, kind) : curveDraft.name;
+        name->setText(draft.name);
+        title->setText(kind);
+
+        projectedSketch1->clear();
+        projectedSketch2->clear();
+        projectedFaceSketch->clear();
+        for (auto s : document.value("sketches").toArray()) {
+            auto sm = s.toMap();
+            auto sName = sm.value("name").toString();
+            auto sId = sm.value("id").toString();
+            projectedSketch1->addItem(sName, sId);
+            projectedSketch2->addItem(sName, sId);
+            projectedFaceSketch->addItem(sName, sId);
+        }
+        if (projectedSketch2->count() > 1)
+            projectedSketch2->setCurrentIndex(1);
+
+        projectedFaces->clear();
+        compositeMembers->clear();
+        auto addMember = [](QListWidget *list, const QString &label,
+                            const domain::GeometryReference &ref, bool checked) {
+            auto *item = new QListWidgetItem(label, list);
+            item->setData(Qt::UserRole, QVariant::fromValue(ref.map()));
+            item->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+        };
+        QCborArray priorFaces, priorMembers;
+        if (!editId.isEmpty()) {
+            if (curveDraft.sketchOnFaces)
+                for (const auto &face : curveDraft.sketchOnFaces->faces) {
+                    priorFaces.append(face.map());
+                    addMember(projectedFaces, "Face " + face.topology.right(8), face, true);
+                }
+            if (curveDraft.compositeCurve)
+                for (const auto &member : curveDraft.compositeCurve->members) {
+                    priorMembers.append(member.source.map());
+                    addMember(compositeMembers, "Curve " + member.source.object.right(8),
+                              member.source, true);
+                    compositeMembers->item(compositeMembers->count() - 1)
+                        ->setData(Qt::UserRole + 1, member.reversed);
+                }
+        }
+        for (auto value : client->acceptedPart().value("topology").toArray()) {
+            auto entry = value.toMap();
+            auto token = entry.value("token").toString();
+            domain::GeometryReference ref;
+            ref.object = entry.value("stage").toString();
+            ref.topology = token;
+            if (!wire::uuid(ref.object))
+                continue;
+            ref.role = token.startsWith("face/") ? "Face" : "Edge";
+            auto *list = ref.role == "Face" ? projectedFaces : compositeMembers;
+            if (!(ref.role == "Face" ? priorFaces : priorMembers).contains(ref.map()))
+                addMember(list, ref.role + " " + token.right(8), ref, false);
+        }
+        auto model = model::editableSupports(document);
+        for (const auto &curve : model::parseDerivedCurves(model.derived_curves)) {
+            if (curve.id == draft.id)
+                continue;
+            auto ref = makeRef(curve.id, "Curve");
+            if (!priorMembers.contains(ref.map()))
+                addMember(compositeMembers, curve.name, ref, false);
+        }
+        for (const auto &sk : sketch::parse(document.value("sketches").toArray()))
+            for (const auto &entity : sk.entities)
+                if (entity.kind != "Point" && !entity.construction) {
+                    auto ref = makeRef(sk.id, "Curve", entity.id);
+                    if (!priorMembers.contains(ref.map()))
+                        addMember(compositeMembers, sk.name + " / " + entity.kind, ref, false);
+                }
+        for (const auto &sk : sketch::parseSpatial(model.spatial_sketches))
+            for (const auto &entity : sk.entities)
+                if (entity.kind != "Point" && !entity.construction) {
+                    auto ref = makeRef(sk.id, "Curve", entity.id);
+                    if (!priorMembers.contains(ref.map()))
+                        addMember(compositeMembers, sk.name + " / " + entity.kind, ref, false);
+                }
+
+        helixAxis->clear();
+        projectedDirection->clear();
+        for (auto axName : {"X", "Y", "Z"}) {
+            helixAxis->addItem(QString("Axis ") + axName, QString("axis/") + axName);
+            projectedDirection->addItem(QString("Axis ") + axName, QString("axis/") + axName);
+        }
+        if (document.contains(QStringLiteral("model_supports"))) {
+            auto sup = model::SupportDefinition::parse(document.value("model_supports").toMap());
+            for (const auto &d : sup.datums) {
+                if (d.kind == "DatumAxis") {
+                    helixAxis->addItem(d.id, d.id);
+                    projectedDirection->addItem(d.id, d.id);
+                }
+            }
+        }
+        helixAxis->setCurrentIndex(2);
+
+        helixCenter->clear();
+        helixCenter->addItem("None (origin)", QString());
+
+        if (!editId.isEmpty()) {
+            if (curveDraft.helixSpiral) {
+                const auto &h = *curveDraft.helixSpiral;
+                helixMode->setCurrentText(h.mode);
+                helixRadius->setValue(h.radius / unit());
+                helixPitch->setValue(h.pitch / unit());
+                helixHeight->setValue(h.height / unit());
+                helixRevolutions->setValue(h.revolutions);
+                helixStartAngle->setValue(h.startAngle * 180.0 / std::numbers::pi);
+                helixTaperAngle->setValue(h.taperAngle * 180.0 / std::numbers::pi);
+                helixClockwise->setChecked(h.clockwise);
+                int axIdx = helixAxis->findData(h.axis.object);
+                if (axIdx >= 0)
+                    helixAxis->setCurrentIndex(axIdx);
+            } else if (curveDraft.sketchOnSketch) {
+                const auto &sos = *curveDraft.sketchOnSketch;
+                projectedMode->setCurrentText("SketchOnSketch");
+                int s1Idx = projectedSketch1->findData(sos.sketch1.object);
+                if (s1Idx >= 0)
+                    projectedSketch1->setCurrentIndex(s1Idx);
+                int s2Idx = projectedSketch2->findData(sos.sketch2.object);
+                if (s2Idx >= 0)
+                    projectedSketch2->setCurrentIndex(s2Idx);
+                projectedBranch->setValue(sos.branch.index);
+                projectedReversed->setChecked(sos.branch.reversed);
+                projectedStartParam->setValue(sos.branch.startParam);
+                projectedEndParam->setValue(sos.branch.endParam);
+            } else if (curveDraft.sketchOnFaces) {
+                const auto &sof = *curveDraft.sketchOnFaces;
+                projectedMode->setCurrentText("SketchOnFaces");
+                int sIdx = projectedFaceSketch->findData(sof.sketch.object);
+                if (sIdx >= 0)
+                    projectedFaceSketch->setCurrentIndex(sIdx);
+                projectedVectorMode->setCurrentText(sof.mode);
+                projectedBranch->setValue(sof.branch.index);
+                projectedReversed->setChecked(sof.branch.reversed);
+                projectedStartParam->setValue(sof.branch.startParam);
+                projectedEndParam->setValue(sof.branch.endParam);
+            } else if (curveDraft.compositeCurve) {
+                compositeClosed->setChecked(curveDraft.compositeCurve->closed);
+            }
+        }
+        editing = true;
+        validPreview = false;
+        installing = false;
+        fieldsForKind();
+        invalidate();
+        emit editingChanged();
+        return;
+    }
+
     if (isModeling) {
         if (!editId.isEmpty() && !modelingDraft.isEmpty()) {
             draft.id = modelingDraft.value("id").toString();
             draft.kind = modelingDraft.value("kind").toString();
             kind = draft.kind;
-            draft.name = modelingDraft.contains(QStringLiteral("name"))
-                             ? modelingDraft.value("name").toString()
-                             : kind;
+            draft.name = model::featureNames(document).value(draft.id, kind);
         } else {
             draft.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             draft.kind = kind;
-            draft.name = kind;
+            draft.name = autoName =
+                model::nextFeatureName(document, kind, operation->currentText());
         }
     } else {
         if (editId.isEmpty()) {
             draft.kind = kind;
-            draft.name = kind;
+            draft.name = autoName =
+                model::nextFeatureName(document, kind, operation->currentText());
         } else {
             kind = draft.kind;
         }
@@ -1330,6 +2273,16 @@ void FeaturePanel::begin(QString kind, QString editId) {
             profile->addItem(d.value("name").toString() + " / " + m.value("name").toString(),
                              m.value("id").toString());
         }
+    }
+    if (editId.isEmpty()) {
+        // SolidWorks profiles the sketch just finished: the latest sketch that no feature has
+        // absorbed yet (top-level Sketch rows in the FeatureManager history).
+        QString latest;
+        for (auto &item : model::partHistory(document))
+            if (item.role == "Sketch")
+                latest = item.id;
+        if (int index = profile->findData(latest); index >= 0)
+            profile->setCurrentIndex(index);
     }
 
     auto definitionsList = document.value("features").toArray();
@@ -1518,6 +2471,51 @@ void FeaturePanel::begin(QString kind, QString editId) {
             item.first->setValue(item.second / unit());
         if (kind == "Rib")
             profileMode->setCurrentText("OpenChains");
+
+        // CM8 resets
+        shellRemoveFaces->clear();
+        shellOverrides->setRowCount(0);
+        shellThickness->setValue(2.0 / unit());
+        shellInward->setChecked(true);
+
+        sweepPath->clear();
+        sweepGuides->clear();
+        sweepProfileType->setCurrentText("Sketch");
+        sweepDiameter->setValue(10.0 / unit());
+        sweepPathReverse->setChecked(false);
+        sweepCornerTransition->setCurrentText("Round");
+        sweepStartTangency->setCurrentText("None");
+        sweepEndTangency->setCurrentText("None");
+        sweepPreviewSections->setValue(0);
+
+        loftOutput->setCurrentText("Solid");
+        loftSections->clear();
+        loftCenterline->clear();
+        loftCenterline->addItem("None", QVariant{});
+        loftCenterlineReverse->setChecked(false);
+        loftGuides->clear();
+        loftConnectors->setRowCount(0);
+        loftStartCondition->setCurrentText("None");
+        loftEndCondition->setCurrentText("None");
+
+        for (auto s : document.value("sketches").toArray()) {
+            auto sm = s.toMap();
+            auto sName = sm.value("name").toString();
+            auto sId = sm.value("id").toString();
+            auto cRef = makeRef(sId, "Curve");
+            sweepPath->addItem(sName, QVariant::fromValue(cRef.map()));
+            loftCenterline->addItem(sName, QVariant::fromValue(cRef.map()));
+        }
+        if (document.contains(QStringLiteral("model_supports"))) {
+            auto sup = model::SupportDefinition::parse(document.value("model_supports").toMap());
+            for (const auto &c : model::parseDerivedCurves(sup.derived_curves)) {
+                auto cRef = makeRef(c.id, "Curve");
+                sweepPath->addItem(c.name.isEmpty() ? c.id : c.name,
+                                   QVariant::fromValue(cRef.map()));
+                loftCenterline->addItem(c.name.isEmpty() ? c.id : c.name,
+                                        QVariant::fromValue(cRef.map()));
+            }
+        }
     }
 
     auto matchRef = [](QComboBox *box, const QCborMap &targetRef) {
@@ -1667,12 +2665,24 @@ void FeaturePanel::begin(QString kind, QString editId) {
                 auto sz = p.value("sizing").toMap();
                 bool catalog = sz.value("mode") == "Catalog";
                 holeCustomSizing->setChecked(!catalog);
-                holeCatalog->setText(
-                    catalog ? sz.value("dataset").toString() + " / " +
-                                  sz.value("version").toString("Unversioned legacy") + " / " +
-                                  sz.value("standard").toString() + " / " +
-                                  sz.value("type").toString() + " / " + sz.value("size").toString()
-                            : QString());
+                if (catalog) {
+                    QSignalBlocker b1(holeDataset), b2(holeStandard), b3(holeType), b4(holeSize),
+                        b5(holeFit);
+                    if (sz.contains(QStringLiteral("dataset")))
+                        holeDataset->setCurrentText(sz.value("dataset").toString());
+                    if (sz.contains(QStringLiteral("standard")))
+                        holeStandard->setCurrentText(sz.value("standard").toString());
+                    if (sz.contains(QStringLiteral("type")))
+                        holeType->setCurrentText(sz.value("type").toString());
+                    if (sz.contains(QStringLiteral("size")))
+                        holeSize->setCurrentText(sz.value("size").toString());
+                    if (sz.contains(QStringLiteral("fit")))
+                        holeFit->setCurrentText(sz.value("fit").toString());
+                    updateHoleCatalogSizing();
+                } else {
+                    holeCatalog->setText(QString());
+                    holeProvenance->setText(QStringLiteral("Custom user sizing overrides"));
+                }
                 if (sz.contains(QStringLiteral("tap_drill_diameter")))
                     holeTapDiameter->setValue(sz.value("tap_drill_diameter").toDouble() / unit());
                 if (sz.contains(QStringLiteral("taper_angle")))
@@ -1832,6 +2842,103 @@ void FeaturePanel::begin(QString kind, QString editId) {
                 threadTermination->setCurrentText(
                     p.value("termination").toMap().value("mode").toString());
         }
+
+        if (kind == "Shell") {
+            if (p.contains(QStringLiteral("thickness")))
+                shellThickness->setValue(p.value("thickness").toDouble() / unit());
+            if (p.contains(QStringLiteral("inward")))
+                shellInward->setChecked(p.value("inward").toBool());
+            if (p.contains(QStringLiteral("overrides"))) {
+                auto ovs = p.value("overrides").toArray();
+                shellOverrides->setRowCount(ovs.size());
+                for (int row = 0; row < ovs.size(); ++row) {
+                    auto ov = ovs[row].toMap();
+                    auto fRef = ov.value("face").toMap();
+                    auto *fItem = new QTableWidgetItem(fRef.value("topology").toString().right(8));
+                    fItem->setData(Qt::UserRole, QVariant::fromValue(fRef));
+                    shellOverrides->setItem(row, 0, fItem);
+                    auto *tItem = new QTableWidgetItem(
+                        QString::number(ov.value("thickness").toDouble() / unit(), 'g', 6));
+                    shellOverrides->setItem(row, 1, tItem);
+                }
+            }
+        }
+
+        if (kind == "Sweep") {
+            if (p.contains(QStringLiteral("profile"))) {
+                auto prof = p.value("profile").toMap();
+                auto pType = prof.value("type").toString();
+                sweepProfileType->setCurrentText(pType);
+                if (pType == "Circular") {
+                    sweepDiameter->setValue(prof.value("diameter").toDouble() / unit());
+                } else {
+                    auto sId = prof.value("sketch").toString();
+                    int idx = profile->findData(sId);
+                    if (idx >= 0)
+                        profile->setCurrentIndex(idx);
+                }
+            }
+            if (p.contains(QStringLiteral("path"))) {
+                auto pathMap = p.value("path").toMap();
+                matchRef(sweepPath, pathMap.value("reference").toMap());
+                sweepPathReverse->setChecked(pathMap.value("reverse").toBool());
+            }
+            if (p.contains(QStringLiteral("corner_transition")))
+                sweepCornerTransition->setCurrentText(p.value("corner_transition").toString());
+            if (p.contains(QStringLiteral("start_tangency")))
+                sweepStartTangency->setCurrentText(p.value("start_tangency").toString());
+            if (p.contains(QStringLiteral("end_tangency")))
+                sweepEndTangency->setCurrentText(p.value("end_tangency").toString());
+            if (p.contains(QStringLiteral("preview_sections")))
+                sweepPreviewSections->setValue(p.value("preview_sections").toInteger());
+        }
+
+        if (kind == "Loft") {
+            if (p.contains(QStringLiteral("output")))
+                loftOutput->setCurrentText(p.value("output").toString());
+            if (p.contains(QStringLiteral("sections"))) {
+                loftSections->clear();
+                for (auto secVal : p.value("sections").toArray()) {
+                    auto sec = secVal.toMap();
+                    auto sId = sec.value("sketch").toString();
+                    QString sName = sId;
+                    for (int i = 0; i < profile->count(); ++i) {
+                        if (profile->itemData(i).toString() == sId) {
+                            sName = profile->itemText(i);
+                            break;
+                        }
+                    }
+                    auto *item = new QListWidgetItem(sName, loftSections);
+                    item->setData(Qt::UserRole, sId);
+                    item->setCheckState(Qt::Checked);
+                }
+            }
+            if (p.contains(QStringLiteral("centerline")) && !p.value("centerline").isNull()) {
+                auto clMap = p.value("centerline").toMap();
+                matchRef(loftCenterline, clMap.value("reference").toMap());
+                loftCenterlineReverse->setChecked(clMap.value("reverse").toBool());
+            }
+            if (p.contains(QStringLiteral("connectors"))) {
+                auto conns = p.value("connectors").toArray();
+                loftConnectors->setRowCount(conns.size());
+                for (int row = 0; row < conns.size(); ++row) {
+                    auto conn = conns[row].toMap();
+                    loftConnectors->setItem(row, 0,
+                                            new QTableWidgetItem(conn.value("id").toString()));
+                    QStringList pts;
+                    for (auto ptVal : conn.value("points").toArray()) {
+                        double pVal = ptVal.isMap() ? ptVal.toMap().value("parameter").toDouble()
+                                                    : ptVal.toDouble();
+                        pts.append(QString::number(pVal, 'g', 6));
+                    }
+                    loftConnectors->setItem(row, 1, new QTableWidgetItem(pts.join(", ")));
+                }
+            }
+            if (p.contains(QStringLiteral("start_condition")))
+                loftStartCondition->setCurrentText(p.value("start_condition").toString());
+            if (p.contains(QStringLiteral("end_condition")))
+                loftEndCondition->setCurrentText(p.value("end_condition").toString());
+        }
     } else if (!isModeling && !editId.isEmpty()) {
         auto p = draft.parameters;
         auto pick = [&](QComboBox *w, QString key) {
@@ -1881,7 +2988,11 @@ void FeaturePanel::begin(QString kind, QString editId) {
     cancelButton->setEnabled(true);
     validPreview = false;
     installing = false;
-    title->setText((editId.isEmpty() ? "Create " : "Edit ") + kind);
+    // SolidWorks names the page after the command (Boss-Extrude) or the edited feature.
+    title->setText(editId.isEmpty() ? model::defaultFeatureLabel(kind, operation->currentText())
+                                    : name->text());
+    if (autoPreviewOn)
+        autoPreview->start(); // Show the result as soon as default inputs are valid.
     inputs->show();
     accept->show();
     previewButton->show();
@@ -2043,6 +3154,78 @@ void FeaturePanel::installHolePoints() {
                 item->setCheckState(Qt::Checked);
             }
         }
+}
+
+void FeaturePanel::installHoleCatalog() {
+    QSignalBlocker b1(holeDataset), b2(holeStandard), b3(holeType), b4(holeSize), b5(holeFit);
+    holeDataset->clear();
+    for (const auto &ds : features::availableHoleDatasets())
+        holeDataset->addItem(ds);
+    auto currentDs = holeDataset->currentText();
+    holeStandard->clear();
+    for (const auto &std : features::availableHoleStandards(currentDs))
+        holeStandard->addItem(std);
+    auto currentStd = holeStandard->currentText();
+    holeType->clear();
+    for (const auto &t : features::availableHoleTypes(currentDs, currentStd))
+        holeType->addItem(t);
+    auto currentT = holeType->currentText();
+    holeSize->clear();
+    for (const auto &sz : features::availableHoleSizes(currentDs, currentStd, currentT))
+        holeSize->addItem(sz);
+    auto currentSz = holeSize->currentText();
+    holeFit->clear();
+    for (const auto &f : features::availableHoleFits(currentDs, currentStd, currentT, currentSz))
+        holeFit->addItem(f);
+    updateHoleCatalogSizing();
+}
+
+void FeaturePanel::updateHoleCatalogSizing() {
+    if (draft.kind != "Hole")
+        return;
+    features::HoleCatalogQuery q;
+    q.dataset = holeDataset->currentText();
+    q.standard = holeStandard->currentText();
+    q.type = holeType->currentText();
+    q.size = holeSize->currentText();
+    q.fit = holeFit->currentText();
+    if (q.dataset.isEmpty() || q.standard.isEmpty() || q.type.isEmpty() || q.size.isEmpty())
+        return;
+    try {
+        auto resolved = features::resolveHoleCatalog(q);
+        holeProvenance->setText(resolved.standard + " (" + resolved.dataset + ") · " +
+                                resolved.type + " · " + resolved.size + " (" + resolved.fit + ")");
+        holeCatalog->setText(holeProvenance->text());
+        if (!holeCustomSizing->isChecked()) {
+            double u = unit();
+            if (resolved.diameter > 0)
+                holeDiameter->setValue(resolved.diameter / u);
+            if (resolved.counterbore_diameter)
+                holeCounterboreDia->setValue(*resolved.counterbore_diameter / u);
+            if (resolved.counterbore_depth)
+                holeCounterboreDepth->setValue(*resolved.counterbore_depth / u);
+            if (resolved.countersink_diameter)
+                holeCountersinkDia->setValue(*resolved.countersink_diameter / u);
+            if (resolved.countersink_angle)
+                holeCountersinkAngle->setValue(*resolved.countersink_angle * 180.0 /
+                                               std::numbers::pi);
+            if (resolved.drill_angle)
+                holeDrillAngle->setValue(*resolved.drill_angle * 180.0 / std::numbers::pi);
+            if (resolved.tap_drill_diameter)
+                holeTapDiameter->setValue(*resolved.tap_drill_diameter / u);
+            if (resolved.pitch)
+                holeThreadPitch->setValue(*resolved.pitch / u);
+            if (resolved.cosmetic_thread && !resolved.thread_designation.isEmpty())
+                holeThreadDesignation->setText(resolved.thread_designation);
+            if (!resolved.family.isEmpty()) {
+                int idx = holeFamily->findText(resolved.family);
+                if (idx >= 0)
+                    holeFamily->setCurrentIndex(idx);
+            }
+        }
+    } catch (const domain::Error &) {
+        holeProvenance->setText(q.standard + " · " + q.size + " (spec unavailable)");
+    }
 }
 void FeaturePanel::installFilletRadii() {
     QMap<QString, QString> values;
@@ -2307,6 +3490,64 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
         for (auto value : input.value("references").toArray()) {
             auto ref = value.toMap();
             if (ref.value("role") == (list == patFaces ? "Face" : "Edge") &&
+                !selected.contains(ref))
+                add(ref);
+        }
+    }
+    {
+        QSignalBlocker block(shellRemoveFaces);
+        QCborArray selected;
+        bool populated = shellRemoveFaces->count() > 0;
+        for (int i = 0; i < shellRemoveFaces->count(); ++i)
+            if (shellRemoveFaces->item(i)->checkState() == Qt::Checked)
+                selected.append(shellRemoveFaces->item(i)->data(Qt::UserRole).value<QCborMap>());
+        if (!populated && !modelingDraft.empty()) {
+            selected = modelingDraft.value("remove_faces").toArray();
+        }
+        shellRemoveFaces->clear();
+        auto add = [&](QCborMap ref) {
+            auto *item = new QListWidgetItem("Face " + ref.value("topology").toString().right(8),
+                                             shellRemoveFaces);
+            item->setData(Qt::UserRole, QVariant::fromValue(ref));
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            bool checked = selected.contains(ref);
+            if (!populated && modelingDraft.empty())
+                checked =
+                    client->state().selection.entity.contains(ref.value("topology").toString());
+            item->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+        };
+        for (auto ref : selected)
+            add(ref.toMap());
+        for (auto value : input.value("references").toArray()) {
+            auto ref = value.toMap();
+            if (ref.value("role") == "Face" && !selected.contains(ref))
+                add(ref);
+        }
+    }
+    for (auto *list : {sweepGuides, loftGuides}) {
+        QSignalBlocker block(list);
+        QCborArray selected;
+        bool populated = list->count() > 0;
+        for (int i = 0; i < list->count(); ++i)
+            if (list->item(i)->checkState() == Qt::Checked)
+                selected.append(list->item(i)->data(Qt::UserRole).value<QCborMap>());
+        if (!populated && !modelingDraft.empty()) {
+            selected = modelingDraft.value("guides").toArray();
+        }
+        list->clear();
+        auto add = [&](QCborMap ref) {
+            auto *item = new QListWidgetItem(ref.value("role").toString() + " " +
+                                                 ref.value("topology").toString().right(8),
+                                             list);
+            item->setData(Qt::UserRole, QVariant::fromValue(ref));
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            item->setCheckState(selected.contains(ref) ? Qt::Checked : Qt::Unchecked);
+        };
+        for (auto ref : selected)
+            add(ref.toMap());
+        for (auto value : input.value("references").toArray()) {
+            auto ref = value.toMap();
+            if ((ref.value("role") == "Edge" || ref.value("role") == "Curve") &&
                 !selected.contains(ref))
                 add(ref);
         }
@@ -2595,9 +3836,52 @@ QCborMap FeaturePanel::definitionModeling() const {
                                   {"pitch", holeThreadPitch->value() * u},
                                   {"depth", holeThreadDepth->value() * u}}));
         }
-        if (!holeCustomSizing->isChecked() &&
-            modelingDraft.value("sizing").toMap().value("mode") == "Catalog")
-            sizing = modelingDraft.value("sizing").toMap();
+        if (!holeCustomSizing->isChecked()) {
+            auto priorSizing = modelingDraft.value("sizing").toMap();
+            if (!holeCatalogModified && priorSizing.value("mode") == "Catalog") {
+                const auto depth = sizing.value("depth");
+                sizing = priorSizing;
+                sizing.insert(QStringLiteral("depth"), depth);
+            } else {
+                features::HoleCatalogQuery q;
+                q.dataset = holeDataset->currentText();
+                q.standard = holeStandard->currentText();
+                q.type = holeType->currentText();
+                q.size = holeSize->currentText();
+                q.fit = holeFit->currentText();
+                auto resolved = features::resolveHoleCatalog(q);
+                sizing.insert(QStringLiteral("mode"), QStringLiteral("Catalog"));
+                sizing.insert(QStringLiteral("dataset"), q.dataset);
+                sizing.insert(QStringLiteral("version"), QStringLiteral("builtin-1"));
+                sizing.insert(QStringLiteral("standard"), q.standard);
+                sizing.insert(QStringLiteral("type"), q.type);
+                sizing.insert(QStringLiteral("size"), q.size);
+                sizing.insert(QStringLiteral("fit"), q.fit);
+                sizing.insert(QStringLiteral("diameter"), resolved.diameter);
+                if (resolved.counterbore_diameter)
+                    sizing.insert(QStringLiteral("counterbore_diameter"),
+                                  *resolved.counterbore_diameter);
+                if (resolved.counterbore_depth)
+                    sizing.insert(QStringLiteral("counterbore_depth"), *resolved.counterbore_depth);
+                if (resolved.countersink_diameter)
+                    sizing.insert(QStringLiteral("countersink_diameter"),
+                                  *resolved.countersink_diameter);
+                if (resolved.countersink_angle)
+                    sizing.insert(QStringLiteral("countersink_angle"), *resolved.countersink_angle);
+                if (resolved.drill_angle)
+                    sizing.insert(QStringLiteral("drill_angle"), *resolved.drill_angle);
+                if (resolved.tap_drill_diameter)
+                    sizing.insert(QStringLiteral("tap_drill_diameter"),
+                                  *resolved.tap_drill_diameter);
+                if (resolved.pitch)
+                    sizing.insert(QStringLiteral("pitch"), *resolved.pitch);
+                if (resolved.cosmetic_thread) {
+                    sizing.insert(QStringLiteral("cosmetic_thread"), true);
+                    sizing.insert(QStringLiteral("thread_designation"),
+                                  resolved.thread_designation);
+                }
+            }
+        }
         m.insert(QStringLiteral("sizing"), sizing);
 
         QCborMap term;
@@ -2854,6 +4138,215 @@ QCborMap FeaturePanel::definitionModeling() const {
         return m;
     }
 
+    if (kind == "Shell") {
+        m.insert(QStringLiteral("target"), makeTarget());
+        m.insert(QStringLiteral("thickness"), shellThickness->value() * u);
+        m.insert(QStringLiteral("inward"), shellInward->isChecked());
+
+        QCborArray removeFaces;
+        for (int i = 0; i < shellRemoveFaces->count(); ++i) {
+            if (shellRemoveFaces->item(i)->checkState() == Qt::Checked) {
+                removeFaces.append(shellRemoveFaces->item(i)->data(Qt::UserRole).value<QCborMap>());
+            }
+        }
+        if (removeFaces.isEmpty() && !modelingDraft.isEmpty() &&
+            modelingDraft.contains(QStringLiteral("remove_faces"))) {
+            removeFaces = modelingDraft.value("remove_faces").toArray();
+        }
+        m.insert(QStringLiteral("remove_faces"), removeFaces);
+
+        QCborArray overrides;
+        for (int row = 0; row < shellOverrides->rowCount(); ++row) {
+            auto *faceItem = shellOverrides->item(row, 0);
+            auto *thickItem = shellOverrides->item(row, 1);
+            if (faceItem && thickItem) {
+                QCborMap ov;
+                ov.insert(QStringLiteral("face"), faceItem->data(Qt::UserRole).value<QCborMap>());
+                ov.insert(QStringLiteral("thickness"), thickItem->text().toDouble() * u);
+                overrides.append(ov);
+            }
+        }
+        if (overrides.isEmpty() && !modelingDraft.isEmpty() &&
+            modelingDraft.contains(QStringLiteral("overrides"))) {
+            overrides = modelingDraft.value("overrides").toArray();
+        }
+        m.insert(QStringLiteral("overrides"), overrides);
+        return m;
+    }
+
+    if (kind == "Sweep") {
+        auto op = operation->currentText();
+        m.insert(QStringLiteral("operation"), op);
+        m.insert(QStringLiteral("target"), op == "NewBody" ? QCborValue(nullptr) : makeTarget());
+
+        QCborMap prof;
+        if (sweepProfileType->currentText() == "Circular") {
+            prof.insert(QStringLiteral("type"), QStringLiteral("Circular"));
+            prof.insert(QStringLiteral("diameter"), sweepDiameter->value() * u);
+        } else {
+            prof.insert(QStringLiteral("type"), QStringLiteral("Sketch"));
+            auto profSketchId = profile->currentData().toString();
+            prof.insert(QStringLiteral("sketch"), profSketchId);
+            prof.insert(QStringLiteral("mode"), QStringLiteral("AllClosed"));
+            prof.insert(QStringLiteral("regions"), QCborArray{});
+        }
+        m.insert(QStringLiteral("profile"), prof);
+
+        QCborMap pathMap;
+        QCborMap pathRef;
+        if (sweepPath->currentData().canConvert<QCborMap>()) {
+            pathRef = sweepPath->currentData().value<QCborMap>();
+        } else if (!sweepPath->currentData().toString().isEmpty()) {
+            pathRef = makeRef(sweepPath->currentData().toString(), "Curve").map();
+        } else if (!modelingDraft.isEmpty() && modelingDraft.contains(QStringLiteral("path"))) {
+            pathRef = modelingDraft.value("path").toMap().value("reference").toMap();
+        }
+        pathMap.insert(QStringLiteral("reference"), pathRef);
+        pathMap.insert(QStringLiteral("reverse"), sweepPathReverse->isChecked());
+        m.insert(QStringLiteral("path"), pathMap);
+
+        QCborArray guides;
+        for (int i = 0; i < sweepGuides->count(); ++i) {
+            if (sweepGuides->item(i)->checkState() == Qt::Checked) {
+                guides.append(sweepGuides->item(i)->data(Qt::UserRole).value<QCborMap>());
+            }
+        }
+        if (guides.isEmpty() && !modelingDraft.isEmpty() &&
+            modelingDraft.contains(QStringLiteral("guides"))) {
+            guides = modelingDraft.value("guides").toArray();
+        }
+        m.insert(QStringLiteral("guides"), guides);
+
+        m.insert(QStringLiteral("corner_transition"), sweepCornerTransition->currentText());
+        m.insert(QStringLiteral("start_tangency"), sweepStartTangency->currentText());
+        m.insert(QStringLiteral("end_tangency"), sweepEndTangency->currentText());
+
+        QCborMap th;
+        th.insert(QStringLiteral("mode"), thinMode->currentText());
+        if (thinMode->currentText() == "OneDirection" || thinMode->currentText() == "Midplane") {
+            th.insert(QStringLiteral("thickness"), thickness1->value() * u);
+            th.insert(QStringLiteral("reverse"), thinReverse->isChecked());
+        } else if (thinMode->currentText() == "TwoDirection") {
+            th.insert(QStringLiteral("thickness1"), thickness1->value() * u);
+            th.insert(QStringLiteral("thickness2"), thickness2->value() * u);
+        }
+        m.insert(QStringLiteral("thin"), th);
+
+        m.insert(QStringLiteral("preview_sections"), sweepPreviewSections->value());
+        return m;
+    }
+
+    if (kind == "Loft") {
+        auto out = loftOutput->currentText();
+        m.insert(QStringLiteral("output"), out);
+        auto op = out == "Surface" ? QStringLiteral("NewBody") : operation->currentText();
+        m.insert(QStringLiteral("operation"), op);
+        m.insert(QStringLiteral("target"),
+                 (out == "Surface" || op == "NewBody") ? QCborValue(nullptr) : makeTarget());
+
+        QCborArray sections;
+        for (int i = 0; i < loftSections->count(); ++i) {
+            auto sId = loftSections->item(i)->data(Qt::UserRole).toString();
+            if (!sId.isEmpty()) {
+                QCborMap sec;
+                sec.insert(QStringLiteral("sketch"), sId);
+                sec.insert(QStringLiteral("mode"), QStringLiteral("AllClosed"));
+                sec.insert(QStringLiteral("regions"), QCborArray{});
+                sections.append(sec);
+            }
+        }
+        if (sections.isEmpty() && !modelingDraft.isEmpty() &&
+            modelingDraft.contains(QStringLiteral("sections"))) {
+            sections = modelingDraft.value("sections").toArray();
+        }
+        m.insert(QStringLiteral("sections"), sections);
+
+        if (loftCenterline->currentIndex() > 0 && !loftCenterline->currentData().isNull()) {
+            QCborMap clMap;
+            QCborMap clRef;
+            if (loftCenterline->currentData().canConvert<QCborMap>()) {
+                clRef = loftCenterline->currentData().value<QCborMap>();
+            } else if (!loftCenterline->currentData().toString().isEmpty()) {
+                clRef = makeRef(loftCenterline->currentData().toString(), "Curve").map();
+            } else if (!modelingDraft.isEmpty() &&
+                       modelingDraft.contains(QStringLiteral("centerline")) &&
+                       !modelingDraft.value("centerline").isNull()) {
+                clRef = modelingDraft.value("centerline").toMap().value("reference").toMap();
+            }
+            if (!clRef.isEmpty()) {
+                clMap.insert(QStringLiteral("reference"), clRef);
+                clMap.insert(QStringLiteral("reverse"), loftCenterlineReverse->isChecked());
+                m.insert(QStringLiteral("centerline"), clMap);
+            } else {
+                m.insert(QStringLiteral("centerline"), QCborValue(nullptr));
+            }
+        } else if (!modelingDraft.isEmpty() &&
+                   modelingDraft.contains(QStringLiteral("centerline"))) {
+            m.insert(QStringLiteral("centerline"), modelingDraft.value("centerline"));
+        } else {
+            m.insert(QStringLiteral("centerline"), QCborValue(nullptr));
+        }
+
+        QCborArray guides;
+        for (int i = 0; i < loftGuides->count(); ++i) {
+            if (loftGuides->item(i)->checkState() == Qt::Checked) {
+                guides.append(loftGuides->item(i)->data(Qt::UserRole).value<QCborMap>());
+            }
+        }
+        if (guides.isEmpty() && !modelingDraft.isEmpty() &&
+            modelingDraft.contains(QStringLiteral("guides"))) {
+            guides = modelingDraft.value("guides").toArray();
+        }
+        m.insert(QStringLiteral("guides"), guides);
+
+        QCborArray connectors;
+        for (int row = 0; row < loftConnectors->rowCount(); ++row) {
+            auto *idItem = loftConnectors->item(row, 0);
+            auto *ptsItem = loftConnectors->item(row, 1);
+            if (idItem && ptsItem) {
+                QCborMap c;
+                c.insert(QStringLiteral("id"), idItem->text());
+                QCborArray ptArr;
+                int secIdx = 0;
+                for (const auto &pStr : ptsItem->text().split(',', Qt::SkipEmptyParts)) {
+                    QCborMap pt;
+                    pt.insert(QStringLiteral("section"), secIdx++);
+                    pt.insert(QStringLiteral("parameter"), pStr.trimmed().toDouble());
+                    ptArr.append(pt);
+                }
+                c.insert(QStringLiteral("points"), ptArr);
+                connectors.append(c);
+            }
+        }
+        if (connectors.isEmpty() && !modelingDraft.isEmpty() &&
+            modelingDraft.contains(QStringLiteral("connectors"))) {
+            connectors = modelingDraft.value("connectors").toArray();
+        }
+        m.insert(QStringLiteral("connectors"), connectors);
+
+        m.insert(QStringLiteral("start_condition"), loftStartCondition->currentText());
+        m.insert(QStringLiteral("end_condition"), loftEndCondition->currentText());
+
+        QCborMap th;
+        if (out == "Surface") {
+            th.insert(QStringLiteral("mode"), QStringLiteral("Solid"));
+        } else {
+            th.insert(QStringLiteral("mode"), thinMode->currentText());
+            if (thinMode->currentText() == "OneDirection" ||
+                thinMode->currentText() == "Midplane") {
+                th.insert(QStringLiteral("thickness"), thickness1->value() * u);
+                if (thinMode->currentText() == "OneDirection")
+                    th.insert(QStringLiteral("reverse"), thinReverse->isChecked());
+            } else if (thinMode->currentText() == "TwoDirection") {
+                th.insert(QStringLiteral("thickness1"), thickness1->value() * u);
+                th.insert(QStringLiteral("thickness2"), thickness2->value() * u);
+            }
+        }
+        m.insert(QStringLiteral("thin"), th);
+
+        return m;
+    }
+
     // Extrude or Revolve
     auto op = operation->currentText();
     m.insert(QStringLiteral("operation"), op);
@@ -3055,14 +4548,244 @@ QCborArray FeaturePanel::definitionsModeling() const {
             break;
         }
     }
+    // A new feature goes in just above the SolidWorks rollback bar.
     if (!found)
-        all.append(m);
-    return all;
+        all = features::insertIntent(all, m);
+    // The Feature name field is stored when it differs from the tree-order name, and
+    // the other features keep their names (SolidWorks does not renumber them).
+    auto wanted = name->text().trimmed();
+    auto names = model::featureNames(document);
+    for (auto it = names.cbegin(); it != names.cend(); ++it)
+        if (it.key() != draft.id && it.value().compare(wanted, Qt::CaseInsensitive) == 0)
+            throw domain::Error("InvalidInput", "The name " + wanted + " is already in use");
+    return model::keepFeatureNames(document, all,
+                                   wanted.isEmpty() ? QHash<QString, QString>{}
+                                                    : QHash<QString, QString>{{draft.id, wanted}});
+}
+
+QCborMap FeaturePanel::derivedDraftModel() const {
+    auto model = model::editableSupports(document);
+    auto curves = model::parseDerivedCurves(model.derived_curves);
+    auto existing = std::find_if(curves.begin(), curves.end(),
+                                 [&](const auto &curve) { return curve.id == curveDraft.id; });
+    if (existing == curves.end())
+        curves.push_back(curveDraft);
+    else
+        *existing = curveDraft;
+    return model::editSupportedDerivedCurves(document, model::encodeDerivedCurves(curves)).map();
+}
+
+void FeaturePanel::previewDerivedDraft() {
+    supportPreviewPending = true;
+    client->projectCommand("PreviewModelSupports", fields({{"model", derivedDraftModel()}}));
 }
 
 void FeaturePanel::preview() {
     try {
+        if (isDerivedCurve) {
+            validPreview = false;
+            accept->setEnabled(false);
+            const auto previous = curveDraft;
+            curveDraft = {};
+            if (!previous.id.isEmpty())
+                curveDraft.id = previous.id;
+            curveDraft.id = draft.id.isEmpty() ? curveDraft.id : draft.id;
+            curveDraft.name =
+                name->text().trimmed().isEmpty() ? draft.kind : name->text().trimmed();
+            if (draft.kind == "HelixSpiral") {
+                curveDraft.kind = "HelixSpiral";
+                model::HelixSpiralDefinition hd;
+                hd.mode = helixMode->currentText();
+                domain::GeometryReference axRef;
+                QString axisObj = helixAxis->currentData().toString();
+                if (!wire::uuid(axisObj)) {
+                    QString axName = axisObj.startsWith("axis/") ? axisObj.mid(5) : "Z";
+                    auto sup = model::editableSupports(document);
+                    QString foundId;
+                    for (const auto &d : sup.datums) {
+                        if (d.kind == "DatumAxis" && d.mode == "Principal" &&
+                            d.parameters.value("axis").toString() == axName) {
+                            foundId = d.id;
+                            break;
+                        }
+                    }
+                    if (foundId.isEmpty()) {
+                        model::Datum axDatum;
+                        axDatum.kind = "DatumAxis";
+                        axDatum.mode = "Principal";
+                        axDatum.parameters = sketch::fields({{"axis", axName}});
+                        sup.datums.push_back(axDatum);
+                        sup.sequence();
+                        foundId = axDatum.id;
+                        document.insert(QStringLiteral("model_supports"), sup.map());
+                    }
+                    axisObj = foundId;
+                }
+                axRef.object = axisObj;
+                axRef.role = "Axis";
+                hd.axis = axRef;
+                if (helixCenter->currentIndex() > 0 &&
+                    !helixCenter->currentData().toString().isEmpty()) {
+                    domain::GeometryReference cRef;
+                    cRef.object = helixCenter->currentData().toString();
+                    cRef.role = "Point";
+                    hd.center = cRef;
+                }
+                hd.radius = helixRadius->value() * unit();
+                hd.pitch = helixPitch->value() * unit();
+                hd.height = helixHeight->value() * unit();
+                hd.revolutions = helixRevolutions->value();
+                hd.startAngle = helixStartAngle->value() * std::numbers::pi / 180.0;
+                hd.taperAngle = helixTaperAngle->value() * std::numbers::pi / 180.0;
+                hd.clockwise = helixClockwise->isChecked();
+                curveDraft.helixSpiral = hd;
+                curveDraft.validate();
+                previewDerivedDraft();
+                return;
+            } else if (draft.kind == "CompositeCurve") {
+                curveDraft.kind = "CompositeCurve";
+                model::CompositeCurveDefinition cd;
+                cd.closed = compositeClosed->isChecked();
+                for (int i = 0; i < compositeMembers->count(); ++i) {
+                    auto item = compositeMembers->item(i);
+                    if (item->checkState() == Qt::Checked) {
+                        model::CompositeCurveMember m;
+                        m.source = domain::GeometryReference::parse(
+                            item->data(Qt::UserRole).value<QCborMap>());
+                        m.reversed = item->data(Qt::UserRole + 1).toBool();
+                        cd.members.push_back(m);
+                    }
+                }
+                curveDraft.compositeCurve = cd;
+                curveDraft.validate();
+                previewDerivedDraft();
+                return;
+            } else if (draft.kind == "ProjectedCurve") {
+                auto pmode = projectedMode->currentText();
+                curveDraft.kind = pmode;
+                if (pmode == "SketchOnSketch") {
+                    model::SketchOnSketchDefinition sos;
+                    domain::GeometryReference r1, r2;
+                    r1.object = projectedSketch1->currentData().toString();
+                    r1.role = "Object";
+                    r2.object = projectedSketch2->currentData().toString();
+                    r2.role = "Object";
+                    sos.sketch1 = r1;
+                    sos.sketch2 = r2;
+                    sos.branch.index = projectedBranch->value();
+                    sos.branch.token = QString("branch/%1").arg(projectedBranch->value());
+                    sos.branch.reversed = projectedReversed->isChecked();
+                    sos.branch.startParam = projectedStartParam->value();
+                    sos.branch.endParam = projectedEndParam->value();
+                    if (previous.sketchOnSketch &&
+                        previous.sketchOnSketch->sketch1.map() == sos.sketch1.map() &&
+                        previous.sketchOnSketch->sketch2.map() == sos.sketch2.map() &&
+                        previous.sketchOnSketch->branch.index == sos.branch.index)
+                        sos.branch.token = previous.sketchOnSketch->branch.token;
+                    curveDraft.sketchOnSketch = sos;
+                    curveDraft.validate();
+                    auto model = derivedDraftModel();
+                    branchPreviewPending = true;
+                    client->projectCommand(
+                        "SupportReferenceCandidates",
+                        fields({{"model", model}, {"owner", curveDraft.id}, {"path", "branch"}}));
+                    return;
+                } else if (pmode == "SketchOnFaces") {
+                    model::SketchOnFacesDefinition sof;
+                    domain::GeometryReference r;
+                    r.object = projectedFaceSketch->currentData().toString();
+                    r.role = "Object";
+                    sof.sketch = r;
+                    sof.mode = projectedVectorMode->currentText();
+                    if (sof.mode == "AlongVector") {
+                        domain::GeometryReference dirRef;
+                        QString dirObj = projectedDirection->currentData().toString();
+                        if (!wire::uuid(dirObj)) {
+                            QString axName = dirObj.startsWith("axis/") ? dirObj.mid(5) : "Z";
+                            auto sup = model::editableSupports(document);
+                            QString foundId;
+                            for (const auto &d : sup.datums) {
+                                if (d.kind == "DatumAxis" && d.mode == "Principal" &&
+                                    d.parameters.value("axis").toString() == axName) {
+                                    foundId = d.id;
+                                    break;
+                                }
+                            }
+                            if (foundId.isEmpty()) {
+                                model::Datum axDatum;
+                                axDatum.kind = "DatumAxis";
+                                axDatum.mode = "Principal";
+                                axDatum.parameters = sketch::fields({{"axis", axName}});
+                                sup.datums.push_back(axDatum);
+                                sup.sequence();
+                                foundId = axDatum.id;
+                                document.insert(QStringLiteral("model_supports"), sup.map());
+                            }
+                            dirObj = foundId;
+                        }
+                        dirRef.object = dirObj;
+                        dirRef.role = "Axis";
+                        sof.direction = dirRef;
+                    }
+                    for (int i = 0; i < projectedFaces->count(); ++i) {
+                        auto item = projectedFaces->item(i);
+                        if (item->checkState() == Qt::Checked)
+                            sof.faces.push_back(domain::GeometryReference::parse(
+                                item->data(Qt::UserRole).value<QCborMap>()));
+                    }
+                    sof.branch.index = projectedBranch->value();
+                    sof.branch.token = QString("branch/%1").arg(projectedBranch->value());
+                    sof.branch.reversed = projectedReversed->isChecked();
+                    sof.branch.startParam = projectedStartParam->value();
+                    sof.branch.endParam = projectedEndParam->value();
+                    curveDraft.sketchOnFaces = sof;
+                    if (previous.sketchOnFaces && previous.sketchOnFaces->mode == sof.mode &&
+                        previous.sketchOnFaces->branch.index == sof.branch.index) {
+                        const auto same = [&] {
+                            auto a = previous.sketchOnFaces->map();
+                            auto b = sof.map();
+                            a.remove(QStringLiteral("branch"));
+                            b.remove(QStringLiteral("branch"));
+                            return a == b;
+                        };
+                        if (same())
+                            curveDraft.sketchOnFaces->branch.token =
+                                previous.sketchOnFaces->branch.token;
+                    }
+                    curveDraft.validate();
+                    auto model = derivedDraftModel();
+                    branchPreviewPending = true;
+                    client->projectCommand(
+                        "SupportReferenceCandidates",
+                        fields({{"model", model}, {"owner", curveDraft.id}, {"path", "branch"}}));
+                    return;
+                }
+            }
+        }
         if (isModeling) {
+            auto profId = profile->currentData().toString();
+            if (document.contains(QStringLiteral("model_supports"))) {
+                auto sup =
+                    model::SupportDefinition::parse(document.value("model_supports").toMap());
+                for (const auto &c : model::parseDerivedCurves(sup.derived_curves)) {
+                    if (c.id == profId) {
+                        diagnostic->setText("Selected entity is a reference curve, not a solid "
+                                            "body or planar profile");
+                        validPreview = false;
+                        accept->setEnabled(false);
+                        return;
+                    }
+                }
+                for (const auto &s : sketch::parseSpatial(sup.spatial_sketches)) {
+                    if (s.id == profId) {
+                        diagnostic->setText("Selected entity is a reference curve, not a solid "
+                                            "body or planar profile");
+                        validPreview = false;
+                        accept->setEnabled(false);
+                        return;
+                    }
+                }
+            }
             candidateIntents = definitionsModeling();
             validPreview = false;
             supportPreviewPending = true;
@@ -3095,6 +4818,13 @@ void FeaturePanel::finish() {
     if (!editing || !validPreview || client->outstanding())
         return;
     try {
+        if (isDerivedCurve) {
+            const auto model = derivedDraftModel();
+            commitPending = true;
+            validPreview = false;
+            client->projectCommand("SetModelSupports", fields({{"model", model}}));
+            return;
+        }
         if (isModeling) {
             auto current = definitionsModeling();
             if (current != candidateIntents) {
@@ -3131,6 +4861,17 @@ void FeaturePanel::finish() {
 void FeaturePanel::discard() {
     if (!editing || commitPending)
         return;
+    if (isDerivedCurve) {
+        editing = false;
+        isDerivedCurve = false;
+        inputs->hide();
+        accept->hide();
+        previewButton->hide();
+        cancelButton->hide();
+        emit clearManipulatorRequested();
+        emit editingChanged();
+        return;
+    }
     editing = false;
     isModeling = false;
     previewAfterInputs = false;

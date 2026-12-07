@@ -3,16 +3,22 @@ namespace cad::features {
 using domain::check;
 namespace {
 QStringList referencePath(QString path) {
-    check(QStringList{"start/reference", "direction1/reference", "direction2/reference", "axis",
-                      "plane", "seed/source", "target/source", "neutral", "pull", "reference",
-                      "placement/face", "termination/reference", "reference_face", "edge"}
-                  .contains(path) ||
-              QRegularExpression("^(faces|edges|faces1|faces2|side_faces1|center_faces|side_faces2|"
-                                 "seed/faces)/([0-9]|[12][0-9]|3[01])$")
-                  .match(path)
-                  .hasMatch() ||
-              QRegularExpression("^radii/([0-9]|[12][0-9]|3[01])/edge$").match(path).hasMatch(),
-          "InvalidInput", "Choose an explicit modeling reference path");
+    check(
+        QStringList{"start/reference", "direction1/reference", "direction2/reference", "axis",
+                    "plane", "seed/source", "target/source", "neutral", "pull", "reference",
+                    "placement/face", "termination/reference", "reference_face", "edge",
+                    "path/reference", "centerline/reference"}
+                .contains(path) ||
+            QRegularExpression("^(faces|edges|faces1|faces2|side_faces1|center_faces|side_faces2|"
+                               "seed/faces|guides)/([0-9]|[12][0-9]|3[01])$")
+                .match(path)
+                .hasMatch() ||
+            QRegularExpression("^remove_faces/([0-9]|[1-5][0-9]|6[0-3])$").match(path).hasMatch() ||
+            QRegularExpression("^(radii/([0-9]|[12][0-9]|3[01])/edge|"
+                               "overrides/([0-9]|[1-5][0-9]|6[0-3])/face)$")
+                .match(path)
+                .hasMatch(),
+        "InvalidInput", "Choose an explicit modeling reference path");
     return path.split('/');
 }
 QCborValue at(const QCborMap &intent, const QStringList &parts) {
@@ -22,6 +28,13 @@ QCborValue at(const QCborMap &intent, const QStringList &parts) {
               "Face seed slot missing");
         value = value.toArray()[parts[2].toInt()];
         check(value.isMap(), "InvalidInput", "Typed face seed required");
+        return value;
+    }
+    if (parts.size() == 3 && parts[0] == "overrides" && parts[2] == "face") {
+        check(value.isArray() && parts[1].toInt() < value.toArray().size(), "InvalidInput",
+              "Override slot missing");
+        value = value.toArray()[parts[1].toInt()].toMap().value("face");
+        check(value.isMap(), "InvalidInput", "Typed override face required");
         return value;
     }
     if (parts.size() == 2) {
@@ -93,6 +106,12 @@ QCborArray replaceIntentReference(const QCborArray &intents, QString owner, QStr
                 auto arr = m.value("seed").toArray();
                 arr[parts[2].toInt()] = replacement.map();
                 m.insert(QStringLiteral("seed"), arr);
+            } else if (parts[0] == "overrides" && parts[2] == "face") {
+                auto arr = m.value("overrides").toArray();
+                auto item = arr[parts[1].toInt()].toMap();
+                item.insert(QStringLiteral("face"), replacement.map());
+                arr[parts[1].toInt()] = item;
+                m.insert(QStringLiteral("overrides"), arr);
             }
         }
         result[i] = ModelingIntent::parse(m).map();
@@ -113,6 +132,7 @@ void validateModelingRecords(const QCborMap &m) {
     check(intents.size() == provenance.size(), "InvalidProject",
           "Every modeling intent requires provenance");
     QSet<QString> seen;
+    bool rolling = false;
     for (qsizetype i = 0; i < intents.size(); ++i) {
         check(intents[i].isMap() && provenance[i].isMap(), "InvalidProject",
               "Typed intent/provenance required");
@@ -122,7 +142,8 @@ void validateModelingRecords(const QCborMap &m) {
         seen.insert(id);
         wire::keys(p, {"feature", "kind", "operation", "target", "outputs", "history"});
         bool directOp = f.value("kind") == "Draft" || f.value("kind") == "Fillet" ||
-                        f.value("kind") == "Chamfer" || f.value("kind") == "CosmeticThread";
+                        f.value("kind") == "Chamfer" || f.value("kind") == "CosmeticThread" ||
+                        f.value("kind") == "Shell";
         check(p.value("feature") == f.value("id") && p.value("kind") == f.value("kind") &&
                   p.value("operation") ==
                       (directOp ? QCborValue(f.value("kind")) : f.value("operation")) &&
@@ -130,8 +151,17 @@ void validateModelingRecords(const QCborMap &m) {
                   p.value("history").isArray(),
               "InvalidProject", "Modeling provenance disagrees with original intent");
         auto outputs = p.value("outputs").toArray();
-        check(!outputs.empty() && outputs.size() <= 10, "ResourceLimit",
-              "Modeling output identities exceed body admission");
+        // Rolled-back intents are the end of the list (below the rollback bar) and are not
+        // rebuilt. A suppressed intent produces no geometry: at most its passed-through body.
+        bool rolledBack = f.value("rolled_back").toBool();
+        check(!rolling || rolledBack, "InvalidProject",
+              "Rolled-back modeling intents must follow every rebuilt intent");
+        rolling = rolledBack;
+        bool suppressed = f.value("suppressed").toBool();
+        check(rolledBack   ? outputs.empty() && p.value("history").toArray().empty()
+              : suppressed ? outputs.size() <= 1 && p.value("history").toArray().empty()
+                           : !outputs.empty() && outputs.size() <= 10,
+              "ResourceLimit", "Modeling output identities exceed body admission");
         QSet<QString> bodies;
         for (auto value : outputs) {
             auto body = domain::id(value.toString());

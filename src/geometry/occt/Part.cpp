@@ -26,6 +26,7 @@
 #include <BRepTools.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
+#include <Eigen/Dense>
 #include <GProp_GProps.hxx>
 #include <Geom_Circle.hxx>
 #include <QElapsedTimer>
@@ -92,12 +93,17 @@ TopoDS_Shape compound(const std::vector<TopoDS_Shape> &shapes) {
 void valid(const TopoDS_Shape &s, int faceLimit = 20000) {
     check(!s.IsNull() && BRepCheck_Analyzer(s, true).IsValid(), "InvalidGeometry",
           "Kernel produced an invalid shape");
-    check(count(s, TopAbs_SOLID) > 0 && count(s, TopAbs_SOLID) <= 10, "ResourceLimit",
-          "Result must contain 1–10 closed solids");
-    check(count(s, TopAbs_FACE) <= faceLimit && std::isfinite(volume(s)) && volume(s) > 1e-15,
-          "InvalidGeometry", "Empty, inverted or oversized solid result");
-    for (TopExp_Explorer i(s, TopAbs_SHELL); i.More(); i.Next())
-        check(BRep_Tool::IsClosed(i.Current()), "InvalidGeometry", "Solid shell is open");
+    int solidCount = count(s, TopAbs_SOLID);
+    if (solidCount > 0) {
+        check(solidCount <= 10, "ResourceLimit", "Result must contain 1–10 closed solids");
+        check(count(s, TopAbs_FACE) <= faceLimit && std::isfinite(volume(s)) && volume(s) > 1e-15,
+              "InvalidGeometry", "Empty, inverted or oversized solid result");
+        for (TopExp_Explorer i(s, TopAbs_SHELL); i.More(); i.Next())
+            check(BRep_Tool::IsClosed(i.Current()), "InvalidGeometry", "Solid shell is open");
+    } else {
+        check(count(s, TopAbs_FACE) > 0 && count(s, TopAbs_FACE) <= faceLimit, "InvalidGeometry",
+              "Empty or oversized surface result");
+    }
     for (TopExp_Explorer i(s, TopAbs_VERTEX); i.More(); i.Next())
         check(BRep_Tool::Tolerance(TopoDS::Vertex(i.Current())) <= 1e-4, "InvalidGeometry",
               "Tolerance exceeds declared 0.0001 mm ceiling");
@@ -161,12 +167,16 @@ QMap<QString, TopoDS_Shape> subshapes(const TopoDS_Shape &s, TopAbs_ShapeEnum ki
         out.remove(k);
     return out;
 }
+// Boolean Generated()/Modified() lists follow OCCT map order, which depends on shape
+// addresses and so changes between evaluations. History stores them sorted, so replay
+// reproduces the same provenance.
 QCborArray tokens(const TopTools_ListOfShape &list) {
-    QCborArray a;
+    QStringList t;
     for (auto &s : list)
         if (s.ShapeType() == TopAbs_FACE || s.ShapeType() == TopAbs_EDGE)
-            a.append(token(s));
-    return a;
+            t.append(token(s));
+    t.sort();
+    return QCborArray::fromStringList(t);
 }
 void recordHistory(Part &part, QString id, BRepBuilderAPI_MakeShape &op,
                    const TopoDS_Shape &input) {
@@ -632,7 +642,45 @@ Part Part::build(const QCborArray &sketches, const QCborArray &definitions, Resu
     }
     return out;
 }
-QCborArray Part::topology(QString body) const {
+QCborArray Part::topology(QString body, bool displayMetadata) const {
+    QMap<QString, QString> faceFeatures, topologyStages;
+    if (displayMetadata) {
+        QMap<QString, QSet<QString>> toolFaces;
+        for (auto value : history) {
+            auto change = value.toMap();
+            auto input = change.value("input").toString();
+            auto feature = change.value("feature").toString();
+            if (input.startsWith("face/") && tools.contains(feature) &&
+                !toolFaces.contains(feature)) {
+                QSet<QString> tokens;
+                const auto faces = subshapes(tools.value(feature), TopAbs_FACE);
+                for (auto it = faces.cbegin(); it != faces.cend(); ++it)
+                    tokens.insert(it.key());
+                toolFaces.insert(feature, tokens);
+            }
+            for (auto key : {"modified", "generated"})
+                for (auto output : change.value(QString::fromLatin1(key)).toArray()) {
+                    const auto token = output.toString();
+                    topologyStages[token] = feature;
+                    if (!token.startsWith("face/"))
+                        continue;
+                    if (qstrcmp(key, "generated") == 0)
+                        faceFeatures[token] = feature;
+                    else if (faceFeatures.contains(input))
+                        faceFeatures[token] = faceFeatures.value(input);
+                    else if (toolFaces.contains(feature) &&
+                             toolFaces.constFind(feature)->contains(input))
+                        faceFeatures[token] = feature;
+                }
+        }
+        for (auto it = tools.cbegin(); it != tools.cend(); ++it)
+            if (!toolFaces.contains(it.key())) {
+                const auto faces = subshapes(it.value(), TopAbs_FACE);
+                for (auto face = faces.cbegin(); face != faces.cend(); ++face)
+                    if (!faceFeatures.contains(face.key()))
+                        faceFeatures.insert(face.key(), it.key());
+            }
+    }
     QCborArray a;
     for (auto &b : bodies)
         if (body.isEmpty() || b.id == body) {
@@ -645,11 +693,28 @@ QCborArray Part::topology(QString body) const {
                     else
                         BRepGProp::SurfaceProperties(it.value(), g);
                     auto p = g.CentreOfMass();
-                    a.append(fields(
+                    auto item = fields(
                         {{"body", b.id},
                          {"token", it.key()},
                          {"center_si", QCborArray{p.X() / mm, p.Y() / mm, p.Z() / mm}},
-                         {"measure_si", g.Mass() * (kind == TopAbs_EDGE ? 1 / mm : siArea)}}));
+                         {"measure_si", g.Mass() * (kind == TopAbs_EDGE ? 1 / mm : siArea)}});
+                    if (displayMetadata)
+                        item.insert(
+                            QStringLiteral("stage"),
+                            topologyStages.value(it.key(), faceFeatures.value(it.key(), b.id)));
+                    if (displayMetadata && kind == TopAbs_FACE) {
+                        item.insert(QStringLiteral("feature"), faceFeatures.value(it.key(), b.id));
+                        auto face = TopoDS::Face(it.value());
+                        BRepAdaptor_Surface surface(face);
+                        if (surface.GetType() == GeomAbs_Plane) {
+                            auto normal = surface.Plane().Axis().Direction();
+                            if (face.Orientation() == TopAbs_REVERSED)
+                                normal.Reverse();
+                            item.insert(QStringLiteral("normal"),
+                                        QCborArray{normal.X(), normal.Y(), normal.Z()});
+                        }
+                    }
+                    a.append(item);
                 }
             }
         }
@@ -701,6 +766,14 @@ QCborMap Part::measure(qint64 revision, QString body, QString selected, double d
             r.insert(QStringLiteral("radius_m"), surf.Cylinder().Radius() / mm);
         return r;
     }
+    int solidCount = count(s, TopAbs_SOLID);
+    if (solidCount == 0) {
+        if (body.isEmpty())
+            return fields({{"revision", revision},
+                           {"valid", false},
+                           {"reason", "Non-solid surface bodies have no volume"}});
+        throw domain::Error("UnsupportedOperation", "Non-solid surface body has no volume");
+    }
     Bnd_Box box;
     BRepBndLib::AddOptimal(s, box, false, false);
     double x, y, z, a, b, c;
@@ -713,13 +786,268 @@ QCborMap Part::measure(qint64 revision, QString body, QString selected, double d
                      {"area_m2", area.Mass() * siArea},
                      {"minimum_m", QCborArray{x / mm, y / mm, z / mm}},
                      {"maximum_m", QCborArray{a / mm, b / mm, c / mm}},
-                     {"solids", count(s, TopAbs_SOLID)},
+                     {"solids", solidCount},
                      {"valid", true}});
     if (density > 0) {
         r.insert(QStringLiteral("density_kg_m3"), density);
         r.insert(QStringLiteral("mass_kg"), v * density);
     }
     return r;
+}
+
+features::MassPropertiesResult
+Part::evaluateMassProperties(const features::MassPropertiesRequest &req) const {
+    check(!stale, "StaleResult", "Exact measurement requires a current result");
+    features::MassPropertiesResult res;
+    res.revision = req.revision;
+    res.valid = true;
+
+    if (req.scopeType == "AssemblyOccurrence") {
+        throw domain::Error("UnsupportedOperation",
+                            "Part evaluation does not support AssemblyOccurrence scope");
+    }
+
+    std::vector<TopoDS_Shape> shapes;
+    for (const auto &b : bodies) {
+        if (req.scopeType == "Body") {
+            if (b.id == req.targetId)
+                shapes.push_back(b.shape);
+        } else {
+            shapes.push_back(b.shape);
+        }
+    }
+    if (req.scopeType == "Body") {
+        check(!shapes.empty(), "ReferenceMissing", "Measurement body is missing");
+    }
+
+    // Separate solid shapes from non-solid surface shapes
+    std::vector<TopoDS_Shape> solids;
+    for (const auto &s : shapes) {
+        for (TopExp_Explorer ex(s, TopAbs_SOLID); ex.More(); ex.Next()) {
+            solids.push_back(ex.Current());
+        }
+    }
+    int solidCount = static_cast<int>(solids.size());
+    res.solids_count = solidCount;
+
+    if (solidCount == 0) {
+        if (req.scopeType == "Body")
+            throw domain::Error("UnsupportedOperation",
+                                "Non-solid surface body has no volume or mass");
+        res.valid = false;
+        res.reason = "Non-solid surface bodies have no volume or mass";
+        return res;
+    }
+
+    GProp_GProps areaGProps;
+    BRepGProp::SurfaceProperties(compound(shapes), areaGProps);
+    res.surface_area_m2 = areaGProps.Mass() * siArea;
+
+    // Volume, COM, and inertia evaluated strictly on closed solid bodies
+    auto comp = compound(solids);
+    GProp_GProps volGProps;
+    BRepGProp::VolumeProperties(comp, volGProps);
+
+    double totalVol_mm3 = volGProps.Mass();
+    double totalVol_m3 = totalVol_mm3 * siVolume;
+    res.volume_m3 = totalVol_m3;
+
+    gp_Pnt com = volGProps.CentreOfMass();
+    res.center_of_mass_m = {com.X() / mm, com.Y() / mm, com.Z() / mm};
+
+    double density = req.overrideDensity.value_or(0.0);
+    if (density <= 0.0) {
+        res.density_missing = true;
+        res.density_kg_m3 = std::nullopt;
+        res.mass_kg = std::nullopt;
+        res.inertia_tensor_kg_m2 = {0, 0, 0, 0, 0, 0};
+        res.principal_moments_kg_m2 = {0, 0, 0};
+        res.principal_axes = {{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+        return res;
+    }
+
+    res.density_missing = false;
+    res.density_kg_m3 = density;
+    double mass = totalVol_m3 * density;
+    res.mass_kg = mass;
+
+    gp_Mat occtMat = volGProps.MatrixOfInertia();
+    constexpr double conv = 1e-15;
+    double Ixx_com = occtMat.Value(1, 1) * conv * density;
+    double Iyy_com = occtMat.Value(2, 2) * conv * density;
+    double Izz_com = occtMat.Value(3, 3) * conv * density;
+    double Ixy_com = occtMat.Value(1, 2) * conv * density;
+    double Ixz_com = occtMat.Value(1, 3) * conv * density;
+    double Iyz_com = occtMat.Value(2, 3) * conv * density;
+
+    double Ixx = Ixx_com;
+    double Iyy = Iyy_com;
+    double Izz = Izz_com;
+    double Ixy = Ixy_com;
+    double Ixz = Ixz_com;
+    double Iyz = Iyz_com;
+
+    if (req.frame == "Part") {
+        double xc = res.center_of_mass_m[0];
+        double yc = res.center_of_mass_m[1];
+        double zc = res.center_of_mass_m[2];
+        Ixx = Ixx_com + mass * (yc * yc + zc * zc);
+        Iyy = Iyy_com + mass * (xc * xc + zc * zc);
+        Izz = Izz_com + mass * (xc * xc + yc * yc);
+        Ixy = Ixy_com - mass * (xc * yc);
+        Ixz = Ixz_com - mass * (xc * zc);
+        Iyz = Iyz_com - mass * (yc * zc);
+    }
+
+    res.inertia_tensor_kg_m2 = {Ixx, Iyy, Izz, Ixy, Ixz, Iyz};
+
+    Eigen::Matrix3d mat;
+    mat(0, 0) = Ixx;
+    mat(0, 1) = Ixy;
+    mat(0, 2) = Ixz;
+    mat(1, 0) = Ixy;
+    mat(1, 1) = Iyy;
+    mat(1, 2) = Iyz;
+    mat(2, 0) = Ixz;
+    mat(2, 1) = Iyz;
+    mat(2, 2) = Izz;
+
+    Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> es(mat);
+    if (es.info() == Eigen::Success) {
+        Eigen::Vector3d vals = es.eigenvalues();
+        Eigen::Matrix3d vecs = es.eigenvectors();
+        if (vecs.determinant() < 0) {
+            vecs.col(2) = -vecs.col(2);
+        }
+        res.principal_moments_kg_m2 = {vals(0), vals(1), vals(2)};
+        res.principal_axes = {{{vecs(0, 0), vecs(1, 0), vecs(2, 0)},
+                               {vecs(0, 1), vecs(1, 1), vecs(2, 1)},
+                               {vecs(0, 2), vecs(1, 2), vecs(2, 2)}}};
+    }
+    return res;
+}
+
+features::SectionPropertiesResult
+Part::evaluateSectionProperties(const features::SectionPropertiesRequest &req,
+                                const QMap<QString, sketch::Sketch> &sketches) const {
+    check(!stale, "StaleResult", "Exact measurement requires a current result");
+    features::SectionPropertiesResult res;
+    res.revision = req.revision;
+    res.valid = true;
+
+    TopoDS_Shape faceShape;
+    gp_Pnt origin;
+    gp_Dir dirU, dirV, dirN;
+
+    if (req.targetType == "Face") {
+        for (const auto &b : bodies) {
+            auto fmap = subshapes(b.shape, TopAbs_FACE);
+            if (fmap.contains(req.faceReference.topology)) {
+                faceShape = fmap.value(req.faceReference.topology);
+                break;
+            }
+        }
+        check(!faceShape.IsNull(), "ReferenceMissing", "Section target face missing");
+        TopoDS_Face face = TopoDS::Face(faceShape);
+        BRepAdaptor_Surface surf(face);
+        check(surf.GetType() == GeomAbs_Plane, "UnsupportedOperation",
+              "Section properties require a planar face");
+        gp_Pln pln = surf.Plane();
+        origin = pln.Location();
+        dirN = pln.Axis().Direction();
+        if (face.Orientation() == TopAbs_REVERSED)
+            dirN.Reverse();
+        dirU = pln.XAxis().Direction();
+        dirV = dirN.Crossed(dirU);
+    } else {
+        check(sketches.contains(req.sketchId), "ReferenceMissing", "Section sketch missing");
+        const auto &sk = sketches[req.sketchId];
+        TopoDS_Shape pShape;
+        try {
+            pShape = profileShape(sk);
+        } catch (const domain::Error &e) {
+            throw domain::Error("UnsupportedOperation",
+                                "Section properties require a closed profile: " +
+                                    QString::fromUtf8(e.what()));
+        }
+        check(!pShape.IsNull(), "InvalidInput", "Empty sketch profile");
+        int faceCount = count(pShape, TopAbs_FACE);
+        check(faceCount > 0, "UnsupportedOperation", "Section properties require a closed profile");
+        faceShape = pShape;
+        origin = point(sk.frame.origin);
+        dirU = gp_Dir(sk.frame.u[0], sk.frame.u[1], sk.frame.u[2]);
+        dirV = gp_Dir(sk.frame.v[0], sk.frame.v[1], sk.frame.v[2]);
+        dirN = dirU.Crossed(dirV);
+    }
+
+    GProp_GProps areaGProps;
+    BRepGProp::SurfaceProperties(faceShape, areaGProps);
+    double area_mm2 = areaGProps.Mass();
+    check(area_mm2 > 1e-12, "InvalidInput", "Section profile has zero area");
+    res.area_m2 = area_mm2 * siArea;
+
+    TopTools_IndexedMapOfShape edgeMap;
+    TopExp::MapShapes(faceShape, TopAbs_EDGE, edgeMap);
+    double perim_mm = 0.0;
+    for (int i = 1; i <= edgeMap.Extent(); ++i) {
+        GProp_GProps lg;
+        BRepGProp::LinearProperties(edgeMap(i), lg);
+        perim_mm += lg.Mass();
+    }
+    res.perimeter_m = perim_mm / mm;
+
+    gp_Pnt com = areaGProps.CentreOfMass();
+    res.centroid_part_m = {com.X() / mm, com.Y() / mm, com.Z() / mm};
+
+    gp_Vec vCom(origin, com);
+    double uc_mm = vCom.Dot(gp_Vec(dirU));
+    double vc_mm = vCom.Dot(gp_Vec(dirV));
+    res.centroid_local_m = {uc_mm / mm, vc_mm / mm};
+
+    gp_Ax3 fromAx(origin, dirN, dirU);
+    gp_Trsf trsf;
+    trsf.SetTransformation(fromAx);
+    BRepBuilderAPI_Transform xform(faceShape, trsf, true);
+    GProp_GProps xyGProps;
+    BRepGProp::SurfaceProperties(xform.Shape(), xyGProps);
+    gp_Mat occtMat = xyGProps.MatrixOfInertia();
+
+    double Iuu_mm4 = occtMat.Value(1, 1);
+    double Ivv_mm4 = occtMat.Value(2, 2);
+    double Iuv_mm4 = occtMat.Value(1, 2);
+
+    constexpr double convM4 = 1e-12;
+    double Iuu = Iuu_mm4 * convM4;
+    double Ivv = Ivv_mm4 * convM4;
+    double Iuv = Iuv_mm4 * convM4;
+
+    res.second_moments_m4 = {Iuu, Ivv, Iuv};
+    res.polar_moment_m4 = Iuu + Ivv;
+
+    // Solve 2D eigenvalue problem for principal moments and principal angle
+    Eigen::Matrix2d mat2d;
+    mat2d << Iuu, Iuv, Iuv, Ivv;
+    Eigen::SelfAdjointEigenSolver<Eigen::Matrix2d> es(mat2d);
+    if (es.info() == Eigen::Success) {
+        Eigen::Vector2d vals = es.eigenvalues();
+        Eigen::Matrix2d vecs = es.eigenvectors();
+        res.principal_moments_m4 = {vals(0), vals(1)};
+        // First principal axis corresponds to vals(0) (minimum second moment)
+        Eigen::Vector2d v1 = vecs.col(0);
+        // Canonicalize direction: ensure non-negative u-component (or positive v if u==0)
+        if (v1(0) < 0.0 || (std::abs(v1(0)) < 1e-12 && v1(1) < 0.0)) {
+            v1 = -v1;
+        }
+        res.principal_angle_rad = std::atan2(v1(1), v1(0));
+    } else {
+        double avg = (Iuu + Ivv) / 2.0;
+        double diff = (Iuu - Ivv) / 2.0;
+        double disc = std::sqrt(diff * diff + Iuv * Iuv);
+        res.principal_moments_m4 = {avg - disc, avg + disc};
+        res.principal_angle_rad = 0.0;
+    }
+
+    return res;
 }
 DisplayMesh Part::mesh(double deflection) const {
     check(std::isfinite(deflection) && deflection >= .01 && deflection <= 5, "InvalidInput",

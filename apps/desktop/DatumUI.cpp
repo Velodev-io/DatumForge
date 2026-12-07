@@ -53,6 +53,11 @@ void MainWindow::buildDatumUI() {
     connect(normal, &QAction::triggered, this, [this] {
         if (!commands.get("view.normalTo")->isEnabled())
             return;
+        // SP-S: in an active sketch Normal To returns the view to the sketch plane.
+        if (sketchPanel->active() && sketchPanel->isVisible()) {
+            sketchPanel->canvas()->normalView();
+            return;
+        }
         auto found = datumGeometry.constFind(selectedDatum);
         if (found != datumGeometry.cend() && found->kind == "DatumPlane")
             viewport->normalTo(found->frame);
@@ -123,20 +128,16 @@ void MainWindow::buildDatumUI() {
                             : QString();
         refreshDatumUI();
     });
-    connect(tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int) {
-        if (!syncing && !syncingDatums &&
-            item->data(0, Qt::UserRole + 1).toString() == state().activeDocument)
-            setDatumVisible(item->data(0, Qt::UserRole + 6).toString(),
-                            item->checkState(0) == Qt::Checked);
-    });
     connect(client, &Client::supportGeometry, this, [this](QCborMap result) {
         if (result.value("document").toString() != state().activeDocument ||
             result.value("revision").toInteger() != state().revision ||
             datumRequestedKey != datumKey())
             return;
         acceptedDatums = result.value("datums").toArray();
+        acceptedSections = result.value("section_frames").toArray();
         datumResultKey = datumKey();
         refreshDatumUI();
+        syncViewportSupports();
     });
 }
 void MainWindow::selectDatum(QString id) {
@@ -158,11 +159,13 @@ void MainWindow::setDatumVisible(QString id, bool visible) {
     if (id.isEmpty() || !datumLabels.contains(id))
         return;
     datumVisibility[datumScope].insert(id, visible);
+    saveDisplayState();
     refreshDatumUI();
 }
 void MainWindow::refreshDatumUI() {
     if (!datumTree || syncingDatums)
         return;
+    loadDisplayState();
     syncingDatums = true;
     QCborMap active;
     for (auto v : state().documentRecords)
@@ -176,10 +179,6 @@ void MainWindow::refreshDatumUI() {
     if (scope != datumScope) {
         selectedDatum.clear();
         datumScope = scope;
-    }
-    if (datumProject != state().context.project) {
-        datumVisibility.clear();
-        datumProject = state().context.project;
     }
     datumGeometry.clear();
     datumLabels.clear();
@@ -204,7 +203,16 @@ void MainWindow::refreshDatumUI() {
             datumGeometry.insert(d.id, d);
             datumLabels.insert(d.id, QString("XYZ")[i] + QString(" Axis"));
         }
+        QStringList suppressed, rolledBack;
+        if (active.contains(QStringLiteral("model_supports"))) {
+            auto supports = model::SupportDefinition::parse(active.value("model_supports").toMap());
+            suppressed = supports.suppressed;
+            rolledBack = supports.rolled_back;
+        }
         for (auto &s : sketch::parse(active.value("sketches").toArray())) {
+            // A suppressed or rolled-back sketch has no plane to show or view normal to.
+            if (suppressed.contains(s.id) || rolledBack.contains(s.id))
+                continue;
             model::DatumGeometry d;
             d.id = "sketch/" + s.id;
             d.kind = "DatumPlane";
@@ -222,7 +230,10 @@ void MainWindow::refreshDatumUI() {
                         datum.mode + " " + (datum.kind == "DatumPlane" ? "Plane " : "Axis ") +
                             outputs[i].right(8) +
                             (outputs.size() > 1 ? QString(" (%1/%2)").arg(i + 1).arg(outputs.size())
-                                                : QString()));
+                                                : QString()) +
+                            (suppressed.contains(datum.id)   ? QString(" (suppressed)")
+                             : rolledBack.contains(datum.id) ? QString(" (rolled back)")
+                                                             : QString()));
             }
             if (datumResultKey == datumKey())
                 for (auto &d : model::DatumGeometry::parse(acceptedDatums))
@@ -269,28 +280,37 @@ void MainWindow::refreshDatumUI() {
         auto id = item->data(0, Qt::UserRole).toString();
         item->setCheckState(0, visible(id) ? Qt::Checked : Qt::Unchecked);
         item->setSelected(id == selectedDatum);
-        item->setToolTip(0, datumGeometry.contains(id)
-                                ? datumLabels.value(id)
-                                : "Awaiting exact datum geometry; use Refresh after failure");
+        item->setToolTip(0,
+                         datumGeometry.contains(id) ||
+                                 datumLabels.value(id).endsWith(QStringLiteral("(suppressed)")) ||
+                                 datumLabels.value(id).endsWith(QStringLiteral("(rolled back)"))
+                             ? datumLabels.value(id)
+                             : "Awaiting exact datum geometry; use Refresh after failure");
     }
     for (auto *item : tree->findItems("*", Qt::MatchWildcard | Qt::MatchRecursive)) {
         auto id = item->data(0, Qt::UserRole + 6).toString();
         if (id.isEmpty() || item->data(0, Qt::UserRole + 1).toString() != state().activeDocument)
             continue;
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(0, visible(id) ? Qt::Checked : Qt::Unchecked);
+        // SolidWorks shows Hide/Show through the context menu, not tree checkboxes.
+        item->setData(0, Qt::UserRole + 7, visible(id));
+        auto font = item->font(0);
+        // Only user datums mark a hidden state; principal planes and sketches stay plain.
+        font.setItalic(!visible(id) && datumLabels.contains(id) && !id.contains('/'));
+        item->setFont(0, font);
     }
     bool selected = datumGeometry.contains(selectedDatum);
     bool plane = selected && datumGeometry.value(selectedDatum).kind == "DatumPlane";
     auto *normal = commands.get("view.normalTo");
-    normal->setEnabled(part && idle && !editing && plane);
+    bool sketching = part && sketchPanel->active();
+    normal->setEnabled(part && idle && (sketching || (!editing && plane)));
     auto reason =
         selected && !plane
             ? "Select a plane or sketch; an axis has no unique Normal To frame"
             : "Select a current plane or sketch in the model tree or Reference geometry browser";
     normal->setProperty("unavailableReason", normal->isEnabled() ? QString() : reason);
-    normal->setToolTip(normal->isEnabled() ? "Align normal to the selected plane; preserve zoom"
-                                           : reason);
+    normal->setToolTip(!normal->isEnabled() ? reason
+                       : sketching          ? "Align normal to the sketch plane"
+                                            : "Align normal to the selected plane; preserve zoom");
     commands.get("datum.browser")->setEnabled(part && !editing);
     commands.get("datum.refresh")->setEnabled(part && idle && !editing);
     commands.get("supports.edit")->setEnabled(part && idle && !editing);

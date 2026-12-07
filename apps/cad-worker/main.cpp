@@ -157,7 +157,10 @@ class Worker : public QObject {
             failure(e, "ResourceLimit", "One computation owns the worker; wait or cancel it");
             return;
         }
-        if (e.command == "PreviewReference")
+        if (e.command == "PreviewReference" || e.command == "PreviewSketches" ||
+            e.command == "PreviewSketchEdit" || e.command == "PreviewSpatialSketch" ||
+            e.command == "PreviewModelSupports" || e.command == "PreviewFeatures" ||
+            e.command == "PreviewHistory")
             for (int i = queue.size() - 1; i >= 0; --i)
                 if (queue[i].command == e.command && queue[i].context == e.context) {
                     auto old = queue.takeAt(i);
@@ -366,8 +369,14 @@ class Worker : public QObject {
 int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QGuiApplication app(argc, argv);
+#ifdef CAD_RELEASE_PACKAGE
+    app.setOrganizationName("DatumForge");
+    app.setOrganizationDomain("com.datumforge.desktop");
+    app.setApplicationName("DatumForge");
+#else
     app.setOrganizationName("local.solidworks-clone.dev");
     app.setApplicationName("Solidworks Clone");
+#endif
     try {
         QFile inherited;
         if (!inherited.open(stdin, QIODevice::ReadOnly))

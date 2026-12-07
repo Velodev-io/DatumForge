@@ -39,12 +39,29 @@ void MainWindow::refreshFeatures() {
                   (active.contains(QStringLiteral("model_supports")) &&
                    !active.value("model_supports").toMap().value("features").toArray().empty());
     for (auto id : {"extrude", "revolve", "draft", "fillet", "chamfer", "hole", "rib", "pattern",
-                    "circularPattern", "mirror", "thread"}) {
-        bool profile = QString(id) == "extrude" || QString(id) == "revolve" || QString(id) == "rib";
+                    "circularPattern", "mirror", "thread", "shell", "sweep", "loft"}) {
+        bool profile = QString(id) == "extrude" || QString(id) == "revolve" ||
+                       QString(id) == "rib" || QString(id) == "sweep" || QString(id) == "loft";
         available(id, part && idle && !sketchEdit && !edit && (profile ? sketches : solids),
                   profile ? "Accept a Part sketch first"
                           : "Requires an accepted Part solid and no active command");
     }
+    for (auto id : {"extrude.cut", "revolve.cut"})
+        if (commands.get(id))
+            available(id, part && idle && !sketchEdit && !edit && sketches && solids,
+                      "Requires a Part solid and an accepted sketch");
+    if (commands.get("sketch.3d"))
+        available("sketch.3d", part && idle && !sketchEdit && !edit,
+                  "Requires an idle Part and no active command");
+    if (commands.get("curve.projected"))
+        available("curve.projected", part && idle && !sketchEdit && !edit && sketches,
+                  "Requires planar sketches and no active command");
+    if (commands.get("curve.composite"))
+        available("curve.composite", part && idle && !sketchEdit && !edit,
+                  "Requires reference curves or sketches and no active command");
+    if (commands.get("curve.helix"))
+        available("curve.helix", part && idle && !sketchEdit && !edit,
+                  "Requires an idle Part and no active command");
     findChild<QAction *>("cancelFeatureAction")
         ->setEnabled(edit || (assemblyPanel && assemblyPanel->active()));
     if (commands.get("history"))
@@ -58,10 +75,15 @@ void MainWindow::refreshFeatures() {
                          active.value("name").toString() + " · " +
                          (edit ? "Feature draft" : QString("Revision %1").arg(state().revision)));
     bool showSolid = (solids || edit) && !sketchEdit;
-    sketchPanel->setVisible(!showSolid);
-    viewport->setVisible(showSolid && bool(client->mesh()));
-    findChild<QToolBar *>("viewportToolbar")->setVisible(showSolid);
-    if (showSolid) {
+    // The 3D graphics area is always present for a Part. Sketch editing overlays it Normal
+    // To the sketch plane; otherwise accepted sketches are drawn in 3D.
+    viewport->setVisible(true);
+    sketchPanel->setVisible(sketchEdit);
+    syncViewportSketches(active, !sketchEdit);
+    if (sketchEdit)
+        syncSketchCamera();
+    findChild<QToolBar *>("viewportToolbar")->setVisible(!sketchEdit);
+    if (!sketchEdit) {
         findChild<QLabel *>("welcomePanel")->hide();
         viewport->setSelection(state().selection);
         viewport->setStale(state().stale);
@@ -70,10 +92,16 @@ void MainWindow::refreshFeatures() {
         exchangeShown = false;
     if (exchangeShown && !edit && !sketchEdit)
         propertyPages->setCurrentWidget(findChild<QWidget *>("exchangeProperties"));
+    else if (showSolid && !edit && commandTabs->tabText(commandTabs->currentIndex()) == "Evaluate")
+        propertyPages->setCurrentWidget(findChild<QWidget *>("evaluationProperties"));
     else if (showSolid)
         propertyPages->setCurrentWidget(historyPanel && historyPanel->active()
                                             ? static_cast<QWidget *>(historyPanel)
                                             : static_cast<QWidget *>(featurePanel));
+    // SolidWorks returns to the FeatureManager tree when OK or Cancel closes a command.
+    if (featureCommandActive && !edit && !sketchEdit)
+        findChild<QTabWidget *>("managerTabs")->setCurrentIndex(0);
+    featureCommandActive = edit;
     if (edit) {
         findChild<QTabWidget *>("managerTabs")->setCurrentIndex(1);
         commandTabs->setCurrentIndex(0);

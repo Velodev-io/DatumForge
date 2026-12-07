@@ -1,0 +1,6 @@
+Analyzed tests/core_modeling/course_t6.cpp
+Analyzed tests/core_modeling/course_t5.cpp
+Analyzed src/geometry/occt/DraftSweep.cpp
+Analyzed tests/core_modeling/workflow_contracts_cm5.cpp
+Analyzed src/geometry/occt/Part.cpp
+Analyzed src/persistence/ProjectStore.cpp

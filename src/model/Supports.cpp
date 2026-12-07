@@ -1,6 +1,9 @@
 #include "Supports.hpp"
+#include "DerivedCurve.hpp"
 #include "evaluation/Plan.hpp"
+#include "features/Catalogs.hpp"
 #include "sketch/Dependencies.hpp"
+#include "sketch/SpatialSketch.hpp"
 #include <algorithm>
 #include <numbers>
 namespace cad::model {
@@ -234,7 +237,7 @@ Conversion Conversion::parse(const QCborMap &m) {
     c.map();
     return c;
 }
-evaluation::Graph SupportDefinition::graph(bool validateHistory) const {
+std::vector<evaluation::GraphNode> SupportDefinition::nodes() const {
     check(datums.size() <= 32 && attachments.size() <= 16 && conversions.size() <= 32,
           "ResourceLimit", "Bounded support definition collections required");
     auto parsed = cad::sketch::parse(sketches);
@@ -289,12 +292,61 @@ evaluation::Graph SupportDefinition::graph(bool validateHistory) const {
         r.object = c.id;
         nodes[sketchNodes.value(c.sketch)].references.push_back(r);
     }
-    auto graph = evaluation::Graph(nodes, validateHistory ? history : QStringList{}, document);
-    check(!validateHistory || history.size() == qsizetype(nodes.size()), "InvalidInput",
+    if (!spatial_sketches.isEmpty()) {
+        auto parsedSpatial = cad::sketch::parseSpatial(spatial_sketches);
+        for (const auto &s : parsedSpatial)
+            nodes.push_back(s.graphNode());
+    }
+    if (!derived_curves.isEmpty()) {
+        auto parsedDerived = cad::model::parseDerivedCurves(derived_curves);
+        for (const auto &c : parsedDerived)
+            nodes.push_back(c.graphNode());
+    }
+    return nodes;
+}
+QString SupportDefinition::suppressionUnit(const QString &node) const {
+    for (auto &c : conversions)
+        if (c.id == node)
+            return c.sketch;
+    for (auto &d : datums)
+        if (d.outputs().contains(node))
+            return d.id;
+    for (auto *collection : {&sketches, &spatial_sketches, &derived_curves})
+        for (auto value : *collection)
+            if (value.toMap().value("id").toString() == node)
+                return node;
+    return {};
+}
+evaluation::Graph SupportDefinition::graph(bool validateHistory) const {
+    for (auto *ids : {&suppressed, &rolled_back}) {
+        check(ids->size() <= 132 && QSet<QString>(ids->begin(), ids->end()).size() == ids->size(),
+              "InvalidInput", "Unique bounded suppressed or rolled-back supports required");
+        for (auto &id : *ids)
+            check(suppressionUnit(id) == id, "ReferenceMissing",
+                  "Suppressed or rolled-back sketch, curve or datum is missing");
+    }
+    auto local = nodes();
+    QSet<QString> identities;
+    for (const auto &node : local)
+        identities.insert(node.id);
+    // Intent stages are stored beside supports and validated together in the worker.
+    for (auto &node : local)
+        if (node.kind == "SpatialSketch" || node.kind == "DerivedCurve")
+            std::erase_if(node.references, [&](const auto &ref) {
+                ref.validate();
+                return (ref.document == "Self" || ref.document == document) &&
+                       !identities.contains(ref.object) &&
+                       (ref.role == "Face" || ref.role == "Edge" || ref.role == "Vertex");
+            });
+    auto graph = evaluation::Graph(local, validateHistory ? history : QStringList{}, document);
+    check(!validateHistory || history.size() == qsizetype(local.size()), "InvalidInput",
           "Complete explicit model history required");
     return graph;
 }
 void SupportDefinition::sequence() {
+    // A removed support is no longer suppressed or rolled back.
+    for (auto *ids : {&suppressed, &rolled_back})
+        ids->removeIf([&](const QString &id) { return suppressionUnit(id) != id; });
     auto dependencies = graph(false);
     auto priority = history;
     for (auto id : dependencies.order())
@@ -336,6 +388,26 @@ QCborMap SupportDefinition::map() const {
                           {"attachments", as},
                           {"conversions", cs},
                           {"history", hs}});
+    if (!spatial_sketches.isEmpty())
+        result.insert(QStringLiteral("spatial_sketches"), spatial_sketches);
+    if (!derived_curves.isEmpty())
+        result.insert(QStringLiteral("derived_curves"), derived_curves);
+    if (!appearance_overrides.isEmpty())
+        result.insert(QStringLiteral("appearance_overrides"), appearance_overrides);
+    if (!section_views.isEmpty())
+        result.insert(QStringLiteral("section_views"), section_views);
+    if (!materials.isEmpty())
+        result.insert(QStringLiteral("materials"), materials);
+    if (!material.isEmpty())
+        result.insert(QStringLiteral("material"), material);
+    for (auto [key, list] :
+         {std::pair{"suppressed", &suppressed}, std::pair{"rolled_back", &rolled_back}})
+        if (!list->isEmpty()) {
+            QCborArray ids;
+            for (auto &id : *list)
+                ids.append(id);
+            result.insert(QString::fromLatin1(key), ids);
+        }
     check(QCborValue(result).toCbor().size() <= qsizetype(limits::control), "ResourceLimit",
           "Support preview exceeds control admission");
     graph();
@@ -344,8 +416,25 @@ QCborMap SupportDefinition::map() const {
 SupportDefinition SupportDefinition::parse(const QCborMap &m) {
     check(QCborValue(m).toCbor().size() <= qsizetype(limits::control), "ResourceLimit",
           "Support preview exceeds control admission");
-    wire::keys(m, {"version", "document", "sketches", "features", "datums", "attachments",
-                   "conversions", "history"});
+    QSet<QString> expectedKeys{"version", "document",    "sketches",    "features",
+                               "datums",  "attachments", "conversions", "history"};
+    if (m.contains(QStringLiteral("spatial_sketches")))
+        expectedKeys.insert(QStringLiteral("spatial_sketches"));
+    if (m.contains(QStringLiteral("derived_curves")))
+        expectedKeys.insert(QStringLiteral("derived_curves"));
+    if (m.contains(QStringLiteral("appearance_overrides")))
+        expectedKeys.insert(QStringLiteral("appearance_overrides"));
+    if (m.contains(QStringLiteral("section_views")))
+        expectedKeys.insert(QStringLiteral("section_views"));
+    if (m.contains(QStringLiteral("materials")))
+        expectedKeys.insert(QStringLiteral("materials"));
+    if (m.contains(QStringLiteral("material")))
+        expectedKeys.insert(QStringLiteral("material"));
+    if (m.contains(QStringLiteral("suppressed")))
+        expectedKeys.insert(QStringLiteral("suppressed"));
+    if (m.contains(QStringLiteral("rolled_back")))
+        expectedKeys.insert(QStringLiteral("rolled_back"));
+    wire::keys(m, expectedKeys);
     check(wire::integer(m, "version") == 1, "IncompatibleSchema",
           "Unsupported support preview version");
     for (auto key : {"sketches", "features", "datums", "attachments", "conversions", "history"})
@@ -360,6 +449,54 @@ SupportDefinition SupportDefinition::parse(const QCborMap &m) {
     d.document = wire::text(m, "document");
     d.sketches = m.value("sketches").toArray();
     d.features = m.value("features").toArray();
+    if (m.contains(QStringLiteral("spatial_sketches"))) {
+        check(m.value("spatial_sketches").isArray(), "InvalidInput",
+              "Typed spatial_sketches collection required");
+        d.spatial_sketches = m.value("spatial_sketches").toArray();
+    }
+    if (m.contains(QStringLiteral("derived_curves"))) {
+        check(m.value("derived_curves").isArray(), "InvalidInput",
+              "Typed derived_curves collection required");
+        d.derived_curves = m.value("derived_curves").toArray();
+    }
+    if (m.contains(QStringLiteral("appearance_overrides"))) {
+        check(m.value("appearance_overrides").isArray(), "InvalidInput",
+              "Typed appearance_overrides collection required");
+        check(m.value("appearance_overrides").toArray().size() <= 256, "ResourceLimit",
+              "Appearance overrides exceed admission limit");
+        for (auto v : m.value("appearance_overrides").toArray()) {
+            check(v.isMap(), "InvalidInput", "Appearance override map required");
+            features::AppearanceOverride::parse(v.toMap());
+        }
+        d.appearance_overrides = m.value("appearance_overrides").toArray();
+    }
+    if (m.contains(QStringLiteral("section_views"))) {
+        check(m.value("section_views").isArray(), "InvalidInput",
+              "Typed section_views collection required");
+        check(m.value("section_views").toArray().size() <= 64, "ResourceLimit",
+              "Section views exceed admission limit");
+        for (auto v : m.value("section_views").toArray()) {
+            check(v.isMap(), "InvalidInput", "Section view map required");
+            features::SectionView::parse(v.toMap());
+        }
+        d.section_views = m.value("section_views").toArray();
+    }
+    if (m.contains(QStringLiteral("materials"))) {
+        check(m.value("materials").isArray(), "InvalidInput",
+              "Typed materials collection required");
+        check(m.value("materials").toArray().size() <= 64, "ResourceLimit",
+              "Materials exceed admission limit");
+        for (auto v : m.value("materials").toArray()) {
+            check(v.isMap(), "InvalidInput", "Material map required");
+            features::Material::parse(v.toMap());
+        }
+        d.materials = m.value("materials").toArray();
+    }
+    if (m.contains(QStringLiteral("material"))) {
+        check(m.value("material").isMap(), "InvalidInput", "Typed material map required");
+        features::Material::parse(m.value("material").toMap());
+        d.material = m.value("material").toMap();
+    }
     auto each = [&](QString key, auto parse) {
         for (auto value : m.value(key).toArray()) {
             check(value.isMap(), "InvalidInput", "Semantic support record required");
@@ -372,6 +509,20 @@ SupportDefinition SupportDefinition::parse(const QCborMap &m) {
     for (auto value : m.value("history").toArray()) {
         check(value.isString(), "InvalidInput", "History object identity required");
         d.history.append(domain::id(value.toString()));
+    }
+    for (auto [key, list] :
+         {std::pair{"suppressed", &d.suppressed}, std::pair{"rolled_back", &d.rolled_back}}) {
+        // Written only when something is suppressed or rolled back.
+        auto name = QString::fromLatin1(key);
+        if (!m.contains(name))
+            continue;
+        check(m.value(name).isArray() && !m.value(name).toArray().isEmpty() &&
+                  m.value(name).toArray().size() <= 132,
+              "InvalidInput", "Non-empty bounded support state list required");
+        for (auto value : m.value(name).toArray()) {
+            check(value.isString(), "InvalidInput", "Support state identity required");
+            list->append(domain::id(value.toString()));
+        }
     }
     d.graph();
     return d;

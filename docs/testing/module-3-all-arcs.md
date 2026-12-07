@@ -55,7 +55,7 @@ no installed SolidWorks session was used.
 | 3 Point | Unavailable | Start → end → bend; moving the third point changes curvature/radius continuously; collinear/duplicate points cannot finish |
 | Tangent | Unavailable | Click an existing Line/Arc endpoint, move and click the end, or press/drag/release; live radius/angle; stored tangent relation |
 | Normal intent | Unavailable | Initial movement along the normal selects a perpendicular tangent direction; return near the source to reset intent; eight axis/curvature outcomes checked |
-| Line transition | Unavailable | Chained Line move-away/return switches to Arc; completing Arc resumes the prior Line/Polyline and joins its next support point |
+| Line transition | Unavailable | Chained Line move-away/return or A switches to Arc; completing Arc resumes the prior Line/Polyline and joins its next support point; A or Escape returns to that tool without an arc (7 December 2026, `module4.line_chain`) |
 | Tool discovery | One Arc action | Shared Centerpoint/3 Point/Tangent actions, flyout and Properties selector; remembers the last method across tool switching in the session |
 | Unfinished input | Earlier Centerpoint transient state | All arc methods stay local until valid completion; Escape/tool changes cancel the pending primitive; Preview/Finish refuse it |
 
@@ -153,7 +153,7 @@ boundary after documentation updates.
 All three core arc types are implemented for available Mac development scope.
 Tangent sources are Line and Arc; ellipse/spline entities are unavailable. General
 curve relations, full SolidWorks PropertyManager parity, in-canvas numeric-entry
-locking, automatic line/arc tangent toggling by every SolidWorks gesture and
+locking, line/arc toggling beyond the move-away/return gesture and the A key, and
 cross-session last-tool preference are not claimed. Direct dragging of constrained
 joins remains conservative; dimension edits and worker Preview are authoritative.
 

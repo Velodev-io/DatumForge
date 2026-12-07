@@ -206,3 +206,33 @@ course/resource acceptance remain unrun and Blocked. CM3.a–e and CM-076–097 
 record completed implementation/available-Mac verification separately from that
 blocked full acceptance. Historical gates 6.1b/6.4c/7.4c are unchanged; Module 11
 was not started. No merge or push.
+
+## Follow-up — deterministic solver order (5 December 2026)
+
+`fullyDefineGroups(Slot)` failed intermittently. The failure was first recorded in the
+SolidWorks-parity run of 4 December and seen again on 5 December. The test calls Fully
+Define twice on the same input and expects identical results.
+
+- **Cause.** PlaneGCS builds each subsystem's parameter list from a `std::set<double *>`,
+  so the unknowns are ordered by memory address. They lived in three places: the entity
+  array, the constraint array and a deque of endpoint helpers, and the order between
+  these depends on the heap. A sketch with a redundant constraint (the straight slot has
+  one) is solved in redundant mode, which iterates even from a satisfied state.
+  Round-off then differed between two identical calls. For example, a slot end point was
+  x = 3.06e-19 m in one result and exactly 0 in the other, and the HorizontalDistance
+  measured from it differed in the same way.
+- **Fix.** In `sketch::solveLocal`, every unknown now lives in one array in declaration
+  order. The sketch fields are copied back after `applySolution`, and
+  `CurvePathConstraint` binds through the same mapping. The vendored PlaneGCS source is
+  unchanged.
+- **Evidence.**
+  - Before the fix, under 10-way load, the unchanged test binary failed 5 of about 175
+    runs.
+  - After the fix, at the same load, the binary passed 600 runs. A temporary log of
+    every Fully Define result showed all 2,200 paired results bit-identical. The log
+    has been removed.
+  - Clang static analysis of `Solver.cpp` passed.
+  - Full-suite results are in the
+    [SolidWorks-parity evidence](sw-parity.md#verification-run-4-december-2026).
+
+Full acceptance remains Blocked as recorded above.

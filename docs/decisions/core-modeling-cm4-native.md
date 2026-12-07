@@ -27,6 +27,10 @@ and only visible current primitives. Hidden rows remain selectable for inspectio
 and Normal To. Axis Normal To is disabled because an axis alone does not define
 an in-plane orientation. Display toggles are session-local per project/document;
 they do not mutate definitions, revisions, history, saved state or geometry.
+(SP-N, 5 December 2026: the toggles are now kept per document in the user's settings,
+so they survive closing and restarting. They still do not change definitions,
+revisions, history, saved state or geometry. See
+[sw-parity-display-state.md](sw-parity-display-state.md).)
 
 Normal To uses the selected plane's origin and full orthonormal u/v frame in an
 orthographic camera, including tilted/reversed planes. It preserves the current

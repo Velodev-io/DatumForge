@@ -1,6 +1,8 @@
 #include "Plan.hpp"
 #include "domain/Expressions.hpp"
 #include "sketch/Dependencies.hpp"
+#include <QSet>
+#include <algorithm>
 namespace cad::evaluation {
 using domain::check;
 using sketch::fields;
@@ -250,6 +252,39 @@ QCborArray change(QCborArray sketches, QCborArray before, QString action, QStrin
         all.insert(all.begin() + to, f);
     } else
         throw domain::Error("UnsupportedOperation", "Unsupported history action");
+    auto candidate = features::encode(all);
+    Plan valid(sketches, candidate);
+    return candidate;
+}
+QCborArray suppressFeatures(QCborArray sketches, QCborArray before, QString id, bool suppressed,
+                            bool dependents, QStringList *changed) {
+    auto all = features::parse(before);
+    Plan plan(sketches, before);
+    check(std::any_of(all.begin(), all.end(), [&](auto &f) { return f.id == id; }),
+          "ReferenceMissing", "Feature to edit is missing");
+    QSet<QString> targets{id};
+    if (suppressed || dependents)
+        for (auto &d : plan.descendants.value(id))
+            targets.insert(d);
+    if (!suppressed) {
+        // A feature cannot be rebuilt without its parents.
+        QMap<QString, QStringList> parents;
+        for (auto &n : plan.nodes)
+            parents.insert(n.feature.id, n.dependencies);
+        QStringList pending(targets.begin(), targets.end());
+        while (!pending.isEmpty())
+            for (auto &parent : parents.value(pending.takeLast()))
+                if (parents.contains(parent) && !targets.contains(parent)) {
+                    targets.insert(parent);
+                    pending.append(parent);
+                }
+    }
+    for (auto &f : all)
+        if (targets.contains(f.id) && f.suppressed != suppressed) {
+            f.suppressed = suppressed;
+            if (changed)
+                changed->append(f.id);
+        }
     auto candidate = features::encode(all);
     Plan valid(sketches, candidate);
     return candidate;

@@ -1,6 +1,7 @@
 #include "FeaturePanel.hpp"
 #include "MainWindow.hpp"
 #include "SketchPanel.hpp"
+#include "Theme.hpp"
 #include "protocol/Client.hpp"
 #include "render/Viewport.hpp"
 #include <QActionGroup>
@@ -78,12 +79,36 @@ void MainWindow::buildCommandTabs() {
     connect(grid, &QAction::toggled, check, &QCheckBox::setChecked);
     connect(check, &QCheckBox::toggled, grid, &QAction::setChecked);
     for (auto pair :
-         {std::pair{"revolve", "Revolve"}, std::pair{"draft", "Draft"},
-          std::pair{"fillet", "Fillet"}, std::pair{"chamfer", "Chamfer"}, std::pair{"hole", "Hole"},
-          std::pair{"rib", "Rib"}, std::pair{"pattern", "Linear pattern"},
-          std::pair{"circularPattern", "Circular pattern"}, std::pair{"mirror", "Mirror"},
-          std::pair{"thread", "Cosmetic thread"}})
+         {std::pair{"revolve", "Revolved Boss/Base"}, std::pair{"extrude.cut", "Extruded Cut"},
+          std::pair{"revolve.cut", "Revolved Cut"}, std::pair{"draft", "Draft"},
+          std::pair{"fillet", "Fillet"}, std::pair{"chamfer", "Chamfer"},
+          std::pair{"hole", "Hole Wizard"}, std::pair{"rib", "Rib"},
+          std::pair{"pattern", "Linear Pattern"}, std::pair{"circularPattern", "Circular Pattern"},
+          std::pair{"mirror", "Mirror"}, std::pair{"thread", "Cosmetic Thread"},
+          std::pair{"shell", "Shell"}, std::pair{"sweep", "Swept Boss/Base"},
+          std::pair{"loft", "Lofted Boss/Base"}})
         add(pair.first, pair.second, "Exact modeling intent");
+    auto *sketch3d = add("sketch.3d", "3D Sketch");
+    connect(sketch3d, &QAction::triggered, this, [this] {
+        sketchPanel->begin3D();
+        refresh();
+    });
+    for (auto pair : {std::pair{"curve.projected", "Projected Curve"},
+                      std::pair{"curve.composite", "Composite Curve"},
+                      std::pair{"curve.helix", "Helix / Spiral"}}) {
+        auto *action = add(pair.first, pair.second, "Derived reference curve");
+        QString kind = QString(pair.first) == "curve.projected"   ? "ProjectedCurve"
+                       : QString(pair.first) == "curve.composite" ? "CompositeCurve"
+                                                                  : "HelixSpiral";
+        connect(action, &QAction::triggered, this, [this, kind] { featurePanel->begin(kind); });
+    }
+    for (auto pair : {std::pair{"massProperties", "Mass Properties"},
+                      std::pair{"sectionProperties", "Section Properties"},
+                      std::pair{"material.manage", "Material..."},
+                      std::pair{"appearance.manage", "Appearance..."},
+                      std::pair{"sectionView", "Section View"}}) {
+        add(pair.first, pair.second, "Physical evaluation and sectioning");
+    }
     auto *toolbar = addToolBar("CommandManager");
     toolbar->setObjectName("commandManager");
     toolbar->setMovable(false);
@@ -92,6 +117,8 @@ void MainWindow::buildCommandTabs() {
     commandTabs = new QTabWidget;
     commandTabs->setObjectName("commandTabs");
     commandTabs->setDocumentMode(true);
+    // SolidWorks places the CommandManager tabs beneath the command buttons.
+    commandTabs->setTabPosition(QTabWidget::South);
     commandTabs->setElideMode(Qt::ElideNone);
     commandTabs->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     auto page = [&](QString name, QStringList ids) {
@@ -108,10 +135,14 @@ void MainWindow::buildCommandTabs() {
         }
         commandTabs->addTab(bar, name);
     };
-    page("Features",
-         {"sketch", "sketch.edit", "", "extrude", "revolve", "draft", "rib", "", "fillet",
-          "chamfer", "hole", "thread", "", "pattern", "circularPattern", "mirror"});
+    page("Features", {"sketch",          "sketch.3d",       "sketch.edit", "",       "extrude",
+                      "revolve",         "sweep",           "loft",        "",       "extrude.cut",
+                      "revolve.cut",     "draft",           "shell",       "rib",    "",
+                      "fillet",          "chamfer",         "hole",        "thread", "",
+                      "curve.projected", "curve.composite", "curve.helix", "",       "pattern",
+                      "circularPattern", "mirror"});
     page("Sketch", {"sketch",
+                    "sketch.3d",
                     "sketch.edit",
                     "",
                     "sketch.tool.Select / drag",
@@ -174,7 +205,8 @@ void MainWindow::buildCommandTabs() {
     arcButton->setMenu(arcMenu);
     arcButton->setPopupMode(QToolButton::MenuButtonPopup);
     page("Evaluate",
-         {"measure", "fit", "", "view.Isometric", "view.Front", "view.Top", "view.Right"});
+         {"measure", "massProperties", "sectionProperties", "material.manage", "appearance.manage",
+          "sectionView", "fit", "", "view.Isometric", "view.Front", "view.Top", "view.Right"});
     toolbar->addWidget(commandTabs);
     auto *quick = findChild<QToolBar *>("workspaceToolbar");
     quick->insertAction(commands.get("fit"), commands.get("undo"));
@@ -212,11 +244,7 @@ void MainWindow::buildCommandTabs() {
             sketchPanel->begin();
         }
     });
-    setStyleSheet("QToolBar { spacing: 5px; padding: 4px; border: 0; } QToolButton { padding: 5px; "
-                  "border-radius: 4px; } QToolButton:checked { background: palette(highlight); "
-                  "color: palette(highlighted-text); } "
-                  "QLineEdit { padding: 3px; } QDockWidget::title { padding: 5px; } QGroupBox { "
-                  "margin-top: 8px; padding-top: 10px; }");
+    setStyleSheet(solidWorksStyleSheet());
 }
 void MainWindow::refreshCommandTabs() {
     if (!commandTabs || !sketchPanel)
@@ -249,8 +277,9 @@ void MainWindow::refreshCommandTabs() {
         if (QString(name) == "Arc" && editing && idle)
             a->setToolTip("Centerpoint Arc — click center, move/click start, move/click end");
         if ((QString(name) == "Line" || QString(name) == "Polyline") && editing && idle)
-            a->setToolTip(QString(name) + " — click vertices; move away and return to the last "
-                                          "endpoint for Tangent Arc; click tool again to select");
+            a->setToolTip(QString(name) +
+                          " — click vertices; double-click ends the chain; press A or return to "
+                          "the last endpoint for Tangent Arc; click tool again to select");
         a->setChecked(editing && sketchPanel->toolName() == name);
     }
     available("sketch.edit",
@@ -278,8 +307,9 @@ void MainWindow::refreshCommandTabs() {
     available("sketch.delete", editing && idle && !sketchPanel->selectedEntity().isEmpty(),
               "Select geometry in an active sketch");
     available("sketch.grid", part, "Open a Part document");
+    // SP-S: while sketching the standard views orient the sketch view (no model needed).
     for (auto name : {"Isometric", "Front", "Top", "Right"})
-        available("view." + QString(name), bool(client->mesh()) && idle && !editing,
+        available("view." + QString(name), idle && (editing || bool(client->mesh())),
                   "Load a 3D reference scene");
     if (editing && !wasSketchEditing) {
         commandTabs->setCurrentIndex(1);
@@ -295,5 +325,6 @@ void MainWindow::refreshCommandTabs() {
     refreshAssemblyUI();
     refreshDrawingUI();
     refreshDatumUI();
+    refreshEvaluationUI();
 }
 } // namespace cad

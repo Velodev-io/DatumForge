@@ -20,4 +20,11 @@ struct Plan {
 QCborMap impact(QCborArray sketches, QCborArray before, QCborArray after);
 QCborArray change(QCborArray sketches, QCborArray before, QString action, QString feature,
                   QCborMap options);
+// SolidWorks Suppress/Unsuppress for history features, as the FeatureManager applies them.
+// Suppress takes every dependent feature along. Unsuppress also restores the suppressed
+// features it depends on and, with `dependents`, its dependents too. `changed` receives the
+// features whose state changed, in history order.
+QCborArray suppressFeatures(QCborArray sketches, QCborArray before, QString feature,
+                            bool suppressed, bool dependents = false,
+                            QStringList *changed = nullptr);
 } // namespace cad::evaluation

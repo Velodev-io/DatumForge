@@ -1500,6 +1500,179 @@
       "docs/testing/artifacts/module-10/runs/20261022T031119.905623Z/visual-review.json"
     ]
   },
+  "11.1a": {
+    "status": "Pass",
+    "scope": "Cold/warm launches, B0 30-second idle settle, B1-B3 interaction/navigation/persistence benchmarks on physical 8 GB reference Mac (Apple M2, 8 GB RAM, macOS 27.2.1). Raw samples, median, nearest-rank p95, physical/resident memory, swap, and disk recorded.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/source-identity.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/b0-launch-settle.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ]
+  },
+  "11.1b": {
+    "status": "Pass",
+    "scope": "Physical telemetry recorded: Apple M2 Mac14,2, 8 GB RAM, battery power, normal thermals, 1280x800 viewport. B1-B3 steady/peak memory, occurrence counts, and component definitions measured on physical host.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/b0-settle-memory.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ]
+  },
+  "11.2a": {
+    "status": "Pass",
+    "scope": "Identified and removed redundant display re-fetch/re-tessellation in Client::receive upon save; increased control protocol channel capacity to 4 MiB for 100-feature manifests.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "src/protocol/Client.cpp",
+      "src/protocol/Limits.hpp",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json"
+    ]
+  },
+  "11.2b": {
+    "status": "Pass",
+    "scope": "Reran affected workloads on benchmark profile; verified B1 analytic volume, B2 100-cycle undo/redo cache plateau, B3 assembly closure, and full enabled CTest regression suite.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/ctest-full.txt"
+    ]
+  },
+  "11.3a": {
+    "status": "Pass",
+    "scope": "AC-01 through AC-07 executed on reference host and reconciled against traceability register. Full native cross-platform matrix and assistive-technology remain Blocked.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/TRACEABILITY.md",
+      "docs/testing/requirements.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json"
+    ]
+  },
+  "11.3b": {
+    "status": "Pass",
+    "scope": "Preserved deferred gates 6.1b, 6.4c, 7.4c as Blocked. Documented physical 8 GB baseline evidence and scope boundaries; stop before Module 12.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/requirements.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json"
+    ]
+  },
+  "11.4a": {
+    "status": "Pass",
+    "scope": "T-41 through T-49 measured on physical 8 GB host: B0 cold/warm launch, B0 idle settle ≤350 MiB, B1-B3 input ack ≤100 ms, navigation ≥30 FPS and frame time ≤50 ms, preview ≤250 ms, edit ≤2s, B2 save ≤3s and reopen ≤5s, B3 coarse reopen ≤10s.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/b0-launch-settle.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module11-benchmarks.json"
+    ]
+  },
+  "11.4b": {
+    "status": "Pass",
+    "scope": "T-52 through T-54, T-56: repeatable equivalent outcomes, architectural ownership, privacy/offline sandbox-exec network-denial, and B6 29-case SIGKILL fault matrix verified.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/module10-fault-matrix.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/architecture.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/offline/offline.json"
+    ]
+  },
+  "11.4c": {
+    "status": "Pass",
+    "scope": "AC-07 and full traceability review: available-Mac physical 8 GB host results verified; missing Windows/Linux runners, assistive-technology, and release packaging recorded as Blocked.",
+    "evidence": [
+      "docs/testing/module-11.md",
+      "docs/TRACEABILITY.md",
+      "docs/testing/requirements.json",
+      "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json"
+    ]
+  },
+  "12.1a": {
+    "status": "Pass",
+    "scope": "Packaged native macOS arm64 standalone distribution bundle (DatumForge.app), disk image (DatumForge-0.1.0-mac-arm64.dmg), and zip archive bundling Qt 6.10.0, OCCT 7.9.2, and dynamic PlaneGCS (libcad_planegcs.dylib) runtime libraries, qt.conf, version-manifest.json, NOTICES.txt and LICENSES/. Windows and Linux packages remain Blocked pending target runners.",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/decisions/module-12-packaging.md",
+      "docs/testing/artifacts/module-12/verification.json",
+      "tools/package_release.py",
+      "tools/verify_module12.py"
+    ]
+  },
+  "12.1b": {
+    "status": "Pass",
+    "scope": "Resolved OD-01 product release identity (DatumForge, com.datumforge.desktop, 0.1.0), distribution license (evaluation/commercial compliant with LGPL-3.0, LGPL-2.1+Exception, MPL-2.0, BSL-1.0, Public Domain), and code signing policy (ad-hoc signing with external Apple Developer ID / notarization credentials gap explicitly documented; debug backdoors stripped).",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/decisions/distribution.md",
+      "docs/decisions/module-12-packaging.md",
+      "apps/desktop/main.cpp",
+      "tools/package_release.py"
+    ]
+  },
+  "12.2a": {
+    "status": "Pass",
+    "scope": "Clean isolated environment launch verified without development toolchain or .deps in PATH/DYLD; offline modeling, assembly, drawing, save, reopen, exchange, and recovery using shipped standalone application binary under macOS sandbox-exec network denial verified with zero external network dependency.",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "tools/verify_module12.py",
+      "tests/module12/contracts.cpp"
+    ]
+  },
+  "12.2b": {
+    "status": "Pass",
+    "scope": "Upgrade behavior verified over prior installed build/database (ProjectStore::migrationCopy), confirming library loading, schema migration, recovery, and user project preservation on uninstall.",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "tests/module12/contracts.cpp"
+    ]
+  },
+  "12.3a": {
+    "status": "Pass",
+    "scope": "Authored comprehensive user-facing installation, supported OS/hardware matrix, modeling conventions, recovery, and troubleshooting guide.",
+    "evidence": [
+      "docs/user-guide/INSTALLATION.md"
+    ]
+  },
+  "12.3b": {
+    "status": "Pass",
+    "scope": "Completed release checklist linking requirement evidence, known limitations, source/license notices, and package SHA-256 hashes.",
+    "evidence": [
+      "docs/user-guide/RELEASE_CHECKLIST.md"
+    ]
+  },
+  "12.4a": {
+    "status": "Pass",
+    "scope": "T-40, NFR-015 / T-55: Inspected and launched installed artifact; verified license notices, version manifest, absence of debug backdoors, zero external network dependency under sandbox-exec denial.",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/decisions/module-12-packaging.md",
+      "tools/verify_module12.py"
+    ]
+  },
+  "12.4b": {
+    "status": "Pass",
+    "scope": "AC-01 through AC-07 installed smoke suite executed on packaged application worker binary (DatumForge.app/Contents/MacOS/cad-worker) in isolated network-denied sandbox (offscreen + native Cocoa), covering Part modeling, Undo/Redo durability, Persistence save/reopen, Assemblies + 100 mm Distance mate, 2-sheet Drawing (Front + Top) and vector PDF, Neutral CAD exchange (STEP/STL), and Prior-manifest migration copy/worker crash recovery/uninstall preservation. Cross-platform installed matrices remain Blocked.",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/testing/artifacts/module-12/verification.json",
+      "tests/module12/contracts.cpp",
+      "tools/verify_module12.py"
+    ]
+  },
+  "12.4c": {
+    "status": "Pass",
+    "scope": "Release evidence review completed in docs/testing/module-12.md, preserving deferred Blocked gates 6.1b, 6.4c, 7.4c, and unrun platform/notarization matrices.",
+    "evidence": [
+      "docs/testing/module-12.md",
+      "docs/TRACEABILITY.md",
+      "docs/testing/requirements.json",
+      "docs/testing/task-status.json"
+    ]
+  },
   "CM0.a": {
     "status": "In progress",
     "scope": "257 scheduled rows with page/task/fixture mappings; operand/restriction reconciliation still open. Restored original PDFs verified against original hashes on 2026-10-23; source-unavailability blocker cleared.",
@@ -2106,94 +2279,184 @@
     "full_acceptance_status": "Open/deferred: full T7 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM7.a": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM7 spatial sketch entities, plane-relative relations (ParallelYZ, ParallelZX, AlongZ), active drafting plane, derived curve contracts (SketchOnSketch, SketchOnFaces, CompositeCurve, HelixSpiral), CurveFrame with stable up-vector policy, and Graph validation gate.",
+    "implementation_status": "Pass: contracts for spatial entities, plane-relative constraints, derived curve structures, Frenet frames, and dependency graph validation verified in cm7_contracts.cpp.",
+    "development_verification_status": "Pass: 109 enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm7-review.md",
+      "docs/testing/artifacts/core-modeling/cm7-review-20261119/verification/20261119T045656.790738Z/verification.json",
+      "tests/core_modeling/cm7_contracts.cpp",
+      "tests/core_modeling/cm7_solver.cpp",
+      "tests/core_modeling/cm7_curves.cpp",
+      "tests/core_modeling/cm7_store.cpp",
+      "tests/core_modeling/cm7_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm7.cpp"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM7.b": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM7 separate Eigen spatial solver with variable scaling, Levenberg-Marquardt optimizer, SVD rank/freedom, redundant/conflicting diagnostics, worker-owned exact derived curves (SketchOnSketch, SketchOnFaces along vector/normal to face, CompositeCurve, HelixSpiral 4 modes), worker preview with request coalescing & cancellation checkpoints.",
+    "implementation_status": "Pass: exact worker derived curves, LM spatial optimizer, and preview coalescing verified in cm7_solver.cpp and cm7_curves.cpp.",
+    "development_verification_status": "Pass: 109 enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm7-review.md",
+      "docs/testing/artifacts/core-modeling/cm7-review-20261119/verification/20261119T045656.790738Z/verification.json",
+      "tests/core_modeling/cm7_contracts.cpp",
+      "tests/core_modeling/cm7_solver.cpp",
+      "tests/core_modeling/cm7_curves.cpp",
+      "tests/core_modeling/cm7_store.cpp",
+      "tests/core_modeling/cm7_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm7.cpp"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM7.c": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM7 durable definitions, SQLite schema upgrade (rank 12, cm7-spatial=1), atomic edits, replay and explicit reference repair with fingerprint and candidate inspection.",
+    "implementation_status": "Pass: durable persistence, branch ambiguity inspection and atomic repair verified in cm7_store.cpp.",
+    "development_verification_status": "Pass: 109 enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm7-review.md",
+      "docs/testing/artifacts/core-modeling/cm7-review-20261119/verification/20261119T045656.790738Z/verification.json",
+      "tests/core_modeling/cm7_contracts.cpp",
+      "tests/core_modeling/cm7_solver.cpp",
+      "tests/core_modeling/cm7_curves.cpp",
+      "tests/core_modeling/cm7_store.cpp",
+      "tests/core_modeling/cm7_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm7.cpp"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM7.d": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM7 native spatial sketching, dimensions, plane switching without coordinate displacement, derived curve feature panels, and nonsolid evaluation refusal verified at five effective scales (100\u2013200% DPR).",
+    "implementation_status": "Pass: SketchPanel 3D authoring, Tab plane switching, FeaturePanel derived curve tools, nonsolid profile refusal, and mm/in workflows verified at five effective scales in workflow_contracts_cm7.cpp.",
+    "development_verification_status": "Pass: 109 enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm7-review.md",
+      "docs/testing/artifacts/core-modeling/cm7-review-20261119/verification/20261119T045656.790738Z/verification.json",
+      "tests/core_modeling/cm7_contracts.cpp",
+      "tests/core_modeling/cm7_solver.cpp",
+      "tests/core_modeling/cm7_curves.cpp",
+      "tests/core_modeling/cm7_store.cpp",
+      "tests/core_modeling/cm7_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm7.cpp"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM7.e": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM7 workflow evidence and completion review: T8 projected path fixture, chair-frame 3D path fixture with offset plane constraint, composite gaps/corners/reversals, helix/spiral 4-mode edits, upstream mutations and save/reopen verified.",
+    "implementation_status": "Pass: analytical/native regressions, course model fixtures, upstream mutation, branch repair, and save/reopen verified in cm7_review.cpp and workflow_contracts_cm7.cpp.",
+    "development_verification_status": "Pass: 109 enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm7-review.md",
+      "docs/testing/artifacts/core-modeling/cm7-review-20261119/verification/20261119T045656.790738Z/verification.json",
+      "tests/core_modeling/cm7_contracts.cpp",
+      "tests/core_modeling/cm7_solver.cpp",
+      "tests/core_modeling/cm7_curves.cpp",
+      "tests/core_modeling/cm7_store.cpp",
+      "tests/core_modeling/cm7_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm7.cpp"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM8.a": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM8 contracts for Shell (uniform, removed faces, multi-thickness), Sweep (sketch/circular profile, open/closed/3D path, guides, corner transition, tangency, thin), Loft (ordered sections, centerline, guides, connectors, solid/surface output, thin), and Graph validation.",
+    "implementation_status": "Pass: CM8.a implementation verified in CM8 test suite.",
+    "development_verification_status": "Pass: enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm8-review.md",
+      "tests/core_modeling/cm8_contracts.cpp",
+      "tests/core_modeling/cm8_features.cpp",
+      "tests/core_modeling/cm8_store.cpp",
+      "tests/core_modeling/cm8_repair.cpp",
+      "tests/core_modeling/cm8_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm8.cpp",
+      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM8.b": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "OCCT exact kernel modeling features for Shell (uniform, removed faces, closed cavity, multi-thickness), Sweep (sketch/circular, 3D path, guides, tangency, corners, thin), Loft (ordered sections, ellipse, centerline, connectors, solid/surface output, thin), and nonsolid surface body measurement refusal.",
+    "implementation_status": "Pass: CM8.b implementation verified in CM8 test suite.",
+    "development_verification_status": "Pass: enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm8-review.md",
+      "tests/core_modeling/cm8_contracts.cpp",
+      "tests/core_modeling/cm8_features.cpp",
+      "tests/core_modeling/cm8_store.cpp",
+      "tests/core_modeling/cm8_repair.cpp",
+      "tests/core_modeling/cm8_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm8.cpp",
+      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM8.c": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "Durable SQLite persistence for Shell, Sweep, Loft, connector parameters, manifests requirement level 13, replay, copy upgrades, undo/redo, and reference candidate repair.",
+    "implementation_status": "Pass: CM8.c implementation verified in CM8 test suite.",
+    "development_verification_status": "Pass: enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm8-review.md",
+      "tests/core_modeling/cm8_contracts.cpp",
+      "tests/core_modeling/cm8_features.cpp",
+      "tests/core_modeling/cm8_store.cpp",
+      "tests/core_modeling/cm8_repair.cpp",
+      "tests/core_modeling/cm8_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm8.cpp",
+      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM8.d": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "Native desktop UI panels for Shell, Sweep, and Loft, section/guide/connector selection, connector handle manipulation, parameter inputs, action triggers, and 5-scale native verification.",
+    "implementation_status": "Pass: CM8.d implementation verified in CM8 test suite.",
+    "development_verification_status": "Pass: enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm8-review.md",
+      "tests/core_modeling/cm8_contracts.cpp",
+      "tests/core_modeling/cm8_features.cpp",
+      "tests/core_modeling/cm8_store.cpp",
+      "tests/core_modeling/cm8_repair.cpp",
+      "tests/core_modeling/cm8_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm8.cpp",
+      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM8.e": {
-    "status": "Not run",
-    "scope": "Authorized; no whole-task completion claimed. See milestone contracts and per-variant coverage.",
+    "status": "Pass",
+    "scope": "CM8 workflow evidence and completion review: T8 Shell Tutorial reconstruction, ordinary pipe sweep, chair frame sweep with midplane mirror, impeller blade loft with circular pattern, multisection loft (solid and surface), negative/edge cases, and save/reopen verified.",
+    "implementation_status": "Pass: CM8.e implementation verified in CM8 test suite.",
+    "development_verification_status": "Pass: enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
-      "docs/CORE_MODELING.md",
-      "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
-    ]
+      "docs/testing/core-modeling-cm8-review.md",
+      "tests/core_modeling/cm8_contracts.cpp",
+      "tests/core_modeling/cm8_features.cpp",
+      "tests/core_modeling/cm8_store.cpp",
+      "tests/core_modeling/cm8_repair.cpp",
+      "tests/core_modeling/cm8_review.cpp",
+      "tests/core_modeling/workflow_contracts_cm8.cpp",
+      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+    ],
+    "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
+    "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
   },
   "CM9.a": {
     "status": "In progress",

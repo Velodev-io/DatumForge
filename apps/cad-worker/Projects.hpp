@@ -1,9 +1,11 @@
 #pragma once
 #include "evaluation/Plan.hpp"
 #include "geometry/occt/Part.hpp"
+#include "geometry/occt/SpatialCurve.hpp"
 #include "persistence/ProjectStore.hpp"
 #include "sketch/LineEditing.hpp"
 #include "sketch/Solver.hpp"
+#include "sketch/SpatialSolver.hpp"
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -67,6 +69,7 @@ class Projects {
                            "CollectObjects",
                            "SetSketches",
                            "PreviewSketches",
+                           "PreviewSpatialSketch",
                            "PreviewSketchEdit",
                            "PreviewModelSupports",
                            "SetModelSupports",
@@ -85,6 +88,8 @@ class Projects {
                            "PreviewFeatures",
                            "DisplayPart",
                            "MeasurePart",
+                           "EvaluateMassProperties",
+                           "EvaluateSectionProperties",
                            "ImportGeometry",
                            "ExportGeometry",
                            "PortableCopy",
@@ -211,25 +216,53 @@ class Projects {
                     {{"support_geometry", store->supportGeometry(e.context.document, control)}});
             }
             if (e.command == "SupportReferenceCandidates") {
-                wire::keys(p, {"model", "owner", "slot"});
+                QSet<QString> allowed{"model", "owner"};
+                if (p.contains(QStringLiteral("slot")))
+                    allowed.insert(QStringLiteral("slot"));
+                if (p.contains(QStringLiteral("path")))
+                    allowed.insert(QStringLiteral("path"));
+                if (p.contains(QStringLiteral("spatial_sketches")))
+                    allowed.insert(QStringLiteral("spatial_sketches"));
+                if (p.contains(QStringLiteral("derived_curves")))
+                    allowed.insert(QStringLiteral("derived_curves"));
+                wire::keys(p, allowed);
                 check(e.revision == store->revision(), "StaleRevision",
                       "Project changed before support inspection");
-                auto slot = wire::integer(p, "slot");
-                check(slot >= 0 && slot < 32, "InvalidInput", "Bounded support slot required");
+                int slot = p.contains(QStringLiteral("slot")) ? int(wire::integer(p, "slot")) : 0;
+                check(slot >= -1 && slot < 32, "InvalidInput", "Bounded support slot required");
+                QString path =
+                    p.contains(QStringLiteral("path")) ? wire::text(p, "path") : QString{};
+                auto modelMap = p.value("model").toMap();
+                if (p.contains(QStringLiteral("spatial_sketches")))
+                    modelMap.insert(QStringLiteral("spatial_sketches"),
+                                    p.value("spatial_sketches"));
+                if (p.contains(QStringLiteral("derived_curves")))
+                    modelMap.insert(QStringLiteral("derived_curves"), p.value("derived_curves"));
                 return sketch::fields({{"support_reference_resolution",
                                         store->supportReferenceCandidates(
-                                            e.context.document, p.value("model").toMap(),
-                                            wire::text(p, "owner"), int(slot), control)}});
+                                            e.context.document, modelMap, wire::text(p, "owner"),
+                                            slot, path, control)}});
             }
             if (e.command == "ModelingInputs") {
-                wire::keys(p, {"model", "intents"});
+                QSet<QString> allowed{"model", "intents"};
+                if (p.contains(QStringLiteral("spatial_sketches")))
+                    allowed.insert(QStringLiteral("spatial_sketches"));
+                if (p.contains(QStringLiteral("derived_curves")))
+                    allowed.insert(QStringLiteral("derived_curves"));
+                wire::keys(p, allowed);
                 check(e.revision == store->revision(), "StaleRevision",
                       "Model changed before input inspection");
                 check(p.value("model").isMap() && p.value("intents").isArray(), "InvalidInput",
                       "Typed model and intents required");
+                auto modelMap = p.value("model").toMap();
+                if (p.contains(QStringLiteral("spatial_sketches")))
+                    modelMap.insert(QStringLiteral("spatial_sketches"),
+                                    p.value("spatial_sketches"));
+                if (p.contains(QStringLiteral("derived_curves")))
+                    modelMap.insert(QStringLiteral("derived_curves"), p.value("derived_curves"));
                 return sketch::fields(
                     {{"modeling_inputs",
-                      store->modelingInputs(e.context.document, p.value("model").toMap(),
+                      store->modelingInputs(e.context.document, modelMap,
                                             p.value("intents").toArray(), control)}});
             }
             if (e.command == "ModelingReferenceCandidates") {
@@ -248,6 +281,10 @@ class Projects {
                 QSet<QString> allowed{"model"};
                 if (p.contains(QStringLiteral("intents")))
                     allowed.insert(QStringLiteral("intents"));
+                if (p.contains(QStringLiteral("spatial_sketches")))
+                    allowed.insert(QStringLiteral("spatial_sketches"));
+                if (p.contains(QStringLiteral("derived_curves")))
+                    allowed.insert(QStringLiteral("derived_curves"));
                 if (p.contains(QStringLiteral("display")))
                     allowed.insert(QStringLiteral("display"));
                 if (p.contains(QStringLiteral("deflection_mm")))
@@ -255,6 +292,12 @@ class Projects {
                 wire::keys(p, allowed);
                 check(!p.contains(QStringLiteral("intents")) || p.value("intents").isArray(),
                       "InvalidInput", "Modeling intents must be a bounded array");
+                check(!p.contains(QStringLiteral("spatial_sketches")) ||
+                          p.value("spatial_sketches").isArray(),
+                      "InvalidInput", "Spatial sketches must be a bounded array");
+                check(!p.contains(QStringLiteral("derived_curves")) ||
+                          p.value("derived_curves").isArray(),
+                      "InvalidInput", "Derived curves must be a bounded array");
                 check(!p.contains(QStringLiteral("display")) || p.value("display").isBool(),
                       "InvalidInput", "Display flag must be boolean");
                 check(!p.contains(QStringLiteral("deflection_mm")) ||
@@ -271,8 +314,14 @@ class Projects {
                 double deflection = p.contains(QStringLiteral("deflection_mm"))
                                         ? features::number(p, "deflection_mm", .01, 5)
                                         : .2;
+                auto modelMap = p.value("model").toMap();
+                if (p.contains(QStringLiteral("spatial_sketches")))
+                    modelMap.insert(QStringLiteral("spatial_sketches"),
+                                    p.value("spatial_sketches"));
+                if (p.contains(QStringLiteral("derived_curves")))
+                    modelMap.insert(QStringLiteral("derived_curves"), p.value("derived_curves"));
                 auto preview = store->previewSupports(
-                    e.context.document, p.value("model").toMap(), control,
+                    e.context.document, modelMap, control,
                     p.contains(QStringLiteral("intents"))
                         ? std::optional<QCborArray>(p.value("intents").toArray())
                         : std::nullopt,
@@ -399,7 +448,8 @@ class Projects {
                 return reply;
             }
             if (e.command == "PreviewFeatures" || e.command == "DisplayPart" ||
-                e.command == "MeasurePart" || e.command == "PreviewHistory") {
+                e.command == "MeasurePart" || e.command == "PreviewHistory" ||
+                e.command == "EvaluateMassProperties" || e.command == "EvaluateSectionProperties") {
                 check(e.revision == store->revision(), "StaleRevision",
                       "Part result revision changed");
                 auto definitions = store->features(e.context.document);
@@ -428,7 +478,23 @@ class Projects {
                     definitions = p.value("features").toArray();
                 } else if (e.command == "DisplayPart")
                     wire::keys(p, {"deflection_mm"});
-                else
+                else if (e.command == "EvaluateMassProperties") {
+                    QSet<QString> keys{"revision", "scope_type", "frame"};
+                    if (p.contains(QStringLiteral("target_id")))
+                        keys.insert("target_id");
+                    if (p.contains(QStringLiteral("override_density")))
+                        keys.insert("override_density");
+                    wire::keys(p, keys);
+                } else if (e.command == "EvaluateSectionProperties") {
+                    QSet<QString> keys{"revision", "target_type"};
+                    if (p.contains(QStringLiteral("sketch")))
+                        keys.insert("sketch");
+                    if (p.contains(QStringLiteral("mode")))
+                        keys.insert("mode");
+                    if (p.contains(QStringLiteral("face")))
+                        keys.insert("face");
+                    wire::keys(p, keys);
+                } else
                     wire::keys(p, {"body", "token", "second_token", "density_kg_m3"});
                 auto part = store->evaluatePart(e.context.document,
                                                 e.command == "PreviewFeatures" ||
@@ -447,14 +513,28 @@ class Projects {
                     part.stages = prefix;
                 }
                 double assignedDensity = 0;
-                for (auto value : store->state().value("documents").toArray()) {
-                    auto d = value.toMap();
-                    if (d.value("id").toString() != e.context.document)
-                        continue;
-                    for (auto parameter : d.value("parameters").toArray()) {
-                        auto q = parameter.toMap();
-                        if (q.value("name").toString() == "MaterialDensityKgM3")
-                            assignedDensity = q.value("value_si").toDouble();
+                auto supports = store->featureState(e.context.document).value("supports").toMap();
+                if (supports.contains(QStringLiteral("material"))) {
+                    auto mat = features::Material::parse(supports.value("material").toMap());
+                    if (mat.properties.density_kg_m3 > 0.0)
+                        assignedDensity = mat.properties.density_kg_m3;
+                } else if (supports.contains(QStringLiteral("materials"))) {
+                    for (auto v : supports.value("materials").toArray()) {
+                        auto mat = features::Material::parse(v.toMap());
+                        if (mat.properties.density_kg_m3 > 0.0)
+                            assignedDensity = mat.properties.density_kg_m3;
+                    }
+                }
+                if (assignedDensity <= 0.0) {
+                    for (auto value : store->state().value("documents").toArray()) {
+                        auto d = value.toMap();
+                        if (d.value("id").toString() != e.context.document)
+                            continue;
+                        for (auto parameter : d.value("parameters").toArray()) {
+                            auto q = parameter.toMap();
+                            if (q.value("name").toString() == "MaterialDensityKgM3")
+                                assignedDensity = q.value("value_si").toDouble();
+                        }
                     }
                 }
 
@@ -467,6 +547,22 @@ class Projects {
                                                    ? features::number(p, "density_kg_m3", 0, 1e6)
                                                    : assignedDensity),
                                               wire::text(p, "second_token")));
+                } else if (e.command == "EvaluateMassProperties") {
+                    auto req = features::MassPropertiesRequest::parse(p);
+                    if (!req.overrideDensity.has_value() || *req.overrideDensity <= 0.0) {
+                        if (assignedDensity > 0.0)
+                            req.overrideDensity = assignedDensity;
+                    }
+                    reply.insert(QStringLiteral("mass_properties"),
+                                 part.evaluateMassProperties(req).map());
+                } else if (e.command == "EvaluateSectionProperties") {
+                    auto req = features::SectionPropertiesRequest::parse(p);
+                    QMap<QString, sketch::Sketch> sketchMap;
+                    for (const auto &sk : sketch::parse(store->sketches(e.context.document))) {
+                        sketchMap[sk.id] = sk;
+                    }
+                    reply.insert(QStringLiteral("section_properties"),
+                                 part.evaluateSectionProperties(req, sketchMap).map());
                 } else {
                     bool stale = part.stale;
                     if (part.bodies.empty())
@@ -500,11 +596,14 @@ class Projects {
                               : part.measure(e.revision, {}, {}, assignedDensity));
                     reply.insert(QStringLiteral("feature_diagnostics"), part.diagnostics);
                     reply.insert(QStringLiteral("topology_history"), part.history);
-                    reply.insert(QStringLiteral("topology"), part.topology());
+                    reply.insert(QStringLiteral("topology"),
+                                 part.topology({}, e.command == "DisplayPart"));
                     QCborArray bodies;
                     for (auto &b : part.bodies)
                         bodies.append(b.id);
                     reply.insert(QStringLiteral("bodies"), bodies);
+                    if (!part.sectionFrames.isEmpty())
+                        reply.insert(QStringLiteral("section_frames"), part.sectionFrames);
                 }
                 return reply;
             }
@@ -545,6 +644,34 @@ class Projects {
                 QCborMap reply;
                 reply.insert(QStringLiteral("sketch_preview"), candidate.value("sketches"));
                 reply.insert(QStringLiteral("sketch_diagnostics"), candidate.value("diagnostics"));
+                return reply;
+            }
+            if (e.command == "PreviewSpatialSketch") {
+                control.checkpoint("Preparing spatial sketch preview", 0);
+                wire::keys(p, {"sketch"});
+                check(e.revision == store->revision(), "StaleRevision",
+                      "Project changed before spatial sketch preview");
+                check(p.value("sketch").isMap(), "InvalidInput", "Spatial sketch map required");
+                auto spatialCandidate = sketch::SpatialSketch::parse(p.value("sketch").toMap());
+                control.checkpoint("Solving spatial sketch", 25);
+                auto solved = sketch::solveSpatial(spatialCandidate, nullptr, {}, [&] {
+                    return control.canceled && control.canceled();
+                });
+                check(solved.status != "Canceled", "Canceled", "Spatial sketch preview canceled");
+                control.checkpoint("Evaluating spatial curves", 50);
+                auto curves = geometry::evaluateSpatialSketch(solved.sketch);
+                QCborArray displayCurves;
+                for (const auto &sc : curves) {
+                    QCborMap item;
+                    item.insert(QStringLiteral("id"), sc.key);
+                    item.insert(QStringLiteral("points"), geometry::tessellateSupportCurve(sc));
+                    displayCurves.append(item);
+                }
+                control.checkpoint("Spatial sketch preview ready", 100);
+                QCborMap reply;
+                reply.insert(QStringLiteral("spatial_sketch"), solved.sketch.map());
+                reply.insert(QStringLiteral("diagnostics"), solved.diagnostic());
+                reply.insert(QStringLiteral("display_curves"), displayCurves);
                 return reply;
             }
             QCborMap result;

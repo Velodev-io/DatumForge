@@ -1,6 +1,7 @@
 #pragma once
 #include "features/Model.hpp"
 #include "features/ModelingIntent.hpp"
+#include "model/DerivedCurve.hpp"
 #include "protocol/Client.hpp"
 #include <QCheckBox>
 #include <QComboBox>
@@ -12,6 +13,8 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
+#include <QTimer>
+#include <QToolButton>
 #include <QWidget>
 namespace cad {
 class FeaturePanel : public QWidget {
@@ -25,6 +28,8 @@ class FeaturePanel : public QWidget {
 
     bool isModeling = false;
     QCborMap modelingDraft;
+    // Generated SolidWorks default name; follows the operation until the user renames it.
+    QString autoName;
     QCborArray candidateIntents;
     QCborArray currentRegions, repairIntents, inputSketches, inputGeometry;
     QCborMap repairResolution;
@@ -43,6 +48,22 @@ class FeaturePanel : public QWidget {
     std::array<QDoubleSpinBox *, 3> origin, axis;
     QLabel *title, *diagnostic, *measurement;
     QPushButton *accept, *previewButton, *cancelButton;
+    // SP-D: SolidWorks updates the preview as inputs change; debounced to one request.
+    QTimer *autoPreview = nullptr;
+    bool autoPreviewOn = true;
+    // SolidWorks PropertyManager group boxes (From, Direction 1, ...): a header row that
+    // collapses the rows below it. `wanted` holds the rows the current command shows.
+    struct Group {
+        QString title;
+        QToolButton *header = nullptr;
+        QList<QWidget *> members, wanted;
+        bool collapsed = false;
+    };
+    QList<Group> groups;
+    void buildGroups();
+    void applyGroups();
+    void setGroupCollapsed(Group &group, bool collapsed);
+    void showUnits();
 
     // CM5 Controls
     QComboBox *handleParameter = nullptr;
@@ -91,8 +112,16 @@ class FeaturePanel : public QWidget {
     QDoubleSpinBox *holeTapDiameter = nullptr, *holeTaperAngle = nullptr;
     QDoubleSpinBox *holeThreadPitch = nullptr, *holeThreadDepth = nullptr;
     QLineEdit *holeThreadDesignation = nullptr;
+    QLineEdit *holeCatalogSearch = nullptr;
+    QComboBox *holeDataset = nullptr;
+    QComboBox *holeStandard = nullptr;
+    QComboBox *holeType = nullptr;
+    QComboBox *holeSize = nullptr;
+    QComboBox *holeFit = nullptr;
+    QLabel *holeProvenance = nullptr;
     QCheckBox *holeCustomSizing = nullptr;
     QLabel *holeCatalog = nullptr;
+    bool holeCatalogModified = false;
     QDoubleSpinBox *holeDiameter = nullptr;
     QDoubleSpinBox *holeDepth = nullptr;
     QDoubleSpinBox *holeCounterboreDia = nullptr;
@@ -162,6 +191,8 @@ class FeaturePanel : public QWidget {
     QDoubleSpinBox *threadDepth = nullptr;
     QCborMap availableModelingInputs;
     void installHolePoints();
+    void installHoleCatalog();
+    void updateHoleCatalogSizing();
     void installPatternSeeds();
     void installFilletRadii();
 
@@ -170,7 +201,85 @@ class FeaturePanel : public QWidget {
     QPushButton *repairButton = nullptr;
     QPushButton *applyRepairButton = nullptr;
 
+    // CM7 Derived Curve Controls
+    bool isDerivedCurve = false, branchPreviewPending = false;
+    QCborMap derivedDraftModel() const;
+    void previewDerivedDraft();
+    model::DerivedCurve curveDraft;
+    QString currentCurveKind;
+
+    // Projected Curve
+    QComboBox *projectedMode = nullptr;
+    QComboBox *projectedSketch1 = nullptr;
+    QComboBox *projectedSketch2 = nullptr;
+    QComboBox *projectedFaceSketch = nullptr;
+    QListWidget *projectedFaces = nullptr;
+    QComboBox *projectedVectorMode = nullptr;
+    QComboBox *projectedDirection = nullptr;
+    QSpinBox *projectedBranch = nullptr;
+    QLabel *projectedBranchLabel = nullptr;
+    QCheckBox *projectedReversed = nullptr;
+    QDoubleSpinBox *projectedStartParam = nullptr;
+    QDoubleSpinBox *projectedEndParam = nullptr;
+
+    // Composite Curve
+    QListWidget *compositeMembers = nullptr;
+    QPushButton *compositeAddMember = nullptr;
+    QPushButton *compositeRemoveMember = nullptr;
+    QPushButton *compositeReverseMember = nullptr;
+    QCheckBox *compositeClosed = nullptr;
+    QLabel *compositeDiagnostic = nullptr;
+
+    // Helix / Spiral
+    QComboBox *helixMode = nullptr;
+    QComboBox *helixAxis = nullptr;
+    QComboBox *helixCenter = nullptr;
+    QDoubleSpinBox *helixRadius = nullptr;
+    QDoubleSpinBox *helixPitch = nullptr;
+    QDoubleSpinBox *helixHeight = nullptr;
+    QDoubleSpinBox *helixRevolutions = nullptr;
+    QDoubleSpinBox *helixStartAngle = nullptr;
+    QDoubleSpinBox *helixTaperAngle = nullptr;
+    QCheckBox *helixClockwise = nullptr;
+
+    // CM8 Controls
+    // Shell
+    QDoubleSpinBox *shellThickness = nullptr;
+    QCheckBox *shellInward = nullptr;
+    QListWidget *shellRemoveFaces = nullptr;
+    QTableWidget *shellOverrides = nullptr;
+    QPushButton *addShellOverride = nullptr;
+    QPushButton *removeShellOverride = nullptr;
+
+    // Sweep
+    QComboBox *sweepProfileType = nullptr;
+    QDoubleSpinBox *sweepDiameter = nullptr;
+    QComboBox *sweepPath = nullptr;
+    QCheckBox *sweepPathReverse = nullptr;
+    QListWidget *sweepGuides = nullptr;
+    QComboBox *sweepCornerTransition = nullptr;
+    QComboBox *sweepStartTangency = nullptr;
+    QComboBox *sweepEndTangency = nullptr;
+    QSpinBox *sweepPreviewSections = nullptr;
+
+    // Loft
+    QComboBox *loftOutput = nullptr;
+    QListWidget *loftSections = nullptr;
+    QPushButton *addLoftSection = nullptr;
+    QPushButton *removeLoftSection = nullptr;
+    QPushButton *moveUpLoftSection = nullptr;
+    QPushButton *moveDownLoftSection = nullptr;
+    QComboBox *loftCenterline = nullptr;
+    QCheckBox *loftCenterlineReverse = nullptr;
+    QListWidget *loftGuides = nullptr;
+    QTableWidget *loftConnectors = nullptr;
+    QPushButton *addLoftConnector = nullptr;
+    QPushButton *removeLoftConnector = nullptr;
+    QComboBox *loftStartCondition = nullptr;
+    QComboBox *loftEndCondition = nullptr;
+
     void fieldsForKind();
+    void showFieldsForKind();
     QCborArray definitions() const;
     QCborMap definitionModeling() const;
     QCborArray definitionsModeling() const;
@@ -182,6 +291,18 @@ class FeaturePanel : public QWidget {
   public:
     explicit FeaturePanel(Client *client);
     void install(QCborMap active, bool idle);
+    // Measure, density and display controls; hosted on the Evaluate page, not here.
+    QWidget *evaluationTools() const {
+        return evaluation;
+    }
+    void setAutoPreview(bool enabled) {
+        autoPreviewOn = enabled;
+        if (!enabled && autoPreview)
+            autoPreview->stop();
+    }
+    bool autoPreviewEnabled() const {
+        return autoPreviewOn;
+    }
     void begin(QString kind, QString editId = {});
     void discard();
     bool active() const {
@@ -210,6 +331,11 @@ class FeaturePanel : public QWidget {
     void setDepthFinishedFromManipulator(double depthMM);
     void setDraftAngleFromManipulator(double angleDeg);
     void setDraftAngleFinishedFromManipulator(double angleDeg);
+    // Group header buttons by title, for tests and the PropertyManager chrome.
+    QToolButton *groupHeader(const QString &title) const;
+
+  protected:
+    void keyPressEvent(QKeyEvent *event) override;
 
   signals:
     void editingChanged();

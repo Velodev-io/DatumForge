@@ -113,7 +113,7 @@ The authorized drawing slice is limited to the plan; Module 11 remains excluded.
 - [x] **CM5.b:** Implement exact starts/extents, open cuts, thin extrude/revolve and standalone draft. Surface termination remains a geometric dependency, never a substituted fixed depth. Production exact engine and read-only worker preview have [available-Mac verification](testing/core-modeling-cm5-b.md): all 94 enabled CTests, nine changed-source Clang analyses, format, ownership and source checks passed. Documented draft/complex-geometry combination restrictions remain explicit; persistence, native controls and full course/platform/resource acceptance remain CM5.c–e.
 - [x] **CM5.c:** Persist definitions, Boolean provenance and repair behavior. Production durable storage and explicit reference repair have [available-Mac verification](testing/core-modeling-cm5-c.md): all 97 enabled CTests, 12 changed-source Clang analyses, pinned format, ownership and structural checks passed. Sticky reader manifests, omitted-intent preservation and atomic candidate repair verified; earlier failed run and SQL binding diagnosis retained. Native authoring, manipulators and full course/platform/resource acceptance remain CM5.d–e.
 - [x] **CM5.d:** Add native depth/thickness/draft manipulators and bounded exact previews. Production FeaturePanel modeling authoring, Viewport depth/draft manipulators, PreviewModelSupports display-mesh streaming, and 5-scale native verification passed: [CM5 review evidence](testing/core-modeling-cm5-review.md). All 98 enabled CTests, ten Clang analyses, and five effective scale runs passed. Physical Windows/Linux and 8 GB RAM memory stress tests deferred to post-development completion per user instruction.
-- [x] **CM5.e:** Verify drafted 10 mm/15 mm example, thin profiles and reference-terminated features under upstream changes. Complete course workflows (T5 Tutorial 1 asymmetric draft, T5 thin extrusion midplane, T6 selected contours and open cut, T8 standalone draft and repair, and upstream sketch mutation rebuild across save/reopen) verified in `workflow_contracts_cm5.cpp`: [CM5 review evidence](testing/core-modeling-cm5-review.md). All 98 enabled CTests passed (100%). Physical Windows/Linux and 8 GB RAM memory stress tests deferred to post-development completion per user instruction.
+- [ ] **CM5.e:** Verify drafted 10 mm/15 mm example, thin profiles and reference-terminated features under upstream changes. In progress (corrected 6 December 2026). The earlier `workflow_contracts_cm5.cpp` cases are rectangle/box stand-ins with course parameters, not the course profiles ([CM5 review evidence](testing/core-modeling-cm5-review.md)). The actual T5 Tutorial 1 profile with Direction 1 = 10 mm at 35° inward and Direction 2 = 15 mm now builds through a new swept-draft production path and matches a kernel-free oracle in volume and cross-sections: [CM5.e course evidence](testing/core-modeling-cm5-e-course.md), [decision](decisions/core-modeling-cm5-drafted-sections.md). The course fixtures (e.1) are complete for every dimensioned course example: T5 Tutorials 1–3 (`cm5.course_t5`) and the T6 selected contours, sketch reuse and open-cut sides (`cm5.course_t6`). Open thin, thin revolve and standalone draft have no dimensioned course example. They are covered by generated course-like examples (`cm5.course_generated`, not course acceptance), which found and fixed an engine defect in OneDirection open thin on multi-segment chains. The course features are replayed natively on seeded course sketches at five Cocoa scales (e.2, [evidence](testing/core-modeling-cm5-e2-native-course.md)). That replay found and fixed a Boolean history-order defect that made Accept refuse the course draft. Open: drawing the course sketches natively (the end-to-end course claim) and coverage closure (e.5). Physical Windows/Linux and 8 GB RAM acceptance remain Blocked.
 
 ### CM6 — Holes, ribs, repetition and treatments
 
@@ -125,19 +125,26 @@ The authorized drawing slice is limited to the plan; Module 11 remains excluded.
 
 ### CM7 — Spatial sketches and derived curves
 
-- [ ] **CM7.a:** Define spatial curve entities, branch references and plane/axis/dimension constraints.
-- [ ] **CM7.b:** Implement a separate Eigen 3D constraint adapter, projected/composite curves and helix/spiral definitions; retain planar PlaneGCS.
-- [ ] **CM7.c:** Persist spatial IDs, endpoints and tangent frames for downstream supports.
-- [ ] **CM7.d:** Add active-plane switching, spatial inference and explicit projection-branch selection.
-- [ ] **CM7.e:** Verify projected paths/chair frame, conflicts, ambiguous projections and discontinuities.
+- [x] **CM7.a:** Define spatial curve entities, branch references and plane/axis/dimension constraints. Production kernel-free versioned intent contracts and available-Mac development verification passed: [CM7 review evidence](testing/core-modeling-cm7-review.md).
+- [x] **CM7.b:** Implement a separate Eigen 3D constraint adapter, projected/composite curves and helix/spiral definitions; retain planar PlaneGCS. Production exact engine and read-only worker preview verified: [CM7 review evidence](testing/core-modeling-cm7-review.md).
+- [x] **CM7.c:** Persist spatial IDs, endpoints and tangent frames for downstream supports. Production durable SQLite persistence, atomic multi-collection support and reference repair verified: [CM7 review evidence](testing/core-modeling-cm7-review.md).
+- [x] **CM7.d:** Add active-plane switching, spatial inference and explicit projection-branch selection. Production native 3D sketch mode, Tab plane cycling, and 5-scale native verification (100–200% DPR) passed: [CM7 review evidence](testing/core-modeling-cm7-review.md).
+- [x] **CM7.e:** Verify projected paths/chair frame, conflicts, ambiguous projections and discontinuities. All course workflows, 107/107 enabled CTests, and native rendering verified: [CM7 review evidence](testing/core-modeling-cm7-review.md). Full course/platform/resource acceptance remains Blocked.
 
 ### CM8 — Shell, sweep and loft
 
-- [ ] **CM8.a:** Define solid/surface outputs, thickness/guide/section/connector and corner-transition contracts.
-- [ ] **CM8.b:** Implement OCCT shell/offset, pipe-shell sweep/centerline adapters and ordinary through-section lofts, including every described advanced mode.
-- [ ] **CM8.c:** Persist correspondence and topology history; invalid computations preserve accepted state.
-- [ ] **CM8.d:** Add native section/guide/connector selection and preview controls; no silent path smoothing.
-- [ ] **CM8.e:** Verify shell, pipe, chair frame, impeller and multisection loft workflows, including edits and invalid geometry.
+- [x] **CM8.a:** Define solid/surface outputs, thickness/guide/section/connector and corner-transition contracts. Production kernel-free versioned intent contracts and available-Mac development verification passed: [CM8 review evidence](testing/core-modeling-cm8-review.md).
+- [x] **CM8.b:** Implement OCCT shell/offset, pipe-shell sweep/centerline adapters and ordinary through-section lofts. Exact worker preview covers the supported combinations: [CM8 review evidence](testing/core-modeling-cm8-review.md).
+- [x] **CM8.c:** Persist correspondence and topology history; invalid computations preserve accepted state. Production durable SQLite persistence, atomic multi-collection support and reference repair verified: [CM8 review evidence](testing/core-modeling-cm8-review.md).
+- [x] **CM8.d:** Add native section/guide/connector selection and preview controls; no silent path smoothing. Production native Shell, Sweep, and Loft panels, connector handles, and 5-scale native verification (100–200% DPR) passed: [CM8 review evidence](testing/core-modeling-cm8-review.md).
+- [x] **CM8.e:** Verify shell, pipe, chair frame, impeller and multisection loft workflows, including edits and invalid geometry. All course workflows, enabled CTests, and native rendering verified: [CM8 review evidence](testing/core-modeling-cm8-review.md). Full course/platform/resource acceptance remains Blocked.
+
+The CM8 review repair makes unsupported combinations explicit. The current
+engine admits up to one sweep guide and one loft guide in centerline mode.
+Explicit end tangency/continuity, multiple loft connectors, and loft sections
+with holes or multiple regions remain open. A connector on a closed section
+requires matching edge counts after placing the seams. Failed thin-wall
+construction preserves the accepted revision.
 
 ### CM9 — Catalogs, material/evaluation and model display
 

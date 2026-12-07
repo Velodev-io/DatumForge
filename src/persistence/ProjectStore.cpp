@@ -6,6 +6,7 @@
 #include "geometry/occt/Part.hpp"
 #include "geometry/occt/SupportReferences.hpp"
 #include "geometry/occt/Supports.hpp"
+#include "model/DerivedCurve.hpp"
 #include "sketch/Solver.hpp"
 #include <BRep_Builder.hxx>
 #include <QDateTime>
@@ -21,6 +22,32 @@ namespace cad::storage {
 using domain::check;
 namespace {
 constexpr int application = 1128350800;
+// Modeling provenance compares with each history record's generated/modified lists as sets.
+// Their order came from OCCT map order before history sorted them, so files saved earlier
+// still replay.
+QCborArray canonicalProvenance(QCborArray provenance) {
+    for (qsizetype f = 0; f < provenance.size(); ++f) {
+        auto feature = provenance[f].toMap();
+        auto history = feature.value("history").toArray();
+        for (qsizetype h = 0; h < history.size(); ++h) {
+            auto record = history[h].toMap();
+            for (auto key : {"generated", "modified"}) {
+                QStringList tokens;
+                for (auto token : record.value(QString::fromLatin1(key)).toArray())
+                    tokens.append(token.toString());
+                tokens.sort();
+                record.insert(QString::fromLatin1(key), QCborArray::fromStringList(tokens));
+            }
+            history[h] = record;
+        }
+        feature.insert(QStringLiteral("history"), history);
+        provenance[f] = feature;
+    }
+    return provenance;
+}
+bool sameProvenance(const QCborArray &rebuilt, const QCborArray &stored) {
+    return rebuilt == stored || canonicalProvenance(rebuilt) == canonicalProvenance(stored);
+}
 const QString sketchManifest = "cad-semantic-v1;SI;objects=opaque-v1;strict-schema;sketch-v1;"
                                "PlaneGCS=256fc7eff3379911ab5daf88e10182c509aa8052;adapter=1";
 const QString featureManifest = sketchManifest + ";features-v1;OCCT=7.9.2;part-adapter=1";
@@ -38,8 +65,29 @@ const QString interactionManifest = associatedDimensionManifest + ";sketch-inter
 const QString supportManifest = interactionManifest + ";model-supports=1";
 const QString modelingManifest = supportManifest + ";modeling-intents=1";
 const QString cm6Manifest = modelingManifest + ";cm6-features=1";
+const QString cm7Manifest = cm6Manifest + ";cm7-spatial=1";
+const QString cm8Manifest = cm7Manifest + ";cm8-sweep-loft-shell=1";
+const QString cm9Manifest = cm8Manifest + ";cm9-eval-display=1";
+// SolidWorks-parity SP-I: suppressed modeling intents (intent version 2).
+const QString cm10Manifest = cm9Manifest + ";intent-suppression=1";
+// SolidWorks-parity SP-K: rollback bar (version 2 intents with `rolled_back: true`).
+const QString cm11Manifest = cm10Manifest + ";rollback=1";
+// SolidWorks-parity SP-L: stored feature names (version 2 intents with `name`).
+const QString cm12Manifest = cm11Manifest + ";feature-names=1";
+// SolidWorks-parity SP-Q: suppressed sketches, curves and datums (support `suppressed` list).
+const QString cm13Manifest = cm12Manifest + ";support-suppression=1";
+// SolidWorks-parity SP-R: rolled-back sketches, curves and datums (support `rolled_back`).
+const QString cm14Manifest = cm13Manifest + ";support-rollback=1";
 int manifestRequirement(QString value) {
-    return value == cm6Manifest                   ? 11
+    return value == cm14Manifest                  ? 19
+           : value == cm13Manifest                ? 18
+           : value == cm12Manifest                ? 17
+           : value == cm11Manifest                ? 16
+           : value == cm10Manifest                ? 15
+           : value == cm9Manifest                 ? 14
+           : value == cm8Manifest                 ? 13
+           : value == cm7Manifest                 ? 12
+           : value == cm6Manifest                 ? 11
            : value == modelingManifest            ? 10
            : value == supportManifest             ? 9
            : value == interactionManifest         ? 8
@@ -52,6 +100,15 @@ int manifestRequirement(QString value) {
                                                   : 0;
 }
 const QString manifest = "cad-semantic-v1;SI;objects=opaque-v1;strict-schema;no-feature-engine";
+bool extendedCatalog(const QCborMap &intent) {
+    auto sizing = intent.value("sizing").toMap();
+    return intent.value("kind") == "Hole" && sizing.value("mode") == "Catalog" &&
+           (!sizing.contains(QStringLiteral("diameter")) ||
+            sizing.contains(QStringLiteral("custom_overrides")) ||
+            sizing.contains(QStringLiteral("pitch")) ||
+            sizing.contains(QStringLiteral("cosmetic_thread")) ||
+            sizing.contains(QStringLiteral("thread_designation")));
+}
 int sketchRequirement(const QCborValue &value) {
     int result = 0;
     if (value.isArray()) {
@@ -69,16 +126,72 @@ int sketchRequirement(const QCborValue &value) {
             auto modelingMap = map.value("modeling").toMap();
             if (modelingMap.value("intents").isArray()) {
                 for (auto item : modelingMap.value("intents").toArray()) {
-                    auto kind = item.toMap().value("kind").toString();
+                    auto itemMap = item.toMap();
+                    auto kind = itemMap.value("kind").toString();
+                    if (extendedCatalog(itemMap)) {
+                        result = 14;
+                        break;
+                    }
+                    if (QStringList{"Shell", "Sweep", "Loft"}.contains(kind)) {
+                        result = std::max(result, 13);
+                    }
                     if (QStringList{"Hole", "CosmeticThread", "Rib", "LinearPattern",
                                     "CircularPattern", "Mirror", "Fillet", "Chamfer"}
                             .contains(kind)) {
-                        result = 11;
-                        break;
+                        result = std::max(result, 11);
                     }
                 }
             }
         }
+        if ((map.contains(QStringLiteral("spatial_sketches")) &&
+             !map.value("spatial_sketches").toArray().isEmpty()) ||
+            (map.contains(QStringLiteral("derived_curves")) &&
+             !map.value("derived_curves").toArray().isEmpty())) {
+            result = 12;
+        }
+        if (map.contains(QStringLiteral("active_plane")) ||
+            QStringList{"SketchOnSketch", "SketchOnFaces", "CompositeCurve", "HelixSpiral"}
+                .contains(map.value("kind").toString())) {
+            result = 12;
+        }
+        if ((map.contains(QStringLiteral("appearance_overrides")) &&
+             !map.value("appearance_overrides").toArray().isEmpty()) ||
+            (map.contains(QStringLiteral("section_views")) &&
+             !map.value("section_views").toArray().isEmpty()) ||
+            (map.contains(QStringLiteral("materials")) &&
+             !map.value("materials").toArray().isEmpty()) ||
+            (map.contains(QStringLiteral("material")) &&
+             !map.value("material").toMap().isEmpty()) ||
+            map.contains(QStringLiteral("material_id")) ||
+            QStringList{"AppearanceOverride", "SectionView", "Material", "HoleCatalogQuery",
+                        "HoleCatalogResolved"}
+                .contains(map.value("kind").toString())) {
+            result = 14;
+        }
+        // A suppressed modeling intent (version 2, no legacy feature parameters).
+        if (map.value("suppressed").toBool() && map.value("version").toInteger() == 2 &&
+            map.contains(QStringLiteral("kind")) && !map.contains(QStringLiteral("parameters")))
+            result = std::max(result, 15);
+        // A rolled-back modeling intent (below the rollback bar).
+        if (map.value("rolled_back").toBool() && map.value("version").toInteger() == 2 &&
+            map.contains(QStringLiteral("kind")) && !map.contains(QStringLiteral("parameters")))
+            result = std::max(result, 16);
+        // A modeling intent with a stored FeatureManager name. Legacy features carry their
+        // name next to `parameters`; sketches have no `kind`.
+        if (map.value("name").isString() && map.value("version").toInteger() == 2 &&
+            map.contains(QStringLiteral("kind")) && !map.contains(QStringLiteral("parameters")))
+            result = std::max(result, 17);
+        // A support model with suppressed sketches, curves or datums.
+        if (map.contains(QStringLiteral("datums")) && map.contains(QStringLiteral("attachments")) &&
+            map.contains(QStringLiteral("conversions")) &&
+            !map.value("suppressed").toArray().isEmpty())
+            result = std::max(result, 18);
+        // A support model with rolled-back sketches, curves or datums. (An intent's
+        // `rolled_back` is a boolean, not a list.)
+        if (map.contains(QStringLiteral("datums")) && map.contains(QStringLiteral("attachments")) &&
+            map.contains(QStringLiteral("conversions")) &&
+            !map.value("rolled_back").toArray().isEmpty())
+            result = std::max(result, 19);
         if (map.contains(QStringLiteral("entities")) &&
             map.contains(QStringLiteral("constraints")) && map.value("version").toInteger() >= 2)
             result = std::max(result, int(map.value("version").toInteger()));
@@ -254,11 +367,31 @@ void compatible(Database &db) {
           "This is not a supported CAD project");
     check(db.scalar("PRAGMA user_version").toInt() == 1, "IncompatibleSchema",
           "Project schema is unsupported; original file was not changed");
-    check(QStringList{manifest, sketchManifest, featureManifest, historyManifest, exchangeManifest,
-                      assemblyManifest, drawingManifest, coreManifest, constructionManifest,
-                      primitiveManifest, editManifest, dimensionManifest,
-                      associatedDimensionManifest, interactionManifest, supportManifest,
-                      modelingManifest, cm6Manifest}
+    check(QStringList{manifest,
+                      sketchManifest,
+                      featureManifest,
+                      historyManifest,
+                      exchangeManifest,
+                      assemblyManifest,
+                      drawingManifest,
+                      coreManifest,
+                      constructionManifest,
+                      primitiveManifest,
+                      editManifest,
+                      dimensionManifest,
+                      associatedDimensionManifest,
+                      interactionManifest,
+                      supportManifest,
+                      modelingManifest,
+                      cm6Manifest,
+                      cm7Manifest,
+                      cm8Manifest,
+                      cm9Manifest,
+                      cm10Manifest,
+                      cm11Manifest,
+                      cm12Manifest,
+                      cm13Manifest,
+                      cm14Manifest}
               .contains(db.scalar("SELECT manifest FROM project_meta").toString()),
           "IncompatibleSchema",
           "Unsupported semantic/object encoding; original file was not changed");
@@ -436,6 +569,100 @@ geometry::SupportResult rebuildSupports(Database &db, const QCborMap &collection
         },
         control);
 }
+QCborMap mergeSupportCollections(QCborMap modelMap, const QCborMap &priorSupports,
+                                 const QCborMap &payload = {}) {
+    QSet<QString> preservedIds;
+    if (payload.contains(QStringLiteral("spatial_sketches"))) {
+        check(payload.value("spatial_sketches").isArray(), "InvalidInput",
+              "Typed spatial_sketches collection required");
+        modelMap.insert(QStringLiteral("spatial_sketches"), payload.value("spatial_sketches"));
+    } else if (!modelMap.contains(QStringLiteral("spatial_sketches")) &&
+               priorSupports.contains(QStringLiteral("spatial_sketches"))) {
+        modelMap.insert(QStringLiteral("spatial_sketches"),
+                        priorSupports.value(QStringLiteral("spatial_sketches")));
+        for (auto v : priorSupports.value(QStringLiteral("spatial_sketches")).toArray())
+            preservedIds.insert(v.toMap().value("id").toString());
+    }
+    if (payload.contains(QStringLiteral("derived_curves"))) {
+        check(payload.value("derived_curves").isArray(), "InvalidInput",
+              "Typed derived_curves collection required");
+        modelMap.insert(QStringLiteral("derived_curves"), payload.value("derived_curves"));
+    } else if (!modelMap.contains(QStringLiteral("derived_curves")) &&
+               priorSupports.contains(QStringLiteral("derived_curves"))) {
+        modelMap.insert(QStringLiteral("derived_curves"),
+                        priorSupports.value(QStringLiteral("derived_curves")));
+        for (auto v : priorSupports.value(QStringLiteral("derived_curves")).toArray())
+            preservedIds.insert(v.toMap().value("id").toString());
+    }
+    if (payload.contains(QStringLiteral("appearance_overrides"))) {
+        check(payload.value("appearance_overrides").isArray(), "InvalidInput",
+              "Typed appearance_overrides collection required");
+        modelMap.insert(QStringLiteral("appearance_overrides"),
+                        payload.value("appearance_overrides"));
+    } else if (!modelMap.contains(QStringLiteral("appearance_overrides")) &&
+               priorSupports.contains(QStringLiteral("appearance_overrides"))) {
+        modelMap.insert(QStringLiteral("appearance_overrides"),
+                        priorSupports.value(QStringLiteral("appearance_overrides")));
+    }
+    if (payload.contains(QStringLiteral("section_views"))) {
+        check(payload.value("section_views").isArray(), "InvalidInput",
+              "Typed section_views collection required");
+        modelMap.insert(QStringLiteral("section_views"), payload.value("section_views"));
+    } else if (!modelMap.contains(QStringLiteral("section_views")) &&
+               priorSupports.contains(QStringLiteral("section_views"))) {
+        modelMap.insert(QStringLiteral("section_views"),
+                        priorSupports.value(QStringLiteral("section_views")));
+    }
+    if (payload.contains(QStringLiteral("materials"))) {
+        check(payload.value("materials").isArray(), "InvalidInput",
+              "Typed materials collection required");
+        modelMap.insert(QStringLiteral("materials"), payload.value("materials"));
+    } else if (!modelMap.contains(QStringLiteral("materials")) &&
+               priorSupports.contains(QStringLiteral("materials"))) {
+        modelMap.insert(QStringLiteral("materials"),
+                        priorSupports.value(QStringLiteral("materials")));
+    }
+    if (payload.contains(QStringLiteral("material"))) {
+        check(payload.value("material").isMap(), "InvalidInput", "Typed material map required");
+        modelMap.insert(QStringLiteral("material"), payload.value("material"));
+    } else if (!modelMap.contains(QStringLiteral("material")) &&
+               priorSupports.contains(QStringLiteral("material"))) {
+        modelMap.insert(QStringLiteral("material"),
+                        priorSupports.value(QStringLiteral("material")));
+    }
+    if (!preservedIds.isEmpty() && priorSupports.contains(QStringLiteral("history"))) {
+        auto priorHistory = priorSupports.value("history").toArray();
+        auto currentHistory = modelMap.value("history").toArray();
+        QSet<QString> currentHistorySet;
+        QStringList merged;
+        for (auto v : currentHistory) {
+            auto hid = v.toString();
+            currentHistorySet.insert(hid);
+            merged.append(hid);
+        }
+        for (qsizetype i = 0; i < priorHistory.size(); ++i) {
+            auto hid = priorHistory[i].toString();
+            if (preservedIds.contains(hid) && !currentHistorySet.contains(hid)) {
+                int insertIdx = 0;
+                for (qsizetype p = i - 1; p >= 0; --p) {
+                    auto prevId = priorHistory[p].toString();
+                    int found = merged.indexOf(prevId);
+                    if (found != -1) {
+                        insertIdx = found + 1;
+                        break;
+                    }
+                }
+                merged.insert(insertIdx, hid);
+                currentHistorySet.insert(hid);
+            }
+        }
+        QCborArray mergedArr;
+        for (const auto &id : merged)
+            mergedArr.append(id);
+        modelMap.insert(QStringLiteral("history"), mergedArr);
+    }
+    return modelMap;
+}
 } // namespace
 ProjectStore::ProjectStore(QString recoveryDirectory, StoreOptions settings)
     : root(recoveryRoot(recoveryDirectory)), options(std::move(settings)) {
@@ -585,10 +812,16 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                                    "occurrences o JOIN entities e ON e.id=o.entity_id")) {
         auto doc = row[0].toString();
         check(assemblyDefinitions.value(doc).first == "Assembly" && row[1].toString() == doc &&
-                  QStringList{assemblyManifest, drawingManifest, coreManifest, constructionManifest,
-                              primitiveManifest, editManifest, dimensionManifest,
-                              associatedDimensionManifest, interactionManifest, supportManifest,
-                              modelingManifest, cm6Manifest}
+                  QStringList{assemblyManifest,    drawingManifest,
+                              coreManifest,        constructionManifest,
+                              primitiveManifest,   editManifest,
+                              dimensionManifest,   associatedDimensionManifest,
+                              interactionManifest, supportManifest,
+                              modelingManifest,    cm6Manifest,
+                              cm7Manifest,         cm8Manifest,
+                              cm9Manifest,         cm10Manifest,
+                              cm11Manifest,        cm12Manifest,
+                              cm13Manifest,        cm14Manifest}
                       .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
               "InvalidProject", "Invalid assembly collection owner/manifest");
         auto m = assembly::Model::parse(decode(row[2]));
@@ -611,7 +844,8 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                   QStringList{drawingManifest, coreManifest, constructionManifest,
                               primitiveManifest, editManifest, dimensionManifest,
                               associatedDimensionManifest, interactionManifest, supportManifest,
-                              modelingManifest, cm6Manifest}
+                              modelingManifest, cm6Manifest, cm7Manifest, cm8Manifest, cm9Manifest,
+                              cm10Manifest, cm11Manifest, cm12Manifest, cm13Manifest, cm14Manifest}
                       .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
               "InvalidProject", "Invalid drawing collection owner/manifest");
         auto model = drawing::Model::parse(decode(row[3]));
@@ -667,11 +901,29 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
          candidate.rows("SELECT f.definition,d.id,d.type,f.version,f.ordinal FROM features f JOIN "
                         "entities e ON e.id=f.entity_id JOIN documents d ON d.id=e.document_id")) {
         check(row[2].toString() == "Part" && row[3].toInt() == 1 && row[4].toInt() == 0 &&
-                  QStringList{featureManifest, historyManifest, exchangeManifest, assemblyManifest,
-                              drawingManifest, coreManifest, constructionManifest,
-                              primitiveManifest, editManifest, dimensionManifest,
-                              associatedDimensionManifest, interactionManifest, supportManifest,
-                              modelingManifest, cm6Manifest}
+                  QStringList{featureManifest,
+                              historyManifest,
+                              exchangeManifest,
+                              assemblyManifest,
+                              drawingManifest,
+                              coreManifest,
+                              constructionManifest,
+                              primitiveManifest,
+                              editManifest,
+                              dimensionManifest,
+                              associatedDimensionManifest,
+                              interactionManifest,
+                              supportManifest,
+                              modelingManifest,
+                              cm6Manifest,
+                              cm7Manifest,
+                              cm8Manifest,
+                              cm9Manifest,
+                              cm10Manifest,
+                              cm11Manifest,
+                              cm12Manifest,
+                              cm13Manifest,
+                              cm14Manifest}
                       .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
               "InvalidProject", "Invalid feature collection context or manifest");
         auto collection = decode(row[0]);
@@ -685,12 +937,27 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
                 for (auto intent :
                      collection.value("modeling").toMap().value("intents").toArray()) {
                     auto kind = intent.toMap().value("kind").toString();
+                    if (extendedCatalog(intent.toMap()))
+                        check(semanticRequirement >= 14, "IncompatibleSchema",
+                              "CM9 catalog hole reader manifest required");
+                    if (intent.toMap().value("suppressed").toBool())
+                        check(semanticRequirement >= 15, "IncompatibleSchema",
+                              "Suppressed modeling intent reader manifest required");
+                    if (intent.toMap().value("rolled_back").toBool())
+                        check(semanticRequirement >= 16, "IncompatibleSchema",
+                              "Rolled-back modeling intent reader manifest required");
+                    if (intent.toMap().contains(QStringLiteral("name")))
+                        check(semanticRequirement >= 17, "IncompatibleSchema",
+                              "Named modeling intent reader manifest required");
+                    if (QStringList{"Shell", "Sweep", "Loft"}.contains(kind)) {
+                        check(semanticRequirement >= 13, "IncompatibleSchema",
+                              "CM8 feature reader manifest required");
+                    }
                     if (QStringList{"Hole", "CosmeticThread", "Rib", "LinearPattern",
                                     "CircularPattern", "Mirror", "Fillet", "Chamfer"}
                             .contains(kind)) {
                         check(semanticRequirement >= 11, "IncompatibleSchema",
                               "CM6 feature reader manifest required");
-                        break;
                     }
                 }
             }
@@ -702,6 +969,39 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
             auto model = model::SupportDefinition::parse(collection.value("supports").toMap());
             check(model.document == row[1].toString(), "InvalidProject",
                   "Support document mismatch");
+            if (!model.spatial_sketches.isEmpty() || !model.derived_curves.isEmpty()) {
+                check(semanticRequirement >= 12, "IncompatibleSchema",
+                      "CM7 spatial sketch and derived curve reader manifest required");
+            }
+            if (!model.appearance_overrides.isEmpty() || !model.section_views.isEmpty() ||
+                !model.materials.isEmpty() || !model.material.isEmpty()) {
+                check(semanticRequirement >= 14, "IncompatibleSchema",
+                      "CM9 evaluation and display reader manifest required");
+            }
+            check(model.suppressed.isEmpty() || semanticRequirement >= 18, "IncompatibleSchema",
+                  "Suppressed support reader manifest required");
+            check(model.rolled_back.isEmpty() || semanticRequirement >= 19, "IncompatibleSchema",
+                  "Rolled-back support reader manifest required");
+            for (const auto &s : sketch::parseSpatial(model.spatial_sketches)) {
+                check(!sketchIds.contains(s.id), "InvalidProject",
+                      "Spatial sketch identity collision");
+                sketchIds.insert(s.id);
+                for (const auto &e : s.entities) {
+                    check(!sketchIds.contains(e.id), "InvalidProject",
+                          "Spatial entity identity collision");
+                    sketchIds.insert(e.id);
+                }
+                for (const auto &c : s.constraints) {
+                    check(!sketchIds.contains(c.id), "InvalidProject",
+                          "Spatial constraint identity collision");
+                    sketchIds.insert(c.id);
+                }
+            }
+            for (const auto &c : model::parseDerivedCurves(model.derived_curves)) {
+                check(!sketchIds.contains(c.id), "InvalidProject",
+                      "Derived curve identity collision");
+                sketchIds.insert(c.id);
+            }
             for (auto &datum : model.datums) {
                 auto ids = datum.outputs();
                 if (!ids.contains(datum.id))
@@ -723,8 +1023,9 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
             }
             auto rebuilt = rebuildSupports(candidate, collection, &resultCache);
             check(!collection.contains(QStringLiteral("modeling")) ||
-                      rebuilt.modelingProvenance ==
-                          collection.value("modeling").toMap().value("provenance").toArray(),
+                      sameProvenance(
+                          rebuilt.modelingProvenance,
+                          collection.value("modeling").toMap().value("provenance").toArray()),
                   "InvalidProject", "Stored modeling provenance disagrees with exact replay");
             auto stored =
                 candidate.scalar("SELECT definition FROM sketch_entities WHERE entity_id=?",
@@ -742,10 +1043,14 @@ void validateSnapshot(Database &candidate, bool saved, kernel::ResultCache &resu
             check(
                 candidate.scalar("SELECT manifest FROM project_meta").toString() ==
                         historyManifest ||
-                    QStringList{exchangeManifest, assemblyManifest, drawingManifest, coreManifest,
-                                constructionManifest, primitiveManifest, editManifest,
-                                dimensionManifest, associatedDimensionManifest, interactionManifest,
-                                supportManifest, modelingManifest, cm6Manifest}
+                    QStringList{
+                        exchangeManifest,    assemblyManifest,     drawingManifest,
+                        coreManifest,        constructionManifest, primitiveManifest,
+                        editManifest,        dimensionManifest,    associatedDimensionManifest,
+                        interactionManifest, supportManifest,      modelingManifest,
+                        cm6Manifest,         cm7Manifest,          cm8Manifest,
+                        cm9Manifest,         cm10Manifest,         cm11Manifest,
+                        cm12Manifest,        cm13Manifest,         cm14Manifest}
                         .contains(candidate.scalar("SELECT manifest FROM project_meta").toString()),
                 "IncompatibleSchema", "History manifest required");
             check(collection.value("stale").isBool(), "InvalidProject",
@@ -976,9 +1281,11 @@ QCborMap ProjectStore::referenceCandidates(QString document, QString ownerId, QS
     return result;
 }
 QCborMap ProjectStore::supportReferenceCandidates(QString document, const QCborMap &definition,
-                                                  QString owner, int slot,
+                                                  QString owner, int slot, QString path,
                                                   const exchange::Control &control) const {
-    auto model = model::SupportDefinition::parse(definition);
+    auto defMap =
+        mergeSupportCollections(definition, featureState(document).value("supports").toMap());
+    auto model = model::SupportDefinition::parse(defMap);
     check(model.document == "Self" || model.document == document, "StaleSession",
           "Support document changed");
     model.document = document;
@@ -986,13 +1293,14 @@ QCborMap ProjectStore::supportReferenceCandidates(QString document, const QCborM
               db->scalar("SELECT type FROM documents WHERE id=?", {document}).toString() == "Part",
           "UnsupportedOperation", "Support inspection requires a Part");
     domain::id(owner);
-    check(slot >= 0 && slot < 32, "InvalidInput", "Bounded support operand slot required");
-    auto result = geometry::evaluateSupports(
-                      model,
+    check(slot >= -1 && slot < 32, "InvalidInput", "Bounded support operand slot required");
+    auto intents = featureState(document).value("modeling").toMap().value("intents").toArray();
+    auto result = geometry::evaluateModeling(
+                      model, intents,
                       [&](const QCborArray &sketches, const QCborArray &features) {
                           return buildPart(*db, sketches, features, &resultCache);
                       },
-                      control, owner, slot)
+                      control, owner, path, slot)
                       .inspection;
     result.insert(
         QStringLiteral("fingerprint"),
@@ -1001,6 +1309,8 @@ QCborMap ProjectStore::supportReferenceCandidates(QString document, const QCborM
             .toHex());
     result.insert(QStringLiteral("owner"), owner);
     result.insert(QStringLiteral("slot"), slot);
+    if (!path.isEmpty())
+        result.insert(QStringLiteral("path"), path);
     result.insert(QStringLiteral("revision"), revision());
     check(QCborValue(result).toCbor().size() <= qsizetype(limits::control), "ResourceLimit",
           "Support inspection exceeds control admission");
@@ -1013,7 +1323,9 @@ QCborMap ProjectStore::previewSupports(QString document, const QCborMap &definit
     check(db &&
               db->scalar("SELECT type FROM documents WHERE id=?", {document}).toString() == "Part",
           "UnsupportedOperation", "Model support preview requires a Part document");
-    auto model = model::SupportDefinition::parse(definition);
+    auto defMap =
+        mergeSupportCollections(definition, featureState(document).value("supports").toMap());
+    auto model = model::SupportDefinition::parse(defMap);
     check(model.document == "Self" || model.document == document, "StaleSession",
           "Model support document changed");
     model.document = document;
@@ -1038,7 +1350,9 @@ QCborMap ProjectStore::modelingInputs(QString document, const QCborMap &definiti
                                       const exchange::Control &control) const {
     check(db && db->scalar("SELECT type FROM documents WHERE id=?", {document}) == "Part",
           "UnsupportedOperation", "Modeling inspection requires a Part");
-    auto model = model::SupportDefinition::parse(definition);
+    auto defMap =
+        mergeSupportCollections(definition, featureState(document).value("supports").toMap());
+    auto model = model::SupportDefinition::parse(defMap);
     check(model.document == "Self" || model.document == document, "StaleSession",
           "Model document changed");
     model.document = document;
@@ -1085,6 +1399,8 @@ QCborMap ProjectStore::modelingInputs(QString document, const QCborMap &definiti
     scene.stages = evaluated.part.stages;
     for (const auto &sketch : evaluated.sketches)
         scene.sketches.insert(sketch.id, sketch);
+    scene.spatialSketches = evaluated.spatialSketches;
+    scene.derived = evaluated.derived;
     QCborArray geometry;
     auto operands = references;
     for (const auto &sketch : evaluated.sketches) {
@@ -1097,6 +1413,28 @@ QCborMap ProjectStore::modelingInputs(QString document, const QCborMap &definiti
                 continue;
             ref.role = entity.kind == "Point" ? "Point" : "Curve";
             ref.entity = entity.id;
+            operands.append(ref.map());
+        }
+    }
+    for (auto it = evaluated.spatialSketches.cbegin(); it != evaluated.spatialSketches.cend();
+         ++it) {
+        for (const auto &entity : it.value().entities) {
+            if (entity.construction)
+                continue;
+            domain::GeometryReference ref;
+            ref.object = it.key();
+            ref.role = entity.kind == "Point" ? "Point" : "Curve";
+            ref.entity = entity.id;
+            operands.append(ref.map());
+        }
+    }
+    for (auto it = evaluated.derived.cbegin(); it != evaluated.derived.cend(); ++it) {
+        for (const auto &sc : it.value()) {
+            domain::GeometryReference ref;
+            ref.object = it.key();
+            ref.role = "Curve";
+            if (!sc.key.isEmpty() && sc.key != it.key())
+                ref.entity = sc.key;
             operands.append(ref.map());
         }
     }
@@ -1125,6 +1463,22 @@ QCborMap ProjectStore::modelingInputs(QString document, const QCborMap &definiti
             } else if (ref.role == "Vertex" || ref.role == "Point") {
                 origin = geometry::siPoint(scene.point(ref));
                 direction = {0, 0, 1};
+            } else if (ref.role == "Curve") {
+                try {
+                    auto axis = scene.axis(ref);
+                    origin = axis.origin;
+                    direction = axis.direction;
+                } catch (const domain::Error &) {
+                    auto c = scene.curve(ref);
+                    origin = geometry::siPoint(c.curve->Value(c.first));
+                    gp_Pnt p;
+                    gp_Vec tan;
+                    c.curve->D1(c.first, p, tan);
+                    if (tan.SquareMagnitude() > 1e-12)
+                        direction = geometry::coordinates(tan.Normalized());
+                    else
+                        direction = {0, 0, 1};
+                }
             } else {
                 auto axis = scene.axis(ref);
                 origin = axis.origin;
@@ -1187,11 +1541,18 @@ QCborMap ProjectStore::supportGeometry(QString document, const exchange::Control
               db->scalar("SELECT type FROM documents WHERE id=?", {document}).toString() == "Part",
           "UnsupportedOperation", "Datum inspection requires a Part document");
     auto collection = featureState(document);
-    QCborArray datums;
-    if (collection.contains(QStringLiteral("supports")))
-        datums = rebuildSupports(*db, collection, &resultCache, control).datumGeometry();
-    return values(
-        {{"version", 1}, {"document", document}, {"revision", revision()}, {"datums", datums}});
+    auto result = values({{"version", 1},
+                          {"document", document},
+                          {"revision", revision()},
+                          {"datums", QCborArray{}}});
+    if (collection.contains(QStringLiteral("supports"))) {
+        const auto evaluated = rebuildSupports(*db, collection, &resultCache, control);
+        result.insert(QStringLiteral("datums"), evaluated.datumGeometry());
+        const auto frames = evaluated.sectionGeometry();
+        if (!frames.isEmpty())
+            result.insert(QStringLiteral("section_frames"), frames);
+    }
+    return result;
 }
 QCborMap ProjectStore::outcome(QString op) const {
     domain::id(op);
@@ -1350,51 +1711,234 @@ QCborMap ProjectStore::deltaFor(const wire::Envelope &e, QCborMap &inverse,
     if (e.command == "SetModelSupports" || e.command == "ResolveSupportReference") {
         check(db->scalar("SELECT type FROM documents WHERE id=?", {doc}).toString() == "Part",
               "UnsupportedOperation", "Model supports require a Part");
-        auto model = model::SupportDefinition::parse(p.value("model").toMap());
+        check(p.value("model").isMap(), "InvalidInput", "Support model map required");
+        auto modelMap = mergeSupportCollections(p.value("model").toMap(),
+                                                featureState(doc).value("supports").toMap(), p);
+        auto model = model::SupportDefinition::parse(modelMap);
         check(model.document == "Self" || model.document == doc, "StaleSession",
               "Support document changed");
         model.document = doc;
         if (e.command == "ResolveSupportReference") {
-            wire::keys(p, {"model", "owner", "slot", "replacement", "fingerprint"});
+            QSet<QString> allowed{"model", "owner", "replacement", "fingerprint"};
+            if (p.contains(QStringLiteral("slot")))
+                allowed.insert(QStringLiteral("slot"));
+            if (p.contains(QStringLiteral("path")))
+                allowed.insert(QStringLiteral("path"));
+            if (p.contains(QStringLiteral("spatial_sketches")))
+                allowed.insert(QStringLiteral("spatial_sketches"));
+            if (p.contains(QStringLiteral("derived_curves")))
+                allowed.insert(QStringLiteral("derived_curves"));
+            if (p.contains(QStringLiteral("appearance_overrides")))
+                allowed.insert(QStringLiteral("appearance_overrides"));
+            if (p.contains(QStringLiteral("section_views")))
+                allowed.insert(QStringLiteral("section_views"));
+            if (p.contains(QStringLiteral("materials")))
+                allowed.insert(QStringLiteral("materials"));
+            if (p.contains(QStringLiteral("material")))
+                allowed.insert(QStringLiteral("material"));
+            wire::keys(p, allowed);
             auto id = domain::id(wire::text(p, "owner"));
-            auto slot = wire::integer(p, "slot");
-            check(slot >= 0 && slot < 32, "InvalidInput", "Bounded support operand slot required");
-            auto inspection = supportReferenceCandidates(doc, model.map(), id, int(slot), control);
+            int slot = p.contains(QStringLiteral("slot")) ? int(wire::integer(p, "slot")) : 0;
+            check(slot >= -1 && slot < 32, "InvalidInput", "Bounded support operand slot required");
+            QString path = p.contains(QStringLiteral("path")) ? wire::text(p, "path") : QString{};
+            auto inspection = supportReferenceCandidates(doc, model.map(), id, slot, path, control);
             check(inspection.value("fingerprint") == p.value("fingerprint"), "StaleRevision",
                   "Support model changed before repair");
             check(inspection.value("replacements").toArray().contains(p.value("replacement")),
                   "InvalidInput", "Choose one of the current exact typed candidates");
-            auto replacement = domain::GeometryReference::parse(p.value("replacement").toMap());
+            auto replacementMap = p.value("replacement").toMap();
             bool replaced = false;
             for (auto &datum : model.datums)
                 if (datum.id == id || datum.outputs().contains(id)) {
                     check(size_t(slot) < datum.references.size(), "InvalidInput",
                           "Missing operand slot");
-                    datum.references[size_t(slot)] = replacement;
+                    datum.references[size_t(slot)] =
+                        domain::GeometryReference::parse(replacementMap);
                     replaced = true;
                 }
             for (auto &conversion : model.conversions)
                 if (conversion.id == id) {
                     check(size_t(slot) < conversion.sources.size(), "InvalidInput",
                           "Missing operand slot");
-                    conversion.sources[size_t(slot)] = replacement;
+                    conversion.sources[size_t(slot)] =
+                        domain::GeometryReference::parse(replacementMap);
                     replaced = true;
                 }
             for (auto &attachment : model.attachments)
                 if (attachment.sketch == id && slot == 0) {
-                    attachment.reference = replacement;
+                    attachment.reference = domain::GeometryReference::parse(replacementMap);
                     replaced = true;
                 }
+            auto parsedDerived = model::parseDerivedCurves(model.derived_curves);
+            for (auto &c : parsedDerived) {
+                if (c.id == id) {
+                    if (path == "branch" ||
+                        (path.isEmpty() && (c.sketchOnSketch || c.sketchOnFaces) &&
+                         (slot == -1 ||
+                          (slot == 0 && replacementMap.contains(QStringLiteral("token")))))) {
+                        auto branchSel = model::BranchSelection::parse(replacementMap);
+                        if (c.sketchOnSketch)
+                            c.sketchOnSketch->branch = branchSel;
+                        if (c.sketchOnFaces)
+                            c.sketchOnFaces->branch = branchSel;
+                        replaced = true;
+                    } else if (c.sketchOnSketch) {
+                        auto ref = domain::GeometryReference::parse(replacementMap);
+                        if (path == "sketch1" || (path.isEmpty() && slot == 0))
+                            c.sketchOnSketch->sketch1 = ref;
+                        else if (path == "sketch2" || (path.isEmpty() && slot == 1))
+                            c.sketchOnSketch->sketch2 = ref;
+                        replaced = true;
+                    } else if (c.sketchOnFaces) {
+                        auto ref = domain::GeometryReference::parse(replacementMap);
+                        if (path == "sketch" || (path.isEmpty() && slot == 0))
+                            c.sketchOnFaces->sketch = ref;
+                        else if (path == "direction" ||
+                                 (path.isEmpty() && c.sketchOnFaces->direction.has_value() &&
+                                  slot == int(c.sketchOnFaces->faces.size()) + 1))
+                            c.sketchOnFaces->direction = ref;
+                        else if (path.startsWith("faces/")) {
+                            auto fidx = size_t(path.section('/', 1, 1).toULongLong());
+                            check(fidx < c.sketchOnFaces->faces.size(), "InvalidInput",
+                                  "Missing face slot");
+                            c.sketchOnFaces->faces[fidx] = ref;
+                        } else if (path.isEmpty() && slot >= 1 &&
+                                   slot <= int(c.sketchOnFaces->faces.size()))
+                            c.sketchOnFaces->faces[size_t(slot - 1)] = ref;
+                        replaced = true;
+                    } else if (c.compositeCurve) {
+                        size_t memIdx = path.startsWith("members/")
+                                            ? size_t(path.section('/', 1, 1).toULongLong())
+                                            : size_t(slot);
+                        check(memIdx < c.compositeCurve->members.size(), "InvalidInput",
+                              "Missing operand slot");
+                        c.compositeCurve->members[memIdx].source =
+                            domain::GeometryReference::parse(replacementMap);
+                        replaced = true;
+                    } else if (c.helixSpiral) {
+                        auto ref = domain::GeometryReference::parse(replacementMap);
+                        if (path == "axis" || (path.isEmpty() && slot == 0))
+                            c.helixSpiral->axis = ref;
+                        else if (path == "center" || (path.isEmpty() && slot == 1))
+                            c.helixSpiral->center = ref;
+                        replaced = true;
+                    }
+                }
+            }
+            if (replaced && !parsedDerived.empty())
+                model.derived_curves = model::encodeDerivedCurves(parsedDerived);
+            auto parsedSpatial = sketch::parseSpatial(model.spatial_sketches);
+            for (auto &s : parsedSpatial) {
+                if (s.id == id) {
+                    auto ref = domain::GeometryReference::parse(replacementMap);
+                    if (path.startsWith("constraints/")) {
+                        auto cid = path.section('/', 1, 1);
+                        for (auto &cn : s.constraints) {
+                            if (cn.id == cid) {
+                                cn.plane = ref;
+                                replaced = true;
+                                break;
+                            }
+                        }
+                    } else if (size_t(slot) < s.constraints.size()) {
+                        s.constraints[size_t(slot)].plane = ref;
+                        replaced = true;
+                    }
+                }
+            }
+            if (replaced && !parsedSpatial.empty())
+                model.spatial_sketches = sketch::encodeSpatial(parsedSpatial);
+            auto parsedOverrides = model.appearance_overrides;
+            for (qsizetype i = 0; i < parsedOverrides.size(); ++i) {
+                auto o = features::AppearanceOverride::parse(parsedOverrides[i].toMap());
+                if (o.id == id) {
+                    o.faceReference = domain::GeometryReference::parse(replacementMap);
+                    parsedOverrides[i] = o.map();
+                    replaced = true;
+                    break;
+                }
+            }
+            if (replaced)
+                model.appearance_overrides = parsedOverrides;
+            auto parsedViews = model.section_views;
+            for (qsizetype i = 0; i < parsedViews.size(); ++i) {
+                auto sv = features::SectionView::parse(parsedViews[i].toMap());
+                if (sv.id == id) {
+                    sv.support = domain::GeometryReference::parse(replacementMap);
+                    parsedViews[i] = sv.map();
+                    replaced = true;
+                    break;
+                }
+            }
+            if (replaced)
+                model.section_views = parsedViews;
             check(replaced, "ReferenceMissing", "Support owner is missing");
-        } else
-            wire::keys(p, p.contains(QStringLiteral("intents")) ? QSet<QString>{"model", "intents"}
-                                                                : QSet<QString>{"model"});
+        } else {
+            QSet<QString> allowed{"model"};
+            if (p.contains(QStringLiteral("intents")))
+                allowed.insert(QStringLiteral("intents"));
+            if (p.contains(QStringLiteral("spatial_sketches")))
+                allowed.insert(QStringLiteral("spatial_sketches"));
+            if (p.contains(QStringLiteral("derived_curves")))
+                allowed.insert(QStringLiteral("derived_curves"));
+            if (p.contains(QStringLiteral("appearance_overrides")))
+                allowed.insert(QStringLiteral("appearance_overrides"));
+            if (p.contains(QStringLiteral("section_views")))
+                allowed.insert(QStringLiteral("section_views"));
+            if (p.contains(QStringLiteral("materials")))
+                allowed.insert(QStringLiteral("materials"));
+            if (p.contains(QStringLiteral("material")))
+                allowed.insert(QStringLiteral("material"));
+            wire::keys(p, allowed);
+        }
         check(!p.contains(QStringLiteral("intents")) || p.value("intents").isArray(),
               "InvalidInput", "Typed modeling intents required");
-        auto priorModeling = featureState(doc).value("modeling").toMap();
+        const auto accepted = featureState(doc);
+        auto priorModeling = accepted.value("modeling").toMap();
+        // Anchor a legacy ordinal to the accepted geometry before validating upstream edits.
+        QMap<QString, QCborMap> priorCurves;
+        for (auto value : accepted.value("supports").toMap().value("derived_curves").toArray())
+            priorCurves.insert(value.toMap().value("id").toString(), value.toMap());
+        auto legacyBranch = [](const QCborMap &branch) {
+            return branch.value("index").isInteger() &&
+                   branch.value("token") ==
+                       QString("branch/%1").arg(branch.value("index").toInteger());
+        };
+        std::optional<geometry::SupportResult> priorResult;
+        for (qsizetype i = 0; i < model.derived_curves.size(); ++i) {
+            auto curve = model.derived_curves[i].toMap();
+            auto definition = curve.value("definition").toMap();
+            auto branch = definition.value("branch").toMap();
+            if (!legacyBranch(branch))
+                continue;
+            const auto id = curve.value("id").toString();
+            auto prior = priorCurves.value(id).value("definition").toMap();
+            auto priorBranch = prior.take(QStringLiteral("branch")).toMap();
+            auto operands = definition;
+            operands.remove(QStringLiteral("branch"));
+            if (prior != operands || priorBranch.isEmpty() ||
+                priorBranch.value("index") != branch.value("index"))
+                continue;
+            auto token = priorBranch.value("token").toString();
+            if (legacyBranch(priorBranch)) {
+                if (!priorResult)
+                    priorResult = rebuildSupports(*db, accepted, &resultCache, control);
+                const auto resolved = priorResult->derived.value(id);
+                token = resolved.empty() ? QString{} : resolved.front().projectionToken;
+            }
+            check(!token.isEmpty(), "ReferenceMissing", "Select the projection branch explicitly");
+            branch.insert(QStringLiteral("token"), token);
+            definition.insert(QStringLiteral("branch"), branch);
+            curve.insert(QStringLiteral("definition"), definition);
+            model.derived_curves[i] = curve;
+        }
         auto intents = p.contains(QStringLiteral("intents"))
                            ? p.value("intents").toArray()
                            : priorModeling.value("intents").toArray();
+        for (qsizetype i = 0; i < intents.size(); ++i) {
+            check(intents[i].isMap(), "InvalidInput", "Versioned modeling intent required");
+            intents[i] = features::ModelingIntent::parse(intents[i].toMap()).map();
+        }
         auto collection = values({{"features", model.features},
                                   {"supports", model.map()},
                                   {"support_evolution", QCborArray{}}});
@@ -1403,6 +1947,19 @@ QCborMap ProjectStore::deltaFor(const wire::Envelope &e, QCborMap &inverse,
                 QStringLiteral("modeling"),
                 values({{"version", 1}, {"intents", intents}, {"provenance", QCborArray{}}}));
         auto result = rebuildSupports(*db, collection, &resultCache, control);
+        for (qsizetype i = 0; i < model.derived_curves.size(); ++i) {
+            auto curve = model.derived_curves[i].toMap();
+            const auto exact = result.derived.value(curve.value("id").toString());
+            if (exact.empty() || exact.front().projectionToken.isEmpty())
+                continue;
+            auto definition = curve.value("definition").toMap();
+            auto branch = definition.value("branch").toMap();
+            branch.insert(QStringLiteral("token"), exact.front().projectionToken);
+            definition.insert(QStringLiteral("branch"), branch);
+            curve.insert(QStringLiteral("definition"), definition);
+            model.derived_curves[i] = curve;
+        }
+        collection.insert(QStringLiteral("supports"), model.map());
         if (collection.contains(QStringLiteral("modeling")))
             collection.insert(QStringLiteral("modeling"),
                               values({{"version", 1},
@@ -1668,8 +2225,8 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
             if (c.contains(QStringLiteral("supports"))) {
                 auto rebuilt = rebuildSupports(*db, c, &resultCache);
                 check(!c.contains(QStringLiteral("modeling")) ||
-                          rebuilt.modelingProvenance ==
-                              c.value("modeling").toMap().value("provenance").toArray(),
+                          sameProvenance(rebuilt.modelingProvenance,
+                                         c.value("modeling").toMap().value("provenance").toArray()),
                       "InvalidProject", "Model delta provenance disagrees with exact replay");
                 check(sketch::encode(rebuilt.sketches) == sketches &&
                           rebuilt.evolution == c.value("support_evolution").toArray(),
@@ -1719,11 +2276,18 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
                         "definition=excluded.definition",
                         {entity, encode(collection)});
             db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN "
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    {historyManifest, exchangeManifest, assemblyManifest, drawingManifest,
-                     coreManifest, constructionManifest, primitiveManifest, editManifest,
-                     dimensionManifest, associatedDimensionManifest, interactionManifest,
-                     supportManifest, modelingManifest, cm6Manifest});
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    {historyManifest,     exchangeManifest,
+                     assemblyManifest,    drawingManifest,
+                     coreManifest,        constructionManifest,
+                     primitiveManifest,   editManifest,
+                     dimensionManifest,   associatedDimensionManifest,
+                     interactionManifest, supportManifest,
+                     modelingManifest,    cm6Manifest,
+                     cm7Manifest,         cm8Manifest,
+                     cm9Manifest,         cm10Manifest,
+                     cm11Manifest,        cm12Manifest,
+                     cm13Manifest,        cm14Manifest});
         } else if (type == "set_features") {
             auto a = d.value("features").toArray();
             buildPart(*db, profileSketches(wire::text(d, "document"), a), a, &resultCache);
@@ -1750,12 +2314,15 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
                     "definition=excluded.definition",
                     {entity, bytes});
             db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN "
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    {sketchManifest, featureManifest, historyManifest, exchangeManifest,
-                     assemblyManifest, drawingManifest, coreManifest, constructionManifest,
-                     primitiveManifest, editManifest, dimensionManifest,
-                     associatedDimensionManifest, interactionManifest, supportManifest,
-                     modelingManifest, cm6Manifest});
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    {sketchManifest,      featureManifest,      historyManifest,
+                     exchangeManifest,    assemblyManifest,     drawingManifest,
+                     coreManifest,        constructionManifest, primitiveManifest,
+                     editManifest,        dimensionManifest,    associatedDimensionManifest,
+                     interactionManifest, supportManifest,      modelingManifest,
+                     cm6Manifest,         cm7Manifest,          cm8Manifest,
+                     cm9Manifest,         cm10Manifest,         cm11Manifest,
+                     cm12Manifest,        cm13Manifest,         cm14Manifest});
         } else if (type == "set_parameter")
             db->run("INSERT INTO parameters VALUES(?,?,?,?) ON CONFLICT(owner,name) DO UPDATE SET "
                     "dimension=excluded.dimension,value_si=excluded.value_si",
@@ -1803,7 +2370,15 @@ void ProjectStore::apply(const QCborMap &d, qint64 revision) {
     // history may still contain extended sketches even when the active state does not.
     auto required = std::max(retainedRequirement, sketchRequirement(d));
     if (required >= 2)
-        db->run("UPDATE project_meta SET manifest=?", {required >= 11   ? cm6Manifest
+        db->run("UPDATE project_meta SET manifest=?", {required >= 19   ? cm14Manifest
+                                                       : required >= 18 ? cm13Manifest
+                                                       : required >= 17 ? cm12Manifest
+                                                       : required >= 16 ? cm11Manifest
+                                                       : required >= 15 ? cm10Manifest
+                                                       : required >= 14 ? cm9Manifest
+                                                       : required >= 13 ? cm8Manifest
+                                                       : required >= 12 ? cm7Manifest
+                                                       : required >= 11 ? cm6Manifest
                                                        : required >= 10 ? modelingManifest
                                                        : required >= 9  ? supportManifest
                                                        : required >= 8  ? interactionManifest
@@ -2444,7 +3019,10 @@ void ProjectStore::migrationCopy(QString source, QString destination, const Boun
     check(prior != drawingManifest && prior != coreManifest && prior != constructionManifest &&
               prior != primitiveManifest && prior != editManifest && prior != dimensionManifest &&
               prior != associatedDimensionManifest && prior != interactionManifest &&
-              prior != supportManifest && prior != modelingManifest && prior != cm6Manifest,
+              prior != supportManifest && prior != modelingManifest && prior != cm6Manifest &&
+              prior != cm7Manifest && prior != cm8Manifest && prior != cm9Manifest &&
+              prior != cm10Manifest && prior != cm11Manifest && prior != cm12Manifest &&
+              prior != cm13Manifest && prior != cm14Manifest,
           "IncompatibleSchema", "Project already uses the current semantic manifest");
     spaceFor(QFileInfo(destination).absolutePath(), QFileInfo(source).size() * 2);
     QTemporaryFile staged(QFileInfo(destination).absolutePath() + "/.cad-migration-XXXXXX");
@@ -2573,14 +3151,16 @@ QCborMap ProjectStore::importGeometry(const wire::Envelope &request, QString pat
     auto after = deltaFor(edit, before);
     auto next = revision() + 1;
     apply(after, next);
-    db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN (?,?,?,?,?,?,?,?,?,?,?)",
+    db->run("UPDATE project_meta SET manifest=? WHERE manifest NOT IN "
+            "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             {db->scalar("SELECT count(*) FROM drawing_views").toInt() > 0
                  ? drawingManifest
                  : (db->scalar("SELECT count(*) FROM occurrences").toInt() > 0 ? assemblyManifest
                                                                                : exchangeManifest),
              coreManifest, constructionManifest, primitiveManifest, editManifest, dimensionManifest,
              associatedDimensionManifest, interactionManifest, supportManifest, modelingManifest,
-             cm6Manifest});
+             cm6Manifest, cm7Manifest, cm8Manifest, cm9Manifest, cm10Manifest, cm11Manifest,
+             cm12Manifest, cm13Manifest, cm14Manifest});
     auto cursor = db->scalar("SELECT history_cursor FROM project_meta").toLongLong();
     db->run("DELETE FROM history WHERE position>?", {cursor});
     db->run("UPDATE project_meta SET revision=?,history_cursor=?", {next, cursor + 1});

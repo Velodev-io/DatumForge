@@ -1464,7 +1464,7 @@
       ],
       "category": "Spatial relations",
       "variant": "ParallelYZ",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -1474,8 +1474,17 @@
       ],
       "analytical_fixture": "cm-038-geometry",
       "native_workflow": "cm-038-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-039",
@@ -1486,7 +1495,7 @@
       ],
       "category": "Spatial relations",
       "variant": "ParallelZX",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -1496,8 +1505,17 @@
       ],
       "analytical_fixture": "cm-039-geometry",
       "native_workflow": "cm-039-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-040",
@@ -1508,7 +1526,7 @@
       ],
       "category": "Spatial relations",
       "variant": "AlongZ",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -1518,8 +1536,17 @@
       ],
       "analytical_fixture": "cm-040-geometry",
       "native_workflow": "cm-040-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-041",
@@ -4665,19 +4692,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: Blind extrusion",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()"
+        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles; asymmetricDraftRectangleFixture",
+      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles; asymmetricDraftRectangleFixture; WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
       "expected_result": "Extruded length equals depth value; volume = profile_area * depth; viewport handle edits parameter directly",
       "upstream_repair_scenario": "Parameter editing via spinbox or manipulator updates pending preview; undo/redo restores exact volume",
       "prerequisites": "Valid closed profile and positive finite depth parameter"
@@ -4719,19 +4748,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: total Midplane depth and drafted halves",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:draftedDirections()"
+        "tests/core_modeling/modeling_features.cpp:draftedDirections()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
+      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin; WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
       "expected_result": "Total depth split symmetrically: depth/2 along normal, depth/2 along negative normal; Direction 2 controls inactive",
       "upstream_repair_scenario": "Selecting Midplane disables Direction 2; switching back to Blind restores Direction 2 configuration",
       "prerequisites": "Planar profile and positive total depth value"
@@ -5045,19 +5076,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
+      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: ThroughAll cut",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:openCuts()"
+        "tests/core_modeling/modeling_features.cpp:openCuts()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Cut passes completely through target body bounds along direction; removed volume equals profile * body intersection",
       "upstream_repair_scenario": "Target body resized upstream automatically re-cuts through enlarged target without depth limit",
       "prerequisites": "Cut operation and intersecting target body"
@@ -5099,18 +5132,23 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/decisions/core-modeling-cm5-drafted-sections.md",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: independent 10/15 mm directions and draft",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: independent 10/15 mm directions and draft; cm5.course_t5: actual T5 Tutorial 1 profile, Direction 1 = 10 mm at 35 deg inward and outward with Direction 2 = 15 mm undrafted, volume and sections against a kernel-free oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:draftedDirections()"
+        "tests/core_modeling/modeling_features.cpp:draftedDirections()",
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::asymmetricDraftRectangleFixture (rectangle fixture only)",
+      "native_case": "WorkflowContractsCM5::asymmetricDraftRectangleFixture (rectangle fixture only); WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
       "expected_result": "Direction 1 depth=10 mm, draft=35 deg; Direction 2 depth=15 mm, draft=0 deg (T5 Tutorial 1 course model); exact volume",
       "upstream_repair_scenario": "Modifying Direction 2 parameters does not alter Direction 1 depth or draft angle; independent manipulators",
       "prerequisites": "Active Direction 2 checkbox in non-Midplane mode"
@@ -5152,19 +5190,21 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
+      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: reverse extrusion and revolve directions",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Extrusion/revolve vector flips 180 degrees (-Normal); signed depth remains positive; viewport handle flips axis",
       "upstream_repair_scenario": "Reversing preserves depth magnitude and draft settings; preview mesh updates immediately",
       "prerequisites": "Active extrude or revolve intent"
@@ -5206,21 +5246,26 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/decisions/core-modeling-cm5-drafted-sections.md",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
+      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: inward/outward, Midplane and reference/body-terminated draft",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: inward/outward, Midplane and reference/body-terminated draft; cm5.course_t5: 10 and 35 deg inward/outward on the actual T5 Tutorial 1 profile, including sections that change shape (swept-draft construction)",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:draftedDirections()",
-        "tests/core_modeling/modeling_features.cpp:curvedLimits()"
+        "tests/core_modeling/modeling_features.cpp:curvedLimits()",
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
       "expected_result": "Draft angle expands (outward) or contracts (inward) profile area along depth; cap area = base_area * (1 +/- tan(angle)*depth/r)^2",
-      "upstream_repair_scenario": "Excessive inward draft causing self-intersection/collapse triggers validation refusal without crash",
+      "upstream_repair_scenario": "A draft that changes the section shape (vanished faces, holes breaking through, closing necks) builds the mitred-offset solid for Blind/Midplane/ThroughAll; a draft that closes the whole profile before the requested depth, up-to modes with changing sections and non-line/arc edges are refused without crash",
       "prerequisites": "Draft angle in (0, pi/2) radians"
     },
     {
@@ -5260,18 +5305,20 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
       "engine_verification_status": "Not run: live depth/draft manipulator remains CM5.d/e",
       "exact_test_functions": [
         "tests/core_modeling/modeling_contracts.cpp:workerContract()",
-        "tests/core_modeling/modeling_contracts.cpp:transportContract()"
+        "tests/core_modeling/modeling_contracts.cpp:transportContract()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::savedParametersAndPointerRegression; typedInputsAndParameterHandles",
+      "native_case": "WorkflowContractsCM5::savedParametersAndPointerRegression; typedInputsAndParameterHandles; WorkflowContractsCM5::courseT5Tutorial1Draft; WorkflowContractsCM5::courseT5Tutorial2Revolve; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
       "expected_result": "Pointer drag along extrusion normal updates depth in real-time; transient mesh preview published; exact commit on Accept",
       "upstream_repair_scenario": "Escape or Cancel restores accepted mesh; invalid input prevents commit and retains interactive draft",
       "prerequisites": "CM5.d display preview protocol and viewport pick handle"
@@ -5312,19 +5359,23 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: full/partial/Midplane revolve and exact derived axis",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: full/partial/Midplane revolve and exact derived axis; cm5.course_t5: actual T5 Tutorial 2 stepped section revolved 270 deg, area and centroid equal to the course's printed section properties, Pappus volume and x-plane annular sectors",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
-        "tests/core_modeling/modeling_features.cpp:derivedAxis()"
+        "tests/core_modeling/modeling_features.cpp:derivedAxis()",
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::revolveModesAndAngles (half turn only)",
+      "native_case": "WorkflowContractsCM5::revolveModesAndAngles (half turn only); WorkflowContractsCM5::courseT5Tutorial2Revolve (actual course feature on a seeded course sketch)",
       "expected_result": "Swept solid about coplanar axis; full 2pi = torus/cylinder volume = 2pi*R_centroid*Area; angle in [0, 2pi]",
       "upstream_repair_scenario": "Non-coplanar axis rejected; angle > 2pi refused; axis reference change updates revolution center",
       "prerequisites": "Closed profile and coplanar linear axis/sketch line"
@@ -5418,18 +5469,22 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: inward/outward rectangle and circular wall bands",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: inward/outward rectangle and circular wall bands; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_profiles.cpp:thinSections()"
+        "tests/core_modeling/modeling_profiles.cpp:thinSections()",
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
+      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
       "expected_result": "Offset band along profile normal on one side; wall thickness equals specified thickness; area = perimeter * t",
       "upstream_repair_scenario": "Reversing thickness side flips inner/outer offset; thickness collapsing inner loop refused",
       "prerequisites": "Open or closed sketch wire"
@@ -5575,19 +5630,23 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: closed rectangle/circle thin walls",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: closed rectangle/circle thin walls; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
-        "tests/core_modeling/modeling_features.cpp:startsAndLimits()"
+        "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
+        "tests/core_modeling/course_t5.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture",
+      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
       "expected_result": "Annular solid tube; T5 3 mm inward example with 20 mm Midplane depth; inner and outer wall faces valid",
       "upstream_repair_scenario": "Sketch dimension changes update tube cross section; thickness exceeding minimum curvature radius refused",
       "prerequisites": "Closed profile (rectangle/circle)"
@@ -5628,17 +5687,19 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Not run for the complete native variant",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve; no dimensioned course example: T5 describes open thin in text only (page 40), so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T6 Tutorial 2 outline as a five-segment open chain, Midplane/OneDirection both sides/TwoDirection against an exact mitred band polygon; found and fixed the default-side OneDirection open thin defect",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/course_generated.cpp:openThinExtrude()"
       ],
       "native_case": "Not run: full native variant; engine-only evidence remains separate",
       "expected_result": "End-capped planar ribbon solid; end caps normal to wire endpoints; volume = wire_length * t * depth",
@@ -5681,16 +5742,18 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Not run for the complete native variant",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations; no dimensioned course example: T5 describes thin revolve in text only (page 40), so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T5 Tutorial 2 upper stepped edge as an open chain, thin Midplane 360 deg and OneDirection both sides 270 deg against Pappus on the exact band polygon",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/course_generated.cpp:thinRevolve()"
       ],
       "native_case": "Not run: full native variant; engine-only evidence remains separate",
       "expected_result": "Revolved thin section about axis; open/closed sections; wall thickness verified; Pappus-Guldinus volume check",
@@ -5733,18 +5796,22 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: selected regions/holes, adjacent union, overlap and touching-hole refusal",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: selected regions/holes, adjacent union, overlap and touching-hole refusal; cm5.course_t6: actual T6 Tutorial 1 bottom contour (selected region with a reversed half-circle use) and ring, areas and cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
-        "tests/core_modeling/modeling_profiles.cpp:selectedRegions()"
+        "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
+        "tests/core_modeling/course_t6.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse (circle region only)",
+      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse (circle region only); WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
       "expected_result": "Selected individual cells/holes from complex intersecting sketch; stable region descriptors; disjoint or adjacent union",
       "upstream_repair_scenario": "Overlapping or touching hole selections rejected with diagnostic; modifying non-selected sketch curve preserves selected cell",
       "prerequisites": "Multi-region planar sketch"
@@ -5785,19 +5852,23 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: repeated selection preserves original sketch semantics; durable reuse remains CM5.c/e",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: repeated selection preserves original sketch semantics; durable reuse remains CM5.c/e; cm5.course_t6: actual T6 Tutorial 1 sketch used by features 3 and 4 with different regions, not consumed, cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
         "tests/core_modeling/modeling_store.cpp:main()",
-        "tests/core_modeling/modeling_repair.cpp:main()"
+        "tests/core_modeling/modeling_repair.cpp:main()",
+        "tests/core_modeling/course_t6.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse",
+      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse; WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
       "expected_result": "Single sketch feeds multiple Extrude/Revolve features; each feature references distinct or shared cells; sketch unconsumed",
       "upstream_repair_scenario": "Editing shared sketch updates all dependent features atomically; deleting one feature leaves sketch and sibling intact",
       "prerequisites": "Shared sketch with multiple regions"
@@ -5838,18 +5909,22 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: exact open cut curtain with ThroughAll/blind extent",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: exact open cut curtain with ThroughAll/blind extent; cm5.course_t6: actual T6 Tutorial 2 30x30 open-line cut Through All on the right face, 18000 mm^3 removed",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
-        "tests/core_modeling/modeling_features.cpp:openCuts()"
+        "tests/core_modeling/modeling_features.cpp:openCuts()",
+        "tests/core_modeling/course_t6.cpp:openCutSides()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (blind cut)",
+      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (blind cut); WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Open curve extended across target body creates unambiguous partition curtain; material removed on designated side",
       "upstream_repair_scenario": "Open curve that does not completely cross target body boundary refused with actionable error",
       "prerequisites": "Target body and open sketch wire spanning target"
@@ -5890,18 +5965,22 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
+      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: both explicit open cut sides",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: both explicit open cut sides; cm5.course_t6: actual T6 Tutorial 2 flipped side: one-direction Through All refused (would leave two bodies), both directions keeps the corner prism; the sides sum to the base volume",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
-        "tests/core_modeling/modeling_features.cpp:openCuts()"
+        "tests/core_modeling/modeling_features.cpp:openCuts()",
+        "tests/core_modeling/course_t6.cpp:openCutSides()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
       ],
-      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (saved side flag and volume)",
+      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (saved side flag and volume); WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
       "expected_result": "Toggling flipSide removes opposite partition of target body; volume_side1 + volume_side2 = original_body_volume",
       "upstream_repair_scenario": "Flip state preserved across save/reopen; undo/redo restores flipped partition",
       "prerequisites": "Open-profile cut on target body"
@@ -5938,17 +6017,19 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
       "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
       "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
       "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open",
+      "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open; no dimensioned course example: T8 mentions draft only in its page-2 overview, so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T6 Tutorial 2 base end faces drafted 5 deg inward and outward about the Top Plane, volume, section and bounds against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:standaloneDraft()",
-        "tests/core_modeling/modeling_repair.cpp:main()"
+        "tests/core_modeling/modeling_repair.cpp:main()",
+        "tests/core_modeling/course_generated.cpp:standaloneDraft()"
       ],
       "native_case": "WorkflowContractsCM5::t8StandaloneDraftAndRepair (planar face only)",
       "expected_result": "Draft applied to existing body faces using neutral plane and pull direction; face angle modified by specified degrees",
@@ -7419,7 +7500,7 @@
       ],
       "category": "Spatial curves",
       "variant": "3D sketch entities",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7429,8 +7510,17 @@
       ],
       "analytical_fixture": "cm-190-geometry",
       "native_workflow": "cm-190-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-191",
@@ -7449,7 +7539,7 @@
       ],
       "category": "Spatial curves",
       "variant": "3D dimensions",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7459,8 +7549,17 @@
       ],
       "analytical_fixture": "cm-191-geometry",
       "native_workflow": "cm-191-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-192",
@@ -7479,7 +7578,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Active-plane switching",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7489,8 +7588,17 @@
       ],
       "analytical_fixture": "cm-192-geometry",
       "native_workflow": "cm-192-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-193",
@@ -7509,7 +7617,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Axis/plane inference",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7519,8 +7627,17 @@
       ],
       "analytical_fixture": "cm-193-geometry",
       "native_workflow": "cm-193-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-194",
@@ -7539,7 +7656,7 @@
       ],
       "category": "Spatial curves",
       "variant": "On Plane",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7549,8 +7666,17 @@
       ],
       "analytical_fixture": "cm-194-geometry",
       "native_workflow": "cm-194-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-195",
@@ -7569,7 +7695,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Sketch-on-sketch projection",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7579,8 +7705,17 @@
       ],
       "analytical_fixture": "cm-195-geometry",
       "native_workflow": "cm-195-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-196",
@@ -7599,7 +7734,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Sketch-on-face projection",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7609,8 +7744,17 @@
       ],
       "analytical_fixture": "cm-196-geometry",
       "native_workflow": "cm-196-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-197",
@@ -7629,7 +7773,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Projection branch selection",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7639,8 +7783,17 @@
       ],
       "analytical_fixture": "cm-197-geometry",
       "native_workflow": "cm-197-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-198",
@@ -7659,7 +7812,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Composite path",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7669,8 +7822,17 @@
       ],
       "analytical_fixture": "cm-198-geometry",
       "native_workflow": "cm-198-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-199",
@@ -7689,7 +7851,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Helix/spiral",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7699,9 +7861,18 @@
       ],
       "analytical_fixture": "cm-199-geometry",
       "native_workflow": "cm-199-native",
-      "status": "Not run",
-      "evidence": [],
-      "source_role": "Curve family referenced by course operations; complete exact editable semantics are a roadmap prerequisite, not a claim that these pages describe all creation methods."
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "source_role": "Curve family referenced by course operations; complete exact editable semantics are a roadmap prerequisite, not a claim that these pages describe all creation methods.",
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-200",
@@ -7720,7 +7891,7 @@
       ],
       "category": "Spatial curves",
       "variant": "Stable endpoint/tangent frames",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM7 review evidence for geometry restrictions.",
       "tasks": [
         "CM7.a",
         "CM7.b",
@@ -7730,8 +7901,17 @@
       ],
       "analytical_fixture": "cm-200-geometry",
       "native_workflow": "cm-200-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm7-review.md",
+        "tests/core_modeling/cm7_contracts.cpp",
+        "tests/core_modeling/cm7_solver.cpp",
+        "tests/core_modeling/cm7_curves.cpp",
+        "tests/core_modeling/cm7_store.cpp",
+        "tests/core_modeling/cm7_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm7.cpp"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, derived curve and native spatial regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-201",
@@ -7744,7 +7924,7 @@
       ],
       "category": "Shell",
       "variant": "Removed faces",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7754,8 +7934,18 @@
       ],
       "analytical_fixture": "cm-201-geometry",
       "native_workflow": "cm-201-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-202",
@@ -7768,7 +7958,7 @@
       ],
       "category": "Shell",
       "variant": "Closed cavity",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7778,8 +7968,18 @@
       ],
       "analytical_fixture": "cm-202-geometry",
       "native_workflow": "cm-202-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-203",
@@ -7792,7 +7992,7 @@
       ],
       "category": "Shell",
       "variant": "Inward",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7802,8 +8002,18 @@
       ],
       "analytical_fixture": "cm-203-geometry",
       "native_workflow": "cm-203-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-204",
@@ -7816,7 +8026,7 @@
       ],
       "category": "Shell",
       "variant": "Outward",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7826,8 +8036,18 @@
       ],
       "analytical_fixture": "cm-204-geometry",
       "native_workflow": "cm-204-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-205",
@@ -7840,7 +8060,7 @@
       ],
       "category": "Shell",
       "variant": "Multiple thicknesses",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7850,12 +8070,22 @@
       ],
       "analytical_fixture": "cm-205-geometry",
       "native_workflow": "cm-205-native",
-      "status": "Not run",
-      "evidence": [],
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
       "feasibility": {
         "scope": "Narrow isolated seed only; see per-probe limits. No production/native/persistence completion implied.",
         "evidence": "docs/testing/artifacts/core-modeling/20261022T174052.110799Z/verification/feasibility.json"
-      }
+      },
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-206",
@@ -7875,7 +8105,7 @@
       ],
       "category": "Sweep",
       "variant": "Sketch profile",
-      "restriction": "T8 p15: profile plane lies at a path endpoint; profile itself need not intersect the path. Closed profile may follow an open or closed sketch/curve/edge path. Check exact continuity and explicit corner handling.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7885,8 +8115,18 @@
       ],
       "analytical_fixture": "cm-206-geometry",
       "native_workflow": "cm-206-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-207",
@@ -7906,7 +8146,7 @@
       ],
       "category": "Sweep",
       "variant": "Circular profile",
-      "restriction": "T8 p15: profile plane lies at a path endpoint; profile itself need not intersect the path. Closed profile may follow an open or closed sketch/curve/edge path. Check exact continuity and explicit corner handling.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7916,8 +8156,18 @@
       ],
       "analytical_fixture": "cm-207-geometry",
       "native_workflow": "cm-207-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-208",
@@ -7937,7 +8187,7 @@
       ],
       "category": "Sweep",
       "variant": "Open path",
-      "restriction": "T8 p15: profile plane lies at a path endpoint; profile itself need not intersect the path. Closed profile may follow an open or closed sketch/curve/edge path. Check exact continuity and explicit corner handling.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7947,8 +8197,18 @@
       ],
       "analytical_fixture": "cm-208-geometry",
       "native_workflow": "cm-208-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-209",
@@ -7968,7 +8228,7 @@
       ],
       "category": "Sweep",
       "variant": "Closed path",
-      "restriction": "T8 p15: profile plane lies at a path endpoint; profile itself need not intersect the path. Closed profile may follow an open or closed sketch/curve/edge path. Check exact continuity and explicit corner handling.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -7978,8 +8238,18 @@
       ],
       "analytical_fixture": "cm-209-geometry",
       "native_workflow": "cm-209-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-210",
@@ -7999,7 +8269,7 @@
       ],
       "category": "Sweep",
       "variant": "3D path",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8009,8 +8279,18 @@
       ],
       "analytical_fixture": "cm-210-geometry",
       "native_workflow": "cm-210-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-211",
@@ -8030,7 +8310,7 @@
       ],
       "category": "Sweep",
       "variant": "One-sided thin",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8040,8 +8320,18 @@
       ],
       "analytical_fixture": "cm-211-geometry",
       "native_workflow": "cm-211-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-212",
@@ -8061,7 +8351,7 @@
       ],
       "category": "Sweep",
       "variant": "Midplane thin",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8071,8 +8361,18 @@
       ],
       "analytical_fixture": "cm-212-geometry",
       "native_workflow": "cm-212-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-213",
@@ -8092,7 +8392,7 @@
       ],
       "category": "Sweep",
       "variant": "Two-sided thin",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8102,8 +8402,18 @@
       ],
       "analytical_fixture": "cm-213-geometry",
       "native_workflow": "cm-213-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-214",
@@ -8123,7 +8433,7 @@
       ],
       "category": "Sweep",
       "variant": "Reverse thickness",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8133,8 +8443,18 @@
       ],
       "analytical_fixture": "cm-214-geometry",
       "native_workflow": "cm-214-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-215",
@@ -8147,7 +8467,7 @@
       ],
       "category": "Sweep",
       "variant": "Guide curves",
-      "restriction": "Course quiz p48/p52 names Coincident between sketch and guide. Explicitly validate guide/profile intersection and branch behavior; the text alone does not establish arbitrary guide conditions.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8157,12 +8477,22 @@
       ],
       "analytical_fixture": "cm-215-geometry",
       "native_workflow": "cm-215-native",
-      "status": "Not run",
-      "evidence": [],
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
       "feasibility": {
         "scope": "Narrow isolated seed only; see per-probe limits. No production/native/persistence completion implied.",
         "evidence": "docs/testing/artifacts/core-modeling/20261022T174052.110799Z/verification/feasibility.json"
-      }
+      },
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-216",
@@ -8182,7 +8512,7 @@
       ],
       "category": "Sweep",
       "variant": "Start/end tangency",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8192,8 +8522,18 @@
       ],
       "analytical_fixture": "cm-216-geometry",
       "native_workflow": "cm-216-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-217",
@@ -8213,7 +8553,7 @@
       ],
       "category": "Sweep",
       "variant": "Corner transition",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8223,8 +8563,18 @@
       ],
       "analytical_fixture": "cm-217-geometry",
       "native_workflow": "cm-217-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-218",
@@ -8244,7 +8594,7 @@
       ],
       "category": "Sweep",
       "variant": "Preview sections",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8254,8 +8604,18 @@
       ],
       "analytical_fixture": "cm-218-geometry",
       "native_workflow": "cm-218-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-219",
@@ -8277,7 +8637,7 @@
       ],
       "category": "Loft",
       "variant": "Ordered sections",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8287,8 +8647,18 @@
       ],
       "analytical_fixture": "cm-219-geometry",
       "native_workflow": "cm-219-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-220",
@@ -8310,7 +8680,7 @@
       ],
       "category": "Loft",
       "variant": "Ellipse sections",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8320,8 +8690,18 @@
       ],
       "analytical_fixture": "cm-220-geometry",
       "native_workflow": "cm-220-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-221",
@@ -8343,7 +8723,7 @@
       ],
       "category": "Loft",
       "variant": "Open sections/surface result",
-      "restriction": "At least two ordered sections; solid lofts require closed sections (p35/p46). Open-section surface behavior is supported by quiz p48/p52 and needs explicit result type.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8353,8 +8733,18 @@
       ],
       "analytical_fixture": "cm-221-geometry",
       "native_workflow": "cm-221-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-222",
@@ -8376,7 +8766,7 @@
       ],
       "category": "Loft",
       "variant": "Closed sections/solid result",
-      "restriction": "At least two ordered sections; solid lofts require closed sections (p35/p46). Open-section surface behavior is supported by quiz p48/p52 and needs explicit result type.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8386,8 +8776,18 @@
       ],
       "analytical_fixture": "cm-222-geometry",
       "native_workflow": "cm-222-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-223",
@@ -8399,7 +8799,7 @@
       ],
       "category": "Loft",
       "variant": "Thin loft",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8409,8 +8809,17 @@
       ],
       "analytical_fixture": "cm-223-geometry",
       "native_workflow": "cm-223-native",
-      "status": "Not run",
-      "evidence": [],
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
       "required_option_cases": [
         "One-sided thickness",
         "Symmetric thickness",
@@ -8418,7 +8827,8 @@
         "Thickness reversal",
         "Open/closed section compatibility and exact validity"
       ],
-      "source_role": "Course references thin-loft parameters; full thickness semantics are required by the approved roadmap, not described exhaustively in these pages."
+      "source_role": "Course references thin-loft parameters; full thickness semantics are required by the approved roadmap, not described exhaustively in these pages.",
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-224",
@@ -8440,7 +8850,7 @@
       ],
       "category": "Loft",
       "variant": "Centerline path",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8450,12 +8860,22 @@
       ],
       "analytical_fixture": "cm-224-geometry",
       "native_workflow": "cm-224-native",
-      "status": "Not run",
-      "evidence": [],
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
       "feasibility": {
         "scope": "Narrow isolated seed only; see per-probe limits. No production/native/persistence completion implied.",
         "evidence": "docs/testing/artifacts/core-modeling/20261022T174052.110799Z/verification/feasibility.json"
-      }
+      },
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-225",
@@ -8468,7 +8888,7 @@
       ],
       "category": "Loft",
       "variant": "Correspondence connectors",
-      "restriction": "Circular/elliptical/closed-spline start/end sections initially show one connector; additional connectors may be added on straight or curved profiles. Persist connector handles and correspondence; do not infer by display index.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8478,8 +8898,18 @@
       ],
       "analytical_fixture": "cm-225-geometry",
       "native_workflow": "cm-225-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-226",
@@ -8492,7 +8922,7 @@
       ],
       "category": "Loft",
       "variant": "Connector handles",
-      "restriction": "Circular/elliptical/closed-spline start/end sections initially show one connector; additional connectors may be added on straight or curved profiles. Persist connector handles and correspondence; do not infer by display index.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8502,8 +8932,18 @@
       ],
       "analytical_fixture": "cm-226-geometry",
       "native_workflow": "cm-226-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-227",
@@ -8516,7 +8956,7 @@
       ],
       "category": "Loft",
       "variant": "Loft synchronization",
-      "restriction": "Circular/elliptical/closed-spline start/end sections initially show one connector; additional connectors may be added on straight or curved profiles. Persist connector handles and correspondence; do not infer by display index.",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
       "tasks": [
         "CM8.a",
         "CM8.b",
@@ -8526,8 +8966,18 @@
       ],
       "analytical_fixture": "cm-227-geometry",
       "native_workflow": "cm-227-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm8-review.md",
+        "tests/core_modeling/cm8_contracts.cpp",
+        "tests/core_modeling/cm8_features.cpp",
+        "tests/core_modeling/cm8_store.cpp",
+        "tests/core_modeling/cm8_repair.cpp",
+        "tests/core_modeling/cm8_review.cpp",
+        "tests/core_modeling/workflow_contracts_cm8.cpp",
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-228",
@@ -8542,7 +8992,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Offline material families",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8552,8 +9002,17 @@
       ],
       "analytical_fixture": "cm-228-geometry",
       "native_workflow": "cm-228-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-229",
@@ -8568,7 +9027,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Search/favorites/custom libraries",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8578,8 +9037,17 @@
       ],
       "analytical_fixture": "cm-229-geometry",
       "native_workflow": "cm-229-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-230",
@@ -8594,7 +9062,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Physical properties",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8604,8 +9072,17 @@
       ],
       "analytical_fixture": "cm-230-geometry",
       "native_workflow": "cm-230-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-231",
@@ -8620,7 +9097,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Part appearance",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8630,8 +9107,17 @@
       ],
       "analytical_fixture": "cm-231-geometry",
       "native_workflow": "cm-231-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-232",
@@ -8646,7 +9132,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Body appearance",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8656,8 +9142,17 @@
       ],
       "analytical_fixture": "cm-232-geometry",
       "native_workflow": "cm-232-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-233",
@@ -8672,7 +9167,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Feature appearance",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8682,8 +9177,17 @@
       ],
       "analytical_fixture": "cm-233-geometry",
       "native_workflow": "cm-233-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-234",
@@ -8698,7 +9202,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Face/surface appearance",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8708,8 +9212,17 @@
       ],
       "analytical_fixture": "cm-234-geometry",
       "native_workflow": "cm-234-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-235",
@@ -8724,7 +9237,7 @@
       ],
       "category": "Materials/appearance",
       "variant": "Shadows",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8734,8 +9247,17 @@
       ],
       "analytical_fixture": "cm-235-geometry",
       "native_workflow": "cm-235-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-236",
@@ -8748,7 +9270,7 @@
       ],
       "category": "Evaluation",
       "variant": "Density/mass",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8758,8 +9280,17 @@
       ],
       "analytical_fixture": "cm-236-geometry",
       "native_workflow": "cm-236-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-237",
@@ -8772,7 +9303,7 @@
       ],
       "category": "Evaluation",
       "variant": "Volume/surface area",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8782,8 +9313,17 @@
       ],
       "analytical_fixture": "cm-237-geometry",
       "native_workflow": "cm-237-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-238",
@@ -8796,7 +9336,7 @@
       ],
       "category": "Evaluation",
       "variant": "Center of mass",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8806,8 +9346,17 @@
       ],
       "analytical_fixture": "cm-238-geometry",
       "native_workflow": "cm-238-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-239",
@@ -8820,7 +9369,7 @@
       ],
       "category": "Evaluation",
       "variant": "Principal axes/moments",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8830,8 +9379,17 @@
       ],
       "analytical_fixture": "cm-239-geometry",
       "native_workflow": "cm-239-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-240",
@@ -8844,7 +9402,7 @@
       ],
       "category": "Evaluation",
       "variant": "Inertia tensor",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8854,8 +9412,17 @@
       ],
       "analytical_fixture": "cm-240-geometry",
       "native_workflow": "cm-240-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-241",
@@ -8868,7 +9435,7 @@
       ],
       "category": "Evaluation",
       "variant": "Sketch section area",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8878,8 +9445,17 @@
       ],
       "analytical_fixture": "cm-241-geometry",
       "native_workflow": "cm-241-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-242",
@@ -8892,7 +9468,7 @@
       ],
       "category": "Evaluation",
       "variant": "Section centroid local/part",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8902,8 +9478,17 @@
       ],
       "analytical_fixture": "cm-242-geometry",
       "native_workflow": "cm-242-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-243",
@@ -8916,7 +9501,7 @@
       ],
       "category": "Evaluation",
       "variant": "Section inertia/polar/principal moments",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8926,8 +9511,17 @@
       ],
       "analytical_fixture": "cm-243-geometry",
       "native_workflow": "cm-243-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-244",
@@ -8940,7 +9534,7 @@
       ],
       "category": "Evaluation",
       "variant": "Planar-face section properties",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8950,8 +9544,17 @@
       ],
       "analytical_fixture": "cm-244-geometry",
       "native_workflow": "cm-244-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-245",
@@ -8965,7 +9568,7 @@
       ],
       "category": "Model display",
       "variant": "Hidden lines visible",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -8975,8 +9578,17 @@
       ],
       "analytical_fixture": "cm-245-geometry",
       "native_workflow": "cm-245-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-246",
@@ -8990,7 +9602,7 @@
       ],
       "category": "Model display",
       "variant": "Shaded with edges",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9000,8 +9612,17 @@
       ],
       "analytical_fixture": "cm-246-geometry",
       "native_workflow": "cm-246-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-247",
@@ -9015,7 +9636,7 @@
       ],
       "category": "Model display",
       "variant": "Named section view",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9025,8 +9646,17 @@
       ],
       "analytical_fixture": "cm-247-geometry",
       "native_workflow": "cm-247-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-248",
@@ -9040,7 +9670,7 @@
       ],
       "category": "Model display",
       "variant": "Section plane/face selection",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9050,8 +9680,17 @@
       ],
       "analytical_fixture": "cm-248-geometry",
       "native_workflow": "cm-248-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-249",
@@ -9065,7 +9704,7 @@
       ],
       "category": "Model display",
       "variant": "Section offset manipulator",
-      "restriction": "",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9075,8 +9714,17 @@
       ],
       "analytical_fixture": "cm-249-geometry",
       "native_workflow": "cm-249-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-250",
@@ -9088,7 +9736,7 @@
       ],
       "category": "Catalog",
       "variant": "ANSI inch",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9098,8 +9746,17 @@
       ],
       "analytical_fixture": "cm-250-geometry",
       "native_workflow": "cm-250-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-251",
@@ -9111,7 +9768,7 @@
       ],
       "category": "Catalog",
       "variant": "ANSI metric",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9121,8 +9778,17 @@
       ],
       "analytical_fixture": "cm-251-geometry",
       "native_workflow": "cm-251-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-252",
@@ -9134,7 +9800,7 @@
       ],
       "category": "Catalog",
       "variant": "ISO",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9144,8 +9810,17 @@
       ],
       "analytical_fixture": "cm-252-geometry",
       "native_workflow": "cm-252-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-253",
@@ -9157,7 +9832,7 @@
       ],
       "category": "Catalog",
       "variant": "DIN",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9167,8 +9842,17 @@
       ],
       "analytical_fixture": "cm-253-geometry",
       "native_workflow": "cm-253-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-254",
@@ -9180,7 +9864,7 @@
       ],
       "category": "Catalog",
       "variant": "BSI",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9190,8 +9874,17 @@
       ],
       "analytical_fixture": "cm-254-geometry",
       "native_workflow": "cm-254-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-255",
@@ -9203,7 +9896,7 @@
       ],
       "category": "Catalog",
       "variant": "JIS",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9213,8 +9906,17 @@
       ],
       "analytical_fixture": "cm-255-geometry",
       "native_workflow": "cm-255-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-256",
@@ -9226,7 +9928,7 @@
       ],
       "category": "Catalog",
       "variant": "GB",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9236,8 +9938,17 @@
       ],
       "analytical_fixture": "cm-256-geometry",
       "native_workflow": "cm-256-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     },
     {
       "id": "CM-257",
@@ -9249,7 +9960,7 @@
       ],
       "category": "Catalog",
       "variant": "GOST",
-      "restriction": "Broad requested expansion; source/license workstream required. Families beyond the examples are roadmap requirements, not claims of PDF table contents",
+      "restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
       "tasks": [
         "CM9.a",
         "CM9.b",
@@ -9259,8 +9970,17 @@
       ],
       "analytical_fixture": "cm-257-geometry",
       "native_workflow": "cm-257-native",
-      "status": "Not run",
-      "evidence": []
+      "status": "In progress",
+      "evidence": [
+        "docs/testing/core-modeling-cm9-review.md",
+        "tests/core_modeling/cm9_contracts.cpp",
+        "tests/core_modeling/cm9_features.cpp",
+        "tests/core_modeling/cm9_store.cpp",
+        "tests/core_modeling/cm9_repair.cpp",
+        "tests/core_modeling/workflow_contracts_cm9.cpp",
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+      ],
+      "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open."
     }
   ],
   "source_verification": {

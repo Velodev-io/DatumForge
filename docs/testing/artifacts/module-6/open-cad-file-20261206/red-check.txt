@@ -1,0 +1,7 @@
+1/1 Test #44: module6.open_cad_file ............***Failed    2.15 sec
+FAIL!  : ExchangeContracts::openCadFile() Compared lists have different sizes.
+   Actual   (seen) size: 1
+   Expected (QStringList({"picker", "healing"})) size: 2
+   Loc: [/Users/binova/Documents/Projects/Suru/Solidworks Clone-exchange/tests/module6/contracts.cpp(122)]
+The following tests FAILED:
+	 44 - module6.open_cad_file (Failed)

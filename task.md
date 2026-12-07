@@ -1,3 +1,231 @@
+# Active plan — SolidWorks parity (SP-A to SP-S)
+
+Requested by the user on 4 December 2026 after the parity review. Goal: the app
+should work and look like SolidWorks, not only expose equivalent geometry. Each
+phase is verified, committed and pushed on its own review branch.
+
+- [x] **SP-A** — One canonical Part history. `model::partHistory()` orders legacy
+  features, modeling intents, datums, planar/3D sketches and derived curves in
+  rebuild order, nests profile sketches under their first consumer, and applies
+  SolidWorks default names (Boss-Extrude1, Cut-Extrude1, Sketch1, Plane1...).
+  Storage formats are unchanged: the rebuild graph already orders all node lists.
+- [x] **SP-C** — FeatureManager tree built from SP-A: part root, Material row,
+  Front/Top/Right Plane and Origin, nested sketches, right-click Edit Feature/Edit
+  Sketch/Suppress/Delete. Still open: History/Sensors/Annotations folders, rollback
+  bar, Suppress/Delete for CM5+ modeling intents (history panel is legacy-only).
+- [x] **SP-E** — SolidWorks look and controls: light theme, gradient viewport with
+  lit steel-grey parts, black edges and view triad; SolidWorks orthographic standard
+  views; middle-drag rotate / Ctrl+middle pan / Shift+middle zoom (Alt+drag on
+  trackpads) and a right-click shortcut menu; Heads-up View toolbar; File/Edit/View/
+  Insert/Tools/Window/Help menus with developer probes only in development builds;
+  SolidWorks command labels, Extruded/Revolved Cut commands and distinct icons;
+  Welcome start page. Still open: the window-level screenshot does not recomposite
+  the GL triad (framebuffer captures do); toolbar labels remain text, not icons.
+- [x] **SP-B** — Sketch inside the 3D viewport: the sketch canvas is a transparent
+  overlay on the graphics area while editing, with the 3D camera locked Normal To the
+  sketch plane and registered to the canvas zoom/pan; Parts open in 3D; accepted
+  sketches not absorbed by a feature are drawn in 3D. Still open: rotating the view
+  while sketching (the overlay takes the mouse; done in SP-S), picking sketches in 3D, 3D sketches
+  and construction geometry in the 3D display, per-sketch Hide/Show.
+- [x] **SP-D** — PropertyManager pattern: command-named header (Boss-Extrude,
+  Cut-Extrude, or the edited feature name) with OK (✓) / Cancel (✗); debounced
+  automatic preview (600 ms after the last input change, retried while the worker is
+  busy); default names and header follow the operation; measure/density/thread-display
+  tools moved from the feature page to an Evaluate page. The remaining items moved
+  to SP-G.
+- [x] **SP-F** — `parity.workspace::solidWorksWorkflow` builds a part through UI
+  actions only (right-click Front Plane → Sketch, Rectangle by mouse, Finish Sketch,
+  Extruded Boss/Base with automatic preview and OK, second sketch, Extruded Cut) and
+  requires the part to cover the 3D framebuffer whenever OpenGL is available
+  (mandatory with `CAD_NATIVE_TEST`). The workflow exposed and fixed two SolidWorks
+  mismatches: new features now profile the latest sketch no feature has absorbed
+  (it used the first sketch, so a cut removed the whole body), and OK/Cancel return
+  to the FeatureManager tab. Still open: the offscreen CTest run has no OpenGL, so
+  framebuffer evidence comes from the native run documented in sw-parity.md.
+- [x] **SP-G** — PropertyManager completion (round two, requested 5 December 2026):
+  collapsible SolidWorks group boxes for Extrude/Revolve (From, Axis of Revolution,
+  Direction 1/2, Thin Feature, Selected Contours, Feature Scope), unit-formatted
+  values (`10.00 mm`, degree signs), Enter = OK and Esc = Cancel. Still open: group
+  boxes for the other commands (Hole, Fillet, patterns, Sweep/Loft keep flat rows).
+- [x] **SP-H** — Sketches in the graphics area: clicking sketch curves in 3D selects the
+  sketch (highlight + FeatureManager row, and the reverse); right-click on sketch curves
+  offers Edit Sketch/Hide; FeatureManager Hide/Show on a sketch toggles its curves (it
+  toggled the sketch plane before), with absorbed sketches hidden by default. Also
+  fixed an intermittent overlay/3D registration lag from SP-B. Still open: occlusion
+  test for sketch picking, saving Hide/Show with the part, rotating while sketching
+  (done in SP-S), 3D sketches/construction geometry in 3D.
+- [x] **SP-I** — Suppress/Unsuppress/Delete for CM5+ modeling intents (requested
+  5 December 2026): suppressed intents are intent version 2 behind reader rank 15
+  (`;intent-suppression=1`); rebuild skips them and passes modified bodies through;
+  edits that break a later feature are refused with the revision kept; FeatureManager
+  menu actions with Delete confirmation. See
+  [the decision record](docs/decisions/sw-parity-intent-suppression.md). Still open:
+  suppress/delete with children (done in SP-J), rollback bar, Suppress for
+  curves/datums/sketches (done in SP-Q).
+- [x] **SP-J** — Parent/child for Suppress, Unsuppress and Delete (5 December 2026,
+  "continue"): children come from references plus accepted kernel provenance.
+  - Suppress takes children along, and Unsuppress brings back needed parents.
+  - Unsuppress with Dependents also restores children.
+  - Confirm Delete lists dependents and absorbed sketches, with "Delete child features"
+    and "Delete absorbed features". Retained uses move to the deleted feature's input stage.
+
+  See [the decision record](docs/decisions/sw-parity-parent-child.md). Still open: rollback
+  bar (done in SP-K), Suppress for curves/datums/sketches (done in SP-Q), parent/child for legacy
+  features, and a Parent/Child viewer.
+
+Completion request (5 December 2026). The user asked to "close everything" and then
+answered "do everything one by one". That authorizes four stages in order:
+1. the open parity items;
+2. the open core-modeling tasks (CM5.e, CM7.d–e, CM8.b–e);
+3. merging the review branches into main, with that answer as review approval and no
+   force-push;
+4. Module 11 onward, superseding the earlier stop.
+
+Windows, Linux, the physical 8 GB baseline and gates 6.1b/6.4c/7.4c stay Blocked.
+
+- [x] **SP-K** — Rollback bar (stage 1):
+  - The bar marks the first rolled-back intent and is saved with the part (intent
+    version 2 `rolled_back`, reader rank 16).
+  - Rollback on a feature, plus Roll Forward, Roll to Previous and Roll to End, and dragging.
+  - New features go in above the bar and later features chain onto them.
+
+  See [the decision record](docs/decisions/sw-parity-rollback-bar.md). Still open:
+  - stored feature names (creation-order numbering, Rename) (done in SP-L);
+  - rolling back sketches, datums and curves (done in SP-R);
+  - Suppress for curves, datums and sketches (done in SP-Q);
+  - legacy parent/child (done in SP-P);
+  - a Parent/Child viewer (done in SP-M);
+  - persisting Hide/Show (done in SP-N);
+  - occlusion test for sketch picking (done in SP-O);
+  - rotating while sketching (done in SP-S).
+- [x] **SP-L** — Stored feature names and Rename (stage 1):
+  - Rename (F2 or the menu) edits modeling feature and sketch names in place. An empty
+    name or one already in use is refused.
+  - Names stay fixed when features are inserted above the bar or deleted. A name is
+    stored only when it differs from the tree-order name (intent version 2 `name`,
+    reader rank 17).
+
+  See [the decision record](docs/decisions/sw-parity-feature-names.md). Still open:
+  - slow double-click rename;
+  - Rename for datums, curves and 3D sketches;
+  - a per-part name counter, so deleted numbers are not reused;
+  - and the remaining SP-K items above.
+- [x] **SP-M** — Parent/Child Relationships dialog (stage 1): Parent/Child... on feature,
+  sketch, curve, datum and principal plane rows lists parents and children. These come
+  from references and accepted provenance, using SP-J's rules. See
+  [the decision record](docs/decisions/sw-parity-parent-child-dialog.md). This closes SP-J's
+  and SP-K's "Parent/Child viewer" item.
+- [x] **Sketch solver fix** (found while verifying SP-M): the intermittent
+  `cm3.completion` failure (`fullyDefineGroups(Slot)`) came from PlaneGCS ordering
+  unknowns by memory address. `solveLocal` now keeps the unknowns in one array in
+  declaration order. See
+  [the CM3 record](docs/testing/core-modeling-cm3-completion.md#follow-up--deterministic-solver-order-5-december-2026).
+- [x] **SP-N** — Hide/Show kept between sessions (stage 1): Hide/Show on sketches, datums
+  and principal planes is kept per document in the user's settings. The choices survive
+  closing and restarting, and are not written to the project file (CM4 decision). See
+  [the decision record](docs/decisions/sw-parity-display-state.md).
+- [x] **SP-O** — Sketch picking respects the part (stage 1): a click selects a sketch only
+  where its curves are visible; behind the part the click goes to the face in front. See
+  [the decision record](docs/decisions/sw-parity-sketch-occlusion.md).
+- [x] **SP-P** — Parent/child for history features (stage 1): history (Module 5) feature
+  rows get SP-J's Suppress, Unsuppress, Unsuppress with Dependents and Confirm Delete,
+  following the history engine's dependency graph. See
+  [the decision record](docs/decisions/sw-parity-history-features.md).
+- [x] **SP-Q** — Suppress for sketches, curves and datums (stage 1): sketch, 3D sketch,
+  curve, plane and axis rows get Suppress, Unsuppress and Unsuppress with Dependents.
+  Children go with a suppressed item (sketches on a plane, features using a sketch) and
+  Unsuppress brings back the parents it needs. Stored as the support model's `suppressed`
+  list (reader rank 18). See
+  [the decision record](docs/decisions/sw-parity-support-suppression.md). Still open:
+  legacy history features are not suppressed with their sketch (the worker refuses);
+  rolling back sketches, datums and curves (done in SP-R).
+- [x] **SP-R** — Rolling back sketches, curves and datums (stage 1): the rollback bar goes
+  above any history row, and every row below it is rolled back (not rebuilt or drawn,
+  editing disabled). Rows above the bar come first, so a sketch made while it is up is
+  above it. Stored as the support model's `rolled_back` list (reader rank 19). See
+  [the decision record](docs/decisions/sw-parity-support-rollback.md). Still open: history
+  features cannot be rolled back; unused sketches have no stored tree position.
+- [x] **SP-S** — Rotating the view while sketching (stage 1): in an active sketch the
+  SolidWorks mouse, arrow keys and standard views rotate the view, and Normal To (Ctrl+8)
+  returns to the plane. Geometry is drawn and picked on the plane point under the cursor
+  in any view that is not edge-on, and the 3D view follows. See
+  [the decision record](docs/decisions/sw-parity-rotate-sketch.md). Still open: the active
+  sketch is drawn over the part even where the part hides it; a second Normal To does not
+  flip to the back of the plane. Also fixed: Edit Sketch/Edit Feature from the
+  FeatureManager were dropped while selecting the row kept the worker busy; they now
+  wait for it.
+
+---
+
+# Active plan — CM9 catalogs, material/evaluation and model display
+
+Prepared 22 November 2026. The [CM9 execution plan](docs/decisions/core-modeling-cm9-plan.md)
+maps all 30 coverage requirements to implementation and verification gates.
+
+- [x] **CM9.a** — Freeze source pages, catalog coverage and redistribution evidence. Capture the baseline and define the semantic contracts.
+- [x] **CM9.b** — Build offline/custom catalog resolution, exact evaluation and model display.
+- [x] **CM9.c** — Persist resolved snapshots, appearance overrides and named sections with compatible replay.
+- [x] **CM9.d** — Wire the native Hole, Materials, Evaluate and View workflows.
+- [x] **CM9.e** — Verify all coverage rows and record the remaining acceptance gates.
+
+Start with CM9.a. A blocked catalog source leaves its coverage open and allows
+independent work to proceed. Verify each implementation slice on its review
+branch and stop before Module 11.
+
+The CM8 checklist below records its original planning state. See the
+[CM8 review evidence](docs/testing/core-modeling-cm8-review.md) and
+[milestone status](docs/CORE_MODELING.md#cm8--shell-sweep-and-loft) for the
+recorded outcomes. Earlier planning notes follow.
+
+---
+
+# Historical plan — CM8 shell, sweep and loft
+
+Prepared 21 November 2026. See the [CM8 completion plan](docs/decisions/core-modeling-cm8-plan.md)
+for integration points, all 27 requirements, exact-geometry risks and verification
+gates. This is planning only; no CM8 implementation or runtime checks were run.
+
+- [x] Preparation: freeze course fixtures/options, current baseline and advanced-mode feasibility.
+- [x] CM8.a: versioned shell/sweep/loft contracts, result types and stable correspondence.
+- [ ] CM8.b: exact worker adapters for every tracked basic and advanced mode.
+- [ ] CM8.c: durable definitions, topology history, atomic rebuild and explicit repair.
+- [ ] CM8.d: native face/path/section/guide selection, connector handles and bounded previews.
+- [ ] CM8.e: complete course workflows, 27-row evidence, regressions and native verification.
+
+First execution task: preparation and CM8.a. Execute lettered tasks in order;
+verify each before dependent work. Any required unsupported variant keeps CM8
+incomplete. Preserve deferred gates and stop before CM9/Module 11. Use separate
+review branches and the standing commit/push workflow for successfully verified
+implementation tasks; no merge or force-push.
+
+The CM7 checklist below is preserved as historical planning text. Its unchecked
+items and original stop boundary are not current status: use the
+[CM7 review evidence](docs/testing/core-modeling-cm7-review.md) and CORE_MODELING
+for recorded completion. Prior CM5 plans and execution notes also remain intact.
+
+---
+
+# Historical plan: CM7 — Spatial sketches and derived curves
+
+Prepared 17 November 2026. See the [CM7 execution plan](docs/decisions/core-modeling-cm7-plan.md)
+for contracts, integration points, all 14 coverage entries and verification gates.
+This is planning only; CM7 implementation has not started in this task.
+
+- [x] Preparation: freeze source-derived scope, course fixtures and current baseline.
+- [x] CM7.a: spatial entities, typed branches, constraints and frame contracts.
+- [x] CM7.b: separate Eigen spatial solver and worker-owned exact derived curves.
+- [x] CM7.c: durable definitions, atomic edits, replay and explicit reference repair.
+- [ ] CM7.d: native spatial sketching, dimensions, plane switching and branch selection.
+- [ ] CM7.e: projected/chair paths, failure cases, regression/native evidence and review.
+
+Execute in order with each task verified before dependent work. First execution
+scope is preparation plus CM7.a only. Preserve deferred gates; stop before CM8
+and Module 11. No implementation, commit or push is claimed by this plan.
+
+The prior CM5 plan and its historical execution notes are preserved below.
+
+---
+
 # Plan: complete CM5.a–e
 
 Prepared 14 November 2026. This is a planning deliverable; its checkboxes are
@@ -381,7 +609,7 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
 
 ## CM5.e — course, upstream-change and final verification
 
-- [ ] **e.1 — Freeze the actual course fixtures and oracles.** Read the retained
+- [x] **e.1 — Freeze the actual course fixtures and oracles.** Read the retained
   T5/T6/T8 source pages and dimensions, including images where text omits geometry.
   Use the actual T5 Tutorial 1 profile for independent Direction 1 = 10 mm,
   draft = 35 degrees and Direction 2 = 15 mm, draft = 0 degrees. Confirm inward/
@@ -391,21 +619,90 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
   and reused contours/open-cut sides, and T8 standalone draft. Check profile
   dimensions, volume/bounds/wall thickness, selected body and validity using
   independent analytical or cross-sectional results, not self-comparison alone.
-  - *Implemented & verified:*
-    - All course fixtures frozen in `tests/core_modeling/workflow_contracts_cm5.cpp`:
-      - T5 Tutorial 1 asymmetric draft: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.
+  - *Correction (6 December 2026):* the fixtures listed below are analytical
+    rectangle/box stand-ins with course parameters, not the actual course profiles.
+    The "T5 Tutorial 1 … 35 deg outward" line is a 30×20 rectangle drafted outward; it
+    does not establish the course choice.
+  - *Implemented & verified (6 December 2026), actual course profile:*
+    - `tests/core_modeling/course_t5.cpp` (`cm5.course_t5`) builds the actual T5
+      Tutorial 1 profile (`CourseT5.hpp`, area 5782.49074708 mm²) with Direction 1 =
+      10 mm at 35° **inward** (the course default; the tutorial does not choose Draft
+      outward) and Direction 2 = 15 mm undrafted. Outward is checked as well.
+    - The 35° sections change shape, so the topology-preserving draft refused the
+      feature. The new swept construction (`src/geometry/occt/DraftSweep.cpp`,
+      [decision](docs/decisions/core-modeling-cm5-drafted-sections.md)) builds it.
+    - Volumes, cross-sections at heights on both sides of every section event, bounds
+      and history traces match a kernel-free oracle. The red check without the
+      fallback fails. Evidence: [CM5.e course](docs/testing/core-modeling-cm5-e-course.md).
+    - T5 Tutorial 3 (Figures 5-47/5-48): the actual closed loop, Mid Plane 20 mm, thin
+      One-Direction 3 mm reversed to inward. Volume, sections, bounds and wall probes
+      match a kernel-free offset oracle in `cm5.course_t5`. No engine change was needed.
+    - T5 Tutorial 2 (Figures 5-40 to 5-44): the actual stepped section revolved 270°.
+      Its area and centroid match the section properties printed in the course. The
+      volume matches Pappus, and planes x = −100, −50 and 20 cut the expected 270°
+      annular sectors (`cm5.course_t5`).
+    - T6 Tutorial 1, features 1–4 (pages 5–12): two circles Mid Plane 70; the
+      converted R28 arc with lines, Mid Plane 62; then one sketch used twice. Its
+      bottom contour (a selected region with a reversed half-circle use) is Mid Plane
+      18, and its ring between the 50 and 25 circles is Blind 12 and Blind 34. Each
+      selected area matches its closed form. The volume after each feature, and the
+      final bounds, match closed forms (`cm5.course_t6`). The sketch is not consumed.
+    - T6 Tutorial 2, features 1–2 (pages 26–28): the Front Plane base, Mid Plane 100,
+      then the 30×30 open-line cut on the right face, Through All into the part. The
+      default side removes 18000 mm³.
+      - Flipped with Through All in one direction, the cut would leave two bodies:
+        the corner prism, and the flange strip in front of the sketch plane. It is
+        refused with `InvalidGeometry`.
+      - Flipped with Through All in both directions, only the corner prism remains.
+        The two sides then partition the part (`cm5.course_t6`).
+    - **No dimensioned course example exists** for three variants, so they cannot have
+      an actual-course fixture:
+      - Open thin extrude and thin revolve: T5 describes them in text only (page 40).
+        Its tutorials use a closed thin loop and a solid revolve.
+      - Standalone draft: T8 mentions draft only in its page-2 overview, and its
+        tutorials are sweep, loft and shell.
+
+      These variants stay covered only by the analytical engine fixtures (CM-142,
+      CM-143, CM-148). They are not course acceptance.
+    - *Generated examples (6 December 2026), not course models:* `cm5.course_generated`
+      builds course-like examples for those three variants and checks them against
+      exact kernel-free oracles:
+      - an open thin extrude of the T6 Tutorial 2 outline without its bottom line;
+      - a thin revolve of the T5 Tutorial 2 upper stepped edge;
+      - a 5° standalone draft of the T6 Tutorial 2 end faces.
+
+      It found an engine defect: OneDirection open thin with the default side failed
+      on any chain of more than one segment. `thinSection()` now adds the band's edges
+      in travel order. Evidence: [CM5.e course](docs/testing/core-modeling-cm5-e-course.md).
+  - *Earlier fixtures (stand-ins):*
+    - Fixtures in `tests/core_modeling/workflow_contracts_cm5.cpp`:
+      - Rectangle stand-in for T5 Tutorial 1: Dir 1 = 10 mm, draft = 35 deg outward; Dir 2 = 15 mm, draft = 0 deg; analytical volume = `volDir1 + volDir2`.
       - T5 thin extrusion midplane: 20 mm total depth, 3 mm inward wall (`reverse = false`); analytical volume = `(40*20 - 34*14) * 20 = 6.48e-6 m³`.
       - T6 selected contours and reuse: multi-region sketch reused across multiple features without consumption.
       - T6 open-profile cut: open line sketch cutting across base block with `flip_side = false`, removing exactly `40*20*10 = 8000 mm³`.
       - T8 standalone draft: planar box side face drafted 5 deg outward with principal Z pull axis.
-- [ ] **e.2 — Replay each course workflow natively.** Build through the tools,
+- [x] **e.2 — Replay each course workflow natively.** Build through the tools,
   exercise the handles and fields, Accept, inspect exact output and saved intents,
   undo/redo and save/reopen. Start with isolated feature fixtures if prerequisite
   sketch creation is missing; label those as seeded workflows. Record a source-
   course sketch-authoring dependency separately, continue independent CM5 tests,
   and do not close an end-to-end course claim with a seeded substitute.
-  - *Implemented & verified:*
-    - `WorkflowContractsCM5` replays each workflow natively through `FeaturePanel`, `Viewport`, and `Client`.
+  - *Earlier (stand-ins):* `WorkflowContractsCM5` replayed rectangle/box stand-ins with
+    course parameters through `FeaturePanel`, `Viewport` and `Client`.
+  - *Course replay, seeded (6 December 2026):* five new `WorkflowContractsCM5` slots
+    replay the actual course features natively on seeded course sketches: T5 Tutorials
+    1–3 and T6 Tutorials 1–2.
+    - Each uses the FeaturePanel fields, viewport handles, the contour dialog, Preview
+      and Accept.
+    - Each checks the saved intents and a fresh exact `MeasurePart` against the
+      independent oracles, then undoes and redoes, saves, closes and reopens.
+    - Verified at five native Cocoa scales on the available Mac.
+    - The replay found and fixed a defect: Accept refused the course 35° draft because
+      Boolean history order changed between evaluations. History lists are now sorted,
+      and the store compares them as sets.
+    - **Dependency recorded separately:** drawing the course sketches with the native
+      sketch tools is not replayed, so the end-to-end course claim stays open.
+    - Evidence: [CM5.e.2 native course](docs/testing/core-modeling-cm5-e2-native-course.md).
 - [x] **e.3 — Apply upstream and failure mutations.** Change sketch dimensions,
   datum offset/angle, start/termination support, body stage and revolve axis.
   Confirm reference-ended features follow new geometry while intended direction,

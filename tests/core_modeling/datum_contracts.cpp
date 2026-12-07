@@ -204,7 +204,7 @@ class DatumContracts : public QObject {
         QVERIFY(view->pick(position).empty());
         QVERIFY(
             window.command("view.normalTo")->isEnabled()); // Hidden tree selection still navigates.
-        QCOMPARE(row(tree, id, Qt::UserRole + 6)->checkState(0), Qt::Unchecked);
+        QVERIFY(!row(tree, id, Qt::UserRole + 6)->data(0, Qt::UserRole + 7).toBool());
         browser->setCurrentItem(row(browser, axis.id));
         QVERIFY(!window.command("view.normalTo")->isEnabled());
         QVERIFY(window.command("view.normalTo")->toolTip().contains("axis"));

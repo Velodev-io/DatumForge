@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QMenuBar>
@@ -82,6 +83,51 @@ void MainWindow::chooseSave(bool saveAs) {
         client->saveProject(path, saveAs);
     }
 }
+void MainWindow::openNeutral(QString path, QString format) {
+    if (!client->ready() || client->outstanding())
+        return;
+    // Healing stays an explicit choice, as in Import; units come from the file.
+    QMessageBox box(this);
+    box.setObjectName("openNeutralHealing");
+    box.setWindowTitle("Open " + format + " file");
+    box.setText(QString("Open %1 as a new Part project?").arg(QFileInfo(path).fileName()));
+    box.setInformativeText(
+        "The geometry is imported as a solid body using the file's units. Choose explicit "
+        "ShapeFix healing for sources that omit edge parameter curves (for example zoo.dev "
+        "exports); without healing such sources are refused. History, names, colors, PMI and "
+        "assembly structure are not imported.");
+    auto *fix = box.addButton("Import with healing (Fix)", QMessageBox::AcceptRole);
+    fix->setObjectName("openNeutralFix");
+    auto *none = box.addButton("Import without healing", QMessageBox::AcceptRole);
+    none->setObjectName("openNeutralNone");
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(fix);
+    box.exec();
+    auto *clicked = box.clickedButton();
+    if (clicked != fix && clicked != none)
+        return;
+    auto name = QFileInfo(path).completeBaseName().trimmed().left(128);
+    if (name.isEmpty())
+        name = "Imported part";
+    pendingOpen = PendingOpen{path, format, clicked == fix ? "Fix" : "None"};
+    client->newProject("Part", name, "mm", state().projectOpen);
+    if (!client->outstanding())
+        pendingOpen.reset();
+}
+void MainWindow::continueOpen() {
+    if (!pendingOpen || !pendingOpen->created || client->outstanding() || !state().projectOpen)
+        return;
+    auto open = *pendingOpen;
+    pendingOpen.reset();
+    frameOpenedFile = true;
+    client->importGeometry(open.path, open.format, "File", open.healing, {});
+    // Show the import progress/report beside the new part, as the Import command does. The
+    // exchange command's availability refreshes on this same change, so defer one turn.
+    QTimer::singleShot(0, this, [this] {
+        if (auto *exchange = commands.get("exchange"); exchange && exchange->isEnabled())
+            exchange->trigger();
+    });
+}
 void MainWindow::showRecoveries(QCborArray offers) {
     QStringList labels, ids;
     int invalid = 0;
@@ -139,11 +185,33 @@ void MainWindow::buildProjectUI() {
     connect(commands.get("open"), &QAction::triggered, this, [this] {
         if (!confirmRecoverable("Open another project"))
             return;
-        auto path =
-            QFileDialog::getOpenFileName(this, "Open project", {}, "CAD projects (*.cadproj)");
-        if (!path.isEmpty())
+        auto path = QFileDialog::getOpenFileName(
+            this, "Open project or CAD file", {},
+            "CAD files (*.cadproj *.step *.stp *.iges *.igs);;CAD projects (*.cadproj);;"
+            "STEP (*.step *.stp);;IGES (*.iges *.igs)");
+        if (path.isEmpty())
+            return;
+        auto suffix = QFileInfo(path).suffix().toLower();
+        if (suffix == "step" || suffix == "stp")
+            openNeutral(path, "STEP");
+        else if (suffix == "iges" || suffix == "igs")
+            openNeutral(path, "IGES");
+        else
             client->inspectProject(path);
     });
+    connect(client, &Client::jobFinished, this, [this](QString command, QString result) {
+        if (command == "ImportGeometry" && result != "Succeeded")
+            frameOpenedFile = false;
+        if (!pendingOpen || command != "NewProject")
+            return;
+        if (result == "Succeeded") {
+            pendingOpen->created = true;
+            continueOpen();
+        } else {
+            pendingOpen.reset();
+        }
+    });
+    connect(client, &Client::changed, this, [this] { continueOpen(); });
     connect(commands.get("save"), &QAction::triggered, this, [this] { chooseSave(); });
     connect(add("saveAs", "Save As…", file, QKeySequence::SaveAs), &QAction::triggered, this,
             [this] { chooseSave(true); });
@@ -280,6 +348,7 @@ void MainWindow::refreshProjectUI() {
         findChild<QWidget *>("documentProperties")->setEnabled(false);
         return;
     }
+    loadDisplayState();
     auto &s = state();
     bool idle = client->ready() && client->outstanding() == 0;
     syncing = true;
@@ -321,105 +390,22 @@ void MainWindow::refreshProjectUI() {
         }
         tree->clear();
         treeProjection = projection;
-        tree->setHeaderLabel("Project documents");
         for (auto item : s.documentRecords) {
             auto d = item.toMap();
-            auto *row = new QTreeWidgetItem(
-                tree, {d.value("name").toString() + " (" + d.value("type").toString() + ")"});
+            auto *row = new QTreeWidgetItem(tree, {d.value("name").toString()});
+            row->setToolTip(0, d.value("type").toString() + " document");
+            if (auto *icon =
+                    commands.get(d.value("type").toString() == "Part"       ? "extrude"
+                                 : d.value("type").toString() == "Assembly" ? "assembly"
+                                                                            : "drawing.edit"))
+                row->setIcon(0, icon->icon());
             row->setData(0, Qt::UserRole + 1, d.value("id").toString());
             auto documentId = d.value("id").toString();
             row->setData(0, Qt::UserRole + 2, documentId);
             row->setSelected(selectedKey.isEmpty() ? documentId == s.activeDocument
                                                    : selectedKey == documentId);
-            if (d.value("type").toString() == "Part") {
-                auto *origin = new QTreeWidgetItem(row, {"Origin"});
-                origin->setData(0, Qt::UserRole + 1, documentId);
-                origin->setData(0, Qt::UserRole + 2, documentId + "/origin");
-                for (auto name : {"XY", "XZ", "YZ"}) {
-                    auto *plane = new QTreeWidgetItem(row, {QString(name) + " Plane"});
-                    plane->setData(0, Qt::UserRole + 1, documentId);
-                    plane->setData(0, Qt::UserRole + 2, documentId + "/" + name);
-                    plane->setData(0, Qt::UserRole + 4, QString(name));
-                    plane->setData(0, Qt::UserRole + 6, "principal/" + QString(name));
-                }
-                for (auto name : {"X", "Y", "Z"}) {
-                    auto *axis = new QTreeWidgetItem(row, {QString(name) + " Axis"});
-                    axis->setData(0, Qt::UserRole + 1, documentId);
-                    axis->setData(0, Qt::UserRole + 2, documentId + "/axis/" + name);
-                    axis->setData(0, Qt::UserRole + 6, "principal/" + QString(name));
-                }
-                if (d.contains(QStringLiteral("model_supports")))
-                    for (auto &datum :
-                         model::SupportDefinition::parse(d.value("model_supports").toMap())
-                             .datums) {
-                        auto outputs = datum.outputs();
-                        for (int i = 0; i < outputs.size(); ++i) {
-                            auto id = outputs[i];
-                            auto *node = new QTreeWidgetItem(
-                                row,
-                                {datum.mode + " " +
-                                 (datum.kind == "DatumPlane" ? "Plane " : "Axis ") + id.right(8) +
-                                 (outputs.size() > 1
-                                      ? QString(" (%1/%2)").arg(i + 1).arg(outputs.size())
-                                      : QString())});
-                            node->setData(0, Qt::UserRole + 1, documentId);
-                            node->setData(0, Qt::UserRole + 2, id);
-                            node->setData(0, Qt::UserRole + 6, id);
-                            node->setSelected(selectedKey == id);
-                        }
-                    }
-                bool hasDraft = false;
-                for (auto value : d.value("sketches").toArray()) {
-                    auto sketch = value.toMap();
-                    auto id = sketch.value("id").toString();
-                    bool editing =
-                        sketchPanel && sketchPanel->active() && sketchPanel->sketchId() == id;
-                    hasDraft |= editing;
-                    auto *node = new QTreeWidgetItem(
-                        row, {sketch.value("name").toString() + (editing ? " (editing)" : "")});
-                    node->setIcon(0, commands.get("sketch")->icon());
-                    node->setData(0, Qt::UserRole + 1, documentId);
-                    node->setData(0, Qt::UserRole + 2, id);
-                    node->setData(0, Qt::UserRole + 3, id);
-                    node->setData(0, Qt::UserRole + 6, "sketch/" + id);
-                    node->setSelected(selectedKey == id);
-                }
-                for (auto f : d.value("features").toArray()) {
-                    auto feature = f.toMap();
-                    auto *node = new QTreeWidgetItem(
-                        row, {feature.value("name").toString() +
-                              (feature.value("suppressed").toBool() ? " [Suppressed]" : QString()) +
-                              (d.value("feature_status").toString() == "Stale" ? " [STALE]"
-                                                                               : QString()) +
-                              " (" + feature.value("kind").toString() + ")"});
-                    node->setData(0, Qt::UserRole + 1, documentId);
-                    node->setData(0, Qt::UserRole + 2, feature.value("id").toString());
-                    node->setData(0, Qt::UserRole + 5, feature.value("id").toString());
-                    node->setIcon(0, commands.get("extrude")->icon());
-                }
-                if (d.contains(QStringLiteral("modeling")))
-                    for (auto v : d.value("modeling").toMap().value("intents").toArray()) {
-                        auto intent = v.toMap();
-                        auto id = intent.value("id").toString();
-                        auto name = intent.value("name").toString();
-                        auto kind = intent.value("kind").toString();
-                        auto *node = new QTreeWidgetItem(
-                            row, {name.isEmpty() ? kind : name + " (" + kind + ")"});
-                        node->setData(0, Qt::UserRole + 1, documentId);
-                        node->setData(0, Qt::UserRole + 2, id);
-                        node->setData(0, Qt::UserRole + 5, id);
-                        node->setIcon(
-                            0, commands.get(kind == "Revolve" ? "revolve" : "extrude")->icon());
-                    }
-                if (sketchPanel && sketchPanel->active() && documentId == s.activeDocument &&
-                    !hasDraft) {
-                    auto *node =
-                        new QTreeWidgetItem(row, {sketchPanel->sketchName() + " (editing)"});
-                    node->setIcon(0, commands.get("sketch")->icon());
-                    node->setData(0, Qt::UserRole + 1, documentId);
-                    node->setData(0, Qt::UserRole + 2, sketchPanel->sketchId());
-                }
-            }
+            if (d.value("type").toString() == "Part")
+                buildPartHistory(row, d, selectedKey, expanded);
             if (d.value("type").toString() == "Assembly")
                 for (auto v : d.value("assembly").toMap().value("occurrences").toArray()) {
                     auto o = v.toMap();
@@ -433,19 +419,28 @@ void MainWindow::refreshProjectUI() {
                     node->setData(0, Qt::UserRole + 1, documentId);
                     node->setData(0, Qt::UserRole + 2, o.value("id").toString());
                 }
-            for (auto parameter : d.value("parameters").toArray()) {
-                auto p = parameter.toMap();
-                auto unit = p.value("dimension").toString() == "length"
-                                ? d.value("units").toString()
-                            : p.value("dimension").toString() == "angle" ? "rad"
-                            : p.value("dimension").toString() == "mass"  ? "kg"
-                                                                         : "1";
-                double value = p.value("value_si").toDouble() /
-                               domain::toSI(1, p.value("dimension").toString(), unit);
-                auto *field =
-                    new QTreeWidgetItem(row, {p.value("name").toString() + " = " +
-                                              QString::number(value, 'g', 10) + " " + unit});
-                field->setData(0, Qt::UserRole + 1, d.value("id").toString());
+            if (!d.value("parameters").toArray().isEmpty()) {
+                auto *equations = new QTreeWidgetItem(row, {"Equations"});
+                equations->setData(0, Qt::UserRole + 1, documentId);
+                equations->setData(0, Qt::UserRole + 2, documentId + "/equations");
+                equations->setIcon(0, style()->standardIcon(QStyle::SP_DirIcon));
+                for (auto parameter : d.value("parameters").toArray()) {
+                    auto p = parameter.toMap();
+                    auto unit = p.value("dimension").toString() == "length"
+                                    ? d.value("units").toString()
+                                : p.value("dimension").toString() == "angle" ? "rad"
+                                : p.value("dimension").toString() == "mass"  ? "kg"
+                                                                             : "1";
+                    double value = p.value("value_si").toDouble() /
+                                   domain::toSI(1, p.value("dimension").toString(), unit);
+                    auto *field = new QTreeWidgetItem(
+                        equations, {p.value("name").toString() + " = " +
+                                    QString::number(value, 'g', 10) + " " + unit});
+                    field->setData(0, Qt::UserRole + 1, documentId);
+                    field->setData(0, Qt::UserRole + 2,
+                                   documentId + "/equation/" + p.value("name").toString());
+                }
+                equations->setExpanded(expanded.contains(documentId + "/equations"));
             }
             row->setExpanded(!seen.contains(documentId) || expanded.contains(documentId));
         }
@@ -473,9 +468,11 @@ void MainWindow::refreshProjectUI() {
     if (sketchPanel) {
         bool part = active.value("type").toString() == "Part";
         sketchPanel->install(active, idle);
-        sketchPanel->setVisible(part);
-        if (part)
+        if (part) {
             welcome->hide();
+            viewport->show();
+        }
+        sketchPanel->setVisible(part);
         bool editing = sketchPanel->active();
         commands.get("sketch")->setEnabled(idle && part && !editing);
         commands.get("sketch")->setProperty("unavailableReason",
@@ -529,5 +526,6 @@ void MainWindow::refreshProjectUI() {
     } else
         documents->setEnabled(idle);
     refreshCommandTabs();
+    syncViewportSupports();
 }
 } // namespace cad

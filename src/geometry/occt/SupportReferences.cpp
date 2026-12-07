@@ -1,4 +1,5 @@
 #include "SupportReferences.hpp"
+#include "SpatialCurve.hpp"
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <BRepClass_FaceClassifier.hxx>
@@ -154,9 +155,21 @@ SupportCurve SupportReferences::curve(const domain::GeometryReference &r) const 
         return edgeCurve(TopoDS::Edge(topology(r)), r.object + "/" + r.topology);
     if (derived.contains(r.object)) {
         auto values = derived.value(r.object);
+        if (!r.entity.isEmpty()) {
+            for (const auto &v : values) {
+                if (v.key == r.entity || v.key == r.object + "/" + r.entity)
+                    return v;
+            }
+        }
         domain::check(values.size() == 1 && !values[0].point, "ReferenceAmbiguous",
                       "Select one derived curve");
         return values[0];
+    }
+    if (spatialSketches.contains(r.object)) {
+        const auto &s = spatialSketches.value(r.object);
+        const auto &e = s.entity(r.entity);
+        domain::check(e.kind != "Point", "ReferenceMissing", "Curve member role changed");
+        return spatialEntityCurve(s, e);
     }
     domain::check(sketches.contains(r.object) && r.role == "Curve", "ReferenceMissing",
                   "Curve source is missing");
@@ -185,6 +198,20 @@ gp_Pnt SupportReferences::point(const domain::GeometryReference &r) const {
     if (r.role == "Vertex")
         return BRep_Tool::Pnt(TopoDS::Vertex(topology(r)));
     if (r.role == "Point") {
+        if (spatialSketches.contains(r.object)) {
+            const auto &s = spatialSketches.value(r.object);
+            const auto &e = s.entity(r.entity);
+            domain::check(e.kind == "Point", "ReferenceMissing", "Source point role changed");
+            return kernelPoint(e.point);
+        }
+        if (derived.contains(r.object)) {
+            auto values = derived.value(r.object);
+            for (const auto &v : values) {
+                if (v.point.has_value() &&
+                    (v.key == r.entity || v.key == r.object + "/" + r.entity))
+                    return *v.point;
+            }
+        }
         domain::check(sketches.contains(r.object), "ReferenceMissing", "Point source is missing");
         const auto &s = sketches.constFind(r.object).value();
         const auto &e = s.entity(r.entity);
@@ -237,9 +264,160 @@ SupportAxis SupportReferences::axis(const domain::GeometryReference &r) const {
 }
 QCborMap SupportReferences::inspect(const domain::GeometryReference &r, bool replacements) const {
     scope(r);
-    domain::check(r.role == "Face" || r.role == "Edge" || r.role == "Vertex",
-                  "UnsupportedOperation",
-                  "Exact topology inspection requires a face, edge or vertex operand");
+    if (r.role != "Face" && r.role != "Edge" && r.role != "Vertex") {
+        if (r.role == "Axis") {
+            bool direct = axes.contains(r.object);
+            QCborArray candidates;
+            for (auto it = axes.cbegin(); it != axes.cend(); ++it) {
+                domain::GeometryReference ref;
+                ref.object = it.key();
+                ref.role = QStringLiteral("Axis");
+                candidates.append(ref.map());
+            }
+            return sketch::fields({{"state", direct ? "Direct" : "Missing"},
+                                   {"candidates", direct ? QCborArray{r.object} : QCborArray{}},
+                                   {"reference", r.map()},
+                                   {"replacements", candidates},
+                                   {"descriptions", QCborArray{}}});
+        }
+        if (r.role == "Plane") {
+            bool direct = planes.contains(r.object) || sketches.contains(r.object);
+            QCborArray candidates;
+            for (auto it = planes.cbegin(); it != planes.cend(); ++it) {
+                domain::GeometryReference ref;
+                ref.object = it.key();
+                ref.role = QStringLiteral("Plane");
+                candidates.append(ref.map());
+            }
+            for (auto it = sketches.cbegin(); it != sketches.cend(); ++it) {
+                domain::GeometryReference ref;
+                ref.object = it.key();
+                ref.role = QStringLiteral("Plane");
+                candidates.append(ref.map());
+            }
+            return sketch::fields({{"state", direct ? "Direct" : "Missing"},
+                                   {"candidates", direct ? QCborArray{r.object} : QCborArray{}},
+                                   {"reference", r.map()},
+                                   {"replacements", candidates},
+                                   {"descriptions", QCborArray{}}});
+        }
+        if (r.role == "Curve") {
+            bool direct = derived.contains(r.object) || spatialSketches.contains(r.object) ||
+                          sketches.contains(r.object);
+            if (direct && !r.entity.isEmpty()) {
+                if (spatialSketches.contains(r.object)) {
+                    bool found = false;
+                    for (const auto &e : spatialSketches.value(r.object).entities) {
+                        if (e.id == r.entity && e.kind != "Point") {
+                            found = true;
+                            break;
+                        }
+                    }
+                    direct = found;
+                } else if (sketches.contains(r.object)) {
+                    bool found = false;
+                    for (const auto &e : sketches.value(r.object).entities) {
+                        if (e.id == r.entity && e.kind != "Point") {
+                            found = true;
+                            break;
+                        }
+                    }
+                    direct = found;
+                }
+            }
+            QCborArray candidates;
+            for (auto it = derived.cbegin(); it != derived.cend(); ++it) {
+                for (const auto &sc : it.value()) {
+                    domain::GeometryReference ref;
+                    ref.object = it.key();
+                    ref.role = QStringLiteral("Curve");
+                    ref.entity = sc.key;
+                    if (!r.endpoint.isEmpty())
+                        ref.endpoint = r.endpoint;
+                    candidates.append(ref.map());
+                }
+            }
+            for (auto it = spatialSketches.cbegin(); it != spatialSketches.cend(); ++it) {
+                for (const auto &e : it.value().entities) {
+                    if (e.kind != "Point") {
+                        domain::GeometryReference ref;
+                        ref.object = it.key();
+                        ref.role = QStringLiteral("Curve");
+                        ref.entity = e.id;
+                        if (!r.endpoint.isEmpty())
+                            ref.endpoint = r.endpoint;
+                        candidates.append(ref.map());
+                    }
+                }
+            }
+            for (auto it = sketches.cbegin(); it != sketches.cend(); ++it) {
+                for (const auto &e : it.value().entities) {
+                    if (e.kind != "Point") {
+                        domain::GeometryReference ref;
+                        ref.object = it.key();
+                        ref.role = QStringLiteral("Curve");
+                        ref.entity = e.id;
+                        if (!r.endpoint.isEmpty())
+                            ref.endpoint = r.endpoint;
+                        candidates.append(ref.map());
+                    }
+                }
+            }
+            return sketch::fields({{"state", direct ? "Direct" : "Missing"},
+                                   {"candidates", direct ? QCborArray{r.object} : QCborArray{}},
+                                   {"reference", r.map()},
+                                   {"replacements", candidates},
+                                   {"descriptions", QCborArray{}}});
+        }
+        if (r.role == "Point") {
+            bool direct = false;
+            if (spatialSketches.contains(r.object)) {
+                for (const auto &e : spatialSketches.value(r.object).entities) {
+                    if (e.id == r.entity && e.kind == "Point") {
+                        direct = true;
+                        break;
+                    }
+                }
+            } else if (sketches.contains(r.object)) {
+                for (const auto &e : sketches.value(r.object).entities) {
+                    if (e.id == r.entity && e.kind == "Point") {
+                        direct = true;
+                        break;
+                    }
+                }
+            }
+            QCborArray candidates;
+            for (auto it = spatialSketches.cbegin(); it != spatialSketches.cend(); ++it) {
+                for (const auto &e : it.value().entities) {
+                    if (e.kind == "Point") {
+                        domain::GeometryReference ref;
+                        ref.object = it.key();
+                        ref.role = QStringLiteral("Point");
+                        ref.entity = e.id;
+                        candidates.append(ref.map());
+                    }
+                }
+            }
+            for (auto it = sketches.cbegin(); it != sketches.cend(); ++it) {
+                for (const auto &e : it.value().entities) {
+                    if (e.kind == "Point") {
+                        domain::GeometryReference ref;
+                        ref.object = it.key();
+                        ref.role = QStringLiteral("Point");
+                        ref.entity = e.id;
+                        candidates.append(ref.map());
+                    }
+                }
+            }
+            return sketch::fields({{"state", direct ? "Direct" : "Missing"},
+                                   {"candidates", direct ? QCborArray{r.object} : QCborArray{}},
+                                   {"reference", r.map()},
+                                   {"replacements", candidates},
+                                   {"descriptions", QCborArray{}}});
+        }
+        throw domain::Error("UnsupportedOperation",
+                            "Exact reference inspection does not support role: " + r.role);
+    }
     domain::check(stages.contains(r.object), "ReferenceMissing",
                   "Producing feature stage is unavailable");
     auto kind = r.role == "Face" ? TopAbs_FACE : r.role == "Edge" ? TopAbs_EDGE : TopAbs_VERTEX;

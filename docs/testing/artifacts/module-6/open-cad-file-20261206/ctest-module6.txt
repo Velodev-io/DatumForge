@@ -1,0 +1,6 @@
+1/4 Test #41: module6.exchange .................   Passed    0.34 sec
+2/4 Test #42: module6.persistence ..............   Passed    0.49 sec
+3/4 Test #43: module6.contracts ................   Passed    3.45 sec
+4/4 Test #44: module6.open_cad_file ............   Passed    0.95 sec
+100% tests passed, 0 tests failed out of 4
+Total Test time (real) =   5.23 sec
