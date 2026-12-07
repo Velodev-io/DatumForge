@@ -826,3 +826,12 @@ if(BUILD_TESTING)
   add_test(NAME parity.workspace COMMAND parity_workspace)
   set_tests_properties(parity.workspace PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
 endif()
+# Optional MCP server (slice 1): an AI client drives the same worker commands as the
+# desktop. It links the client and semantic models only; the worker still owns OCCT.
+add_executable(datumforge-mcp apps/mcp/main.cpp)
+target_link_libraries(datumforge-mcp PRIVATE cad_client cad_feature_model)
+add_dependencies(datumforge-mcp cad-worker)
+if(BUILD_TESTING)
+  add_test(NAME mcp.slice1 COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tests/mcp/slice1.py" $<TARGET_FILE:datumforge-mcp>)
+  set_tests_properties(mcp.slice1 PROPERTIES TIMEOUT 120)
+endif()

@@ -36,6 +36,8 @@ The project name is provisional. No assumption is made about public branding, re
 
 Advanced surfacing, sheet metal and flat patterns, weldments/cut lists, configurable families/design tables, 3D sketching, deformable/flexible assemblies, motion simulation, FEA/CFD, CAM, electrical/routing, photorealistic rendering, enterprise PDM, cloud collaboration, scripting/plugins, and full GD&T/manufacturing certification.
 
+One exception to the scripting exclusion was authorized by the user on 7 December 2026: an optional, separately started [MCP server](decisions/mcp-server.md) through which an AI client drives the existing worker commands. It is not an R1 acceptance condition, is not started by the application, and no R1 workflow depends on it.
+
 Direct `.SLDPRT`, `.SLDASM`, and `.SLDDRW` import/export, Parasolid exchange, and SolidWorks macro/add-in compatibility are separate future interoperability decisions. Neutral-format geometry exchange does not imply feature-history or native drawing compatibility. Exact SolidWorks pixel matching and complete feature parity are not R1 acceptance conditions.
 
 ## 4. Operating environment
