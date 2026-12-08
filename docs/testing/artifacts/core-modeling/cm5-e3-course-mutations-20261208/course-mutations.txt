@@ -14,6 +14,10 @@ T6 Tutorial 1: shared sketch dimensions and body stages
 T6 Tutorial 2: the cut sketch on the base's right face
     refused: InvalidGeometry (Boolean misses, removes, splits or disconnects the target)
     refused: ReferenceMissing (Open cut endpoints must reach outside the target projection)
+  base 100 -> 120 under the attached sketch
+    refused: ReferenceMissing (Source topology is missing; choose a replacement explicitly)
+  base 100 -> 120 with the line left in place
+    refused: ReferenceMissing (Open cut endpoints must reach outside the target projection)
   upright 40 -> 50: the supporting face moves
     refused: ReferenceMissing (Source topology is missing; choose a replacement explicitly)
   repaired: closed form 287500 mm^3, engine 287500 mm^3
@@ -62,7 +66,7 @@ T5 Tutorial 1: the drafted boss
     refused: ReferenceMissing (Model source is missing)
     refused: ResourceLimit (Topology history projection exceeds 256 KiB)
 PASS
-real 108.46
-user 99.35
-sys 7.17
+real 113.48
+user 103.90
+sys 7.12
 exit 0

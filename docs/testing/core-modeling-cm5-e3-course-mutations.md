@@ -74,6 +74,8 @@ attached to that face of the first feature, which needed the production change b
 | Course model | 232000. |
 | Side flipped with one Through All | Refused: `InvalidGeometry`. |
 | Line shortened so that it ends inside the face | Refused: `ReferenceMissing` (open cut endpoints must reach outside the target). |
+| Base Mid Plane 100 → 120, a feature edit that moves the supporting face | Refused: `ReferenceMissing`. See open limit 2. |
+| The same edit with the cut sketch on its own frame, the line left in place | Refused: `ReferenceMissing` (open cut endpoints must reach outside the target). See open limit 3. |
 | Upright 40 → 50: the supporting face moves from x = 20 to x = 25 | Refused: `ReferenceMissing` (source topology is missing; choose a replacement explicitly). Nothing is guessed. |
 | Candidates inspected, then nothing committed (cancel) | State `Missing`. No change. |
 | Repair with a stale fingerprint | Refused: `StaleRevision`. |
@@ -192,22 +194,28 @@ over-counts by about 3 mm².
 
 ## Open limits found
 
-None of these is fixed here. Each is asserted or stated where it was found.
+None of these is fixed here. Limits 1 to 3 are asserted in `cm5.course_mutations`.
+Limit 4 is read from the support editor source, and limit 5 from the states the
+scenarios report.
 
 1. **A reference-ended direction on the T5 Tutorial 1 profile is refused** with
    `ResourceLimit: Topology history projection exceeds 256 KiB`, with or without
-   draft. The Booleans that only verify a reference-ended cap are recorded in the
-   part's history, which grows with the square of the number of side faces. Leaving
-   them out would change stored provenance, and existing projects with reference-ended
-   features would then fail the replay comparison on open. It needs a versioned
-   provenance change. The admission cap is not raised. The test asserts the refusal,
-   and the reference-ended cases use the T6 base.
+   draft. `completeCaps()` checks a reference-ended cap with one Boolean per side face,
+   and each is recorded in the part's history. The profile has 30 side faces. That the
+   history grows with the square of that count is my reading of the code, not a
+   measurement. Leaving those records out would change stored provenance, and existing
+   projects with reference-ended features would then fail the replay comparison on
+   open. It needs a versioned provenance change. The admission cap is not raised. The
+   test asserts the refusal, and the reference-ended cases use the T6 base.
 2. **A feature edit that moves a face under an attached sketch has no one-step repair.**
-   `ResolveSupportReference` evaluates the stored intents. If the same edit changes an
-   intent and moves the face, it is refused and the accepted state is kept. In the test
-   the face moves through a sketch dimension, which the repair covers.
-3. **The cut line has no relation to the face's edges.** Lengthening the base without
-   moving the line makes the cut invalid. Projected-edge operands are open under CM1.
+   `ResolveSupportReference` takes no intents and evaluates the stored ones. An edit
+   that changes an intent and so moves the face is refused, and the accepted state is
+   kept. The test asserts this with the base lengthened from 100 to 120. The repair
+   that the test does complete moves the face through a sketch dimension.
+3. **The cut line has no relation to the face's edges.** With the cut sketch on its own
+   frame, lengthening the base from 100 to 120 leaves the line's lower end inside the
+   face, and the cut is refused. The test asserts this. Projected-edge operands are
+   open under CM1.
 4. **Attaching a sketch to a feature face cannot be authored natively.** The support
    editor lists faces of the legacy features only. This belongs to the open item of
    drawing the course sketches natively.
@@ -215,10 +223,30 @@ None of these is fixed here. Each is asserted or stated where it was found.
    reports the `ReferenceAmbiguous` code with state `Split`, which is what the scenarios
    exercise.
 
+## The step, item by item
+
+What the e.3 text in `task.md` asks for, and what this record covers on the course
+models.
+
+| Item | Covered | Not covered |
+| --- | --- | --- |
+| Sketch dimensions | T5 Tutorials 1–3, T6 Tutorials 1–2 | — |
+| Datum offset and angle | Offset 50 → 70; hinge 10°, 20°, 60° | — |
+| Start support | Start mode changed to an offset; a start on a missing plane refused | A start on a face or vertex that then moves. Those starts have analytical engine fixtures only (`startsAndLimits`). |
+| Termination support | End plane moved and hinged; end face moved and repaired; support that no longer covers the profile | Up To Vertex, Up To Body, Up To Next and Offset From Surface ends |
+| Body stage | Split, retarget, stale, foreign and later stages | — |
+| Revolve axis | Centreline moved; sketch line; datum axis; four refused axes | — |
+| Reference-ended features follow new geometry; direction, thickness and draft independent | The other direction's depth, the 5° draft, the reverse and side flags stay as accepted | Thickness: no thin feature here is reference-ended. Thickness independence is checked on the Mid Plane thin wall only. |
+| Missing, split and ambiguous topology | `Missing` and `Split`, both repaired | The `Ambiguous` state (open limit 5) |
+| Repair and cancel | Both repair commands; inspection without commit; stale and forged repairs | Native repair on a course model |
+| Wrong target, offset collapse, invalid solids | All three | — |
+| Accepted state and revision preserved; deterministic provenance | Every refusal and every accept | — |
+| Worker restart, recovery, saved reopen | Recovery and saved reopen for every scenario; a real worker restart for T6 Tutorial 1 | A worker restart for the other scenarios |
+
 ## Verification
 
 - **Course mutations:** `./build/macos-debug/cm5_course_mutations`: PASS, exit 0,
-  108 s (`course-mutations.txt`, which lists every accepted value and every refusal).
+  113 s (`course-mutations.txt`, which lists every accepted value and every refusal).
 - **Native:** `cm5_workflow_contracts` with `CAD_NATIVE_TEST=1` on Cocoa, at
   `QT_SCALE_FACTOR` .5, .625, .75, .875 and unset. The test checks the device pixel
   ratio it expects, 1.0 to 2.0.
@@ -235,6 +263,11 @@ None of these is fixed here. Each is asserted or stated where it was found.
 - **Pinned format, `check_architecture.py`, `check_core_modeling.py`,
   `check_isolation.py`, `check_source.py`, `check_specs.py` and `git diff --check`:**
   Pass (`structural-checks.txt`).
+- **After the audit:** the two assertions for open limits 2 and 3 were added to
+  `course_mutations.cpp` after the runs above. Only the checks that file affects were
+  repeated: the test itself, its CTest entry, its Clang analysis, the pinned format and
+  the structural checks (`recheck-after-audit.txt`). The full suite and the native
+  runs were not repeated; the native binary does not contain that file.
 - **Source identity:** `source-sha256.txt`.
 - **Red check:** `red-check-attachment.txt`.
 

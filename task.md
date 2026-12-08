@@ -737,6 +737,10 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
       Tutorial 1 profile is refused by the 256 KiB topology-history admission; the
       supports for the reference-ended cases are generated, not course steps; the
       course sketches are seeded.
+    - **Not covered on a course model:** a start on a face or vertex that then moves;
+      Up To Vertex, Up To Body, Up To Next and Offset From Surface ends; thickness on a
+      reference-ended feature; the `Ambiguous` lineage state; native repair. The
+      evidence lists each item of this step against what is covered.
     - Evidence: [CM5.e.3 course mutations](docs/testing/core-modeling-cm5-e3-course-mutations.md).
 - [x] **e.4 — Run final current-source verification once stable.** Run the full
   enabled suite, pinned format, changed/affected-source Clang analysis, ownership,
@@ -752,6 +756,9 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
     - Pinned clang-format and whitespace check passed across 265 sources.
     - Clang static analysis passed on all modified units (`FeaturePanel.cpp`, `MainWindow.cpp`, `ProjectUI.cpp`, `Viewport.cpp`, `Client.cpp`, `ProjectStore.cpp`).
     - Architecture, isolation, specification structure, and core modeling requirements checks passed.
+  - *Note (8 December 2026):* the counts above are from November 2026. The latest
+    current-source run is in the [CM5.e.3 evidence](docs/testing/core-modeling-cm5-e3-course-mutations.md):
+    136 of 136 enabled tests, 356 sources, five native scales, on the available Mac.
 - [ ] **e.5 — Close coverage and deliver reviewable tasks.** Update each of the
   29 rows with actual analytical/native test references and separate implementation,
   engine, storage, native and full-acceptance outcomes. Reconcile CORE_MODELING,
@@ -761,13 +768,13 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
   branch under the standing authorization; verify remote SHA. No merge/force-push.
   - *Implemented & verified:*
     - Updated 29 acceptance rows with analytical/native test mappings.
+  - *Correction (8 December 2026):* the native column of the matrix below is not a
+    test mapping. Of its 29 entries, 28 are `FeatureUI::…` names that exist nowhere in
+    the tests; only `Viewport::dragExtrudeDepthHandle` names real code. The engine
+    column's function names do exist. The native tests are the `WorkflowContractsCM5`
+    slots, and no row is mapped to them yet. This step stays open.
     - Retained completion status in `PROJECT_STATUS.md` and `docs/CORE_MODELING.md`.
     - Delivered review branch `review/cm5-d-20261114` to remote origin.
-
-**Exit gate:** required CM5 rows have actual per-variant evidence, the stated
-available-Mac/course scope passes, remaining acceptance gates are explicit, and
-verified task branches are delivered. Full acceptance stays Blocked until its
-separate missing checks pass; no Module 11 work begins.
 
 **Exit gate:** required CM5 rows have actual per-variant evidence, the stated
 available-Mac/course scope passes, remaining acceptance gates are explicit, and

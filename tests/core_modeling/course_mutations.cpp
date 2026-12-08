@@ -495,6 +495,37 @@ void faceSupportedCut() {
         d.attachments = {attachment};
         p.refused("ReferenceMissing", d, course);
     }
+    // Open limits, recorded in the CM5.e.3 evidence. A feature edit that moves the face
+    // under the attached sketch (the base 100 -> 120 long) is refused and the accepted
+    // model stays; the support repair evaluates the stored intents, so it cannot carry the
+    // same edit.
+    auto longer = f1;
+    longer.insert(QStringLiteral("direction1"), midplane(120 * mm));
+    std::cout << "  base 100 -> 120 under the attached sketch\n";
+    p.refused("ReferenceMissing", model(t.base, face), QCborArray{longer, cut});
+    {
+        // The same edit with the cut sketch on its own frame, as cm5.course_t6 builds it.
+        // The line has no relation to the face's edges, so its lower end now lies inside
+        // the longer face and the open cut no longer crosses the part.
+        Project q("T6 Tutorial 2, unattached cut");
+        auto unattached = extrude(t.cut.id, "Cut", body(f1id));
+        QCborArray own;
+        for (auto &e : t.cut.entities)
+            if (e.kind == "Line")
+                own.append(use(e.id));
+        unattached.insert(
+            QStringLiteral("profile"),
+            fields({{"sketch", t.cut.id},
+                    {"mode", "OpenChains"},
+                    {"regions", QCborArray{QCborValue(QCborArray{QCborValue(own)})}}}));
+        unattached.insert(QStringLiteral("direction1"), through);
+        unattached.insert(QStringLiteral("reverse"), true);
+        unattached.insert(QStringLiteral("flip_side"), false);
+        q.accept(base({t.base, t.cut}), QCborArray{f1, unattached});
+        near(q.volume(), t.whole - t.corner, t.whole * 1e-9);
+        std::cout << "  base 100 -> 120 with the line left in place\n";
+        q.refused("ReferenceMissing", base({t.base, t.cut}), QCborArray{longer, unattached});
+    }
 
     // Sketch dimension and support. The 40 wide upright becomes 50 wide: the right face
     // moves from x = 20 to x = 25, so the face the sketch names is gone. Nothing is
