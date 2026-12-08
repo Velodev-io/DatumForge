@@ -1,0 +1,62 @@
+********* Start testing of CourseRowsCM5 *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : CourseRowsCM5::initTestCase()
+QWARN  : CourseRowsCM5::offsetStartOnT5Tutorial3() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::offsetStartOnT5Tutorial3() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::offsetStartOnT5Tutorial3() Wait result= true  projectOpen= true  activeDoc= "1ae8d256-1fc1-4f6f-a88c-79ec318c98a5"  message= ""
+PASS   : CourseRowsCM5::offsetStartOnT5Tutorial3()
+QWARN  : CourseRowsCM5::midplaneThinOnT5Tutorial3() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::midplaneThinOnT5Tutorial3() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::midplaneThinOnT5Tutorial3() Wait result= true  projectOpen= true  activeDoc= "e8465951-c0d1-4874-a163-66da9db504de"  message= ""
+PASS   : CourseRowsCM5::midplaneThinOnT5Tutorial3()
+QWARN  : CourseRowsCM5::twoDirectionThinOnT5Tutorial3() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::twoDirectionThinOnT5Tutorial3() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::twoDirectionThinOnT5Tutorial3() Wait result= true  projectOpen= true  activeDoc= "4b965681-9ac1-4f98-9b1c-031ba070dc8c"  message= ""
+PASS   : CourseRowsCM5::twoDirectionThinOnT5Tutorial3()
+QWARN  : CourseRowsCM5::surfaceStartOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::surfaceStartOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::surfaceStartOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "c6319ae4-743d-4044-9374-823712c8848c"  message= ""
+PASS   : CourseRowsCM5::surfaceStartOnT6Tutorial2()
+QWARN  : CourseRowsCM5::vertexStartOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::vertexStartOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::vertexStartOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "5e657331-02a1-47a9-9c70-c404cabff6af"  message= ""
+PASS   : CourseRowsCM5::vertexStartOnT6Tutorial2()
+QWARN  : CourseRowsCM5::upToVertexOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::upToVertexOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::upToVertexOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "a6c1b238-3317-41fc-adb8-060844094320"  message= ""
+PASS   : CourseRowsCM5::upToVertexOnT6Tutorial2()
+QWARN  : CourseRowsCM5::upToSurfaceOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::upToSurfaceOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::upToSurfaceOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "5f9245f9-e4f9-4542-85e7-0f755e36ac80"  message= ""
+PASS   : CourseRowsCM5::upToSurfaceOnT6Tutorial2()
+QWARN  : CourseRowsCM5::upToBodyOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::upToBodyOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::upToBodyOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "1fee988a-ba13-4682-8093-74661298c041"  message= ""
+PASS   : CourseRowsCM5::upToBodyOnT6Tutorial2()
+QWARN  : CourseRowsCM5::upToNextOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::upToNextOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::upToNextOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "e078846d-6089-43fb-9173-bd154fae2215"  message= ""
+PASS   : CourseRowsCM5::upToNextOnT6Tutorial2()
+QWARN  : CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "2044c282-c331-4563-900e-4659ff799588"  message= ""
+PASS   : CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2()
+QWARN  : CourseRowsCM5::revolveCutOnT5Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::revolveCutOnT5Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::revolveCutOnT5Tutorial2() Wait result= true  projectOpen= true  activeDoc= "047be64a-688d-4a94-b3e7-9815f7abf58c"  message= ""
+PASS   : CourseRowsCM5::revolveCutOnT5Tutorial2()
+QWARN  : CourseRowsCM5::openThinOnT6Tutorial2Outline() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::openThinOnT6Tutorial2Outline() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::openThinOnT6Tutorial2Outline() Wait result= true  projectOpen= true  activeDoc= "a297fbc9-ab68-48a2-9c61-6ad51fff79cc"  message= ""
+PASS   : CourseRowsCM5::openThinOnT6Tutorial2Outline()
+QWARN  : CourseRowsCM5::thinRevolveOnT5Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::thinRevolveOnT5Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::thinRevolveOnT5Tutorial2() Wait result= true  projectOpen= true  activeDoc= "3a288174-29e2-48fb-8c50-6657a56c4101"  message= ""
+PASS   : CourseRowsCM5::thinRevolveOnT5Tutorial2()
+QWARN  : CourseRowsCM5::standaloneDraftOnT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseRowsCM5::standaloneDraftOnT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseRowsCM5::standaloneDraftOnT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "5f46d0a6-c474-4d85-b82b-3fb48be557fb"  message= ""
+PASS   : CourseRowsCM5::standaloneDraftOnT6Tutorial2()
+PASS   : CourseRowsCM5::cleanupTestCase()
+Totals: 16 passed, 0 failed, 0 skipped, 0 blacklisted, 115206ms
+********* Finished testing of CourseRowsCM5 *********

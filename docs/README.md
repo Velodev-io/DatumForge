@@ -168,6 +168,9 @@ CM6 is complete on available-Mac development build; no later module was started 
 - CM5.e was reopened on 6 December 2026: [course evidence](testing/core-modeling-cm5-e-course.md),
   [native replay](testing/core-modeling-cm5-e2-native-course.md),
   [course mutations](testing/core-modeling-cm5-e3-course-mutations.md),
-  [course sketches drawn natively](testing/core-modeling-cm5-e-native-course-sketches.md).
+  [course sketches drawn natively](testing/core-modeling-cm5-e-native-course-sketches.md),
+  [native builds for the remaining coverage rows](testing/core-modeling-cm5-e-coverage-rows.md).
+  It was closed on the available Mac on 9 December 2026, on review branches that are
+  not yet merged.
 - On 5 December 2026 the user approved merging the review branches into `main`.
   Pull request #2 merged the stack on 8 December 2026.

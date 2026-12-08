@@ -1,5 +1,15 @@
 # Core-modeling execution evidence
 
+CM5.e was reopened on 6 December 2026, because its earlier cases were rectangle and box
+stand-ins, and closed on the available Mac on 9 December 2026. Its evidence, in order:
+[course fixtures](core-modeling-cm5-e-course.md),
+[native replay on seeded course sketches](core-modeling-cm5-e2-native-course.md),
+[upstream and failure mutations](core-modeling-cm5-e3-course-mutations.md),
+[course sketches drawn natively](core-modeling-cm5-e-native-course-sketches.md) and
+[native builds for the coverage rows that had none](core-modeling-cm5-e-coverage-rows.md).
+The last two are on review branches that are not yet merged. Full acceptance stays
+Blocked. The 15 November paragraph on CM5 below is superseded by these.
+
 [CM6 review repairs and closure](core-modeling-cm6-review.md) supersedes the 15 November
 completion claim. Stable repetition, exact body/surface terminations, closed-face
 repetition, bounded rib construction, safe reference failures, complete editor
