@@ -83,8 +83,14 @@ Caches are also scoped to the branch that made them, plus `main`.
 
 Each job uploads the dependency build logs and the CTest log as an artifact.
 
-## Known loose end
+## The intermittent macOS failure
 
-`parity.workspace` failed once on the hosted macOS runner and passed when re-run with no
-change. The cause is not established. The test now prints which step gave up, so a repeat
-will say more.
+`parity.workspace` failed on three of five hosted macOS runs and never on the local Mac, even
+under heavy CPU load. A diagnostic added to the test showed why: the FeatureManager tree
+greys out Sketch while the worker has a request outstanding, and the test right-clicked
+straight after the previous feature without waiting. On the slower runner it met the greyed
+entry, so the sketch never opened.
+
+The test helper now waits for the worker to be idle and reopens the menu if Sketch was still
+disabled. This is a correction to the test; the greyed entry is the intended behaviour. What
+the worker was still doing at that moment has not been identified.
