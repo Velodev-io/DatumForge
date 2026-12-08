@@ -21,8 +21,9 @@ QCborMap use(QString entity, double from = 0, double to = 1, bool reverse = fals
     return fields({{"entity", entity}, {"from", from}, {"to", to}, {"reverse", reverse}});
 }
 QCborMap regions(QString sketch, QCborArray loops) {
-    return fields(
-        {{"sketch", sketch}, {"mode", "SelectedRegions"}, {"regions", QCborArray{loops}}});
+    return fields({{"sketch", sketch},
+                   {"mode", "SelectedRegions"},
+                   {"regions", QCborArray{QCborValue(loops)}}});
 }
 QCborMap midplane(double depth) {
     auto d = blind(depth);
@@ -47,9 +48,10 @@ void openCutSides() {
         if (e.kind == "Line")
             uses.append(use(e.id));
     CHECK(uses.size() == 1);
-    cut.insert(QStringLiteral("profile"), fields({{"sketch", line.id},
-                                                  {"mode", "OpenChains"},
-                                                  {"regions", QCborArray{QCborArray{uses}}}}));
+    cut.insert(QStringLiteral("profile"),
+               fields({{"sketch", line.id},
+                       {"mode", "OpenChains"},
+                       {"regions", QCborArray{QCborValue(QCborArray{QCborValue(uses)})}}}));
     auto through = fields({{"mode", "ThroughAll"}, {"draft", blind().value("draft")}});
     cut.insert(QStringLiteral("direction1"), through);
     // The face normal points out of the part; the cut goes into it.
@@ -97,9 +99,9 @@ int main(int argc, char **argv) {
              &leftSide = t.leftSide;
         // The bottom contour: up the right line, clockwise along the lower half of the 50
         // circle (its parameter interval 0.5 to 1, reversed), down the left line.
-        auto contour =
-            regions(s3.id, QCborArray{QCborArray{use(bottom), use(rightSide),
-                                                 use(outer, .5, 1, true), use(leftSide)}});
+        auto contour = regions(
+            s3.id, QCborArray{QCborValue(QCborArray{use(bottom), use(rightSide),
+                                                    use(outer, .5, 1, true), use(leftSide)})});
         auto ring =
             regions(s3.id, QCborArray{QCborArray{use(outer)}, QCborArray{use(inner, 0, 1, true)}});
         auto solid = fields({{"mode", "Solid"}});

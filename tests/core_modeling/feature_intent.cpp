@@ -237,8 +237,9 @@ void modeContracts(QString sketch) {
 }
 QCborMap selected(QString sketch, QString mode, QString curve) {
     auto use = fields({{"entity", curve}, {"from", 0.}, {"to", 1.}, {"reverse", false}});
-    return fields(
-        {{"sketch", sketch}, {"mode", mode}, {"regions", QCborArray{QCborArray{QCborArray{use}}}}});
+    return fields({{"sketch", sketch},
+                   {"mode", mode},
+                   {"regions", QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{use})})}}});
 }
 void profileContracts(QString sketch) {
     auto m = extrude(sketch);
@@ -282,9 +283,9 @@ void profileContracts(QString sketch) {
         candidate.insert(QStringLiteral("profile"), selection);
         return candidate;
     };
-    for (auto regions :
-         {QCborArray{}, QCborArray{QCborArray{}}, QCborArray{QCborArray{QCborArray{}}},
-          QCborArray{QCborArray{QCborArray{use, use}}}}) {
+    for (auto regions : {QCborArray{}, QCborArray{QCborValue(QCborArray{})},
+                         QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{})})},
+                         QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{use, use})})}}) {
         auto candidate = setLoops(regions);
         rejects([&] { features::ModelingIntent::parse(candidate); });
     }
@@ -296,7 +297,7 @@ void profileContracts(QString sketch) {
             bad.insert(QStringLiteral("reverse"), 0);
         else
             bad.insert(QString::fromLatin1(key), 2.);
-        auto candidate = setLoops(QCborArray{QCborArray{QCborArray{bad}}});
+        auto candidate = setLoops(QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{bad})})});
         rejects([&] { features::ModelingIntent::parse(candidate); });
     }
     QCborArray boundary;
@@ -305,15 +306,15 @@ void profileContracts(QString sketch) {
         next.insert(QStringLiteral("entity"), newId());
         boundary.append(next);
     }
-    roundtrip(setLoops(QCborArray{QCborArray{boundary}}));
+    roundtrip(setLoops(QCborArray{QCborValue(QCborArray{QCborValue(boundary)})}));
     boundary.append(use);
-    auto tooLarge = setLoops(QCborArray{QCborArray{boundary}});
+    auto tooLarge = setLoops(QCborArray{QCborValue(QCborArray{QCborValue(boundary)})});
     rejects([&] { features::ModelingIntent::parse(tooLarge); });
     QCborArray regions;
     for (int i = 0; i < 32; ++i)
-        regions.append(QCborArray{QCborArray{use}});
+        regions.append(QCborArray{QCborValue(QCborArray{use})});
     roundtrip(setLoops(regions));
-    regions.append(QCborArray{QCborArray{use}});
+    regions.append(QCborArray{QCborValue(QCborArray{use})});
     tooLarge = setLoops(regions);
     rejects([&] { features::ModelingIntent::parse(tooLarge); });
     auto oversized = original;
@@ -806,9 +807,10 @@ void failureAndImmutabilityContracts(QString sketch) {
     for (auto [from, to] :
          std::vector<std::pair<double, double>>{{0.5, 0.5}, {0.8, 0.2}, {-0.1, 0.5}, {0.2, 1.1}}) {
         auto use = fields({{"entity", curveId}, {"from", from}, {"to", to}, {"reverse", false}});
-        auto badProfile = fields({{"sketch", sketch},
-                                  {"mode", "SelectedRegions"},
-                                  {"regions", QCborArray{QCborArray{QCborArray{use}}}}});
+        auto badProfile =
+            fields({{"sketch", sketch},
+                    {"mode", "SelectedRegions"},
+                    {"regions", QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{use})})}}});
         auto bad = original;
         bad.insert(QStringLiteral("profile"), badProfile);
         rejects([&] { features::ModelingIntent::parse(bad); });
@@ -816,10 +818,10 @@ void failureAndImmutabilityContracts(QString sketch) {
     {
         auto use1 = fields({{"entity", curveId}, {"from", 0.}, {"to", 0.5}, {"reverse", false}});
         auto use2 = fields({{"entity", newId()}, {"from", 0.5}, {"to", 1.}, {"reverse", false}});
-        auto multiBoundary =
-            fields({{"sketch", sketch},
-                    {"mode", "OpenChains"},
-                    {"regions", QCborArray{QCborArray{QCborArray{use1}, QCborArray{use2}}}}});
+        auto multiBoundary = fields(
+            {{"sketch", sketch},
+             {"mode", "OpenChains"},
+             {"regions", QCborArray{QCborValue(QCborArray{QCborArray{use1}, QCborArray{use2}})}}});
         auto bad = original;
         bad.insert(QStringLiteral("profile"), multiBoundary);
         bad.insert(QStringLiteral("thin"),

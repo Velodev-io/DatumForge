@@ -257,9 +257,10 @@ void revolves() {
     for (auto &e : open.entities)
         if (e.kind == "Line")
             uses.append(fields({{"entity", e.id}, {"from", 0.}, {"to", 1.}, {"reverse", false}}));
-    f.insert(QStringLiteral("profile"), fields({{"sketch", open.id},
-                                                {"mode", "OpenChains"},
-                                                {"regions", QCborArray{QCborArray{uses}}}}));
+    f.insert(QStringLiteral("profile"),
+             fields({{"sketch", open.id},
+                     {"mode", "OpenChains"},
+                     {"regions", QCborArray{QCborValue(QCborArray{QCborValue(uses)})}}}));
     f.insert(QStringLiteral("direction1"),
              fields({{"mode", "Blind"}, {"value", 2 * std::numbers::pi}}));
     f.insert(QStringLiteral("thin"), fields({{"mode", "Midplane"}, {"thickness", .002}}));
@@ -297,7 +298,7 @@ void revolves() {
     fOpenSolid.insert(QStringLiteral("profile"),
                       fields({{"sketch", open.id},
                               {"mode", "OpenChains"},
-                              {"regions", QCborArray{QCborArray{uses}}}}));
+                              {"regions", QCborArray{QCborValue(QCborArray{QCborValue(uses)})}}}));
     fOpenSolid.insert(QStringLiteral("axis"), support_fixture::ref(axis.id, "Axis").map());
     fOpenSolid.insert(QStringLiteral("thin"), fields({{"mode", "Solid"}}));
     support_fixture::error("UnsupportedOperation",
@@ -464,9 +465,10 @@ void openCuts() {
     for (auto &e : chain.entities)
         if (e.kind == "Line")
             uses.append(fields({{"entity", e.id}, {"from", 0.}, {"to", 1.}, {"reverse", false}}));
-    cut.insert(QStringLiteral("profile"), fields({{"sketch", chain.id},
-                                                  {"mode", "OpenChains"},
-                                                  {"regions", QCborArray{QCborArray{uses}}}}));
+    cut.insert(QStringLiteral("profile"),
+               fields({{"sketch", chain.id},
+                       {"mode", "OpenChains"},
+                       {"regions", QCborArray{QCborValue(QCborArray{QCborValue(uses)})}}}));
     cut.insert(QStringLiteral("direction1"),
                fields({{"mode", "ThroughAll"}, {"draft", blind().value("draft")}}));
     for (bool flip : {false, true}) {

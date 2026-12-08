@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import select
+import threading
 import subprocess
 import tempfile
 import time
@@ -14,6 +14,28 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('executable',type=Path)
 p.add_argument('--output',type=Path)
 a=p.parse_args();exe=str(a.executable.resolve());results=[]
+# Windows may report the temporary directory in its short 8.3 form; the store compares full names.
+TEMP=Path(tempfile.gettempdir()).resolve()
+def await_line(process,prefix,seconds):
+    """Wait for the child's line that starts with prefix. A thread does the reading because
+    select() cannot wait on Windows pipes; earlier lines such as Qt warnings are skipped."""
+    seen=[];done=threading.Event()
+    def read():
+        for line in process.stdout:
+            seen.append(line)
+            if line.startswith(prefix):break
+        done.set()
+    threading.Thread(target=read,daemon=True).start()
+    assert done.wait(seconds) and seen and seen[-1].startswith(prefix),('No '+prefix.strip()+' line',seen)
+def deny_new_entries(directory):
+    """Make a directory refuse new, renamed and deleted entries; returns the call that undoes it."""
+    if os.name=='nt':
+        # chmod only sets the read-only attribute here, which directories ignore.
+        subprocess.run(['icacls',str(directory),'/deny','*S-1-1-0:(WD,AD,DC)'],check=True,capture_output=True)
+        return lambda:subprocess.run(['icacls',str(directory),'/remove:d','*S-1-1-0'],check=True,capture_output=True)
+    directory.chmod(0o500)
+    return lambda:directory.chmod(0o700)
+def killed(code):return code==1 if os.name=='nt' else code<0
 
 def run(root,action,phase='',expected=0):
     cmd=[exe,str(root),action,*([phase] if phase else [])]
@@ -29,7 +51,7 @@ def make(root,kind='Part'):
     run(root,'init',kind)
 def check(name,fn):
     start=time.monotonic()
-    with tempfile.TemporaryDirectory(prefix='cad-module2-fault-') as d:
+    with tempfile.TemporaryDirectory(prefix='cad-module2-fault-',dir=TEMP) as d:
         root=Path(d);fn(root)
     results.append({'case':name,'status':'Pass','seconds':time.monotonic()-start})
     print('Pass:',name,flush=True)
@@ -46,9 +68,8 @@ def edit_case(root,kind,phase,kill=False):
 def paused(root,action,phase):
     process=subprocess.Popen([exe,str(root),action,'pause_'+phase],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
-        ready,_,_=select.select([process.stdout],[],[],10);assert ready,'No boundary notification'
-        line=process.stdout.readline();assert line.startswith('BOUNDARY '),line
-        process.kill();process.wait(timeout=5);assert process.returncode<0
+        await_line(process,'BOUNDARY ',10)
+        process.kill();process.wait(timeout=5);assert killed(process.returncode)
     finally:
         if process.poll() is None:process.kill();process.wait(timeout=5)
 
@@ -70,8 +91,7 @@ def lock_case(root,hard=False,replace=False):
     else:alias.symlink_to(root/'saved.cadproj')
     owner=subprocess.Popen([exe,str(root),'save_and_lock' if replace else 'lock'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
-        ready,_,_=select.select([owner.stdout],[],[],10);assert ready
-        assert owner.stdout.readline().startswith('LOCKED')
+        await_line(owner,'LOCKED',10)
         assert 'ProjectLocked' in run(root,'open_alias',expected=1)
     finally:owner.kill();owner.wait(timeout=5)
     run(root,'open_alias')
@@ -88,9 +108,9 @@ def quota_case(root):
     assert digest(root/'saved.cadproj')==before
 
 def permission_case(root):
-    make(root);run(root,'edit');before=digest(root/'saved.cadproj');root.chmod(0o500)
+    make(root);run(root,'edit');before=digest(root/'saved.cadproj');restore=deny_new_entries(root)
     try:assert 'PermissionDenied' in run(root,'save',expected=1)
-    finally:root.chmod(0o700)
+    finally:restore()
     assert query(root)['revision']==3 and query(root)['saved_revision']==2
     assert digest(root/'saved.cadproj')==before
 

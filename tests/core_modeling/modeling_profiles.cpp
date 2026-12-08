@@ -25,7 +25,9 @@ QCborMap selection(const sketch::Sketch &s, QString mode = "SelectedRegions") {
     for (auto &e : s.entities)
         if (!e.construction && e.kind != "Point")
             uses.append(fields({{"entity", e.id}, {"from", 0.}, {"to", 1.}, {"reverse", false}}));
-    return fields({{"sketch", s.id}, {"mode", mode}, {"regions", QCborArray{QCborArray{uses}}}});
+    return fields({{"sketch", s.id},
+                   {"mode", mode},
+                   {"regions", QCborArray{QCborValue(QCborArray{QCborValue(uses)})}}});
 }
 void thinSections() {
     sketch::Sketch rectangle;
@@ -100,9 +102,10 @@ void thinSections() {
             lineId = e.id;
     CHECK(!lineId.isEmpty());
     auto trimmedUse = fields({{"entity", lineId}, {"from", .25}, {"to", .75}, {"reverse", false}});
-    auto trimmedSelection = fields({{"sketch", trimmed.id},
-                                    {"mode", "OpenChains"},
-                                    {"regions", QCborArray{QCborArray{QCborArray{trimmedUse}}}}});
+    auto trimmedSelection = fields(
+        {{"sketch", trimmed.id},
+         {"mode", "OpenChains"},
+         {"regions", QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{trimmedUse})})}}});
     auto trimmedSection = geometry::modelingProfile(trimmed, trimmedSelection, mid);
     near(area(trimmedSection.shape), 60, 1e-7);
     Bnd_Box trimmedBox;
@@ -112,10 +115,10 @@ void thinSections() {
     near(x1, 30, 1e-7);
     auto revTrimmedUse =
         fields({{"entity", lineId}, {"from", .75}, {"to", .25}, {"reverse", true}});
-    auto revTrimmedSelection =
-        fields({{"sketch", trimmed.id},
-                {"mode", "OpenChains"},
-                {"regions", QCborArray{QCborArray{QCborArray{revTrimmedUse}}}}});
+    auto revTrimmedSelection = fields(
+        {{"sketch", trimmed.id},
+         {"mode", "OpenChains"},
+         {"regions", QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{revTrimmedUse})})}}});
     near(area(geometry::modelingProfile(trimmed, revTrimmedSelection, mid).shape), 60, 1e-7);
 
     sketch::Sketch disconnected;
@@ -136,14 +139,14 @@ void selectedRegions() {
     QCborArray outer, inner;
     for (int i = 0; i < 8; ++i)
         (i < 4 ? outer : inner).append(uses[i]);
-    p.insert(QStringLiteral("regions"), QCborArray{QCborArray{outer, inner}});
+    p.insert(QStringLiteral("regions"), QCborArray{QCborValue(QCborArray{outer, inner})});
     near(area(geometry::modelingProfile(s, p, fields({{"mode", "Solid"}})).shape), 176, 1e-7);
     auto broken = p;
     auto gap = outer;
     auto interval = gap[0].toMap();
     interval.insert(QStringLiteral("to"), .5);
     gap[0] = interval;
-    broken.insert(QStringLiteral("regions"), QCborArray{QCborArray{gap}});
+    broken.insert(QStringLiteral("regions"), QCborArray{QCborValue(QCborArray{QCborValue(gap)})});
     rejects([&] { geometry::modelingProfile(s, broken, fields({{"mode", "Solid"}})); });
     sketch::Sketch adjacent;
     adjacent.rectangle({0, 0}, {.02, .01});
@@ -154,10 +157,12 @@ void selectedRegions() {
     inner = {};
     for (int i = 0; i < 8; ++i)
         (i < 4 ? outer : inner).append(uses[i]);
-    cells.insert(QStringLiteral("regions"), QCborArray{QCborArray{outer}, QCborArray{inner}});
+    cells.insert(QStringLiteral("regions"),
+                 QCborArray{QCborArray{QCborValue(outer)}, QCborArray{QCborValue(inner)}});
     near(area(geometry::modelingProfile(adjacent, cells, fields({{"mode", "Solid"}})).shape), 400,
          1e-7);
-    cells.insert(QStringLiteral("regions"), QCborArray{QCborArray{outer}, QCborArray{outer}});
+    cells.insert(QStringLiteral("regions"),
+                 QCborArray{QCborArray{QCborValue(outer)}, QCborArray{QCborValue(outer)}});
     rejects([&] { geometry::modelingProfile(adjacent, cells, fields({{"mode", "Solid"}})); });
     sketch::Sketch touching;
     touching.rectangle({0, 0}, {.02, .01});
@@ -168,7 +173,7 @@ void selectedRegions() {
     inner = {};
     for (int i = 0; i < 8; ++i)
         (i < 4 ? outer : inner).append(uses[i]);
-    contact.insert(QStringLiteral("regions"), QCborArray{QCborArray{outer, inner}});
+    contact.insert(QStringLiteral("regions"), QCborArray{QCborValue(QCborArray{outer, inner})});
     rejects([&] { geometry::modelingProfile(touching, contact, fields({{"mode", "Solid"}})); });
     sketch::Sketch many;
     many.rectangle({0, 0}, {.1, .1});
@@ -183,7 +188,7 @@ void selectedRegions() {
             loop.append(members[i * 4 + j]);
         boundaries.append(loop);
     }
-    excessive.insert(QStringLiteral("regions"), QCborArray{boundaries});
+    excessive.insert(QStringLiteral("regions"), QCborArray{QCborValue(boundaries)});
     support_fixture::error("ResourceLimit", [&] {
         geometry::modelingProfile(many, excessive, fields({{"mode", "Solid"}}));
     });
@@ -192,7 +197,7 @@ void selectedRegions() {
         QCborArray loop;
         for (int j = 0; j < 4; ++j)
             loop.append(members[i * 4 + j]);
-        seventeenRegions.append(QCborArray{loop});
+        seventeenRegions.append(QCborArray{QCborValue(loop)});
     }
     excessive.insert(QStringLiteral("regions"), seventeenRegions);
     support_fixture::error("ResourceLimit", [&] {

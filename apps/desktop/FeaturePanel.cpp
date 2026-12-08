@@ -3998,8 +3998,8 @@ QCborMap FeaturePanel::definitionModeling() const {
         }
         prof.insert(QStringLiteral("regions"),
                     profileMode->currentText() == "AllClosed" ? QCborArray{}
-                    : currentRegions.empty()                  ? QCborArray{QCborArray{uses}}
-                                                              : currentRegions);
+                    : currentRegions.empty() ? QCborArray{QCborValue(QCborArray{QCborValue(uses)})}
+                                             : currentRegions);
         m.insert(QStringLiteral("profile"), prof);
 
         m.insert(QStringLiteral("thickness"), ribThickness->value() * u);
@@ -4386,7 +4386,7 @@ QCborMap FeaturePanel::definitionModeling() const {
             }
         }
         if (!uses.isEmpty()) {
-            regions = QCborArray{QCborArray{uses}};
+            regions = QCborArray{QCborValue(QCborArray{QCborValue(uses)})};
         }
     }
     prof.insert(QStringLiteral("regions"), regions);

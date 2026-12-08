@@ -485,7 +485,8 @@ class Workspace : public QObject {
         QTest::qWait(30);
         QTest::mouseClick(view, Qt::LeftButton, Qt::NoModifier, view->screen({.006, 0}).toPoint());
         auto *dimension = button(w, "sketch.dimension");
-        QVERIFY(dimension && dimension->isEnabled());
+        QVERIFY2(dimension, "Smart Dimension is not visible in the Sketch tab at 1280x800");
+        QVERIFY(dimension->isEnabled());
         QSignalSpy dimensionPreviews(c, &Client::sketchPreview);
         auto modalAction = test::whenModal(&w, [](QDialog *dialog) {
             if (dialog) {

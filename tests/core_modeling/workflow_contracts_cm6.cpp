@@ -188,9 +188,10 @@ class WorkflowContractsCM6 : public QObject {
         auto ribLine = sRib.line(p1, p2);
         auto ribUses =
             fields({{"entity", ribLine}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}});
-        auto ribProf = fields({{"sketch", sRib.id},
-                               {"mode", "OpenChains"},
-                               {"regions", QCborArray{QCborArray{QCborArray{ribUses}}}}});
+        auto ribProf = fields(
+            {{"sketch", sRib.id},
+             {"mode", "OpenChains"},
+             {"regions", QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{ribUses})})}}});
         auto ribIntent = fields({{"version", 1},
                                  {"id", newId()},
                                  {"kind", "Rib"},

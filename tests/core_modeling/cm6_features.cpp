@@ -512,8 +512,8 @@ void testRib() {
               {{"sketch", sRib.id},
                {"mode", "OpenChains"},
                {"regions",
-                QCborArray{QCborArray{QCborArray{fields(
-                    {{"entity", ribLine}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}})},
+                QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+                    {{"entity", ribLine}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}})},
          {"thickness", tRib},
          {"side", "Both"},
          {"direction", "Parallel"},
