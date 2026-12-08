@@ -17,36 +17,51 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   # Bump to rebuild the dependency caches when the runner packages below change.
   DEPS_CACHE_EPOCH: '1'
 
 jobs:
+  # A commit message containing [ci linux], [ci windows] or [ci macos] runs only that
+  # system. Use it while fixing one platform so the others are not rebuilt.
+  plan:
+    name: Select systems
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          all='[
+            {"name":"Linux x86_64","os":"ubuntu-24.04","preset":"linux-debug","jobs":4},
+            {"name":"Windows x86_64","os":"windows-2025","preset":"windows-debug","jobs":4},
+            {"name":"macOS arm64","os":"macos-latest","preset":"macos-debug","jobs":3}
+          ]'
+          case "$MESSAGE" in
+            *'[ci linux]'*) only=ubuntu ;;
+            *'[ci windows]'*) only=windows ;;
+            *'[ci macos]'*) only=macos ;;
+            *) only= ;;
+          esac
+          matrix=$(printf '%s' "$all" | jq -c --arg only "$only" '[.[] | select(.os | startswith($only))]')
+          echo "matrix={\"include\":$matrix}" >> "$GITHUB_OUTPUT"
+          echo "Selected: $matrix"
+
   build-test:
     name: ${{ matrix.name }}
+    needs: plan
     runs-on: ${{ matrix.os }}
     # Qt and OCCT are compiled from pinned sources on a cache miss; that takes hours.
     timeout-minutes: 350
+    # A newer push replaces an older run of the same system only.
+    concurrency:
+      group: ci-${{ github.ref }}-${{ matrix.os }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: Linux x86_64
-            os: ubuntu-24.04
-            preset: linux-debug
-            jobs: 4
-          - name: Windows x86_64
-            os: windows-2025
-            preset: windows-debug
-            jobs: 4
-          - name: macOS arm64
-            os: macos-latest
-            preset: macos-debug
-            jobs: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       # Source hashes, fixtures and the Qt patch all assume LF line endings.
       - name: Keep LF line endings
@@ -80,11 +95,17 @@ jobs:
         with:
           arch: x64
 
-      # build_dependencies.py applies the Qt patch with `patch`, which ships with Git for
-      # Windows. It goes last on PATH so its link.exe never shadows the MSVC linker.
-      - name: Put patch on PATH (Windows)
+      # build_dependencies.py applies the Qt patch with `patch`. The runner's Strawberry
+      # Perl ships patch 2.5.9, which aborts on this file, so drop it and use the one from
+      # Git for Windows. That goes last on PATH so its link.exe never shadows the MSVC linker.
+      - name: Put a working patch on PATH (Windows)
         if: runner.os == 'Windows'
-        run: Add-Content $env:GITHUB_ENV "PATH=$env:PATH;C:\Program Files\Git\usr\bin"
+        run: |
+          $kept = ($env:PATH -split ';' | Where-Object { $_ -and $_ -notmatch 'Strawberry' }) -join ';'
+          Add-Content $env:GITHUB_ENV "PATH=$kept;C:\Program Files\Git\usr\bin"
+          $env:PATH = "$kept;C:\Program Files\Git\usr\bin"
+          (Get-Command patch).Source
+          patch --version | Select-Object -First 1
 
       - name: Record tool versions
         run: |
