@@ -15,7 +15,9 @@ for name in filter(None,tracked):
     p=Path(name)
     assert p.suffix.lower() not in {'.pem','.p12','.pfx','.sqlite','.db','.cadproj','.step','.iges','.brep'},name
     assert not name.startswith(('.deps/','build/','.local/')),name
-allowed = {'https://github.com/Velodev-io/DatumForge.git', 'git@github.com:Velodev-io/DatumForge.git'}
+# actions/checkout configures the same repository without the .git suffix.
+allowed = {'https://github.com/Velodev-io/DatumForge.git', 'https://github.com/Velodev-io/DatumForge',
+           'git@github.com:Velodev-io/DatumForge.git'}
 remotes = subprocess.run(['git', 'config', '--get-regexp', r'^remote\..*\.(url|pushurl)$'],
                          cwd=ROOT, text=True, capture_output=True)
 assert remotes.returncode in (0, 1), 'Cannot inspect configured remotes'

@@ -187,7 +187,9 @@ jobs:
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen
-        run: ctest --preset ${{ matrix.preset }}
+        # The hardware label marks benchmarks whose budgets only mean something on the
+        # physical reference machine.
+        run: ctest --preset ${{ matrix.preset }} -LE hardware
 
       - name: Upload logs
         if: always()

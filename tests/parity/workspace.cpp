@@ -32,6 +32,7 @@
 #include <QToolBar>
 #include <QTreeWidget>
 #include <QWheelEvent>
+#include <cstdio>
 #include <functional>
 using namespace cad;
 using namespace modeling_fixture;
@@ -146,19 +147,27 @@ bool rectangleOnFront(Session &s, sketch::Vec2 a, sketch::Vec2 b) {
     auto *canvas = sketchPanel->canvas();
     auto *part = partRow(tree);
     part->setExpanded(true);
+    // Qt Test stops printing warnings after its limit, so the failing step goes to stderr.
+    auto failed = [](const char *step) {
+        std::fprintf(stderr, "rectangleOnFront: %s\n", step);
+        std::fflush(stderr);
+        return false;
+    };
     menuFor(tree, child(part, "Front Plane"), "Sketch");
     if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000))
-        return false;
+        return failed("the sketch did not open within 5 s");
     auto frame = canvas->viewFrame(); // Front Plane: X right, Y up, normal +Z
     if (frame.u != sketch::Vec3{1, 0, 0} || frame.v != sketch::Vec3{0, 1, 0})
-        return false;
+        return failed("the view frame is not the Front Plane");
     s.window->command("sketch.tool.Rectangle")->trigger();
     QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(a).toPoint());
     QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, canvas->screen(b).toPoint());
     if (!s.idle())
-        return false;
+        return failed("the worker did not go idle after drawing");
     s.window->command("sketch.finish")->trigger();
-    return waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); }, 10000);
+    if (!waitFor([&] { return !sketchPanel->active() && !s.client->outstanding(); }, 10000))
+        return failed("Finish Sketch did not complete within 10 s");
+    return true;
 }
 // Runs a feature command with its default inputs and accepts it once the preview is ready.
 bool acceptCommand(Session &s, const char *command) {
