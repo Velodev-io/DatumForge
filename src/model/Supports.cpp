@@ -329,9 +329,11 @@ evaluation::Graph SupportDefinition::graph(bool validateHistory) const {
     QSet<QString> identities;
     for (const auto &node : local)
         identities.insert(node.id);
-    // Intent stages are stored beside supports and validated together in the worker.
+    // Intent stages are stored beside supports and validated together in the worker. A
+    // planar sketch may be attached to a face of a modeling intent, as a 3D sketch or a
+    // derived curve may use one: the worker checks that reference against the full graph.
     for (auto &node : local)
-        if (node.kind == "SpatialSketch" || node.kind == "DerivedCurve")
+        if (node.kind == "SpatialSketch" || node.kind == "DerivedCurve" || node.kind == "Sketch")
             std::erase_if(node.references, [&](const auto &ref) {
                 ref.validate();
                 return (ref.document == "Self" || ref.document == document) &&

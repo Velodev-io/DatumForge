@@ -1,0 +1,7 @@
+$ python3 tools/static_analysis.py <compile commands of the five changed or affected sources>
+Analyzed tests/core_modeling/course_t6.cpp
+Analyzed tests/core_modeling/course_t5.cpp
+Analyzed src/model/Supports.cpp
+Analyzed tests/core_modeling/workflow_contracts_cm5.cpp
+Analyzed tests/core_modeling/course_mutations.cpp
+exit 0

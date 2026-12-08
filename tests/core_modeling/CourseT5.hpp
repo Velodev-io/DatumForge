@@ -112,28 +112,30 @@ inline Profile tutorial2() {
 // T5 Tutorial 3: two R18 hooks with R9 bores, centres 60 apart on the x axis, each opened
 // by an 8 wide slot at the top. A line tangent to both hooks closes the bottom; a line 15
 // above it joins them through 2x R6 fillets. One closed loop, counterclockwise.
-inline Profile tutorial3() {
+// `centres` is the 60 between the hook centres; CM5.e.3 edits it.
+inline Profile tutorial3(double centres = 60) {
+    const double half = centres / 2;
     const double top = std::sqrt(18. * 18 - 4 * 4), bore = std::sqrt(9. * 9 - 4 * 4);
-    const double filletX = 30 - std::sqrt(24. * 24 - 3 * 3); // R6 centre, 3 above the axis
-    const Vec2 right{30, 0}, left{-30, 0};
+    const double filletX = half - std::sqrt(24. * 24 - 3 * 3); // R6 centre, 3 above the axis
+    const Vec2 right{half, 0}, left{-half, 0};
     const double lip = std::atan2(top, 4), mouth = std::atan2(bore, 4);
     // Each R6 fillet touches its hook on the line of centres, at this angle from the axis.
-    const double touch = std::atan2(3, 30 - filletX);
+    const double touch = std::atan2(3, half - filletX);
     Profile p;
     p.outer = {
-        line({-30, -18}, {30, -18}),
+        line({-half, -18}, {half, -18}),
         arc(right, 18, -pi / 2, lip + pi / 2),
-        line({34, top}, {34, bore}),
+        line({half + 4, top}, {half + 4, bore}),
         arc(right, 9, mouth, -(2 * pi - (pi - 2 * mouth))),
-        line({26, bore}, {26, top}),
+        line({half - 4, bore}, {half - 4, top}),
         arc(right, 18, pi - lip, lip - touch),
         arc({filletX, 3}, 6, -touch, touch - pi / 2),
         line({filletX, -3}, {-filletX, -3}),
         arc({-filletX, 3}, 6, -pi / 2, touch - pi / 2),
         arc(left, 18, touch, lip - touch),
-        line({-26, top}, {-26, bore}),
+        line({4 - half, top}, {4 - half, bore}),
         arc(left, 9, mouth, -(2 * pi - (pi - 2 * mouth))),
-        line({-34, bore}, {-34, top}),
+        line({-half - 4, bore}, {-half - 4, top}),
         arc(left, 18, pi - lip, lip + pi / 2),
     };
     return p;
@@ -291,6 +293,10 @@ inline double draftedVolume(const Profile &p, double depth, double angle, bool o
     return sum * depth / steps / 3;
 }
 // --- Sections that change shape -------------------------------------------------------
+// Scope: the drafted Tutorial 1 sections, where it agrees with the engine to 12 digits. It
+// is not a general inward offset. On the Tutorial 3 outline moved in 5 (the hook rings fold
+// over) it keeps a counterclockwise loop that is not material and over-counts by about
+// 3 mm^2; course_mutations.cpp uses a closed form there instead (CM5.e.3).
 // Past the first event the drafted faces keep moving and keep their sharp edges (a mitred
 // offset): an element of the outer loop that vanishes is dropped and its neighbours meet
 // directly, and a hole that reaches the outer boundary opens it. A circular hole moved by d

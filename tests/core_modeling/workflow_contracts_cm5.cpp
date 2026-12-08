@@ -1462,6 +1462,154 @@ class WorkflowContractsCM5 : public QObject {
         checkNear(measuredVolume(s), corner, tolerance);
         saveReopen(s, "course_t6_tutorial2", corner, tolerance);
     }
+
+    // CM5.e.3, native part: an upstream sketch edit, a refused feature edit, a worker restart
+    // and a saved reopen on the T6 Tutorial 1 course model. The course sketches and the four
+    // accepted features are seeded (building them natively is courseT6Tutorial1ContoursAndReuse
+    // above); every change from there goes through the sketch editor, the FeaturePanel and the
+    // worker client. The store-level mutations are in cm5.course_mutations.
+    void courseT6Tutorial1UpstreamEditAndRestart() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        using modeling_fixture::blind;
+        using modeling_fixture::body;
+        using modeling_fixture::extrude;
+        auto t = course_t6::tutorial1();
+        auto use = [](QString entity, double from = 0, double to = 1, bool reverse = false) {
+            return sketch::fields(
+                {{"entity", entity}, {"from", from}, {"to", to}, {"reverse", reverse}});
+        };
+        auto regions = [&](QCborArray loops) {
+            return sketch::fields({{"sketch", t.s3.id},
+                                   {"mode", "SelectedRegions"},
+                                   {"regions", QCborArray{QCborValue(loops)}}});
+        };
+        auto midplane = [](double depth) {
+            auto d = blind(depth);
+            d.insert(QStringLiteral("mode"), "Midplane");
+            return d;
+        };
+        auto f1 = extrude(t.s1.id);
+        f1.insert(QStringLiteral("direction1"), midplane(.070));
+        auto f1id = f1.value("id").toString();
+        auto f2 = extrude(t.s2.id, "Add", body(f1id));
+        f2.insert(QStringLiteral("direction1"), midplane(.062));
+        auto f3 = extrude(t.s3.id, "Add", body(f2.value("id").toString(), f1id));
+        f3.insert(
+            QStringLiteral("profile"),
+            regions(QCborArray{QCborValue(QCborArray{
+                use(t.bottom), use(t.rightSide), use(t.outer, .5, 1, true), use(t.leftSide)})}));
+        f3.insert(QStringLiteral("direction1"), midplane(.018));
+        auto f4 = extrude(t.s3.id, "Add", body(f3.value("id").toString(), f1id));
+        f4.insert(
+            QStringLiteral("profile"),
+            regions(QCborArray{QCborArray{use(t.outer)}, QCborArray{use(t.inner, 0, 1, true)}}));
+        f4.insert(QStringLiteral("direction1"), blind(.012));
+        f4.insert(QStringLiteral("direction2"), blind(.034));
+        QCborArray course{f1, f2, f3, f4};
+        s.client->projectCommand(
+            "SetSketches", sketch::fields({{"sketches", sketch::encode({t.s1, t.s2, t.s3})}}));
+        QVERIFY(s.idle());
+        s.client->projectCommand(
+            "SetModelSupports",
+            sketch::fields({{"model", base({t.s1, t.s2, t.s3}).map()}, {"intents", course}}));
+        QVERIFY(s.idle());
+        QCOMPARE(intents(s), course);
+        const double tolerance = t.volume(4) * 1e-9 * 1e-9;
+        checkNear(measuredVolume(s), t.volume(4) * 1e-9, tolerance);
+        if (QTest::currentTestFailed())
+            return;
+
+        // Upstream sketch dimension through the sketch editor: the diameter 25 circle of the
+        // shared sketch becomes diameter 30. Only the ring (feature 4) uses that circle.
+        auto revision = s.client->state().revision;
+        auto *sketchPanel = s.window->findChild<SketchPanel *>();
+        QVERIFY(sketchPanel);
+        sketchPanel->chooseSketch(t.s3.id);
+        sketchPanel->editSelected(t.inner);
+        QVERIFY(sketchPanel->active());
+        auto *radius = widget<QLineEdit>(s, "selectedRadius");
+        QVERIFY(radius && !radius->isHidden());
+        QCOMPARE(radius->text().toDouble(), 12.5);
+        radius->setText("15");
+        widget<QPushButton>(s, "applySelectionProperties")->click();
+        QVERIFY(s.idle());
+        QVERIFY2(s.client->state().phase == Phase::PreviewReady,
+                 qPrintable(s.client->state().message));
+        // Nothing is accepted until the sketch is finished.
+        QCOMPARE(s.client->state().revision, revision);
+        sketchPanel->finish();
+        QVERIFY(s.idle());
+        QVERIFY2(!sketchPanel->active(), qPrintable(s.client->state().message));
+        QCOMPARE(s.client->state().revision, revision + 1);
+        auto edited = course_t6::tutorial1(110, 15);
+        const double expected = edited.volume(4) * 1e-9;
+        checkNear(measuredVolume(s), expected, tolerance);
+        // The features are as accepted; only their sketch changed.
+        QCOMPARE(intents(s), course);
+        for (auto &sk : sketch::parse(s.document().value("sketches").toArray()))
+            if (sk.id == t.s3.id)
+                checkNear(sk.entity(t.inner).radius, .015, 1e-12);
+        s.window->command("undo")->trigger();
+        QVERIFY(s.idle());
+        checkNear(measuredVolume(s), t.volume(4) * 1e-9, tolerance);
+        s.window->command("redo")->trigger();
+        QVERIFY(s.idle());
+        checkNear(measuredVolume(s), expected, tolerance);
+        if (QTest::currentTestFailed())
+            return;
+
+        // Invalid solid through the FeaturePanel: the ring is 10 wide, so a 45 degree inward
+        // draft over its 12 mm closes it. The preview is refused, Accept stays disabled, and
+        // cancelling leaves the accepted model.
+        revision = s.client->state().revision;
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin({}, f4.value("id").toString());
+        QVERIFY(s.idle());
+        QVERIFY(panel->active());
+        QCOMPARE(widget<QDoubleSpinBox>(s, "featureDepth")->value(), 12.0);
+        widget<QCheckBox>(s, "featureDraftEnable")->setChecked(true);
+        widget<QDoubleSpinBox>(s, "featureDraftAngle")->setValue(45);
+        widget<QCheckBox>(s, "featureDraftOutward")->setChecked(false);
+        panel->preview();
+        QVERIFY(s.idle());
+        QTest::qWait(200);
+        QVERIFY(!widget<QPushButton>(s, "acceptFeatureButton")->isEnabled());
+        QVERIFY2(!widget<QLabel>(s, "featureDiagnostic")->text().isEmpty(),
+                 "The refused draft shows no diagnostic");
+        auto *cancel = s.window->findChild<QAction *>("cancelFeatureAction");
+        QVERIFY(cancel && cancel->isEnabled());
+        cancel->trigger();
+        QVERIFY(s.idle());
+        QVERIFY(!panel->active());
+        QCOMPARE(s.client->state().revision, revision);
+        QCOMPARE(intents(s), course);
+        checkNear(measuredVolume(s), expected, tolerance);
+        if (QTest::currentTestFailed())
+            return;
+
+        // Worker restart: the restarted worker recovers the accepted revision.
+        auto records = s.client->state().documentRecords;
+        s.client->restart();
+        QVERIFY(wait([&] {
+            return s.client->ready() && s.client->state().projectOpen && !s.client->outstanding();
+        }));
+        QCOMPARE(s.client->state().revision, revision);
+        QCOMPARE(s.client->state().documentRecords, records);
+        checkNear(measuredVolume(s), expected, tolerance);
+        // Undo still reaches the model before the sketch edit.
+        s.window->command("undo")->trigger();
+        QVERIFY(s.idle());
+        checkNear(measuredVolume(s), t.volume(4) * 1e-9, tolerance);
+        s.window->command("redo")->trigger();
+        QVERIFY(s.idle());
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t6_tutorial1_edited", expected, tolerance);
+    }
 };
 
 int main(int argc, char **argv) {

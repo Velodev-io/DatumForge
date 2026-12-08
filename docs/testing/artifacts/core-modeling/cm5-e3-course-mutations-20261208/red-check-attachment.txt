@@ -1,0 +1,5 @@
+Red check: src/model/Supports.cpp restored to e6b0811, where a planar sketch attached to a face of a modeling intent is rejected by model validation.
+$ ./build/macos-debug/cm5_course_mutations
+T6 Tutorial 2: the cut sketch on the base's right face
+FAIL: Model source is missing
+exit 1

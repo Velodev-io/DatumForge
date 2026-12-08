@@ -1,0 +1,72 @@
+$ ./build/macos-debug/cm5_course_mutations
+T6 Tutorial 1: shared sketch dimensions and body stages
+  110 -> 125 and diameter 25 -> 30: closed form 283556.124607 mm^3, engine 283556.124607 mm^3
+    refused: ReferenceMissing (Model source is missing)
+  ring 34 mm on the stage of feature 3: closed form 268476.47987 mm^3, engine 268476.47987 mm^3
+  wrong targets
+    refused: ReferenceMissing (Writable body selection is not the current target stage)
+    refused: ReferenceMissing (Selected body does not belong to the producing stage)
+    refused: DependencyCycle (Cyclic model geometry dependencies)
+  invalid solids
+    refused: InvalidGeometry (Boolean misses, removes, splits or disconnects the target)
+    refused: InvalidGeometry (Hole boundaries touch or intersect their region)
+    refused: InvalidGeometry (Selected boundary has invalid topology)
+T6 Tutorial 2: the cut sketch on the base's right face
+    refused: InvalidGeometry (Boolean misses, removes, splits or disconnects the target)
+    refused: ReferenceMissing (Open cut endpoints must reach outside the target projection)
+  base 100 -> 120 under the attached sketch
+    refused: ReferenceMissing (Source topology is missing; choose a replacement explicitly)
+  base 100 -> 120 with the line left in place
+    refused: ReferenceMissing (Open cut endpoints must reach outside the target projection)
+  upright 40 -> 50: the supporting face moves
+    refused: ReferenceMissing (Source topology is missing; choose a replacement explicitly)
+  repaired: closed form 287500 mm^3, engine 287500 mm^3
+  a groove splits the supporting face
+    refused: ReferenceAmbiguous (Topology lineage is not unique; choose a replacement explicitly)
+  with the groove: closed form 284125 mm^3, engine 284125 mm^3
+T6 Tutorial 2 base: a pocket ended on the front end face
+  Mid Plane 100 -> 120: the end face moves
+    refused: ReferenceMissing (Source topology is missing; choose a replacement explicitly)
+  repaired: closed form 294000 mm^3, engine 294000 mm^3
+    refused: ReferenceMissing (Limiting support does not cover the profile in the requested direction)
+T6 Tutorial 2 base: Direction 1 ended on a reference plane
+  plane 50 in front, 5 degrees: oracle 226948.209317 mm^3, engine 226948.209317 mm^3
+  plane 50 -> 70 in front: oracle 256318.726446 mm^3, engine 256318.726446 mm^3
+  refused
+    refused: ReferenceMissing (Limiting support does not cover the profile in the requested direction)
+  hinge 10 degrees: closed form 250000 mm^3, engine 250000 mm^3, z to 55.2898094213 mm
+  hinge 20 degrees: closed form 250000 mm^3, engine 250000 mm^3, z to 60.919107028 mm
+  right half 5 wider: closed form 277452.20836 mm^3, engine 277452.20836 mm^3
+  refused
+    refused: ReferenceMissing (Support fails to cover the entire profile footprint)
+    refused: ReferenceMissing (Model source is missing)
+T5 Tutorial 2: the revolve axis
+  centreline 10 lower: Pappus 666803.040724 mm^3, engine 666803.040724 mm^3
+  diameter 170 -> 180: Pappus 603185.789489 mm^3, engine 603185.789489 mm^3
+  axis on the vertical line: Pappus 1677610.47702 mm^3, engine 1677610.47702 mm^3
+  refused axes
+    refused: InvalidGeometry (Revolve failed or self-intersects)
+    refused: InvalidInput (Revolve axis must be straight and coplanar with the profile)
+    refused: ReferenceMissing (Model source is missing)
+    refused: ReferenceMissing (Model source no longer has the referenced geometry role/member)
+T5 Tutorial 3: the 3 mm wall
+  centres 60 -> 80: oracle 23880.3252025 mm^3, engine 23880.3252025 mm^3
+  wall 5: core closed form 356.710803888 mm^2, counted 356.709600007 mm^2
+  wall 5 (hooks fill solid): closed form 36726.4808712 mm^3, engine 36726.4808712 mm^3
+  wall 3 outward: oracle 25640.2139069 mm^3, engine 25640.2139069 mm^3
+  collapsing walls
+    refused: InvalidGeometry (Thin offset changed branch count)
+    refused: InvalidGeometry (Exact thin offset failed or collapsed)
+T5 Tutorial 1: the drafted boss
+  Direction 2 15 -> 22: oracle 160246.701653 mm^3, engine 160246.701675 mm^3
+  hub hole diameter 13 -> 11: oracle 161624.806694 mm^3, engine 161624.806727 mm^3
+  start 5 in front: oracle 161624.806694 mm^3, engine 161624.806727 mm^3
+  refused
+    refused: InvalidGeometry (Draft closes the profile before the requested depth)
+    refused: ReferenceMissing (Model source is missing)
+    refused: ResourceLimit (Topology history projection exceeds 256 KiB)
+PASS
+real 113.48
+user 103.90
+sys 7.12
+exit 0
