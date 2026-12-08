@@ -276,9 +276,8 @@ class Session {
         if (client.state().projectOpen)
             throw ToolError{client.state().message.isEmpty() ? "The project was not closed"
                                                              : client.state().message};
-        return {{"closed", true},
-                {"saved_path", path},
-                {"unsaved_changes_kept_for_recovery", unsaved}};
+        return {
+            {"closed", true}, {"saved_path", path}, {"unsaved_changes_kept_for_recovery", unsaved}};
     }
 };
 struct Tool {
