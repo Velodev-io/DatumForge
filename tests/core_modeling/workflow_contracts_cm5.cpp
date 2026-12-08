@@ -382,6 +382,44 @@ struct Drawing {
         add->click();
         return widget<QListWidget>(s, "sketchConstraints")->count() > before;
     }
+    // Smart Dimension: selects the entities, places the dimension with a click and sets its
+    // kind and value in the Modify dialog, which previews through the worker before Apply.
+    bool dimension(const QString &mode, const std::vector<int> &selected,
+                   const QString &expression) {
+        s.window->command("sketch.tool.Select / drag")->trigger();
+        list->clearSelection();
+        for (int row : selected)
+            list->item(row)->setSelected(true);
+        if (!panel->dimensionAvailable()) {
+            qWarning() << "Smart Dimension is not available for" << selected;
+            return false;
+        }
+        bool applied = false;
+        auto modal = test::whenModal(s.window.get(), [&](QDialog *d) {
+            auto *modes = d->findChild<QComboBox *>("dimensionMode");
+            auto *apply = d->findChild<QPushButton *>("dimensionApply");
+            int index = modes ? modes->findData(mode) : -1;
+            if (index < 0 || !apply) {
+                qWarning() << "Dimension kind not offered:" << mode;
+                d->reject();
+                return;
+            }
+            modes->setCurrentIndex(index);
+            d->findChild<QLineEdit *>("dimensionExpression")->setText(expression);
+            d->findChild<QPushButton *>("dimensionPreview")->click();
+            if (!wait([&] { return apply->isEnabled(); })) {
+                qWarning() << "Dimension refused:" << mode << expression
+                           << d->findChild<QLabel *>("dimensionStatus")->text();
+                d->reject();
+                return;
+            }
+            apply->click();
+            applied = true;
+        });
+        s.window->command("sketch.dimension")->trigger();
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, QPoint(canvas->width() - 30, 70));
+        return s.idle() && applied;
+    }
     // Solve preview. A plain sketch must come back fully defined. A sketch in a model with
     // supports is rebuilt with them, and that preview reports no degrees of freedom: its
     // geometry is checked after Finish instead.
@@ -394,6 +432,7 @@ struct Drawing {
             (reportsDefinition && !state.message.startsWith("FullyDefined"))) {
             qWarning() << "Sketch solve:" << int(state.phase) << state.message
                        << widget<QLabel>(s, "sketchContext")->text();
+
             return false;
         }
         return true;
@@ -413,6 +452,26 @@ struct Drawing {
         return all.back();
     }
 };
+// The drawn sketch's non-construction points are the given course points (mm), as sets.
+bool hasPoints(const sketch::Sketch &drawn, const std::vector<sketch::Vec2> &course,
+               double toleranceMm) {
+    std::vector<sketch::Vec2> a;
+    for (auto &e : drawn.entities)
+        if (e.kind == "Point" && !e.construction)
+            a.push_back({e.point.x * 1e3, e.point.y * 1e3});
+    if (a.size() != course.size()) {
+        qWarning() << "Point counts differ:" << a.size() << course.size();
+        return false;
+    }
+    for (auto &p : a)
+        if (std::none_of(course.begin(), course.end(),
+                         [&](auto &q) { return sketch::length(p, q) <= toleranceMm; })) {
+            qWarning() << "No course point at" << QString::number(p.x, 'g', 15)
+                       << QString::number(p.y, 'g', 15);
+            return false;
+        }
+    return true;
+}
 // The drawn sketch's non-construction points equal the course builder's, as sets (metres).
 bool samePoints(const sketch::Sketch &drawn, const sketch::Sketch &course, double tolerance) {
     std::vector<sketch::Vec2> a, b;
@@ -1964,6 +2023,101 @@ class WorkflowContractsCM5 : public QObject {
         // The attachment and both drawn sketches come back with the project.
         QCOMPARE(model::editableSupports(s.document()).attachments.size(), size_t(1));
         QCOMPARE(sketch::parse(s.document().value("sketches").toArray()).size(), size_t(2));
+    }
+
+    // T5 Tutorial 2 (pages 32-37) with nothing seeded: the stepped section and its
+    // centreline are drawn on the Front Plane, dimensioned with centreline diameters as the
+    // course does, and revolved 270 degrees about the centreline.
+    void drawnCourseT5Tutorial2() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto steps = course_t5::tutorial2();
+        std::vector<sketch::Vec2> corners;
+        for (auto &e : steps.outer)
+            corners.push_back(e.a);
+        Drawing d(s);
+        QVERIFY(d.begin("XY"));
+        int origin = d.origin();
+        QVERIFY(origin >= 0);
+        QVERIFY(d.show({-135, -15}, {60, 100}));
+        // The centreline, from the origin to the left end of the section.
+        auto axis = d.lines({{0, 0}, {-118, 3}}, true);
+        QCOMPARE(axis.size(), size_t(1));
+        QVERIFY(d.relate("Horizontal", {axis[0]}));
+        QVERIFY(d.relate("Length", {axis[0]}, "120 mm"));
+        // The 18 lines, every corner off by 1 to 1.5 mm. (Two rough corners closer than the
+        // canvas snap distance would merge into one point.)
+        std::vector<sketch::Vec2> rough;
+        for (size_t i = 0; i < corners.size(); ++i)
+            rough.push_back({corners[i].x + (i % 2 ? 1.5 : -1.5), corners[i].y + (i % 3 ? -1 : 1)});
+        rough.push_back(rough.front());
+        int first = d.list->count();
+        auto line = d.lines(rough);
+        QCOMPARE(line.size(), size_t(18));
+        QCOMPARE(d.rows(first, "Point").size(), size_t(18));
+        // A centreline diameter on a line keeps both its ends at that radius, so the five
+        // dimensioned lines take no Horizontal relation (the solve would report it
+        // redundant); the other four do.
+        std::vector<int> vertical;
+        for (size_t i = 1; i < line.size(); i += 2)
+            vertical.push_back(line[i]);
+        QVERIFY(d.relate("Horizontal", {line[4], line[6], line[12], line[14]}));
+        QVERIFY(d.relate("Vertical", vertical));
+        // Diameters 30, 60, 80, 160 and 170 about the centreline.
+        QVERIFY(d.dimension("CenterlineDiameter", {line[0], axis[0]}, "30 mm"));
+        QVERIFY(d.dimension("CenterlineDiameter", {line[2], axis[0]}, "60 mm"));
+        QVERIFY(d.dimension("CenterlineDiameter", {line[16], axis[0]}, "80 mm"));
+        QVERIFY(d.dimension("CenterlineDiameter", {line[8], axis[0]}, "160 mm"));
+        QVERIFY(d.dimension("CenterlineDiameter", {line[10], axis[0]}, "170 mm"));
+        // Equal risers and equal treads.
+        for (int riser : {7, 11, 13, 15})
+            QVERIFY(d.relate("Equal", {line[5], line[riser]}));
+        for (int tread : {6, 10, 12, 14})
+            QVERIFY(d.relate("Equal", {line[4], line[tread]}));
+        QVERIFY(d.relate("Length", {line[4]}, "40 mm"));
+        // Along the axis: the origin on the right end of the hub, which is 120 long with a
+        // 70 shoulder, and the 35 flange.
+        QVERIFY(d.relate("Coincident", {origin, line[1]}));
+        QVERIFY(d.relate("Length", {line[0]}, "120 mm"));
+        QVERIFY(d.relate("Length", {line[2]}, "70 mm"));
+        QVERIFY(d.relate("Length", {line[8]}, "35 mm"));
+        QVERIFY(d.solve());
+        auto section = d.finish();
+        QVERIFY(section);
+        QVERIFY(hasPoints(*section, corners, 1e-9));
+        QString centreline;
+        for (auto &e : section->entities)
+            if (e.kind == "Line" && e.construction)
+                centreline = e.id;
+        QVERIFY(!centreline.isEmpty());
+
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Revolve");
+        QVERIFY(s.idle());
+        chooseProfile(s, section->id);
+        auto *axisChoice = widget<QComboBox>(s, "featureRevolveAxis");
+        for (int i = 0; i < axisChoice->count(); ++i)
+            if (axisChoice->itemData(i).value<QCborMap>().value("entity").toString() == centreline)
+                axisChoice->setCurrentIndex(i);
+        QCOMPARE(axisChoice->currentData().value<QCborMap>().value("entity").toString(),
+                 centreline);
+        widget<QDoubleSpinBox>(s, "featureAngle")->setValue(270);
+        QVERIFY(previewAndAccept(s));
+        // Pappus on the course section: 270 degrees times the first moment about the axis.
+        double moment = 0;
+        for (auto &e : steps.outer) {
+            double c = e.a.x * e.b.y - e.b.x * e.a.y;
+            moment += (e.a.y + e.b.y) * c / 6;
+        }
+        const double expected = 1.5 * std::numbers::pi * moment * 1e-9;
+        checkNear(measuredVolume(s), expected, expected * 1e-9);
+        undoRedo(s, -1, expected, expected * 1e-9);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t5_tutorial2_drawn", expected, expected * 1e-9);
     }
 };
 
