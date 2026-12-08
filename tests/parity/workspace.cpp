@@ -153,10 +153,23 @@ bool rectangleOnFront(Session &s, sketch::Vec2 a, sketch::Vec2 b) {
         std::fflush(stderr);
         return false;
     };
-    auto offered = menuFor(tree, child(part, "Front Plane"), "Sketch");
+    // The tree greys out Sketch while the worker has a request outstanding. A user would
+    // wait a moment and right-click again, so the helper does the same.
+    QStringList offered;
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        if (!s.idle())
+            return failed("the worker did not go idle before the menu was opened");
+        offered = menuFor(tree, child(part, "Front Plane"), "Sketch");
+        if (!offered.contains("Sketch (disabled)"))
+            break;
+    }
     if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000)) {
-        std::fprintf(stderr, "rectangleOnFront: menu offered [%s], outstanding %d\n",
-                     qPrintable(offered.join(", ")), int(s.client->outstanding()));
+        auto *featurePanel = s.window->findChild<FeaturePanel *>();
+        std::fprintf(stderr,
+                     "rectangleOnFront: menu offered [%s], ready %d, outstanding %d, "
+                     "feature panel active %d\n",
+                     qPrintable(offered.join(", ")), int(s.client->ready()),
+                     int(s.client->outstanding()), int(featurePanel && featurePanel->active()));
         return failed("the sketch did not open within 5 s");
     }
     auto frame = canvas->viewFrame(); // Front Plane: X right, Y up, normal +Z
