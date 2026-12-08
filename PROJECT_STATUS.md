@@ -29,11 +29,10 @@ Last Updated: 2026-12-08
 - **Branches:** Pull request #2 merged `review/sketch-line-chain-20261208` on
   8 December 2026, which brought in all work from CM7 through the sketch line-chain
   fix. Pull requests #4 (hosted CI and the Windows fixes), #5 (these status
-  documents) and #6 (MCP source formatting) merged the same day. Three remote branches are not
-  ancestors of `main`, and none holds unmerged work:
-  `review/cm5-d-20261114`, `review/exchange-single-mapped-solid-20261206` and
-  `review/open-neutral-cad-files-20261206` carry earlier copies of commits that
-  reached `main` on other branches.
+  documents) and #6 (MCP source formatting) merged the same day. `main` is now the
+  only branch: every review and feature branch was deleted that day after checking
+  that its work was already on `main`. Branch names quoted further down this file
+  are historical.
 - **Open work, in order:**
   1. CM5.e: draw the course sketches natively, then close coverage (e.5).
   2. The whole-milestone gaps listed under CM0–CM3 and CM9 below.
