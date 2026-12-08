@@ -153,9 +153,12 @@ bool rectangleOnFront(Session &s, sketch::Vec2 a, sketch::Vec2 b) {
         std::fflush(stderr);
         return false;
     };
-    menuFor(tree, child(part, "Front Plane"), "Sketch");
-    if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000))
+    auto offered = menuFor(tree, child(part, "Front Plane"), "Sketch");
+    if (!waitFor([&] { return sketchPanel->active() && canvas->isVisible(); }, 5000)) {
+        std::fprintf(stderr, "rectangleOnFront: menu offered [%s], outstanding %d\n",
+                     qPrintable(offered.join(", ")), int(s.client->outstanding()));
         return failed("the sketch did not open within 5 s");
+    }
     auto frame = canvas->viewFrame(); // Front Plane: X right, Y up, normal +Z
     if (frame.u != sketch::Vec3{1, 0, 0} || frame.v != sketch::Vec3{0, 1, 0})
         return failed("the view frame is not the Front Plane");
