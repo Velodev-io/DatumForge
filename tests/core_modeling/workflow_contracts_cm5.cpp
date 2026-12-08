@@ -277,6 +277,164 @@ void saveReopen(SessionCM5 &s, const QString &name, double volume, double tolera
 double degrees(double radians) {
     return radians * 180 / std::numbers::pi;
 }
+
+// CM5.e native sketch authoring. A course sketch is drawn with pointer clicks on the sketch
+// canvas, deliberately off its dimensions, and then driven to the course values with the
+// PropertyManager's relations and dimensions and the worker's solve. Nothing is seeded.
+struct Drawing {
+    SessionCM5 &s;
+    SketchPanel *panel = nullptr;
+    SketchView *canvas = nullptr;
+    QListWidget *list = nullptr;
+    explicit Drawing(SessionCM5 &session) : s(session) {
+        panel = s.window->findChild<SketchPanel *>();
+        canvas = panel->canvas();
+        list = widget<QListWidget>(s, "sketchEntities");
+    }
+    // Insert > Sketch on a principal plane ("XY" Front, "XZ" Top, "YZ" Right).
+    bool begin(const QString &plane = "XY") {
+        panel->choosePlane(plane);
+        s.window->command("sketch")->trigger();
+        return wait([&] { return panel->active() && canvas->isVisible(); });
+    }
+    // Rows of the entity list created since `from`, of one kind ("Point", "Line", ...).
+    std::vector<int> rows(int from, const QString &kind) const {
+        std::vector<int> found;
+        for (int i = from; i < list->count(); ++i)
+            if (list->item(i)->text().startsWith(kind + " "))
+                found.push_back(i);
+        return found;
+    }
+    // The sketch origin: a typed construction point, fixed. Returns its row.
+    int origin() {
+        int row = list->count();
+        widget<QComboBox>(s, "sketchTool")->setCurrentText("Point");
+        widget<QCheckBox>(s, "sketchConstruction")->setChecked(true);
+        widget<QLineEdit>(s, "sketchX")->setText("0");
+        widget<QLineEdit>(s, "sketchY")->setText("0");
+        widget<QPushButton>(s, "addSketchCoordinate")->click();
+        widget<QCheckBox>(s, "sketchConstruction")->setChecked(false);
+        return relate("Fixed", {row}) ? row : -1;
+    }
+    // Zooms out with the mouse wheel over the canvas centre until the rectangle from `low`
+    // to `high` (millimetres) is on screen with a margin.
+    bool show(sketch::Vec2 low, sketch::Vec2 high) {
+        auto margin = canvas->rect().adjusted(40, 40, -40, -40);
+        auto visible = [&] {
+            return margin.contains(canvas->screen({low.x * 1e-3, low.y * 1e-3}).toPoint()) &&
+                   margin.contains(canvas->screen({high.x * 1e-3, high.y * 1e-3}).toPoint());
+        };
+        QPointF centre = canvas->rect().center();
+        for (int i = 0; i < 40 && !visible(); ++i) {
+            QWheelEvent wheel(centre, canvas->mapToGlobal(centre), {}, QPoint(0, -120),
+                              Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(canvas, &wheel);
+        }
+        return visible();
+    }
+    bool click(sketch::Vec2 mm) {
+        auto at = canvas->screen({mm.x * 1e-3, mm.y * 1e-3}).toPoint();
+        if (!canvas->rect().contains(at)) {
+            qWarning() << "Click outside the canvas" << mm.x << mm.y << at << canvas->size();
+            return false;
+        }
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, at);
+        return s.idle();
+    }
+    // A chain of lines through the clicked points (millimetres). Clicking the first point
+    // again closes it. Returns the rows of the lines, in drawing order.
+    std::vector<int> lines(const std::vector<sketch::Vec2> &points, bool construction = false) {
+        int from = list->count();
+        s.window->command("sketch.tool.Line")->trigger();
+        widget<QCheckBox>(s, "sketchConstruction")->setChecked(construction);
+        for (auto p : points)
+            if (!click(p))
+                return {};
+        panel->endChain();
+        widget<QCheckBox>(s, "sketchConstruction")->setChecked(false);
+        s.idle();
+        return rows(from, "Line");
+    }
+    // Edit Sketch on an accepted sketch, for one the support editor created.
+    bool edit(const QString &sketch) {
+        panel->chooseSketch(sketch);
+        s.window->command("sketch.edit")->trigger();
+        return wait([&] { return panel->active() && canvas->isVisible(); });
+    }
+    // Selects rows of the entity list and adds a relation, or a dimension with its value.
+    bool relate(const QString &kind, const std::vector<int> &selected,
+                const QString &expression = {}) {
+        s.window->command("sketch.tool.Select / drag")->trigger();
+        list->clearSelection();
+        for (int row : selected)
+            list->item(row)->setSelected(true);
+        auto *relation = widget<QComboBox>(s, "sketchRelation");
+        relation->setCurrentText(kind);
+        if (!expression.isEmpty())
+            widget<QLineEdit>(s, "sketchDimension")->setText(expression);
+        auto *add = widget<QPushButton>(s, "addSketchConstraint");
+        if (relation->currentText() != kind || !add->isEnabled()) {
+            qWarning() << "Relation refused:" << kind << selected
+                       << relation->itemData(relation->currentIndex(), Qt::ToolTipRole).toString();
+            return false;
+        }
+        int before = widget<QListWidget>(s, "sketchConstraints")->count();
+        add->click();
+        return widget<QListWidget>(s, "sketchConstraints")->count() > before;
+    }
+    // Solve preview. A plain sketch must come back fully defined. A sketch in a model with
+    // supports is rebuilt with them, and that preview reports no degrees of freedom: its
+    // geometry is checked after Finish instead.
+    bool solve(bool reportsDefinition = true) {
+        widget<QPushButton>(s, "previewSketchButton")->click();
+        if (!s.idle())
+            return false;
+        auto state = s.client->state();
+        if (state.phase != Phase::PreviewReady ||
+            (reportsDefinition && !state.message.startsWith("FullyDefined"))) {
+            qWarning() << "Sketch solve:" << int(state.phase) << state.message
+                       << widget<QLabel>(s, "sketchContext")->text();
+            return false;
+        }
+        return true;
+    }
+    // Finish Sketch. Returns the accepted sketch, the last in the document.
+    std::optional<sketch::Sketch> finish() {
+        auto revision = s.client->state().revision;
+        s.window->command("sketch.finish")->trigger();
+        if (!wait([&] { return !panel->active() && !s.client->outstanding(); }) ||
+            s.client->state().revision != revision + 1) {
+            qWarning() << "Finish Sketch:" << s.client->state().message;
+            return {};
+        }
+        auto all = sketch::parse(s.document().value("sketches").toArray());
+        if (all.empty())
+            return {};
+        return all.back();
+    }
+};
+// The drawn sketch's non-construction points equal the course builder's, as sets (metres).
+bool samePoints(const sketch::Sketch &drawn, const sketch::Sketch &course, double tolerance) {
+    std::vector<sketch::Vec2> a, b;
+    for (auto &e : drawn.entities)
+        if (e.kind == "Point" && !e.construction)
+            a.push_back(e.point);
+    for (auto &e : course.entities)
+        if (e.kind == "Point" && !e.construction)
+            b.push_back(e.point);
+    if (a.size() != b.size()) {
+        qWarning() << "Point counts differ:" << a.size() << b.size();
+        return false;
+    }
+    for (auto &p : a)
+        if (std::none_of(b.begin(), b.end(),
+                         [&](auto &q) { return sketch::length(p, q) <= tolerance; })) {
+            qWarning() << "No course point at" << QString::number(p.x * 1e3, 'g', 15)
+                       << QString::number(p.y * 1e3, 'g', 15);
+            return false;
+        }
+    return true;
+}
 } // namespace
 
 class WorkflowContractsCM5 : public QObject {
@@ -1609,6 +1767,203 @@ class WorkflowContractsCM5 : public QObject {
         if (QTest::currentTestFailed())
             return;
         saveReopen(s, "course_t6_tutorial1_edited", expected, tolerance);
+    }
+
+    // CM5.e, native course sketches. T6 Tutorial 2 (pages 26-28) with nothing seeded.
+    //  1. The base section is drawn on the Front Plane with the Line tool, related and
+    //     dimensioned, then extruded Mid Plane 100.
+    //  2. A new sketch is put on the base's right face through the support editor. The cut
+    //     line is drawn and dimensioned in it, then cut Through All into the part.
+    void drawnCourseT6Tutorial2() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto t = course_t6::tutorial2();
+        Drawing d(s);
+        QVERIFY(d.begin("XY"));
+        int origin = d.origin();
+        QVERIFY(origin >= 0);
+        QVERIFY(d.show({-40, -10}, {40, 70}));
+        // Drawn roughly: every vertex is 1 to 3 mm off its place.
+        auto line =
+            d.lines({{-33, 2}, {28, -1}, {21, 12}, {18, 57}, {-22, 63}, {-19, 9}, {-33, 2}});
+        QCOMPARE(line.size(), size_t(6));
+        int bottom = line[0], rightSlope = line[1], rightSide = line[2], top = line[3],
+            leftSide = line[4], leftSlope = line[5];
+        QVERIFY(d.relate("Horizontal", {bottom}));
+        QVERIFY(d.relate("Horizontal", {top}));
+        QVERIFY(d.relate("Vertical", {rightSide}));
+        QVERIFY(d.relate("Vertical", {leftSide}));
+        QVERIFY(d.relate("Midpoint", {origin, bottom}));
+        QVERIFY(d.relate("Length", {bottom}, "60 mm"));
+        QVERIFY(d.relate("Length", {top}, "40 mm"));
+        QVERIFY(d.relate("Length", {rightSide}, "50 mm"));
+        QVERIFY(d.relate("Equal", {rightSide, leftSide}));
+        // The 45 degree line, measured from the bottom line's direction to its own.
+        QVERIFY(d.relate("Angle", {bottom, rightSlope}, "135 deg"));
+        QVERIFY(d.relate("Equal", {rightSlope, leftSlope}));
+        QVERIFY(d.solve());
+        auto base = d.finish();
+        QVERIFY(base);
+        QVERIFY(samePoints(*base, t.base, 1e-12));
+        QCOMPARE(base->constraints.size(), size_t(12));
+
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, base->id);
+        widget<QComboBox>(s, "featureExtent")->setCurrentText("Midplane");
+        widget<QDoubleSpinBox>(s, "featureDepth")->setValue(100);
+        QVERIFY(previewAndAccept(s));
+        const double tolerance = t.whole * 1e-9 * 1e-9;
+        checkNear(measuredVolume(s), t.whole * 1e-9, tolerance);
+
+        // The cut sketch goes on the base's right face. Reference Geometry > Edit supports:
+        // a new supported sketch, the base feature's face, inspected and chosen exactly.
+        auto baseFeature = intents(s)[0].toMap().value("id").toString();
+        bool entered = false, attached = false;
+        auto modal = test::whenModal(
+            s.window.get(),
+            [&](QDialog *d) {
+                entered = true;
+                d->findChild<QComboBox *>("supportKind")->setCurrentText("Sketch support");
+                auto *target = d->findChild<QComboBox *>("supportTarget");
+                target->setCurrentIndex(target->findData(QString()));
+                auto *box = d->findChild<QComboBox *>("supportReference0");
+                int row = -1;
+                for (int i = 0; i < box->count(); ++i) {
+                    auto m = box->itemData(i).value<QCborMap>();
+                    if (m.value("object") == baseFeature && m.value("role") == "Face")
+                        row = i;
+                }
+                if (row < 0) {
+                    qWarning() << "The support editor does not offer the feature's faces";
+                    d->reject();
+                    return;
+                }
+                box->setCurrentIndex(row);
+                d->findChild<QDoubleSpinBox *>("supportDistance")->setValue(0);
+                d->findChild<QDoubleSpinBox *>("supportAngle")->setValue(0);
+                auto *inspect = d->findChild<QPushButton *>("supportInspect0");
+                wait([&] { return inspect->isEnabled(); });
+                QSignalSpy spy(s.client, &Client::supportReferenceResolution);
+                inspect->click();
+                wait([&] { return !spy.empty() && !s.client->outstanding(); });
+                // The planar face at x = +20 mm.
+                QCborMap right;
+                if (!spy.empty())
+                    for (auto value : spy[0][0].value<QCborMap>().value("descriptions").toArray()) {
+                        auto m = value.toMap();
+                        auto c = m.value("center_si").toArray();
+                        if (m.value("geometry_type") == "Plane" &&
+                            std::abs(c[0].toDouble() - .02) < 1e-9)
+                            right = m.value("reference").toMap();
+                    }
+                auto *choices = d->findChild<QComboBox *>("supportReplacements");
+                int index = choices->findData(QVariant::fromValue(right));
+                auto *status = d->findChild<QLabel *>("supportStatus");
+                if (index < 0) {
+                    qWarning() << "The right face is not among the exact choices:"
+                               << status->text();
+                    d->reject();
+                    return;
+                }
+                choices->setCurrentIndex(index);
+                QTest::mouseClick(d->findChild<QPushButton *>("supportPreview"), Qt::LeftButton);
+                if (!wait(
+                        [&] { return d->findChild<QPushButton *>("supportApply")->isEnabled(); })) {
+                    qWarning() << "Support preview refused:" << status->text();
+                    d->reject();
+                    return;
+                }
+                QTest::mouseClick(d->findChild<QPushButton *>("supportApply"), Qt::LeftButton);
+                attached = wait([&] { return !d->isVisible(); });
+                if (!attached)
+                    d->reject();
+            },
+            "supportEditor");
+        s.window->command("supports.edit")->trigger();
+        QVERIFY(entered && s.idle());
+        QVERIFY2(attached, qPrintable(s.client->state().message));
+        auto supports = model::editableSupports(s.document());
+        QCOMPARE(supports.attachments.size(), size_t(1));
+        // The face's own frame: its origin is the lower corner at z = -50, x runs up the face
+        // (world +Y) and y along the part (world +Z); the normal points out of the part.
+        auto supported = sketch::parse(s.document().value("sketches").toArray()).back();
+        QCOMPARE(supported.id, supports.attachments[0].sketch);
+        const sketch::Vec3 corner{.02, .01, -.05}, up{0, 1, 0}, along{0, 0, 1};
+        for (int i = 0; i < 3; ++i) {
+            checkNear(supported.frame.origin[i], corner[i], 1e-12);
+            checkNear(supported.frame.u[i], up[i], 1e-12);
+            checkNear(supported.frame.v[i], along[i], 1e-12);
+        }
+
+        // The course line runs from 30 below the top at the face's end to 30 along the top
+        // edge. The face's edges cannot be referenced from a sketch yet, so three
+        // construction lines from the origin stand for them: the end edge (100), across the
+        // end to the top (50) and back along the top edge (30).
+        QVERIFY(d.edit(supported.id));
+        QVERIFY(d.show({-10, -10}, {60, 110}));
+        int corner0 = d.origin();
+        QVERIFY(corner0 >= 0);
+        auto guide = d.lines({{0, 0}, {2, 97}, {47, 103}, {52, 68}}, true);
+        QCOMPARE(guide.size(), size_t(3));
+        QVERIFY(d.relate("Vertical", {guide[0]}));
+        QVERIFY(d.relate("Length", {guide[0]}, "100 mm"));
+        QVERIFY(d.relate("Horizontal", {guide[1]}));
+        QVERIFY(d.relate("Length", {guide[1]}, "50 mm"));
+        QVERIFY(d.relate("Vertical", {guide[2]}));
+        QVERIFY(d.relate("Length", {guide[2]}, "30 mm"));
+        // The cut line ends on the last guide point (the click snaps to it).
+        int before = d.list->count();
+        auto cutLine = d.lines({{18, 96}, {52, 68}});
+        QCOMPARE(cutLine.size(), size_t(1));
+        auto ends = d.rows(before, "Point");
+        QCOMPARE(ends.size(), size_t(1)); // only the start is new
+        auto guidePoints = d.rows(corner0 + 1, "Point");
+        QVERIFY(guidePoints.size() >= 3);
+        QVERIFY(d.relate("Coincident", {ends[0], guide[1]}));
+        QVERIFY(d.relate("Distance", {guidePoints[0], ends[0]}, "20 mm"));
+        QVERIFY(d.solve(false));
+        auto cutSketch = d.finish();
+        QVERIFY(cutSketch);
+        // In the world the line is the course line: (20, 30, 50) to (20, 60, 20) mm.
+        std::vector<sketch::Vec3> drawnEnds;
+        for (auto &e : cutSketch->entities)
+            if (e.kind == "Line" && !e.construction)
+                for (auto &end : {e.a, e.b})
+                    drawnEnds.push_back(cutSketch->frame.world(cutSketch->entity(end).point));
+        QCOMPARE(drawnEnds.size(), size_t(2));
+        if (drawnEnds[0][1] > drawnEnds[1][1])
+            std::swap(drawnEnds[0], drawnEnds[1]);
+        const sketch::Vec3 low{.02, .03, .05}, high{.02, .06, .02};
+        for (int i = 0; i < 3; ++i) {
+            checkNear(drawnEnds[0][i], low[i], 1e-12);
+            checkNear(drawnEnds[1][i], high[i], 1e-12);
+        }
+
+        // Extruded Cut, Through All into the part, default side.
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, cutSketch->id);
+        widget<QComboBox>(s, "featureOperation")->setCurrentText("Cut");
+        widget<QComboBox>(s, "featureProfileMode")->setCurrentText("OpenChains");
+        widget<QComboBox>(s, "featureExtent")->setCurrentText("ThroughAll");
+        widget<QCheckBox>(s, "featureReverse")->setChecked(true); // into the part
+        widget<QCheckBox>(s, "featureFlipSide")->setChecked(false);
+        QVERIFY(previewAndAccept(s));
+        const double kept = (t.whole - t.corner) * 1e-9;
+        checkNear(measuredVolume(s), kept, tolerance);
+        QCOMPARE(intents(s).size(), qsizetype(2));
+        undoRedo(s, t.whole * 1e-9, kept, tolerance);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t6_tutorial2_drawn", kept, tolerance);
+        // The attachment and both drawn sketches come back with the project.
+        QCOMPARE(model::editableSupports(s.document()).attachments.size(), size_t(1));
+        QCOMPARE(sketch::parse(s.document().value("sketches").toArray()).size(), size_t(2));
     }
 };
 
