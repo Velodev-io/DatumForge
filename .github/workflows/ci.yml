@@ -1,0 +1,180 @@
+# Builds DatumForge and runs the CTest suite on hosted Linux, Windows and macOS runners.
+#
+# What a green run shows: the pinned dependencies and the application compile on that
+# runner image, and the headless (offscreen) test suite passes there.
+# What it does not show: Windows 11 itself (the Windows runner is Windows Server),
+# physical 8 GB hardware, GPU or frame-rate behavior, X11/Wayland sessions, physical
+# input devices, assistive technology, or an installed release. Those gates stay Blocked.
+name: CI
+
+on:
+  push:
+    branches: [main, 'review/ci-**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Bump to rebuild the dependency caches when the runner packages below change.
+  DEPS_CACHE_EPOCH: '1'
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    # Qt and OCCT are compiled from pinned sources on a cache miss; that takes hours.
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            os: ubuntu-24.04
+            preset: linux-debug
+            jobs: 4
+          - name: Windows x86_64
+            os: windows-2025
+            preset: windows-debug
+            jobs: 4
+          - name: macOS arm64
+            os: macos-latest
+            preset: macos-debug
+            jobs: 3
+    steps:
+      # Source hashes, fixtures and the Qt patch all assume LF line endings.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      # Qt's X11, Wayland and OpenGL platform support needs these system headers on Linux.
+      # They are the only system libraries the build takes from the runner.
+      - name: Install Linux system headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libegl1-mesa-dev libfontconfig1-dev libfreetype-dev \
+            libx11-dev libx11-xcb-dev libxext-dev libxfixes-dev libxi-dev libxrender-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libxcb-cursor-dev libxcb-glx0-dev libxcb-icccm4-dev libxcb-image0-dev \
+            libxcb-keysyms1-dev libxcb-randr0-dev libxcb-render0-dev libxcb-render-util0-dev \
+            libxcb-shape0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-util-dev libxcb-xfixes0-dev \
+            libxcb-xinerama0-dev libxcb-xinput-dev libxcb-xkb-dev \
+            libwayland-dev wayland-protocols
+
+      - name: Set up the MSVC x64 environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+
+      # build_dependencies.py applies the Qt patch with `patch`, which ships with Git for
+      # Windows. It goes last on PATH so its link.exe never shadows the MSVC linker.
+      - name: Put patch on PATH (Windows)
+        if: runner.os == 'Windows'
+        run: Add-Content $env:GITHUB_ENV "PATH=$env:PATH;C:\Program Files\Git\usr\bin"
+
+      - name: Record tool versions
+        run: |
+          python --version
+          cmake --version
+
+      - name: Restore built dependencies
+        id: deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            .deps/install
+            .deps/src/sqlite
+            .deps/src/eigen
+            .deps/src/boost
+            .deps/src/planegcs
+          key: deps-${{ env.DEPS_CACHE_EPOCH }}-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('cmake/dependencies.lock.json', 'cmake/patches/**', 'tools/build_dependencies.py', 'tools/fetch_dependencies.py') }}
+
+      # Qt is saved on its own so that an OCCT failure does not cost a second Qt build.
+      - name: Restore Qt stage
+        id: qt
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: .deps/install
+          key: deps-qt-${{ env.DEPS_CACHE_EPOCH }}-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('cmake/dependencies.lock.json', 'cmake/patches/**', 'tools/build_dependencies.py', 'tools/fetch_dependencies.py') }}
+
+      - name: Fetch and verify pinned sources
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: python tools/fetch_dependencies.py
+
+      - name: Build Ninja and Qt from source
+        if: steps.deps.outputs.cache-hit != 'true' && steps.qt.outputs.cache-hit != 'true'
+        run: |
+          python tools/build_dependencies.py --jobs ${{ matrix.jobs }} --only ninja
+          python tools/build_dependencies.py --jobs ${{ matrix.jobs }} --only qtbase
+
+      - name: Save Qt stage
+        if: steps.deps.outputs.cache-hit != 'true' && steps.qt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .deps/install
+          key: ${{ steps.qt.outputs.cache-primary-key }}
+
+      - name: Build OCCT from source
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: python tools/build_dependencies.py --jobs ${{ matrix.jobs }} --only occt
+
+      - name: Save built dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            .deps/install
+            .deps/src/sqlite
+            .deps/src/eigen
+            .deps/src/boost
+            .deps/src/planegcs
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+
+      - name: List Qt platform plugins
+        shell: bash
+        run: ls .deps/install/plugins/platforms
+
+      # Qt and OCCT are DLLs on Windows; the test executables find them through PATH.
+      - name: Put dependency binaries on PATH (Windows)
+        if: runner.os == 'Windows'
+        run: Add-Content $env:GITHUB_PATH "$env:GITHUB_WORKSPACE\.deps\install\bin"
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      # -k 0 keeps going after an error so one run reports every failing file.
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel ${{ matrix.jobs }} -- -k 0
+
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --preset ${{ matrix.preset }}
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.os }}
+          if-no-files-found: ignore
+          # .deps is a dot-folder, which the action skips unless told otherwise.
+          include-hidden-files: true
+          path: |
+            .deps/logs
+            build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
+            build/${{ matrix.preset }}/Testing/Temporary/LastTestsFailed.log

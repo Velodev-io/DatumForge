@@ -97,8 +97,10 @@ def main():
             '-DFEATURE_framework=OFF', '-DFEATURE_dbus=OFF', '-DFEATURE_sql=OFF',
             '-DFEATURE_openssl=OFF', '-DFEATURE_icu=OFF'])
     if args.only in ('occt', 'all'):
-        optimization = '/O1 /DNDEBUG' if platform.system() == 'Windows' else '-O1 -DNDEBUG'
-        build('occt', common + ['-DBUILD_MODULE_Draw=OFF', '-DBUILD_MODULE_Visualization=OFF',
+        optimization = '/MD /O1 /DNDEBUG' if platform.system() == 'Windows' else '-O1 -DNDEBUG'
+        # OCCT defaults to a win64/vc14 layout on Windows; the project expects lib/cmake/opencascade.
+        layout = ['-DINSTALL_DIR_LAYOUT=Unix'] if platform.system() == 'Windows' else []
+        build('occt', common + layout + ['-DBUILD_MODULE_Draw=OFF', '-DBUILD_MODULE_Visualization=OFF',
             '-DBUILD_RELEASE_DISABLE_EXCEPTIONS=OFF', '-DCMAKE_CXX_FLAGS_RELEASE=' + optimization,
             '-DCMAKE_EXPORT_NO_PACKAGE_REGISTRY=ON',
             '-DUSE_TCL=OFF', '-DUSE_FREETYPE=OFF', '-DUSE_TK=OFF', '-DUSE_TBB=OFF',
