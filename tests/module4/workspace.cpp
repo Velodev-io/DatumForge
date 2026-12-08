@@ -485,19 +485,8 @@ class Workspace : public QObject {
         QTest::qWait(30);
         QTest::mouseClick(view, Qt::LeftButton, Qt::NoModifier, view->screen({.006, 0}).toPoint());
         auto *dimension = button(w, "sketch.dimension");
-        QVERIFY(dimension);
-        // The command is offered once the worker is idle again, which is not instantaneous.
-        bool dimensionOffered = wait([&] { return dimension->isEnabled(); });
-        QVERIFY2(dimensionOffered,
-                 qPrintable(
-                     QString("ready %1 / outstanding %2 / phase %3 / editing %4 / "
-                             "dimension available %5 / %6 / %7")
-                         .arg(c->ready())
-                         .arg(c->outstanding())
-                         .arg(int(c->state().phase))
-                         .arg(panel->active())
-                         .arg(panel->dimensionAvailable())
-                         .arg(c->state().message, w.findChild<QLabel *>("sketchContext")->text())));
+        QVERIFY2(dimension, "Smart Dimension is not visible in the Sketch tab at 1280x800");
+        QVERIFY(dimension->isEnabled());
         QSignalSpy dimensionPreviews(c, &Client::sketchPreview);
         auto modalAction = test::whenModal(&w, [](QDialog *dialog) {
             if (dialog) {

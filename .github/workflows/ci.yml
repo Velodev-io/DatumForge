@@ -184,6 +184,19 @@ jobs:
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel ${{ matrix.jobs }} -- -k 0
 
+      # Qt's offscreen platform reads fonts only from a directory it is given. Without one it
+      # draws every character as a square the size of the font, which roughly doubles the
+      # width of labelled toolbars and pushes commands off a 1280-pixel window.
+      - name: Provide fonts for headless tests (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $fonts = Join-Path $env:RUNNER_TEMP 'fonts'
+          New-Item -ItemType Directory -Force $fonts | Out-Null
+          Copy-Item C:\Windows\Fonts\segoeui*.ttf, C:\Windows\Fonts\arial*.ttf, C:\Windows\Fonts\consola*.ttf $fonts
+          Get-ChildItem $fonts | Select-Object Name, Length
+          Add-Content $env:GITHUB_ENV "QT_QPA_FONTDIR=$fonts"
+
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen
