@@ -176,6 +176,7 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve(false));
         auto cutSketch = d.finish();
         QVERIFY(cutSketch);
+        QCOMPARE(cutSketch->constraints.size(), size_t(9)); // the fixed corner and 8 more
         QVERIFY(fullyDefined(s, *cutSketch));
         // In the world the line is the course line: (20, 30, 50) to (20, 60, 20) mm.
         std::vector<sketch::Vec3> drawnEnds;
@@ -372,6 +373,8 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve());
         auto drawn = d.finish();
         QVERIFY(drawn);
+        // The fixed origin, 16 joins made by the arc tools, and 54 relations and dimensions.
+        QCOMPARE(drawn->constraints.size(), size_t(71));
 
         // The course outline: its line ends once each, and one centre per drawn arc. The
         // course builder splits the R82 arc on the centreline; it is one arc here.
@@ -511,6 +514,8 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve());
         auto drawn = d.finish();
         QVERIFY(drawn);
+        // The fixed origin, 14 joins made by the arc tools, and 24 relations and dimensions.
+        QCOMPARE(drawn->constraints.size(), size_t(39));
 
         // The course loop: its line ends, and the centres of its arcs.
         std::vector<sketch::Vec2> course;
@@ -592,6 +597,7 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve());
         auto s1 = d.finish();
         QVERIFY(s1);
+        QCOMPARE(s1->constraints.size(), size_t(3)); // the fixed origin and two diameters
         // Both circles took the origin point as their centre.
         QVERIFY(hasPoints(*s1, {}, 0));
         feature(s1->id, {}, [&] { midplane(70); });
@@ -626,6 +632,8 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve(false));
         auto s2 = d.finish();
         QVERIFY(s2);
+        // The fixed origin, the two joined arc ends, and 8 relations and dimensions.
+        QCOMPARE(s2->constraints.size(), size_t(11));
         QVERIFY(fullyDefined(s, *s2));
         // The four line ends, and the arc's own centre on the origin.
         QVERIFY(hasPoints(*s2, {{25, meet}, {25, 40}, {-25, 40}, {-25, meet}, {0, 0}}, 1e-9));
@@ -667,6 +675,7 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve(false));
         auto s3 = d.finish();
         QVERIFY(s3);
+        QCOMPARE(s3->constraints.size(), size_t(13)); // the fixed origin and 12 more
         QVERIFY(fullyDefined(s, *s3));
         QVERIFY(hasPoints(*s3, {{0, 110}, {-25, 110}, {-25, 40}, {25, 40}, {25, 110}}, 1e-9));
         checkNear(s3->entity(outerId).radius, .025, 1e-12);
@@ -773,6 +782,8 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(d.solve());
         auto section = d.finish();
         QVERIFY(section);
+        // The fixed origin, and 33 relations and dimensions.
+        QCOMPARE(section->constraints.size(), size_t(34));
         QVERIFY(hasPoints(*section, corners, 1e-9));
         QString centreline;
         for (auto &e : section->entities)
