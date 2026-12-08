@@ -5,6 +5,33 @@ the T2–T8 plan. Execute after Module 10 and before Module 11. Local feature
 commits were separately authorized on 25 October; no merge/push without review.
 Preserve 6.1b/6.4c/7.4c and all historical evidence. No assembly/drawing expansion.
 
+## Status at 8 December 2026
+
+Later instructions changed the limits above. Pushing verified work on review
+branches was authorized on 1 November 2026. Modules 11 and 12 were authorized
+afterwards and are recorded in [Module 11](testing/module-11.md) and
+[Module 12](testing/module-12.md) evidence. On 5 December 2026 the user approved
+merging the review branches into `main`; pull request #2 merged the stack on
+8 December 2026.
+
+| Milestone | State on the available Mac | Open |
+|---|---|---|
+| CM0 | CM0.b, d and e pass | CM0.a reconciliation; CM0.c Blocked |
+| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass | Projected-edge/external-vertex operands; per-variant acceptance |
+| CM2 | Straight-line trim/extend slice passes; other editing operations have a scoped engine repair | Broader native controls, course corpus, per-variant acceptance |
+| CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
+| CM4 | CM4.a–e pass | Full course/platform acceptance |
+| CM5 | CM5.a–d pass | CM5.e: native drawing of the course sketches; coverage closure |
+| CM6 | CM6.a–e pass for the supported subset | Face/full-round blends Blocked (R1) |
+| CM7 | CM7.a–e pass | Full course/platform acceptance |
+| CM8 | CM8.a–e pass for the supported combinations | Restrictions listed under CM8 |
+| CM9 | Implementation and development verification pass for a small catalog | Redistribution gate; broad catalog coverage |
+
+No coverage row is closed for full acceptance: of 257 rows, 224 are In progress
+and 33 are Blocked. Windows, Linux, physical devices and installed-release checks
+are Blocked for every milestone. [PROJECT_STATUS.md](../PROJECT_STATUS.md) holds
+the whole-project view.
+
 ## Completion contract
 
 The [coverage register](research/core-modeling-coverage.json) is the additive CM
@@ -40,11 +67,16 @@ current admission caps; increased limits require measurements, not assumptions.
 Each milestone follows **a contracts → b engine → c persistence → d native UI →
 e verification**. Do not mark an entire milestone complete for a partial slice.
 
+A checked box means the task's record in [task-status.json](testing/task-status.json)
+is Pass: production implementation with available-Mac development verification.
+It never means full course, platform or resource acceptance. An unchecked box may
+still have verified slices; the text under each milestone says which.
+
 ### CM0 — Coverage, baseline and isolated feasibility
 
-- [ ] **CM0.a:** Freeze page-indexed coverage, requirement/test identities, authorization and preserved gates.
+- [ ] **CM0.a:** Freeze page-indexed coverage, requirement/test identities, authorization and preserved gates. In progress: 257 rows are scheduled with page, task and fixture mappings; operand/restriction reconciliation is open.
 - [x] **CM0.b:** Capture a fresh configure/build/CTest/static/ownership baseline and source identity. See [scoped baseline result](testing/artifacts/core-modeling/20261023T170331.720328Z/verification/baseline-scope.json); its later native activation failure is retained separately.
-- [ ] **CM0.c:** Run isolated face/full-round fillet, multi-thickness shell, surface-termination, constrained-spline and guided-loft experiments against pinned libraries.
+- [ ] **CM0.c:** Run isolated face/full-round fillet, multi-thickness shell, surface-termination, constrained-spline and guided-loft experiments against pinned libraries. Blocked: five narrow probes succeeded, the full-round fillet seed failed and general face blends are unproven.
 - [x] **CM0.d:** Record successful and blocked capabilities, analytical invariants and nonproduction boundaries; schedule independent downstream work.
 - [x] **CM0.e:** Validate coverage/evidence integrity and baseline preservation. Experiments do not certify production adapters.
 
@@ -56,6 +88,13 @@ e verification**. Do not mark an entire milestone complete for a partial slice.
 - [ ] **CM1.d:** Add familiar native creation methods, live previews, dimension controls and relation selection; preserve all arc gestures.
 - [ ] **CM1.e:** Verify each covered primitive/relation through exact solving, interaction, save/reopen and upstream edits; whole milestone stays open until all variants pass.
 
+CM1.a–e remain **In progress**. Production slices have available-Mac verification:
+five rectangle methods, four slot methods, exact ellipse/elliptical arc/parabola and
+rational spline curves, broader planar relations and cross-sketch Pierce. See the
+[execution record](testing/core-modeling.md) and the
+[primitive decisions](decisions/core-modeling-cm1-primitives.md). Projected
+model-edge and external-vertex operands and per-variant acceptance remain open.
+
 ### CM2 — Sketch editing
 
 - [ ] **CM2.a:** Define split/descendant identities and explicit affected-constraint disclosure.
@@ -64,7 +103,7 @@ e verification**. Do not mark an entire milestone complete for a partial slice.
 - [ ] **CM2.d:** Add selection, live previews and operation-specific native controls.
 - [ ] **CM2.e:** Verify analytical geometry, constraint retention and transactional workflows, including documented unsupported offset cases.
 
-CM2.a–e remain **In progress**. The [straight-line editing slice](testing/core-modeling.md#25-october-cm2--straight-line-trimextend-slice) has production implementation and available-Mac verification; Power trim, Corner, other curve operands, treatments, offsets, transforms and full per-variant acceptance remain open. Passing this slice does not close CM2.
+CM2.a–e remain **In progress**. The [straight-line editing slice](testing/core-modeling.md#25-october-cm2--straight-line-trimextend-slice) has production implementation and available-Mac verification. Power trim, advanced curve boundaries, sketch fillet/chamfer, chain offsets, transforms and patterns are implemented in the engine; a [scoped repair](testing/core-modeling-cm2-editing-repair.md) of those operations passed all 97 enabled tests on 14 November 2026. That repair added no native edit controls and is not full CM2 acceptance. Broader native controls, the course corpus and per-variant acceptance remain open.
 
 ### CM3 — Dimensions, inference and constrained dragging
 
@@ -85,7 +124,8 @@ red/green cycles and final verification status. CM3.a–e have **Pass** producti
 implementation and available-Mac development-build verification (all 76 enabled
 tests, static checks and five native scales, with affected-test follow-up). Their
 overall status remains **Blocked** for unrun full course/platform/device/installed/
-resource acceptance.
+resource acceptance. The task records are filed as Blocked for that reason, so the
+boxes above stay unchecked although the implementation passes.
 Earlier [dimension](decisions/core-modeling-cm3-dimensions.md) and
 [associated-dimension](decisions/core-modeling-cm3-associated-dimensions.md)
 contracts/evidence retain their original historical scope.
@@ -97,7 +137,9 @@ its [acceptance matrix](research/smart-dimension-acceptance.json) and
 and editor verification does not establish persistent Smart Dimension selection,
 pointer placement, conventional annotation graphics or marked-dimension drawing
 import. Those requirements remain open until individually implemented and verified.
-The authorized drawing slice is limited to the plan; Module 11 remains excluded.
+Task A is complete. Task B's persistent mode is implemented with focused tests and
+five-scale native runs; its matrix rows are not yet closed. Tasks C–G are not
+started. The authorized drawing slice is limited to the plan.
 
 ### CM4 — Datums and associative sketch support
 
@@ -154,6 +196,21 @@ construction preserves the accepted revision.
 - [ ] **CM9.d:** Add search/favorites/custom libraries, evaluation results, appearance selection and section manipulators.
 - [ ] **CM9.e:** Verify all catalog families and model scopes; broad coverage, not a few sample entries, is required. Do not copy proprietary libraries or invent dimensions.
 
+CM9.a–e remain **In progress**. Production implementation and available-Mac
+development verification passed on 22 November 2026 (all 120 enabled tests,
+twelve Clang analyses and five native scales): materials, exact mass and section
+properties, appearance overrides, display modes, named section views and catalog
+hole sizing. See [CM9 review evidence](testing/core-modeling-cm9-review.md) and
+the [contracts](decisions/core-modeling-cm9-contracts.md). Two gates keep the
+milestone open:
+
+- **CM9.a:** the [catalog register](research/core-modeling-catalog-sources.md) is
+  frozen and lists each dataset as Permitted. No independent check of redistribution
+  rights, or of the bundled values against the cited standards, is recorded.
+- **CM9.e:** the bundled hole catalog resolves only M5, M6, M8, 1/4-20 and
+  1/4-18 NPT, and most standards have M8 only. The register lists full size ranges
+  that the code does not hold. Broad coverage is not met.
+
 ## Verification and release
 
 For every slice: analytical/independent geometry checks; stable IDs; edits and
@@ -165,6 +222,7 @@ Use marked disposable roots; never attach a test to a user project or recovery.
 Preserve frozen B0–B6 and add independent course fixtures. Measure bounded
 previews/caches and repeated edit/undo/redo after trimming. Existing SRS latency,
 resource and exactness targets are unchanged. Unavailable platform/device tests
-remain Blocked. Final Module 11/12 work needs subsequent scope authorization;
-neither is started by this extension. No full milestone or course percentage may
+remain Blocked. Final Module 11/12 work needed subsequent scope authorization and
+was not started by this extension; both were authorized later and have their own
+evidence. No full milestone or course percentage may
 be inferred from passing experiments, buttons or partial implementations.
