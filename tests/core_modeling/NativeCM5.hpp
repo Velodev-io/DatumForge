@@ -399,14 +399,27 @@ struct Drawing {
         widget<QCheckBox>(s, "sketchConstruction")->setChecked(false);
         return placed && list->count() == row + 1 ? row : -1;
     }
+    // A pointer move over the canvas with no button held, sent to it directly.
+    // QTest::mouseMove did not reach the canvas before the next click on Cocoa.
+    void hover(sketch::Vec2 mm) {
+        QPointF at = canvas->screen({mm.x * 1e-3, mm.y * 1e-3});
+        QMouseEvent move(QEvent::MouseMove, at, canvas->mapToGlobal(at), Qt::NoButton, Qt::NoButton,
+                         Qt::NoModifier);
+        QApplication::sendEvent(canvas, &move);
+    }
     // Tangent Arc tool: a click on a line or arc end, a move along its direction so the arc
     // leaves it tangent, and a click for the arc's other end. Returns the arc's row.
+    //
+    // The tool takes tangent or normal from the first pointer move away from the end, and
+    // returning to the end clears that choice. The pointer is brought back to the end
+    // first, so a move the system pointer delivered meanwhile does not decide it.
     int tangentArc(sketch::Vec2 from, sketch::Vec2 along, sketch::Vec2 to) {
         int first = list->count();
         pick("Tangent Arc");
         if (!click(from))
             return -1;
-        QTest::mouseMove(canvas, canvas->screen({along.x * 1e-3, along.y * 1e-3}).toPoint());
+        hover(from);
+        hover(along);
         if (!click(to))
             return -1;
         auto found = rows(first, "Arc");

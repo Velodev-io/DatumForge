@@ -310,6 +310,7 @@ class DrawnCoursesCM5 : public QObject {
         QVERIFY(sharpUp >= 0 && sharpDown >= 0);
         auto *relations = widget<QListWidget>(s, "sketchConstraints");
         QCOMPARE(relations->findItems("Tangent at endpoints", Qt::MatchExactly).size(), 8);
+        QCOMPARE(relations->findItems("Normal at endpoints", Qt::MatchExactly).size(), 0);
         QCOMPARE(relations->findItems("Coincident endpoint", Qt::MatchExactly).size(), 8);
 
         // The slot: R69 centre arc over 60 degrees, 26 wide.
@@ -481,6 +482,7 @@ class DrawnCoursesCM5 : public QObject {
         // Six tangent joins, and eight arc ends joined to the line ends they were clicked on.
         auto *relations = widget<QListWidget>(s, "sketchConstraints");
         QCOMPARE(relations->findItems("Tangent at endpoints", Qt::MatchExactly).size(), 6);
+        QCOMPARE(relations->findItems("Normal at endpoints", Qt::MatchExactly).size(), 0);
         QCOMPARE(relations->findItems("Coincident endpoint", Qt::MatchExactly).size(), 8);
 
         // Each hook is one R18 circle about one centre, with its R9 bore; the left hook
