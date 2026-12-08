@@ -29,17 +29,16 @@ sessions this workflow cannot provide.
 
 ## Results
 
-| System | Runner image | Compiler | CMake | Result | Commit | Run |
-| --- | --- | --- | --- | --- | --- | --- |
-| Linux x86_64 | ubuntu-24.04 | GCC 13.3.0 | 3.31.6 | 134 of 134 passed | `3026cd9` | 47995405214 |
-| Windows x86_64 | windows-2025-vs2026 | MSVC 19.52 | 4.5.0 | 134 of 134 passed | `a57ebbc` | 48013172036 |
-| macOS arm64 | macos-26-arm64 | AppleClang 21.0.0 | 4.5.1 | 134 of 134 passed | `0ab6138` | 47995131137 |
+| System | Runner image | Compiler | CMake | Result |
+| --- | --- | --- | --- | --- |
+| Linux x86_64 | ubuntu-24.04 | GCC 13.3.0 | 3.31.6 | 134 of 134 passed |
+| Windows x86_64 | windows-2025-vs2026 | MSVC 19.52 | 4.5.0 | 134 of 134 passed |
+| macOS arm64 | macos-26-arm64 | AppleClang 21.0.0 | 4.5.1 | 134 of 134 passed |
+
+All three rows are from one run, 48031139316, on commit `e779520` (8 December 2026).
 
 The suite has 136 tests. `harness.deliberate_failure` is disabled by design and
 `module11.benchmarks` is excluded by label, which leaves 134.
-
-The Linux and macOS rows predate the Windows fixes below. The table is replaced once all
-three systems have run on one commit.
 
 ## What the first Windows runs found
 
