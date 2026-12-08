@@ -1,0 +1,32 @@
+********* Start testing of DrawnCoursesCM5 *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : DrawnCoursesCM5::initTestCase()
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "21e3185a-af85-4543-9518-b6c374c50bee"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT6Tutorial2()
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial1() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial1() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial1() Wait result= true  projectOpen= true  activeDoc= "8dbba688-cd28-4378-bac7-5df81e6c58d0"  message= ""
+FAIL!  : DrawnCoursesCM5::drawnCourseT5Tutorial1() Compared values are not the same
+   Actual   (relations->findItems("Tangent at endpoints", Qt::MatchExactly).size()): 2
+   Expected (8)                                                                    : 8
+   Loc: [<repo>/tests/core_modeling/drawn_courses_cm5.cpp(312)]
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial3() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial3() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial3() Wait result= true  projectOpen= true  activeDoc= "f9cba727-9a9e-4772-8d92-09a1c5f55e04"  message= ""
+FAIL!  : DrawnCoursesCM5::drawnCourseT5Tutorial3() Compared values are not the same
+   Actual   (relations->findItems("Tangent at endpoints", Qt::MatchExactly).size()): 3
+   Expected (6)                                                                    : 6
+   Loc: [<repo>/tests/core_modeling/drawn_courses_cm5.cpp(483)]
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial1() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial1() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial1() Wait result= true  projectOpen= true  activeDoc= "1975ab5d-ab00-4c44-bed2-4b0c524d20cc"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT6Tutorial1()
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial2() Wait result= true  projectOpen= true  activeDoc= "86ee73ff-c91d-4b67-992b-d981ecefb6ee"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT5Tutorial2()
+PASS   : DrawnCoursesCM5::cleanupTestCase()
+Totals: 5 passed, 2 failed, 0 skipped, 0 blacklisted, 46967ms
+********* Finished testing of DrawnCoursesCM5 *********

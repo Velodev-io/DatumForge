@@ -703,6 +703,27 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
     - **Dependency recorded separately:** drawing the course sketches with the native
       sketch tools is not replayed, so the end-to-end course claim stays open.
     - Evidence: [CM5.e.2 native course](docs/testing/core-modeling-cm5-e2-native-course.md).
+  - *Course replay, drawn (9 December 2026):* the dependency above is closed on the
+    available Mac. Five slots of a new class `DrawnCoursesCM5` (CTest
+    `cm5.drawn_courses`) build T5 Tutorials 1–3 and T6 Tutorials 1–2 with nothing
+    seeded.
+    - Each sketch is drawn with pointer clicks on the sketch canvas, off its
+      dimensions, then related and dimensioned in the PropertyManager, solved by the
+      worker to `FullyDefined · DOF 0` and accepted. The accepted geometry equals the
+      course coordinates to 1e-9 mm.
+    - The features are then built through the FeaturePanel and the contour dialog and
+      measured against the same closed forms and oracle, with undo, redo, save and
+      reopen.
+    - Two desktop changes were needed: the support editor offers a modeling intent's
+      faces, edges and vertices, and the arc tools join an arc end to an existing point
+      it is placed on.
+    - Twelve deviations from the course are recorded, among them: Convert Entities
+      cannot share a sketch with drawn lines; face edges cannot be referenced from a
+      sketch; Sketch Fillet is not offered by the desktop; the Right Plane sketch frame
+      differs from the course's; input is synthetic and selection is through the
+      entity list.
+    - The seeded slots and every CM5.e.3 mutation scenario stay seeded.
+    - Evidence: [CM5.e native course sketches](docs/testing/core-modeling-cm5-e-native-course-sketches.md).
 - [x] **e.3 — Apply upstream and failure mutations.** Change sketch dimensions,
   datum offset/angle, start/termination support, body stage and revolve axis.
   Confirm reference-ended features follow new geometry while intended direction,
@@ -777,8 +798,8 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
       engine and store tests. The counts are below the matrix.
     - **Still open in this step:** separate implementation, engine, storage, native
       and full-acceptance outcomes for each row; the same reconciliation in the
-      page-indexed coverage register; the rows with no native build; drawing the
-      course sketches natively.
+      page-indexed coverage register; the rows with no native build.
+    - **Closed on 9 December 2026:** drawing the course sketches natively (see e.2).
     - Retained completion status in `PROJECT_STATUS.md` and `docs/CORE_MODELING.md`.
     - Delivered review branch `review/cm5-d-20261114` to remote origin.
 
@@ -788,7 +809,9 @@ verified task branches are delivered. Full acceptance stays Blocked until its
 separate missing checks pass; no Module 11 work begins.
 
 *Status of this gate (9 December 2026):* not met. Fourteen of the 29 rows have no
-accepted native build on a course model (see the matrix), and e.5 is open. The Module 11 clause is historical:
+accepted native build on a course model (see the matrix), and e.5 is open. The five
+course models are now drawn natively with nothing seeded, with recorded deviations.
+The Module 11 clause is historical:
 Modules 11 and 12 were authorized on 22 and 23 November 2026 and are implemented.
 
 ## Coverage matrix: all 29 CM5 variants
@@ -805,6 +828,11 @@ How to read the columns, as corrected on 9 December 2026:
 - **Native test** names a real `WorkflowContractsCM5` slot. A slot named `course…` runs
   on a seeded course sketch. "Stand-in" is a rectangle or box with course parameters.
   "Preview only" and "Panel only" build no accepted feature.
+- **Drawn course sketches** are not listed per row. Since 9 December 2026 the slots of
+  `DrawnCoursesCM5` (CTest `cm5.drawn_courses`) build the five course models from
+  natively drawn sketches. They give a second accepted native build, with nothing
+  seeded, to 13 rows that already had one: CM-120, 124, 125, 131, 132, 133, 134, 136,
+  138, 141, 144, 145 and 146. They add no row to the counts below.
 - **Course-model engine and store tests** are CTest names. "Generated" means a
   course-like example where the course has no dimensioned one.
 - **Expected independent result** and **Upstream / repair scenario** state the

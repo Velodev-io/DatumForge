@@ -167,6 +167,7 @@ CM6 is complete on available-Mac development build; no later module was started 
   [evidence](testing/sw-parity.md).
 - CM5.e was reopened on 6 December 2026: [course evidence](testing/core-modeling-cm5-e-course.md),
   [native replay](testing/core-modeling-cm5-e2-native-course.md),
-  [course mutations](testing/core-modeling-cm5-e3-course-mutations.md).
+  [course mutations](testing/core-modeling-cm5-e3-course-mutations.md),
+  [course sketches drawn natively](testing/core-modeling-cm5-e-native-course-sketches.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.
   Pull request #2 merged the stack on 8 December 2026.

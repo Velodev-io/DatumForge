@@ -1,0 +1,26 @@
+********* Start testing of DrawnCoursesCM5 *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : DrawnCoursesCM5::initTestCase()
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial2() Wait result= true  projectOpen= true  activeDoc= "e9d41007-eda4-4a5c-95db-1429ccdd4994"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT6Tutorial2()
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial1() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial1() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial1() Wait result= true  projectOpen= true  activeDoc= "f2858ffb-af8c-4ab4-928a-2cb63b9801b6"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT5Tutorial1()
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial3() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial3() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial3() Wait result= true  projectOpen= true  activeDoc= "bdbe68a8-8ad5-4d52-bfbc-bee122ef9030"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT5Tutorial3()
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial1() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial1() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT6Tutorial1() Wait result= true  projectOpen= true  activeDoc= "49496b30-3e4c-41f9-ad0c-3ba37a23827e"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT6Tutorial1()
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial2() Before newProject: ready= true  outstanding= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial2() After newProject: outstanding= 1  phase= 0
+QWARN  : DrawnCoursesCM5::drawnCourseT5Tutorial2() Wait result= true  projectOpen= true  activeDoc= "5503be6b-ca30-4c72-9b83-1f6c29a8b8a4"  message= ""
+PASS   : DrawnCoursesCM5::drawnCourseT5Tutorial2()
+PASS   : DrawnCoursesCM5::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 126674ms
+********* Finished testing of DrawnCoursesCM5 *********
