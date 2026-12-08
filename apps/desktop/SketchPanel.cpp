@@ -54,6 +54,21 @@ void relationOperands(const sketch::Sketch &s, const QString &kind, QString &a, 
         s.entity(a).kind != "Point" && s.entity(b).kind == "Point")
         std::swap(a, b);
 }
+// An arc end placed on an existing point is joined to it, as a snapped click is in
+// SolidWorks. A later solve keeps the arc ending there.
+void joinArcEnd(sketch::Sketch &s, const QString &arc, int end) {
+    auto &e = s.entity(arc);
+    QString point;
+    s.snap(sketch::curveEnd(s, e, end), 1e-10, 0, &point);
+    if (point.isEmpty() || point == e.a)
+        return;
+    sketch::Constraint join;
+    join.kind = "ArcCoincident";
+    join.a = arc;
+    join.b = point;
+    join.value = end;
+    s.constraints.push_back(join);
+}
 bool batchRelation(QString kind) {
     return QStringList{"Horizontal", "Vertical",   "Collinear", "Parallel", "Perpendicular",
                        "Equal",      "Concentric", "Coradial",  "Merge",    "Fixed"}
@@ -629,21 +644,8 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                             center = candidate.point({a, b}, construction->isChecked());
                         auto arc =
                             candidate.arc(center, radius, start, sweep, construction->isChecked());
-                        // An end placed on an existing point is joined to it, as a snapped
-                        // click is in SolidWorks. A later solve keeps the arc ending there.
-                        for (int end = 0; end < 2; ++end) {
-                            QString point;
-                            candidate.snap(sketch::curveEnd(candidate, candidate.entity(arc), end),
-                                           1e-10, 0, &point);
-                            if (point.isEmpty() || point == center)
-                                continue;
-                            sketch::Constraint join;
-                            join.kind = "ArcCoincident";
-                            join.a = arc;
-                            join.b = point;
-                            join.value = end;
-                            candidate.constraints.push_back(join);
-                        }
+                        joinArcEnd(candidate, arc, 0);
+                        joinArcEnd(candidate, arc, 1);
                         candidate.validate();
                         auto before = current();
                         current() = std::move(candidate);
@@ -679,6 +681,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                         relation.value = ownEnd;
                         relation.second = sourceEnd;
                         candidate.constraints.push_back(relation);
+                        joinArcEnd(candidate, arc, 1 - ownEnd);
                         candidate.validate();
                         auto before = current();
                         current() = std::move(candidate);
@@ -1805,13 +1808,23 @@ void SketchPanel::addAt(sketch::Vec2 p, bool snapInput) {
                 auto first = point(a);
                 newLine = s.line(first, point(p), c);
                 if (pendingArcJoin) {
-                    sketch::Constraint join;
-                    join.kind = "ArcCoincident";
-                    join.a = pendingArcJoin->first;
-                    join.b = first;
-                    join.value = pendingArcJoin->second;
-                    join.second = 0;
-                    s.constraints.push_back(join);
+                    // The arc may already be joined to this point: it ended on it.
+                    bool joined = std::any_of(s.constraints.begin(), s.constraints.end(),
+                                              [&](const sketch::Constraint &c) {
+                                                  return c.kind == "ArcCoincident" &&
+                                                         c.a == pendingArcJoin->first &&
+                                                         c.b == first &&
+                                                         int(c.value) == pendingArcJoin->second;
+                                              });
+                    if (!joined) {
+                        sketch::Constraint join;
+                        join.kind = "ArcCoincident";
+                        join.a = pendingArcJoin->first;
+                        join.b = first;
+                        join.value = pendingArcJoin->second;
+                        join.second = 0;
+                        s.constraints.push_back(join);
+                    }
                     joinedEndpoint = true;
                 }
             }

@@ -385,6 +385,19 @@ struct Drawing {
         auto found = rows(from, "Arc");
         return found.size() == 1 ? found[0] : -1;
     }
+    // Tangent Arc tool: a click on a line or arc end, a move along its direction so the arc
+    // leaves it tangent, and a click for the arc's other end. Returns the arc's row.
+    int tangentArc(sketch::Vec2 from, sketch::Vec2 along, sketch::Vec2 to) {
+        int first = list->count();
+        pick("Tangent Arc");
+        if (!click(from))
+            return -1;
+        QTest::mouseMove(canvas, canvas->screen({along.x * 1e-3, along.y * 1e-3}).toPoint());
+        if (!click(to))
+            return -1;
+        auto found = rows(first, "Arc");
+        return found.size() == 1 ? found[0] : -1;
+    }
     // Edit Sketch on an accepted sketch, for one the support editor created.
     bool edit(const QString &sketch) {
         panel->chooseSketch(sketch);
@@ -2067,6 +2080,135 @@ class WorkflowContractsCM5 : public QObject {
         // The attachment and both drawn sketches come back with the project.
         QCOMPARE(model::editableSupports(s.document()).attachments.size(), size_t(1));
         QCOMPARE(sketch::parse(s.document().value("sketches").toArray()).size(), size_t(2));
+    }
+
+    // T5 Tutorial 3 (pages 38-41) with nothing seeded: the two hooks, their slots and the
+    // filleted bridge are drawn as six lines and eight arcs. The arcs that leave a line or
+    // another arc smoothly are drawn with the Tangent Arc tool, so they stay tangent; the
+    // two bores are 3 Point Arcs between the slot walls.
+    void drawnCourseT5Tutorial3() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto hooks = course_t5::tutorial3();
+        Drawing d(s);
+        QVERIFY(d.begin("XY"));
+        int origin = d.origin();
+        QVERIFY(origin >= 0);
+        QVERIFY(d.show({-55, -25}, {55, 25}));
+        // One line, drawn roughly. Returns its row and the rows of its two ends.
+        struct Segment {
+            int line = -1, a = -1, b = -1;
+        };
+        auto segment = [&](sketch::Vec2 a, sketch::Vec2 b) {
+            int first = d.list->count();
+            auto line = d.lines({a, b});
+            auto ends = d.rows(first, "Point");
+            return line.size() == 1 && ends.size() == 2 ? Segment{line[0], ends[0], ends[1]}
+                                                        : Segment{};
+        };
+        // The row of the centre point an arc tool made with the arc.
+        auto centreOf = [&](int arc) {
+            return arc > 0 && d.list->item(arc - 1)->text().startsWith("Point ") ? arc - 1 : -1;
+        };
+        const sketch::Vec2 bottomLeft{-29, -17}, bottomRight{31, -19}, bridgeRight{7, -2},
+            bridgeLeft{-7, -4}, touchRight{13, 3}, touchLeft{-13, 3};
+        auto bottom = segment(bottomLeft, bottomRight);
+        auto outerRight = segment({35, 18.5}, {33, 9}), innerRight = segment({27, 7}, {25, 17});
+        auto bridge = segment(bridgeRight, bridgeLeft);
+        auto innerLeft = segment({-25, 18.5}, {-27, 8}), outerLeft = segment({-33, 9}, {-35, 17});
+        for (auto &line : {bottom, outerRight, innerRight, bridge, innerLeft, outerLeft})
+            QVERIFY(line.line >= 0);
+
+        // Each fillet leaves the bridge tangent, and each hook leaves its fillet tangent and
+        // ends on the top of the slot's inner wall.
+        int filletRight = d.tangentArc(bridgeRight, {11, -1.4}, touchRight);
+        int hookRight = d.tangentArc(touchRight, {14.2, 6.8}, {25, 17});
+        int filletLeft = d.tangentArc(bridgeLeft, {-11, -4.6}, touchLeft);
+        int hookLeft = d.tangentArc(touchLeft, {-11.8, 6.8}, {-25, 18.5});
+        // The outside of each hook leaves the bottom line tangent and ends on the top of the
+        // slot's outer wall.
+        int backRight = d.tangentArc(bottomRight, {35, -19.1}, {35, 18.5});
+        int backLeft = d.tangentArc(bottomLeft, {-33, -16.9}, {-35, 17});
+        // The bores, between the bottoms of the slot walls.
+        int boreRight = d.arc({33, 9}, {27, 7}, {30, -9});
+        int boreLeft = d.arc({-27, 8}, {-33, 9}, {-30, -9});
+        for (int arc : {filletRight, hookRight, filletLeft, hookLeft, backRight, backLeft,
+                        boreRight, boreLeft})
+            QVERIFY(arc >= 0 && centreOf(arc) >= 0);
+        QCOMPARE(d.rows(0, "Line").size(), size_t(6));
+        QCOMPARE(d.rows(0, "Arc").size(), size_t(8));
+        // Six tangent joins, and eight arc ends joined to the line ends they were clicked on.
+        auto *relations = widget<QListWidget>(s, "sketchConstraints");
+        QCOMPARE(relations->findItems("Tangent at endpoints", Qt::MatchExactly).size(), 6);
+        QCOMPARE(relations->findItems("Coincident endpoint", Qt::MatchExactly).size(), 8);
+
+        // Each hook is one R18 circle about one centre, with its R9 bore; the left hook
+        // equals the right one.
+        QVERIFY(d.relate("Coradial", {backRight, hookRight}));
+        QVERIFY(d.relate("Coradial", {backLeft, hookLeft}));
+        QVERIFY(d.relate("Concentric", {boreRight, backRight}));
+        QVERIFY(d.relate("Concentric", {boreLeft, backLeft}));
+        QVERIFY(d.relate("Radius", {backRight}, "18 mm"));
+        QVERIFY(d.relate("Equal", {backLeft, backRight}));
+        QVERIFY(d.relate("Radius", {boreRight}, "9 mm"));
+        QVERIFY(d.relate("Equal", {boreLeft, boreRight}));
+        QVERIFY(d.relate("Radius", {filletRight}, "6 mm"));
+        QVERIFY(d.relate("Equal", {filletLeft, filletRight}));
+        // The centres are level with the origin, 60 apart, the origin midway.
+        int right = centreOf(backRight), left = centreOf(backLeft);
+        QVERIFY(d.relate("Horizontal", {origin, right}));
+        QVERIFY(d.relate("Horizontal", {origin, left}));
+        QVERIFY(d.dimension("HorizontalDistance", {origin, right}, "30 mm"));
+        QVERIFY(d.relate("Distance", {left, right}, "60 mm"));
+        // The 8 wide slots, centred on the hooks.
+        for (auto &wall : {outerRight, innerRight, innerLeft, outerLeft})
+            QVERIFY(d.relate("Vertical", {wall.line}));
+        QVERIFY(d.dimension("HorizontalDistance", {right, outerRight.a}, "4 mm"));
+        QVERIFY(d.dimension("HorizontalDistance", {innerRight.b, outerRight.a}, "8 mm"));
+        QVERIFY(d.dimension("HorizontalDistance", {outerLeft.b, left}, "4 mm"));
+        QVERIFY(d.dimension("HorizontalDistance", {outerLeft.b, innerLeft.a}, "8 mm"));
+        // The bridge, 15 above the bottom line.
+        QVERIFY(d.relate("Horizontal", {bridge.line}));
+        QVERIFY(d.dimension("VerticalDistance", {bottom.b, bridge.a}, "15 mm"));
+        QVERIFY(d.solve());
+        auto drawn = d.finish();
+        QVERIFY(drawn);
+
+        // The course loop: its line ends, and the centres of its arcs.
+        std::vector<sketch::Vec2> course;
+        for (auto &e : hooks.outer)
+            if (e.arc)
+                course.push_back(e.c);
+            else {
+                course.push_back(e.a);
+                course.push_back(e.b);
+            }
+        QCOMPARE(course.size(), size_t(20));
+        QVERIFY(hasPoints(*drawn, course, 1e-9));
+
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, drawn->id);
+        widget<QComboBox>(s, "featureExtent")->setCurrentText("Midplane");
+        widget<QDoubleSpinBox>(s, "featureDepth")->setValue(20);
+        widget<QComboBox>(s, "featureThinMode")->setCurrentText("OneDirection");
+        widget<QDoubleSpinBox>(s, "featureThickness1")->setValue(3);
+        widget<QCheckBox>(s, "featureThinReverse")->setChecked(false); // inward
+        QVERIFY(previewAndAccept(s));
+        // The wall: the loop minus its inward 3 mm offset, 20 mm long.
+        auto cavity = course_t5::offset(hooks, 3);
+        QVERIFY(cavity.valid);
+        const double expected =
+            (course_t5::area(hooks) - course_t5::area(cavity.profile)) * 20 * 1e-9;
+        checkNear(measuredVolume(s), expected, expected * 1e-9);
+        undoRedo(s, -1, expected, expected * 1e-9);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t5_tutorial3_drawn", expected, expected * 1e-9);
     }
 
     // T6 Tutorial 1 (pages 5-12) with nothing seeded: three sketches drawn on the Right
