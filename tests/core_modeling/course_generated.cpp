@@ -82,8 +82,9 @@ QCborMap openChain(const QString &sketch, const QStringList &lines) {
     QCborArray uses;
     for (auto &id : lines)
         uses.append(fields({{"entity", id}, {"from", 0.}, {"to", 1.}, {"reverse", false}}));
-    return fields(
-        {{"sketch", sketch}, {"mode", "OpenChains"}, {"regions", QCborArray{QCborArray{uses}}}});
+    return fields({{"sketch", sketch},
+                   {"mode", "OpenChains"},
+                   {"regions", QCborArray{QCborValue(QCborArray{QCborValue(uses)})}}});
 }
 QCborMap midplane(double depth) {
     auto d = blind(depth);

@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import select
+import threading
 import subprocess
 import tempfile
 import time
@@ -14,6 +14,14 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('executable',type=Path)
 p.add_argument('--output',type=Path)
 a=p.parse_args();exe=str(a.executable.resolve());results=[]
+# Windows may report the temporary directory in its short 8.3 form; the store compares full names.
+TEMP=Path(tempfile.gettempdir()).resolve()
+def first_line(process,seconds):
+    """Read the child's first line with a time limit; select() cannot wait on Windows pipes."""
+    box=[];reader=threading.Thread(target=lambda:box.append(process.stdout.readline()),daemon=True)
+    reader.start();reader.join(seconds);assert box,'No boundary notification'
+    return box[0]
+def killed(code):return code==1 if os.name=='nt' else code<0
 
 def run(root,action,phase='',expected=0):
     cmd=[exe,str(root),action,*([phase] if phase else [])]
@@ -29,7 +37,7 @@ def make(root,kind='Part'):
     run(root,'init',kind)
 def check(name,fn):
     start=time.monotonic()
-    with tempfile.TemporaryDirectory(prefix='cad-module2-fault-') as d:
+    with tempfile.TemporaryDirectory(prefix='cad-module2-fault-',dir=TEMP) as d:
         root=Path(d);fn(root)
     results.append({'case':name,'status':'Pass','seconds':time.monotonic()-start})
     print('Pass:',name,flush=True)
@@ -46,9 +54,8 @@ def edit_case(root,kind,phase,kill=False):
 def paused(root,action,phase):
     process=subprocess.Popen([exe,str(root),action,'pause_'+phase],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
-        ready,_,_=select.select([process.stdout],[],[],10);assert ready,'No boundary notification'
-        line=process.stdout.readline();assert line.startswith('BOUNDARY '),line
-        process.kill();process.wait(timeout=5);assert process.returncode<0
+        line=first_line(process,10);assert line.startswith('BOUNDARY '),line
+        process.kill();process.wait(timeout=5);assert killed(process.returncode)
     finally:
         if process.poll() is None:process.kill();process.wait(timeout=5)
 
@@ -70,8 +77,7 @@ def lock_case(root,hard=False,replace=False):
     else:alias.symlink_to(root/'saved.cadproj')
     owner=subprocess.Popen([exe,str(root),'save_and_lock' if replace else 'lock'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     try:
-        ready,_,_=select.select([owner.stdout],[],[],10);assert ready
-        assert owner.stdout.readline().startswith('LOCKED')
+        assert first_line(owner,10).startswith('LOCKED')
         assert 'ProjectLocked' in run(root,'open_alias',expected=1)
     finally:owner.kill();owner.wait(timeout=5)
     run(root,'open_alias')

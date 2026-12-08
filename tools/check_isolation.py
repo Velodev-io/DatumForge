@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 ROOT=Path(__file__).resolve().parents[1]
 expected=json.loads((ROOT/'docs/testing/artifacts/module-0/research-baseline.json').read_text())
-actual={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
+actual={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted((ROOT/'research').rglob('*')) if p.is_file()}
 assert actual==expected,'Research changed'
 tracked=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z'],cwd=ROOT).decode().split('\0')

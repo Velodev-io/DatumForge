@@ -268,8 +268,8 @@ void ribsAndTreatments() {
           fields({{"sketch", line.id},
                   {"mode", "OpenChains"},
                   {"regions",
-                   QCborArray{QCborArray{QCborArray{fields(
-                       {{"entity", id}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}})}});
+                   QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+                       {{"entity", id}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}})}});
     for (auto side : {"Both", "First", "Second"}) {
         rib.insert(QStringLiteral("side"), side);
         auto result = evaluateModeling(model, {p.ext, rib});

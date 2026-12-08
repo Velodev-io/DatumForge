@@ -2753,12 +2753,11 @@ QCborMap ProjectStore::save(const wire::Envelope &request, QString path, bool sa
             }
         }
     } attempt{*db, e.operation};
-    QTemporaryFile stage(QFileInfo(path).absolutePath() + "/.cad-snapshot-XXXXXX");
+    StagedFile stage(QFileInfo(path).absolutePath() + "/.cad-snapshot-XXXXXX");
     check(stage.open(), "PermissionDenied", "Cannot create snapshot beside destination");
     auto temp = stage.fileName();
     db->run("INSERT INTO staging_files VALUES(?,?,?,?)",
             {temp, fileIdentity(temp), path, e.operation});
-    stage.close();
     auto savedRevision = revision();
     {
         Database target(temp);
@@ -2784,10 +2783,9 @@ QCborMap ProjectStore::save(const wire::Envelope &request, QString path, bool sa
     point("snapshot_validated");
     flushFile(temp);
     if (QFileInfo::exists(path)) {
-        QTemporaryFile backupStage(QFileInfo(path).absolutePath() + "/.cad-backup-XXXXXX");
+        StagedFile backupStage(QFileInfo(path).absolutePath() + "/.cad-backup-XXXXXX");
         check(backupStage.open(), "PermissionDenied", "Cannot stage previous saved snapshot");
         auto prior = backupStage.fileName();
-        backupStage.close();
         check(QFile::remove(prior) && QFile::copy(path, prior), "StorageError",
               "Cannot preserve previous saved snapshot");
         db->run("INSERT INTO staging_files VALUES(?,?,?,?)",
@@ -3025,10 +3023,9 @@ void ProjectStore::migrationCopy(QString source, QString destination, const Boun
               prior != cm13Manifest && prior != cm14Manifest,
           "IncompatibleSchema", "Project already uses the current semantic manifest");
     spaceFor(QFileInfo(destination).absolutePath(), QFileInfo(source).size() * 2);
-    QTemporaryFile staged(QFileInfo(destination).absolutePath() + "/.cad-migration-XXXXXX");
+    StagedFile staged(QFileInfo(destination).absolutePath() + "/.cad-migration-XXXXXX");
     check(staged.open(), "PermissionDenied", "Cannot stage migration copy");
     auto path = staged.fileName();
-    staged.close();
     {
         Database copy(path);
         backup(old, copy, observer);
@@ -3229,10 +3226,9 @@ QCborMap ProjectStore::exportGeometry(const wire::Envelope &e, QString path,
               "Cannot overwrite a project database with geometry");
     }
     spaceFor(QFileInfo(path).absolutePath(), 2 * qint64(limits::exchange));
-    QTemporaryFile stage(QFileInfo(path).absolutePath() + "/.cad-export-XXXXXX");
+    StagedFile stage(QFileInfo(path).absolutePath() + "/.cad-export-XXXXXX");
     check(stage.open(), "PermissionDenied", "Cannot stage export beside destination");
     auto temp = stage.fileName();
-    stage.close();
     auto report = exchange::write(selected, temp, kind, unit, detail, control);
     if (kind != "STL") {
         auto roundtrip = exchange::read(temp, kind, "File", "None", control);
@@ -3445,9 +3441,11 @@ QCborMap ProjectStore::exportDrawing(const wire::Envelope &e, QString path,
           "Confirm PDF replacement");
     DestinationLocks locks(root, path);
     spaceFor(QFileInfo(path).absolutePath(), 4LL << 20);
-    QTemporaryFile staged(QFileInfo(path).absolutePath() + "/.cad-pdf-XXXXXX");
-    check(staged.open(), "PermissionDenied", "Cannot stage PDF");
-    auto name = staged.fileName();
+    StagedFile stage(QFileInfo(path).absolutePath() + "/.cad-pdf-XXXXXX");
+    check(stage.open(), "PermissionDenied", "Cannot stage PDF");
+    auto name = stage.fileName();
+    QFile staged(name);
+    check(staged.open(QIODevice::WriteOnly), "PermissionDenied", "Cannot stage PDF");
     db->run("INSERT INTO staging_files VALUES(?,?,?,?)",
             {name, fileIdentity(name), path, e.operation});
     bool published = false;

@@ -500,18 +500,18 @@ void testLoftFeatures() {
     auto openLine2 = openSec2.line(op3, op4);
 
     auto dSurface = base({openSec1, openSec2});
-    auto openRef1 =
-        fields({{"sketch", openSec1.id},
-                {"mode", "OpenChains"},
-                {"regions",
-                 QCborArray{QCborArray{QCborArray{fields(
-                     {{"entity", openLine1}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}});
-    auto openRef2 =
-        fields({{"sketch", openSec2.id},
-                {"mode", "OpenChains"},
-                {"regions",
-                 QCborArray{QCborArray{QCborArray{fields(
-                     {{"entity", openLine2}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}});
+    auto openRef1 = fields(
+        {{"sketch", openSec1.id},
+         {"mode", "OpenChains"},
+         {"regions",
+          QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+              {{"entity", openLine1}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}});
+    auto openRef2 = fields(
+        {{"sketch", openSec2.id},
+         {"mode", "OpenChains"},
+         {"regions",
+          QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+              {{"entity", openLine2}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}});
 
     auto loftSurface = fields({{"version", 1},
                                {"id", newId()},

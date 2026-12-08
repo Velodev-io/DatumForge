@@ -243,8 +243,8 @@ void ribContracts() {
               {{"sketch", sk},
                {"mode", "SelectedRegions"},
                {"regions",
-                QCborArray{QCborArray{QCborArray{fields(
-                    {{"entity", newId()}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}})},
+                QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+                    {{"entity", newId()}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}})},
          {"thickness", 0.013},
          {"side", "Both"},
          {"direction", "Parallel"},

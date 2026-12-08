@@ -10,7 +10,8 @@ import tempfile
 
 EXECUTABLE = str(Path(sys.argv[1]).resolve())
 results = []
-with tempfile.TemporaryDirectory(prefix='cad-step-zero-') as directory:
+# Windows may report the temporary directory in its short 8.3 form; the store compares full names.
+with tempfile.TemporaryDirectory(prefix='cad-step-zero-', dir=Path(tempfile.gettempdir()).resolve()) as directory:
     root = Path(directory)
     (root / '.cad-test-root').write_text('local.solidworks-clone.test\n')
     def call(action, *args, expected=0):

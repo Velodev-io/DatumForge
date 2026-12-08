@@ -187,6 +187,9 @@ jobs:
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen
+          # Without a console window Qt on Windows sends test output to the debugger only.
+          QT_FORCE_STDERR_LOGGING: '1'
+          PYTHONUTF8: '1'
         # The hardware label marks benchmarks whose budgets only mean something on the
         # physical reference machine.
         run: ctest --preset ${{ matrix.preset }} -LE hardware

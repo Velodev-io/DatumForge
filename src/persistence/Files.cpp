@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QStorageInfo>
+#include <QTemporaryFile>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #else
@@ -173,6 +174,19 @@ void publishNew(QString source, QString destination) {
     check(QFile::remove(source), "StorageError", "Cannot release migration staging name");
     flushFile(QFileInfo(destination).absolutePath(), true);
 #endif
+}
+StagedFile::StagedFile(QString pattern) : pattern(pattern) {}
+StagedFile::~StagedFile() {
+    if (remove && !name.isEmpty())
+        QFile::remove(name);
+}
+bool StagedFile::open() {
+    QTemporaryFile unique(pattern);
+    unique.setAutoRemove(false);
+    if (!unique.open())
+        return false;
+    name = unique.fileName();
+    return true; // leaving scope closes the handle and leaves the empty file in place
 }
 struct Lock::Impl {
 #ifdef Q_OS_WIN

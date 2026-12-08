@@ -344,14 +344,14 @@ void testLoftContracts() {
         fields({{"sketch", sk1},
                 {"mode", "OpenChains"},
                 {"regions",
-                 QCborArray{QCborArray{QCborArray{fields(
-                     {{"entity", newId()}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}});
+                 QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+                     {{"entity", newId()}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}});
     auto open2 =
         fields({{"sketch", sk2},
                 {"mode", "OpenChains"},
                 {"regions",
-                 QCborArray{QCborArray{QCborArray{fields(
-                     {{"entity", newId()}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})}}}}});
+                 QCborArray{QCborValue(QCborArray{QCborValue(QCborArray{fields(
+                     {{"entity", newId()}, {"from", 0.0}, {"to", 1.0}, {"reverse", false}})})})}}});
     QCborMap loftSurface = fields({{"version", 1},
                                    {"id", newId()},
                                    {"kind", "Loft"},
