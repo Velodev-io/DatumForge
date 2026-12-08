@@ -1,0 +1,75 @@
+********* Start testing of WorkflowContractsCM5 *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : WorkflowContractsCM5::initTestCase()
+PASS   : WorkflowContractsCM5::savedParametersAndPointerRegression()
+QWARN  : WorkflowContractsCM5::typedInputsAndParameterHandles() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::typedInputsAndParameterHandles() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::typedInputsAndParameterHandles() Wait result= true  projectOpen= true  activeDoc= "176fc226-a356-424c-8104-944f09209092"  message= ""
+PASS   : WorkflowContractsCM5::typedInputsAndParameterHandles()
+QWARN  : WorkflowContractsCM5::asymmetricDraftRectangleFixture() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::asymmetricDraftRectangleFixture() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::asymmetricDraftRectangleFixture() Wait result= true  projectOpen= true  activeDoc= "770ef6b8-c6c8-4156-a12d-79e45cf3db0b"  message= ""
+PASS   : WorkflowContractsCM5::asymmetricDraftRectangleFixture()
+QWARN  : WorkflowContractsCM5::thinExtrusionRectangleFixture() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::thinExtrusionRectangleFixture() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::thinExtrusionRectangleFixture() Wait result= true  projectOpen= true  activeDoc= "3930d832-26bd-43fe-bcd0-aa42da532c94"  message= ""
+PASS   : WorkflowContractsCM5::thinExtrusionRectangleFixture()
+QWARN  : WorkflowContractsCM5::t6SelectedContoursAndReuse() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::t6SelectedContoursAndReuse() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::t6SelectedContoursAndReuse() Wait result= true  projectOpen= true  activeDoc= "4ae16763-d3d4-4bdc-86a6-ce7f28996c20"  message= ""
+PASS   : WorkflowContractsCM5::t6SelectedContoursAndReuse()
+QWARN  : WorkflowContractsCM5::t6OpenProfileCut() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::t6OpenProfileCut() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::t6OpenProfileCut() Wait result= true  projectOpen= true  activeDoc= "eda68002-997f-43bd-be5b-4474b4e00a26"  message= ""
+PASS   : WorkflowContractsCM5::t6OpenProfileCut()
+QWARN  : WorkflowContractsCM5::revolveModesAndAngles() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::revolveModesAndAngles() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::revolveModesAndAngles() Wait result= true  projectOpen= true  activeDoc= "bd0db369-5eb7-4af2-b43f-bc8093d54054"  message= ""
+PASS   : WorkflowContractsCM5::revolveModesAndAngles()
+QWARN  : WorkflowContractsCM5::t8StandaloneDraftAndRepair() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::t8StandaloneDraftAndRepair() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::t8StandaloneDraftAndRepair() Wait result= true  projectOpen= true  activeDoc= "b6251afa-69f3-4437-9893-7c9176dfa54f"  message= ""
+PASS   : WorkflowContractsCM5::t8StandaloneDraftAndRepair()
+QWARN  : WorkflowContractsCM5::draftLifecycleAndCancel() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::draftLifecycleAndCancel() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::draftLifecycleAndCancel() Wait result= true  projectOpen= true  activeDoc= "a1829278-c99e-43e9-a76d-c0d44c9c3a43"  message= ""
+PASS   : WorkflowContractsCM5::draftLifecycleAndCancel()
+QWARN  : WorkflowContractsCM5::nativeEffectiveScales(mm) Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::nativeEffectiveScales(mm) After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::nativeEffectiveScales(mm) Wait result= true  projectOpen= true  activeDoc= "f38aeccc-8f84-40c6-8777-f04121d69408"  message= ""
+PASS   : WorkflowContractsCM5::nativeEffectiveScales(mm)
+QWARN  : WorkflowContractsCM5::nativeEffectiveScales(inch-inclined) Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::nativeEffectiveScales(inch-inclined) After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::nativeEffectiveScales(inch-inclined) Wait result= true  projectOpen= true  activeDoc= "9b8511a5-37e9-4741-b812-5a3f1a810807"  message= ""
+PASS   : WorkflowContractsCM5::nativeEffectiveScales(inch-inclined)
+QWARN  : WorkflowContractsCM5::upstreamMutationAndReopen() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::upstreamMutationAndReopen() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::upstreamMutationAndReopen() Wait result= true  projectOpen= true  activeDoc= "50af1851-2573-4dca-8358-5885a39390f7"  message= ""
+PASS   : WorkflowContractsCM5::upstreamMutationAndReopen()
+QWARN  : WorkflowContractsCM5::courseT5Tutorial1Draft() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::courseT5Tutorial1Draft() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::courseT5Tutorial1Draft() Wait result= true  projectOpen= true  activeDoc= "2949f6e9-4950-41a1-848a-ed8fe2bfaf12"  message= ""
+PASS   : WorkflowContractsCM5::courseT5Tutorial1Draft()
+QWARN  : WorkflowContractsCM5::courseT5Tutorial2Revolve() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::courseT5Tutorial2Revolve() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::courseT5Tutorial2Revolve() Wait result= true  projectOpen= true  activeDoc= "bf83d924-59a1-48e9-b3f2-934e4f509236"  message= ""
+PASS   : WorkflowContractsCM5::courseT5Tutorial2Revolve()
+QWARN  : WorkflowContractsCM5::courseT5Tutorial3Thin() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::courseT5Tutorial3Thin() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::courseT5Tutorial3Thin() Wait result= true  projectOpen= true  activeDoc= "dc2d9854-0c29-4ad7-9f9f-d30c92aedb11"  message= ""
+PASS   : WorkflowContractsCM5::courseT5Tutorial3Thin()
+QWARN  : WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse() Wait result= true  projectOpen= true  activeDoc= "471be395-ef94-4128-83d5-9ec0a0bb126a"  message= ""
+PASS   : WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()
+QWARN  : WorkflowContractsCM5::courseT6Tutorial2OpenCutSides() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::courseT6Tutorial2OpenCutSides() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::courseT6Tutorial2OpenCutSides() Wait result= true  projectOpen= true  activeDoc= "06604fdf-7ee7-4aea-b2c1-65331feaf5c3"  message= ""
+PASS   : WorkflowContractsCM5::courseT6Tutorial2OpenCutSides()
+QWARN  : WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart() Before newProject: ready= true  outstanding= 0
+QWARN  : WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart() After newProject: outstanding= 1  phase= 0
+QWARN  : WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart() Wait result= true  projectOpen= true  activeDoc= "131cd1d7-4e96-420b-9871-46f113958e5b"  message= ""
+PASS   : WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart()
+PASS   : WorkflowContractsCM5::cleanupTestCase()
+Totals: 20 passed, 0 failed, 0 skipped, 0 blacklisted, 107635ms
+********* Finished testing of WorkflowContractsCM5 *********

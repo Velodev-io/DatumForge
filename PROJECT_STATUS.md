@@ -98,6 +98,7 @@ task's record is in [task-status.json](docs/testing/task-status.json).
     - Done: T5 Tutorials 1–3 and the T6 contours, sketch reuse and open-cut sides on the actual course profiles ([evidence](docs/testing/core-modeling-cm5-e-course.md)).
     - Done: generated examples for open thin, thin revolve and standalone draft, which have no dimensioned course example.
     - Done: native replay on seeded course sketches at five Cocoa scales ([evidence](docs/testing/core-modeling-cm5-e2-native-course.md)).
+    - Done: upstream and failure mutations on the course models through the project store, with one edit, cancel, worker restart and reopen sequence replayed natively at five Cocoa scales ([evidence](docs/testing/core-modeling-cm5-e3-course-mutations.md)). This replaces a rectangle stand-in. It fixed one defect (a planar sketch could not be attached to a feature face) and recorded open limits, including a reference-ended direction on the T5 Tutorial 1 profile being refused by the 256 KiB topology-history admission.
     - Open: drawing the course sketches natively (the end-to-end course claim) and coverage closure (e.5).
 - [x] **CM6: Hole Wizard, Ribs, Patterns & Treatments** — [review repairs and scoped evidence](docs/testing/core-modeling-cm6-review.md). Face and full-round blends remain Blocked (R1); full course acceptance remains open.
   - [x] CM6.a: Versioned semantic contracts and bounded typed references.

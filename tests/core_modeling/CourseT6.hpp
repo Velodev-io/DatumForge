@@ -27,11 +27,10 @@ struct Tutorial1 {
     cad::sketch::Sketch s1, s2, s3;
     // Sketch 3 curves.
     QString outer, inner, bottom, rightSide, leftSide;
-    // Closed-form section areas (mm^2).
+    // Closed-form section areas (mm^2). a3 and a4 follow sketch 3's two edited dimensions.
     double a1 = pi * (28 * 28 - 16 * 16);
     double a2 = 50 * 40 - (25 * std::sqrt(28. * 28 - 25 * 25) + 28 * 28 * std::asin(25. / 28));
-    double a3 = 50 * 70 - pi * 25 * 25 / 2;
-    double a4 = pi * (25 * 25 - 12.5 * 12.5);
+    double a3 = 0, a4 = 0;
     // Volume after each feature (mm^3).
     double volume(int features) const {
         const double v[] = {70 * a1, 62 * a2, 18 * a3, 46 * a4};
@@ -41,8 +40,12 @@ struct Tutorial1 {
         return total;
     }
 };
-inline Tutorial1 tutorial1() {
+// `height` is the 110 from the origin to the circles' centre and `hole` the radius of the
+// diameter 25 circle. CM5.e.3 edits both; the defaults are the course values.
+inline Tutorial1 tutorial1(double height = 110, double hole = 12.5) {
     Tutorial1 t;
+    t.a3 = 50 * (height - 40) - pi * 25 * 25 / 2;
+    t.a4 = pi * (25 * 25 - hole * hole);
     t.s1.name = "Sketch1";
     t.s1.frame = right;
     t.s1.circle(t.s1.point({0, 0}), 28 * mm);
@@ -61,11 +64,11 @@ inline Tutorial1 tutorial1() {
 
     t.s3.name = "Sketch3";
     t.s3.frame = right;
-    auto centre = t.s3.point({0, 110 * mm});
+    auto centre = t.s3.point({0, height * mm});
     t.outer = t.s3.circle(centre, 25 * mm);
-    t.inner = t.s3.circle(centre, 12.5 * mm);
+    t.inner = t.s3.circle(centre, hole * mm);
     auto b0 = t.s3.point({-25 * mm, 40 * mm}), b1 = t.s3.point({25 * mm, 40 * mm}),
-         t1 = t.s3.point({25 * mm, 110 * mm}), tl = t.s3.point({-25 * mm, 110 * mm});
+         t1 = t.s3.point({25 * mm, height * mm}), tl = t.s3.point({-25 * mm, height * mm});
     t.bottom = t.s3.line(b0, b1);
     t.rightSide = t.s3.line(b1, t1);
     t.leftSide = t.s3.line(tl, b0);
@@ -75,25 +78,31 @@ inline Tutorial1 tutorial1() {
 struct Tutorial2 {
     cad::sketch::Sketch base, cut;
     // The section is a 60/40 trapezoid 10 high under a 40 x 50 upright (mm^2), 100 long.
-    double whole = ((60 + 40) / 2. * 10 + 40 * 50) * 100;
+    double whole = 0;
     // The cut removes the 30 x 30 corner triangle across the 40 mm upright (mm^3).
-    double corner = 30 * 30 / 2. * 40;
+    double corner = 0;
 };
-inline Tutorial2 tutorial2() {
+// `upright` is the 40 width of the upright and `length` the Mid Plane 100. The 45-degree
+// lines keep the bottom line 20 wider than the upright. CM5.e.3 edits both; the defaults are
+// the course values.
+inline Tutorial2 tutorial2(double upright = 40, double length = 100) {
     Tutorial2 t;
+    const double half = upright / 2;
+    t.whole = ((2 * upright + 20) / 2. * 10 + upright * 50) * length;
+    t.corner = 30 * 30 / 2. * upright;
     t.base.name = "Sketch1";
-    t.base.polyline({{-30 * mm, 0},
-                     {30 * mm, 0},
-                     {20 * mm, 10 * mm},
-                     {20 * mm, 60 * mm},
-                     {-20 * mm, 60 * mm},
-                     {-20 * mm, 10 * mm}},
+    t.base.polyline({{-(half + 10) * mm, 0},
+                     {(half + 10) * mm, 0},
+                     {half * mm, 10 * mm},
+                     {half * mm, 60 * mm},
+                     {-half * mm, 60 * mm},
+                     {-half * mm, 10 * mm}},
                     true);
     // The sketch plane is the right face's plane, x = +20, seen from +X: u = -Z, v = +Y.
     // The face's left end in that view is z = +50, so u = -50.
     t.cut.name = "Sketch2";
-    t.cut.frame = {{20 * mm, 0, 0}, {0, 0, -1}, {0, 1, 0}};
-    t.cut.polyline({{-50 * mm, 30 * mm}, {-20 * mm, 60 * mm}}, false);
+    t.cut.frame = {{half * mm, 0, 0}, {0, 0, -1}, {0, 1, 0}};
+    t.cut.polyline({{-length / 2 * mm, 30 * mm}, {(30 - length / 2) * mm, 60 * mm}}, false);
     return t;
 }
 } // namespace course_t6

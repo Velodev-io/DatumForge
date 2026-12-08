@@ -710,8 +710,34 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
   repair/cancel, wrong target, offset collapse and invalid solids. Verify accepted
   state/revision preservation, deterministic replay/provenance and restoration
   across worker restart/recovery and saved reopen.
-  - *Implemented & verified:*
-    - `WorkflowContractsCM5::upstreamMutationAndReopen`: Upstream sketch mutated from 30x20 to 40x20 via associative support model; downstream Extrude feature automatically follows new geometry (volume updates from `6e-6` to `8e-6 m³`); project saved to disk, closed, reopened, and verified to retain exact geometry and volume.
+  - *Earlier (stand-in):* `WorkflowContractsCM5::upstreamMutationAndReopen` changes a
+    30x20 rectangle to 40x20 under a blind extrude (volume `6e-6` to `8e-6 m³`), then
+    saves, closes and reopens. It is a rectangle stand-in, not a course profile, and
+    covers one sketch dimension only.
+  - *Course models (8 December 2026):* redone on the actual T5 and T6 course models.
+    - **Engine and store:** `cm5.course_mutations`
+      (`tests/core_modeling/course_mutations.cpp`), seven scenarios through
+      `ProjectStore`:
+      - sketch dimensions on T5 Tutorials 1–3 and T6 Tutorials 1–2;
+      - datum offset and hinge angle under a reference-ended direction;
+      - start offset; body stage; revolve axis;
+      - missing and split topology with explicit repair, cancel, stale and forged
+        repairs; wrong targets; thin offset collapse; invalid solids.
+    - Accepted mutations match closed forms or the kernel-free oracle, take one
+      revision and store provenance equal to a fresh replay. Refused ones leave state,
+      revision and volume unchanged. Undo/redo, recovery and saved reopen are checked
+      after each group.
+    - **Native:** `WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart` edits
+      the shared sketch's hole through the sketch panel, cancels an invalid feature
+      edit, restarts the worker and reopens the saved project, at five Cocoa scales on
+      the available Mac. The other scenarios are not replayed natively.
+    - **Defect found and fixed:** a planar sketch could not be attached to a face of a
+      modeling intent, which the T6 Tutorial 2 cut sketch needs.
+    - **Open limits recorded, not fixed:** a reference-ended direction on the T5
+      Tutorial 1 profile is refused by the 256 KiB topology-history admission; the
+      supports for the reference-ended cases are generated, not course steps; the
+      course sketches are seeded.
+    - Evidence: [CM5.e.3 course mutations](docs/testing/core-modeling-cm5-e3-course-mutations.md).
 - [x] **e.4 — Run final current-source verification once stable.** Run the full
   enabled suite, pinned format, changed/affected-source Clang analysis, ownership,
   research isolation, coverage/specification/whitespace checks and five native
