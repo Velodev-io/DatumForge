@@ -1,5 +1,8 @@
 # Source builds and commands
 
+Hosted CI: `.github/workflows/ci.yml` builds and tests headless on GitHub-hosted Linux,
+Windows and macOS runners. See [what a green run does and does not show](../docs/testing/hosted-ci.md).
+
 CM5 review repairs: `python3 tools/verify_cm5_review.py --native` records current
 source identity, full regressions, affected-source analyses and five observed
 Cocoa/OpenGL scales. See [scope and evidence](../docs/testing/core-modeling-cm5-review.md).
