@@ -22,8 +22,8 @@ env:
   DEPS_CACHE_EPOCH: '1'
 
 jobs:
-  # A commit message containing [ci linux], [ci windows] or [ci macos] runs only that
-  # system. Use it while fixing one platform so the others are not rebuilt.
+  # A commit subject line containing [ci linux], [ci windows] or [ci macos] runs only
+  # that system. Use it while fixing one platform so the others are not rebuilt.
   plan:
     name: Select systems
     runs-on: ubuntu-24.04
@@ -39,7 +39,9 @@ jobs:
             {"name":"Windows x86_64","os":"windows-2025","preset":"windows-debug","jobs":4},
             {"name":"macOS arm64","os":"macos-latest","preset":"macos-debug","jobs":3}
           ]'
-          case "$MESSAGE" in
+          # Only the subject line counts, so a message body may mention the tags.
+          subject=$(printf '%s' "$MESSAGE" | head -n 1)
+          case "$subject" in
             *'[ci linux]'*) only=ubuntu ;;
             *'[ci windows]'*) only=windows ;;
             *'[ci macos]'*) only=macos ;;
