@@ -33,7 +33,7 @@ The format follows the earlier DeskCore plan: **Module 0 → Module 1 → Module
 | Public SolidWorks research and UI atlas | Available; see References for limitations |
 | SRS, SDD, TECH_SPEC, Step Zero | Written as proposed specifications |
 | Dependency integration / native application | Native shell/worker, persistence and planar sketch/constraint/expression editing implemented on Mac; see [Module 3 evidence](testing/module-3.md) |
-| Windows, Linux, or Mac product builds | Mac development build tested; macOS arm64 release package built and its installed smoke suite passes ([Module 12 evidence](testing/module-12.md)); ad-hoc signed, notarization Blocked; Windows/Linux/macOS x86_64 Blocked |
+| Windows, Linux, or Mac product builds | Mac development build tested; macOS arm64 release package built and its installed smoke suite passes ([Module 12 evidence](testing/module-12.md)); ad-hoc signed, notarization Blocked; Linux and Windows x86_64 build and pass the suite headless on hosted CI ([evidence and limits](testing/hosted-ci.md)), with real-machine use Blocked; macOS x86_64 Blocked |
 | Real 8 GB workload validation | Run on the physical 8 GB Mac ([Module 11 evidence](testing/module-11.md)); Windows/Linux 8 GB systems and the 6.1b/6.4c/7.4c resource gates Blocked |
 | Document metadata, saved/recoverable revisions, semantic undo/redo | Available-Mac foundation tested; full requirement acceptance Blocked |
 | Planar sketches, constraints and expressions | Available-Mac implementation including [later input/direct-editing repair](testing/module-3-input-repair.md); see [Module 3 evidence](testing/module-3.md) |

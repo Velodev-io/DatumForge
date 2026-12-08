@@ -4,7 +4,8 @@ Living checklist maintained across sessions.
 Format: `[ ]` not started, `[/]` in progress, `[x]` done, `[~]` deferred/blocked.
 
 `[x]` means implemented and verified on the available Mac development build. It
-does not mean full acceptance. No Windows or Linux check has been run, and the
+does not mean full acceptance. Linux and Windows have only been built and tested
+headless on hosted CI runners, never in a real desktop session, and the
 [coverage register](docs/research/core-modeling-coverage.json) has no row closed
 for full course acceptance (257 rows: 224 In progress, 33 Blocked).
 
@@ -14,14 +15,21 @@ Last Updated: 2026-12-08
 
 ## Summary
 
-- **Platform:** macOS arm64 only. Modules 0–12 are implemented and verified on the
-  available Mac, a physical 8 GB Apple M2. Windows and Linux are Blocked.
+- **Platform:** Modules 0–12 are implemented and verified on the available Mac, a
+  physical 8 GB Apple M2. Linux x86_64 and Windows x86_64 build and pass the test
+  suite headless on hosted CI runners. Everything that needs a real Linux or Windows
+  machine is still Blocked.
 - **Last full test run (8 December 2026):** all 135 enabled CTests passed on the
   `macos-debug` build of the source now on `main` (1,166 seconds). The intentional
   `harness.deliberate_failure` test stays disabled (136 registered).
-- **Branches:** `main` is at `5fdf100`. Pull request #2 merged
-  `review/sketch-line-chain-20261208` on 8 December 2026, which brought in all work
-  from CM7 through the sketch line-chain fix. Three remote branches are not
+- **Hosted CI (8 December 2026):** on one commit, Linux (GCC 13.3), Windows
+  (MSVC 19.52) and macOS arm64 (AppleClang 21) each passed 134 of 134 tests, run
+  headless with no OpenGL and without the hardware-only benchmark. See
+  [what a green run does and does not show](docs/testing/hosted-ci.md).
+- **Branches:** Pull request #2 merged `review/sketch-line-chain-20261208` on
+  8 December 2026, which brought in all work from CM7 through the sketch line-chain
+  fix. Pull requests #4 (hosted CI and the Windows fixes), #5 (these status
+  documents) and #6 (MCP source formatting) merged the same day. Three remote branches are not
   ancestors of `main`, and none holds unmerged work:
   `review/cm5-d-20261114`, `review/exchange-single-mapped-solid-20261206` and
   `review/open-neutral-cad-files-20261206` carry earlier copies of commits that
@@ -30,8 +38,9 @@ Last Updated: 2026-12-08
   1. CM5.e: draw the course sketches natively, then close coverage (e.5).
   2. The whole-milestone gaps listed under CM0–CM3 and CM9 below.
   3. Smart Dimension Tasks C–G.
-  4. Blocked gates that need hardware or credentials: Windows, Linux, macOS x86_64,
-     assistive technology, Apple notarization, and 6.1b/6.4c/7.4c.
+  4. Blocked gates that need hardware or credentials: real Windows and Linux
+     machines, macOS x86_64, assistive technology, Apple notarization, and
+     6.1b/6.4c/7.4c.
 
 The 5 December 2026 completion request and its four stages are recorded in
 [task.md](task.md).
@@ -134,6 +143,9 @@ and the per-phase list in [task.md](task.md).
 - [x] **Open STEP and IGES from File > Open**, framed in the Isometric view, with a fix for single-solid STEP files wrapped in one mapped item (`review/cm5-e2-with-open-cad-files-20261206`).
 - [x] **MCP server, slice 1** — `datumforge-mcp` lets an AI client sketch a rectangle, extrude, measure, save and close a project (`review/mcp-server-slice1-20261207`). See [decision](docs/decisions/mcp-server.md). It is outside R1 acceptance.
 - [x] **Sketch line chains** — the canvas keeps focus and a line chain ends as in SolidWorks (`review/sketch-line-chain-20261208`).
+- [x] **Hosted CI for Linux, Windows and macOS** — GitHub Actions builds the dependencies and the app from source and runs the suite headless on all three (`review/ci-windows-linux-20261208`). See [evidence and limits](docs/testing/hosted-ci.md).
+- [x] **Windows defects found by the first CI runs** — Save, export, migration and PDF output could not rename their staging file into place, and the feature panel's region list lost its nesting under MSVC. Both are fixed and covered by the Windows CI job; neither has been exercised in a real Windows session.
+- [x] **Source formatting** — `apps/mcp/main.cpp` now passes the pinned format check (`review/mcp-format-20261208`).
 
 ---
 
@@ -153,7 +165,8 @@ See [evidence](docs/testing/smart-dimension-parity.md) and the
 
 - [x] **macOS arm64 development build:** native build, CTest suite and 100–200% scaling verified.
 - [x] **Physical 8 GB on this Mac:** Module 11 benchmarks B0–B4 are within the SRS §6 budgets on the Apple M2 8 GB host.
-- [~] **Windows / Linux:** Blocked. No native runner is available; never built or tested.
+- [/] **Windows / Linux, headless:** Linux x86_64 (Ubuntu 24.04, GCC 13.3) and Windows x86_64 (Windows Server 2025, MSVC 19.52) build from source and pass 134 of 134 tests on hosted CI runners. See [hosted CI evidence](docs/testing/hosted-ci.md).
+- [~] **Windows / Linux, real machines:** Blocked. No rendering through OpenGL, desktop session, Windows 11, display scaling, 8 GB hardware run, packaging or installation has been checked on either system.
 - [~] **macOS x86_64 and macOS 13 minimum:** Blocked. Only an arm64 host is available.
 - [~] **VoiceOver / NVDA / Orca and physical input devices:** Blocked.
 - [~] **Apple Developer ID notarization:** Blocked. The package is ad-hoc signed.

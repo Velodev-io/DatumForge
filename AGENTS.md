@@ -7,7 +7,7 @@ architecture and the physical 8 GB baseline. Never claim unrun hardware/platform
 checks passed. UI owns display meshes; one worker owns exact geometry and writes.
 Keep Module 0 experiments under tests; no production feature shortcuts.
 
-Build and evidence commands: cmake/README.md and docs/testing/module-1.md and docs/testing/module-2.md and docs/testing/module-3.md and docs/testing/module-4.md and docs/testing/module-5.md and docs/testing/module-6.md and docs/testing/module-7.md and docs/testing/module-8.md and docs/testing/module-9.md and docs/testing/module-10.md and docs/testing/module-11.md and docs/testing/module-12.md.
+Build and evidence commands: cmake/README.md and docs/testing/module-1.md and docs/testing/module-2.md and docs/testing/module-3.md and docs/testing/module-4.md and docs/testing/module-5.md and docs/testing/module-6.md and docs/testing/module-7.md and docs/testing/module-8.md and docs/testing/module-9.md and docs/testing/module-10.md and docs/testing/module-11.md and docs/testing/module-12.md and docs/testing/hosted-ci.md.
 Tests must use marked disposable roots and refuse release recovery paths.
 Use topic branches and review evidence; no remote/history rewriting without
 an actual destination/instruction. Do not delegate automatically.

@@ -8,12 +8,15 @@ Start with [the specification index](docs/README.md). See [branches and publicat
 
 [PROJECT_STATUS.md](PROJECT_STATUS.md) is the checklist for the whole project.
 
-- **Works on macOS arm64 only.** Modules 0–12 are implemented and verified on the
+- **Verified on macOS arm64.** Modules 0–12 are implemented and verified on the
   available Mac, a physical 8 GB Apple M2. A standalone `DatumForge.app` and disk
   image are packaged and pass the installed smoke suite; see the
   [installation guide](docs/user-guide/INSTALLATION.md). The package is ad-hoc
   signed, not notarized.
-- **Windows and Linux are Blocked.** Neither has been built or tested.
+- **Windows and Linux build and pass the test suite headless** on hosted CI runners;
+  see [what that does and does not show](docs/testing/hosted-ci.md). Neither has been
+  run in a real desktop session, rendered through OpenGL, or packaged, so product use
+  on Windows and Linux is still Blocked.
 - **Core modeling (CM0–CM9)** is implemented through sweeps, lofts and shells.
   CM5.e course verification and the CM9 catalog gates are open; see the
   [roadmap](docs/CORE_MODELING.md).
@@ -22,7 +25,7 @@ Start with [the specification index](docs/README.md). See [branches and publicat
   Parent/Child. See [parity evidence](docs/testing/sw-parity.md).
 - **File > Open reads STEP and IGES files**, and an [MCP server](docs/decisions/mcp-server.md)
   lets an AI client sketch, extrude, measure and save a part.
-- **Merged.** `main` holds all of the work above since pull request #2 on 8 December 2026.
+- **Merged.** `main` holds all of the work above as of 8 December 2026.
 - Gates 6.1b, 6.4c and 7.4c and all unrun platform, device and resource checks stay Blocked.
 
 ## Earlier module record
