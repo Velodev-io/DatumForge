@@ -22,25 +22,26 @@ Last Updated: 2026-12-09
 - **Last full test run (8 December 2026):** all 135 enabled CTests passed on the
   `macos-debug` build of the source now on `main` (1,166 seconds). The intentional
   `harness.deliberate_failure` test stays disabled (136 registered).
-  On the unmerged CM5.e.3 review branch, which adds one test, 136 of 136 enabled
-  tests passed the same day (702 seconds).
+  With the CM5.e.3 work, which adds one test, 136 of 136 enabled tests passed the
+  same day (702 seconds).
 - **Hosted CI (8 December 2026):** on one commit, Linux (GCC 13.3), Windows
   (MSVC 19.52) and macOS arm64 (AppleClang 21) each passed 134 of 134 tests, run
   headless with no OpenGL and without the hardware-only benchmark. See
   [what a green run does and does not show](docs/testing/hosted-ci.md).
+  The CM5.e.3 pull request (#7) passed 135 of 135 on each of the three systems the
+  same day, also headless.
 - **Branches:** Pull request #2 merged `review/sketch-line-chain-20261208` on
   8 December 2026, which brought in all work from CM7 through the sketch line-chain
   fix. Pull requests #4 (hosted CI and the Windows fixes), #5 (these status
   documents) and #6 (MCP source formatting) merged the same day. `main` is now the
   only branch: every review and feature branch was deleted that day after checking
   that its work was already on `main`. Branch names quoted further down this file
-  are historical. One branch has been opened since:
-  `review/cm5-e3-course-mutations-20261208`, pushed and not merged, with no pull
-  request yet. Hosted CI has not run on it.
+  are historical. Pull request #7 then carried
+  `review/cm5-e3-course-mutations-20261208` (CM5.e.3) to `main`, after its hosted CI
+  run passed.
 - **Open work, in order:**
-  1. CM5.e: review and merge the e.3 branch. Then the 14 of 29 CM5 coverage rows
-     with no accepted native build on a course model, drawing the course sketches
-     natively, and coverage closure (e.5).
+  1. CM5.e: the 14 of 29 CM5 coverage rows with no accepted native build on a
+     course model, drawing the course sketches natively, and coverage closure (e.5).
   2. The whole-milestone gaps listed under CM0–CM3 and CM9 below.
   3. Smart Dimension Tasks C–G.
   4. Blocked gates that need hardware or credentials: real Windows and Linux

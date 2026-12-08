@@ -268,6 +268,11 @@ models.
   repeated: the test itself, its CTest entry, its Clang analysis, the pinned format and
   the structural checks (`recheck-after-audit.txt`). The full suite and the native
   runs were not repeated; the native binary does not contain that file.
+- **Hosted CI** (pull request #7, run 48132407739, commit `623c28a`): Linux x86_64,
+  Windows x86_64 and macOS arm64 each passed 135 of 135 tests, headless, with no
+  OpenGL and without the hardware-only benchmark. `cm5.course_mutations` took 129 s
+  on Linux, 130 s on macOS and 202 s on Windows, against its 300 s timeout. This is
+  not a run on a real Windows or Linux machine.
 - **Source identity:** `source-sha256.txt`.
 - **Red check:** `red-check-attachment.txt`.
 
