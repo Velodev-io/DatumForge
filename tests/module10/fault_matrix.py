@@ -5,11 +5,17 @@ from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('executable',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args();exe=str(a.executable.resolve());results=[]
 # Windows may report the temporary directory in its short 8.3 form; the store compares full names.
 TEMP=Path(tempfile.gettempdir()).resolve()
-def first_line(process,seconds):
- """Read the child's first line with a time limit; select() cannot wait on Windows pipes."""
- box=[];reader=threading.Thread(target=lambda:box.append(process.stdout.readline()),daemon=True)
- reader.start();reader.join(seconds);assert box,'No boundary notification'
- return box[0]
+def await_line(process,prefix,seconds):
+ """Wait for the child's line that starts with prefix. A thread does the reading because
+ select() cannot wait on Windows pipes; earlier lines such as Qt warnings are skipped."""
+ seen=[];done=threading.Event()
+ def read():
+  for line in process.stdout:
+   seen.append(line)
+   if line.startswith(prefix):break
+  done.set()
+ threading.Thread(target=read,daemon=True).start()
+ assert done.wait(seconds) and seen and seen[-1].startswith(prefix),('No '+prefix.strip()+' line',seen)
 def killed(code):return code==1 if os.name=='nt' else code<0
 def run(root,action,phase='',expected=0):
  r=subprocess.run([exe,str(root),action,*([phase] if phase else [])],capture_output=True,text=True,timeout=40);assert r.returncode==expected,(action,phase,r.returncode,r.stdout,r.stderr);return r.stdout
@@ -18,7 +24,7 @@ def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def kill(root,action,stage):
  process=subprocess.Popen([exe,str(root),action,'pause_'+stage],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
  try:
-  assert first_line(process,30).startswith('BOUNDARY ');process.kill();process.wait(timeout=5);assert killed(process.returncode)
+  await_line(process,'BOUNDARY ',30);process.kill();process.wait(timeout=5);assert killed(process.returncode)
  finally:
   if process.poll() is None:process.kill();process.wait()
 for kind in ('Part','Assembly','Drawing'):

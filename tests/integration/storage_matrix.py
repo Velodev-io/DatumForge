@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Real bundled SQLite, native subprocess exits, disposable files. No mocks."""
+from contextlib import closing
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -60,17 +62,25 @@ with tempfile.TemporaryDirectory(prefix='cad-step-zero-', dir=Path(tempfile.gett
     call('missing', expected=1)
     call('gc')
     call('save', '')
-    with sqlite3.connect(root / 'saved.cadproj') as db:
+    # closing(): a connection left open keeps the file locked against replacement on Windows.
+    with closing(sqlite3.connect(root / 'saved.cadproj')) as db:
         assert db.execute("SELECT count(*) FROM objects WHERE kind='cache'").fetchone()[0] == 0
         assert db.execute("SELECT length(payload) FROM objects WHERE id='source'").fetchone()[0] == 4194304
     call('migrate_fail', expected=1)
     revision(2, 2)
-    # Real chmod denial, distinct from injectable error contract.
-    root.chmod(0o500)
+    # Real denial by the filesystem, distinct from the injectable error contract.
+    if os.name == 'nt':
+        # chmod only sets the read-only attribute here, which directories ignore.
+        subprocess.run(['icacls', str(root), '/deny', '*S-1-1-0:(WD,AD,DC)'], check=True, capture_output=True)
+    else:
+        root.chmod(0o500)
     try:
         call('save', '', expected=1)
     finally:
-        root.chmod(0o700)
+        if os.name == 'nt':
+            subprocess.run(['icacls', str(root), '/remove:d', '*S-1-1-0'], check=True, capture_output=True)
+        else:
+            root.chmod(0o700)
     revision(2, 2)
     (root / 'alias.sqlite').symlink_to(root / 'working.sqlite')
     (root / 'hardlink.sqlite').hardlink_to(root / 'working.sqlite')
@@ -84,8 +94,9 @@ with tempfile.TemporaryDirectory(prefix='cad-step-zero-', dir=Path(tempfile.gett
         holder.terminate(); holder.wait(timeout=5)
     revision(2,2)
     # Unsupported future schema must not be modified by compatibility inspection.
-    with sqlite3.connect(root / 'saved.cadproj') as db:
+    with closing(sqlite3.connect(root / 'saved.cadproj')) as db:
         db.execute('PRAGMA user_version=99')
+        db.commit()
     future = digest('saved.cadproj')
     call('inspect', expected=1)
     assert digest('saved.cadproj') == future
