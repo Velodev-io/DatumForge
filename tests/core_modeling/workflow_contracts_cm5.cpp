@@ -345,7 +345,7 @@ struct Drawing {
     // again closes it. Returns the rows of the lines, in drawing order.
     std::vector<int> lines(const std::vector<sketch::Vec2> &points, bool construction = false) {
         int from = list->count();
-        s.window->command("sketch.tool.Line")->trigger();
+        pick("Line");
         widget<QCheckBox>(s, "sketchConstruction")->setChecked(construction);
         for (auto p : points)
             if (!click(p))
@@ -354,6 +354,36 @@ struct Drawing {
         widget<QCheckBox>(s, "sketchConstruction")->setChecked(false);
         s.idle();
         return rows(from, "Line");
+    }
+    // Picks a sketch tool from the CommandManager. The tool buttons toggle, so one that is
+    // already active is left alone.
+    void pick(const QString &tool) {
+        auto *action = s.window->command("sketch.tool." + tool);
+        if (!action->isChecked())
+            action->trigger();
+    }
+    // The entity id behind a list row.
+    QString id(int row) const {
+        return list->item(row)->data(Qt::UserRole).toString();
+    }
+    // Circle tool: a click for the centre and one on the rim (millimetres). Returns its row.
+    int circle(sketch::Vec2 centre, sketch::Vec2 rim) {
+        int from = list->count();
+        pick("Circle");
+        if (!click(centre) || !click(rim))
+            return -1;
+        auto found = rows(from, "Circle");
+        return found.size() == 1 ? found[0] : -1;
+    }
+    // 3 Point Arc tool: clicks for the two ends, then one the arc passes through. An end
+    // clicked on an existing point is joined to it. Returns the arc's row.
+    int arc(sketch::Vec2 start, sketch::Vec2 end, sketch::Vec2 through) {
+        int from = list->count();
+        pick("3 Point Arc");
+        if (!click(start) || !click(end) || !click(through))
+            return -1;
+        auto found = rows(from, "Arc");
+        return found.size() == 1 ? found[0] : -1;
     }
     // Edit Sketch on an accepted sketch, for one the support editor created.
     bool edit(const QString &sketch) {
@@ -364,7 +394,7 @@ struct Drawing {
     // Selects rows of the entity list and adds a relation, or a dimension with its value.
     bool relate(const QString &kind, const std::vector<int> &selected,
                 const QString &expression = {}) {
-        s.window->command("sketch.tool.Select / drag")->trigger();
+        pick("Select / drag");
         list->clearSelection();
         for (int row : selected)
             list->item(row)->setSelected(true);
@@ -386,7 +416,7 @@ struct Drawing {
     // kind and value in the Modify dialog, which previews through the worker before Apply.
     bool dimension(const QString &mode, const std::vector<int> &selected,
                    const QString &expression) {
-        s.window->command("sketch.tool.Select / drag")->trigger();
+        pick("Select / drag");
         list->clearSelection();
         for (int row : selected)
             list->item(row)->setSelected(true);
@@ -420,9 +450,9 @@ struct Drawing {
         QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, QPoint(canvas->width() - 30, 70));
         return s.idle() && applied;
     }
-    // Solve preview. A plain sketch must come back fully defined. A sketch in a model with
-    // supports is rebuilt with them, and that preview reports no degrees of freedom: its
-    // geometry is checked after Finish instead.
+    // Solve preview. A plain sketch must come back fully defined. A sketch in a model that
+    // already has features or supports is rebuilt with them, and that preview reports no
+    // degrees of freedom: its definition and geometry are checked after Finish instead.
     bool solve(bool reportsDefinition = true) {
         widget<QPushButton>(s, "previewSketchButton")->click();
         if (!s.idle())
@@ -452,6 +482,19 @@ struct Drawing {
         return all.back();
     }
 };
+// The accepted sketch has no freedom left: its relations and dimensions fix every point,
+// radius and arc end. The worker solves it alone, for a sketch whose own preview went
+// through the model rebuild and so reported no status.
+bool fullyDefined(SessionCM5 &s, const sketch::Sketch &drawn) {
+    s.client->projectCommand("PreviewSketches",
+                             sketch::fields({{"sketches", sketch::encode({drawn})}}));
+    if (!s.idle() || !s.client->state().message.startsWith("FullyDefined · DOF 0")) {
+        qWarning() << "Sketch definition:" << int(s.client->state().phase)
+                   << s.client->state().message;
+        return false;
+    }
+    return true;
+}
 // The drawn sketch's non-construction points are the given course points (mm), as sets.
 bool hasPoints(const sketch::Sketch &drawn, const std::vector<sketch::Vec2> &course,
                double toleranceMm) {
@@ -1988,6 +2031,7 @@ class WorkflowContractsCM5 : public QObject {
         QVERIFY(d.solve(false));
         auto cutSketch = d.finish();
         QVERIFY(cutSketch);
+        QVERIFY(fullyDefined(s, *cutSketch));
         // In the world the line is the course line: (20, 30, 50) to (20, 60, 20) mm.
         std::vector<sketch::Vec3> drawnEnds;
         for (auto &e : cutSketch->entities)
@@ -2023,6 +2067,171 @@ class WorkflowContractsCM5 : public QObject {
         // The attachment and both drawn sketches come back with the project.
         QCOMPARE(model::editableSupports(s.document()).attachments.size(), size_t(1));
         QCOMPARE(sketch::parse(s.document().value("sketches").toArray()).size(), size_t(2));
+    }
+
+    // T6 Tutorial 1 (pages 5-12) with nothing seeded: three sketches drawn on the Right
+    // Plane, the last one read by two features through the contour dialog.
+    //
+    // The desktop's Right Plane sketch has its horizontal along world +Y and its vertical
+    // along +Z; the course's has -Z and +Y. The sketches are drawn as the course shows them
+    // on screen, so the part is the course part turned a quarter turn about X.
+    //
+    // The course converts the first feature's R28 edge into sketch 2. Convert Entities
+    // makes a read-only sketch of its own here, which cannot hold the three lines, so the
+    // edge is drawn: a 3 Point Arc between the line ends, concentric with the origin, R28.
+    void drawnCourseT6Tutorial1() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        auto t = course_t6::tutorial1();
+        Drawing d(s);
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        auto feature = [&](const QString &sketch, QString operation, auto configure) {
+            panel->begin("Extrude");
+            QVERIFY(s.idle());
+            chooseProfile(s, sketch);
+            if (!operation.isEmpty())
+                widget<QComboBox>(s, "featureOperation")->setCurrentText(operation);
+            configure();
+            QVERIFY(previewAndAccept(s));
+        };
+        auto midplane = [&](double depth) {
+            widget<QComboBox>(s, "featureExtent")->setCurrentText("Midplane");
+            widget<QDoubleSpinBox>(s, "featureDepth")->setValue(depth);
+        };
+        const double tolerance = t.volume(4) * 1e-9 * 1e-9;
+
+        // Sketch 1: diameter 56 and 32 circles at the origin.
+        QVERIFY(d.begin("YZ"));
+        int origin = d.origin();
+        QVERIFY(origin >= 0);
+        QVERIFY(d.show({-40, -40}, {40, 40}));
+        int big = d.circle({.4, -.3}, {24, 11}), bore = d.circle({-.3, .2}, {-9, 10});
+        QVERIFY(big >= 0 && bore >= 0);
+        QVERIFY(d.dimension("Diameter", {big}, "56 mm"));
+        QVERIFY(d.dimension("Diameter", {bore}, "32 mm"));
+        QVERIFY(d.solve());
+        auto s1 = d.finish();
+        QVERIFY(s1);
+        // Both circles took the origin point as their centre.
+        QVERIFY(hasPoints(*s1, {}, 0));
+        feature(s1->id, {}, [&] { midplane(70); });
+        checkNear(measuredVolume(s), t.volume(1) * 1e-9, tolerance);
+
+        // Sketch 2: lines 50 apart up to a line 40 above the origin, closed by the R28 arc.
+        const double meet = std::sqrt(28. * 28 - 25 * 25);
+        QVERIFY(d.begin("YZ"));
+        origin = d.origin();
+        QVERIFY(origin >= 0);
+        QVERIFY(d.show({-40, -40}, {40, 50}));
+        int first = d.list->count();
+        auto wall = d.lines({{27, 9}, {28, 43}, {-22, 37}, {-27, 15}});
+        QCOMPARE(wall.size(), size_t(3));
+        auto corner = d.rows(first, "Point");
+        QCOMPARE(corner.size(), size_t(4));
+        int edge = d.arc({27, 9}, {-27, 15}, {2, 31});
+        QVERIFY(edge >= 0);
+        // Both arc ends were clicked on line ends and are joined to them.
+        QCOMPARE(widget<QListWidget>(s, "sketchConstraints")
+                     ->findItems("Coincident endpoint", Qt::MatchExactly)
+                     .size(),
+                 2);
+        QVERIFY(d.relate("Vertical", {wall[0]}));
+        QVERIFY(d.relate("Horizontal", {wall[1]}));
+        QVERIFY(d.relate("Vertical", {wall[2]}));
+        QVERIFY(d.relate("Length", {wall[1]}, "50 mm"));
+        QVERIFY(d.dimension("HorizontalDistance", {origin, corner[1]}, "25 mm"));
+        QVERIFY(d.dimension("VerticalDistance", {origin, corner[1]}, "40 mm"));
+        QVERIFY(d.relate("Concentric", {edge, origin}));
+        QVERIFY(d.relate("Radius", {edge}, "28 mm"));
+        QVERIFY(d.solve(false));
+        auto s2 = d.finish();
+        QVERIFY(s2);
+        QVERIFY(fullyDefined(s, *s2));
+        // The four line ends, and the arc's own centre on the origin.
+        QVERIFY(hasPoints(*s2, {{25, meet}, {25, 40}, {-25, 40}, {-25, meet}, {0, 0}}, 1e-9));
+        feature(s2->id, "Add", [&] { midplane(62); });
+        checkNear(measuredVolume(s), t.volume(2) * 1e-9, tolerance);
+
+        // Sketch 3: diameter 50 and 25 circles 110 above the origin, lines tangent to the 50
+        // circle down to a line 40 above the origin.
+        QVERIFY(d.begin("YZ"));
+        origin = d.origin();
+        QVERIFY(origin >= 0);
+        QVERIFY(d.show({-40, -10}, {40, 145}));
+        first = d.list->count();
+        int outer = d.circle({3, 106}, {26, 114}), inner = d.circle({3, 106}, {12, 112});
+        QVERIFY(outer >= 0 && inner >= 0);
+        auto centre = d.rows(first, "Point");
+        QCOMPARE(centre.size(), size_t(1)); // the second circle took the first one's centre
+        first = d.list->count();
+        auto side = d.lines({{-29, 104}, {-22, 43}, {28, 37}, {23, 113}});
+        QCOMPARE(side.size(), size_t(3));
+        int leftSide = side[0], bottom = side[1], rightSide = side[2];
+        auto end = d.rows(first, "Point");
+        QCOMPARE(end.size(), size_t(4));
+        QVERIFY(d.relate("Vertical", {origin, centre[0]}));
+        QVERIFY(d.relate("Distance", {origin, centre[0]}, "110 mm"));
+        QVERIFY(d.dimension("Diameter", {outer}, "50 mm"));
+        QVERIFY(d.dimension("Diameter", {inner}, "25 mm"));
+        QVERIFY(d.relate("Horizontal", {bottom}));
+        QVERIFY(d.relate("Vertical", {leftSide}));
+        QVERIFY(d.relate("Vertical", {rightSide}));
+        QVERIFY(d.relate("Tangent", {leftSide, outer}));
+        QVERIFY(d.relate("Tangent", {rightSide, outer}));
+        // Each tangent line ends level with the centre, at its point of tangency.
+        QVERIFY(d.relate("Horizontal", {end[0], centre[0]}));
+        QVERIFY(d.relate("Horizontal", {end[3], centre[0]}));
+        QVERIFY(d.dimension("VerticalDistance", {origin, end[1]}, "40 mm"));
+        const QString outerId = d.id(outer), innerId = d.id(inner), bottomId = d.id(bottom),
+                      rightId = d.id(rightSide), leftId = d.id(leftSide);
+        QVERIFY(d.solve(false));
+        auto s3 = d.finish();
+        QVERIFY(s3);
+        QVERIFY(fullyDefined(s, *s3));
+        QVERIFY(hasPoints(*s3, {{0, 110}, {-25, 110}, {-25, 40}, {25, 40}, {25, 110}}, 1e-9));
+        checkNear(s3->entity(outerId).radius, .025, 1e-12);
+        checkNear(s3->entity(innerId).radius, .0125, 1e-12);
+
+        // The bottom contour, under the lower half of the 50 circle.
+        feature(s3->id, "Add", [&] {
+            midplane(18);
+            QVERIFY(
+                chooseContours(s, {{{{bottomId}, {rightId}, {outerId, .5, 1, true}, {leftId}}}}));
+        });
+        checkNear(measuredVolume(s), t.volume(3) * 1e-9, tolerance);
+        // The ring between the circles, from the same sketch.
+        feature(s3->id, "Add", [&] {
+            widget<QDoubleSpinBox>(s, "featureDepth")->setValue(12);
+            widget<QCheckBox>(s, "featureDirection2Enable")->setChecked(true);
+            widget<QDoubleSpinBox>(s, "featureDepth2")->setValue(34);
+            QVERIFY(chooseContours(s, {{{{outerId}}, {{innerId, 0, 1, true}}}}));
+        });
+        if (QTest::currentTestFailed())
+            return;
+        auto expected = t.volume(4) * 1e-9;
+        checkNear(measuredVolume(s), expected, tolerance);
+
+        auto saved = intents(s);
+        QCOMPARE(saved.size(), 4);
+        // Both read sketch 3; it is not consumed.
+        QCOMPARE(saved[2].toMap().value("profile").toMap().value("sketch").toString(), s3->id);
+        QCOMPARE(saved[3].toMap().value("profile").toMap().value("sketch").toString(), s3->id);
+        QCOMPARE(s.document().value("sketches").toArray().size(), 3);
+        // The course part, turned a quarter turn about X: 70 long, 163 from the bottom of the
+        // 56 cylinder to the top of the 50 circle.
+        auto m = measurement(s);
+        for (int i = 0; i < 3; ++i) {
+            double low[] = {-35, -28, -28}, high[] = {35, 28, 135};
+            checkNear(m.value("minimum_m").toArray()[i].toDouble(), low[i] * 1e-3, 1e-9);
+            checkNear(m.value("maximum_m").toArray()[i].toDouble(), high[i] * 1e-3, 1e-9);
+        }
+        undoRedo(s, t.volume(3) * 1e-9, expected, tolerance);
+        if (QTest::currentTestFailed())
+            return;
+        saveReopen(s, "course_t6_tutorial1_drawn", expected, tolerance);
     }
 
     // T5 Tutorial 2 (pages 32-37) with nothing seeded: the stepped section and its

@@ -2,6 +2,7 @@
 #include "SupportEditor.hpp"
 #include "domain/Documents.hpp"
 #include "model/SupportEditing.hpp"
+#include "sketch/ArcGeometry.hpp"
 #include "sketch/Constructions.hpp"
 #include "sketch/Curves.hpp"
 #include "sketch/Dimensions.hpp"
@@ -626,7 +627,23 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                         candidate.snap({a, b}, 1e-10, 0, &center);
                         if (center.isEmpty())
                             center = candidate.point({a, b}, construction->isChecked());
-                        candidate.arc(center, radius, start, sweep, construction->isChecked());
+                        auto arc =
+                            candidate.arc(center, radius, start, sweep, construction->isChecked());
+                        // An end placed on an existing point is joined to it, as a snapped
+                        // click is in SolidWorks. A later solve keeps the arc ending there.
+                        for (int end = 0; end < 2; ++end) {
+                            QString point;
+                            candidate.snap(sketch::curveEnd(candidate, candidate.entity(arc), end),
+                                           1e-10, 0, &point);
+                            if (point.isEmpty() || point == center)
+                                continue;
+                            sketch::Constraint join;
+                            join.kind = "ArcCoincident";
+                            join.a = arc;
+                            join.b = point;
+                            join.value = end;
+                            candidate.constraints.push_back(join);
+                        }
                         candidate.validate();
                         auto before = current();
                         current() = std::move(candidate);
