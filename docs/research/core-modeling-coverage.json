@@ -666,7 +666,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Point/Point (explicit sketch points, including referenced curve centers/endpoints)",
@@ -681,8 +683,12 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "External projected vertex (Horizontal to a converted body vertex)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
+        "Spline control points of a projected curve": "Not covered"
+      }
     },
     {
       "id": "CM-018",
@@ -711,7 +717,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Point/Point (explicit sketch points, including referenced curve centers/endpoints)",
@@ -726,8 +734,12 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "External projected vertex (Vertical to a converted body vertex)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
+        "Spline control points of a projected curve": "Not covered"
+      }
     },
     {
       "id": "CM-019",
@@ -756,7 +768,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Point/Line (infinite support)",
@@ -770,8 +784,11 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "Point/ProjectedEdge": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex"
+      }
     },
     {
       "id": "CM-020",
@@ -879,7 +896,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Circle/Circle",
@@ -900,8 +919,14 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "Circle/Vertex": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
+        "Arc/Vertex": "Not covered",
+        "Circle/CircularEdge": "Not covered: a circular edge converts to an exact rational B-spline, which has no centre to relate to",
+        "Arc/CircularEdge": "Not covered: a circular edge converts to an exact rational B-spline, which has no centre to relate to"
+      }
     },
     {
       "id": "CM-023",
@@ -930,7 +955,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Circle/Circle",
@@ -946,8 +973,11 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "External projected circular geometry": "Not covered: a circular edge converts to an exact rational B-spline, which has no centre to relate to"
+      }
     },
     {
       "id": "CM-024",
@@ -1148,7 +1178,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Line/Arc",
@@ -1159,8 +1191,12 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "ProjectedEdge/Arc": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands) only; not exercised natively",
+        "ProjectedEdge/Circle (not a listed case)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex"
+      }
     },
     {
       "id": "CM-030",
@@ -1285,7 +1321,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Spline/Line",
@@ -1300,8 +1338,11 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "Spline/ProjectedEdge": "Not covered"
+      }
     },
     {
       "id": "CM-034",
@@ -1327,7 +1368,9 @@
         "docs/decisions/core-modeling-cm1-primitives.md",
         "docs/testing/core-modeling.md",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+        "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+        "docs/decisions/core-modeling-cm1-model-edge-operands.md",
+        "docs/testing/core-modeling-cm1-model-edge-operands.md"
       ],
       "required_operand_cases": [
         "Ellipse/Line",
@@ -1342,8 +1385,11 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "Projected model-edge and external-vertex operand cases need associative CM4 source/repair adapters; internal sketch cases do not close these cases.",
-      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases."
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "projected_operand_results": {
+        "Ellipse/ProjectedEdge": "Not covered"
+      }
     },
     {
       "id": "CM-035",

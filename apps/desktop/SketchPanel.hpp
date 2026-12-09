@@ -151,6 +151,11 @@ class SketchPanel : public QWidget {
     void discard();
     void editSelected(QString entity = {});
     bool selectionEditable() const;
+    // A member Convert Entities generated in the current sketch; it cannot be moved or
+    // deleted, only related to.
+    bool convertedMember(QString id) const;
+    static constexpr const char *convertedReadOnly =
+        "Converted members are read-only; edit their source or conversion definition";
     void setTool(QString name);
     // Stops a Line/Polyline chain and keeps the tool active.
     void endChain();

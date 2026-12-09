@@ -451,10 +451,22 @@ class WorkflowContracts : public QObject {
                              .0225) < 1e-10);
             }
         auto *panel = s.window->findChild<SketchPanel *>();
+        // Since the CM1 model-edge operand work a converted sketch opens for editing so drawn
+        // geometry can relate to its members; the members themselves stay read-only.
         panel->chooseSketch(firstTarget);
-        QVERIFY(!panel->selectionEditable());
+        QVERIFY(panel->selectionEditable());
+        auto revision = s.client->state().revision;
         panel->editSelected();
+        QVERIFY(s.idle());
+        QVERIFY(panel->active());
+        for (auto &sk : all)
+            if (sk.id == firstTarget)
+                for (auto &e : sk.entities)
+                    QVERIFY(panel->convertedMember(e.id));
+        panel->discard();
+        QVERIFY(s.idle());
         QVERIFY(!panel->active());
+        QCOMPARE(s.client->state().revision, revision);
         // Edit the original source through native point properties; both conversions must rebuild.
         panel->chooseSketch(s.base.id);
         panel->editSelected(s.p1);

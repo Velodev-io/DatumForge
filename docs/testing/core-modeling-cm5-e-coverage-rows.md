@@ -245,8 +245,18 @@ Pull request #8 carries both CM5.e branches. In the first run:
 
 The cause and the change are described in `core-modeling-cm5-e-native-course-sketches.md`.
 Only the save and reopen waits were raised, to 60 s. After the change, `cm5.drawn_courses`,
-`cm5.course_rows` and `cm5.workflow_contracts` passed again on the available Mac. The
-hosted result of the rerun is recorded when it completes.
+`cm5.course_rows` and `cm5.workflow_contracts` passed again on the available Mac.
+
+The rerun (Actions run 48262601246, commit `ea4168b`) passed on all three systems,
+headless and without the hardware-only benchmark:
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 137 of 137 | 785 s |
+| macOS arm64 | 137 of 137 | 1,358 s |
+| Windows x86_64 | 137 of 137 | 1,511 s |
+
+Pull request #8 was then merged to `main` at `6af1a9e` on 9 December 2026.
 
 ## Not run
 - Windows and Linux native sessions, macOS x86_64, the physical 8 GB baseline, input

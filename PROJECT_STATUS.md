@@ -27,12 +27,18 @@ Last Updated: 2026-12-09
   On 9 December 2026, on the open CM5.e branch that adds `cm5.drawn_courses`, 137 of
   137 enabled tests passed (653 seconds). On the branch stacked on it, which adds
   `cm5.course_rows`, 138 of 138 enabled tests passed the same day (724 seconds).
+  On the CM1 model-edge operand branch, which adds two tests, 138 of 140 enabled
+  tests passed (728 seconds); the two failures were a stale assertion of the old
+  read-only rule and the register check for an evidence document not yet written.
+  Both pass after the fix; the full suite was not rerun.
 - **Hosted CI (8 December 2026):** on one commit, Linux (GCC 13.3), Windows
   (MSVC 19.52) and macOS arm64 (AppleClang 21) each passed 134 of 134 tests, run
   headless with no OpenGL and without the hardware-only benchmark. See
   [what a green run does and does not show](docs/testing/hosted-ci.md).
   The CM5.e.3 pull request (#7) passed 135 of 135 on each of the three systems the
-  same day, also headless.
+  same day, also headless. Pull request #8 (both CM5.e branches) passed 137 of 137 on
+  each system on 9 December 2026, after the save and reopen waits of
+  `cm5.drawn_courses` were raised to 60 s.
 - **Branches:** Pull request #2 merged `review/sketch-line-chain-20261208` on
   8 December 2026, which brought in all work from CM7 through the sketch line-chain
   fix. Pull requests #4 (hosted CI and the Windows fixes), #5 (these status
@@ -41,17 +47,18 @@ Last Updated: 2026-12-09
   that its work was already on `main`. Branch names quoted further down this file
   are historical. Pull request #7 then carried
   `review/cm5-e3-course-mutations-20261208` (CM5.e.3) to `main`, after its hosted CI
-  run passed. `review/cm5-e-native-course-sketches-20261209` is open and not merged:
-  it draws the five course models natively. `review/cm5-e-coverage-rows-20261209` is
-  stacked on it, also open and not merged: it gives the fourteen coverage rows that
-  had no accepted native build one each, and closes the per-row register. Hosted CI
-  has not run on either; it runs on a pull request to `main`.
+  run passed. Pull request #8 carried both CM5.e branches
+  (`review/cm5-e-native-course-sketches-20261209` and
+  `review/cm5-e-coverage-rows-20261209`) to `main` at `6af1a9e` on 9 December 2026,
+  after its hosted CI run passed. `review/cm1-model-edge-operands-20261209` holds the
+  CM1 relations to projected model edges and vertices; its pull request runs hosted
+  CI.
 - **Open work, in order:**
-  1. CM5.e is complete on the available Mac, on the two unmerged review branches
-     above. They need review, a pull request (which runs hosted CI) and a merge
-     decision. Three stated requirements that CM5.e found not to hold need a
-     decision too; they are listed under CM5.e below.
-  2. The whole-milestone gaps listed under CM0–CM3 and CM9 below.
+  1. Three stated requirements that CM5.e found not to hold need a decision; they
+     are listed under CM5.e below.
+  2. The whole-milestone gaps listed under CM0–CM3 and CM9 below. CM1's projected
+     straight-edge and vertex operands are done on the available Mac; circular-edge
+     and spline/ellipse projected operands are not.
   3. Smart Dimension Tasks C–G.
   4. Blocked gates that need hardware or credentials: real Windows and Linux
      machines, macOS x86_64, assistive technology, Apple notarization, and
@@ -94,7 +101,7 @@ The lettered task boxes are in [docs/CORE_MODELING.md](docs/CORE_MODELING.md). E
 task's record is in [task-status.json](docs/testing/task-status.json).
 
 - [/] **CM0: Baseline & Feasibility** — CM0.b, d and e pass. CM0.a is In progress (operand/restriction reconciliation open). CM0.c is Blocked: the full-round fillet experiment failed and general face blends are unproven.
-- [/] **CM1: Sketch Primitives & Relations** — Verified slices: five rectangle methods, four slot methods, ellipse/elliptical arc/parabola/spline, broader relations and cross-sketch Pierce. Open: projected model-edge and external-vertex operands, and per-variant acceptance.
+- [/] **CM1: Sketch Primitives & Relations** — Verified slices: five rectangle methods, four slot methods, ellipse/elliptical arc/parabola/spline, broader relations and cross-sketch Pierce. Relations to projected straight model edges and vertices pass on the available Mac (9 December 2026; [verification](docs/testing/core-modeling-cm1-model-edge-operands.md)). Open: circular-edge and spline/ellipse projected operands, and per-variant acceptance.
 - [/] **CM2: Sketch Editing**
   - [x] Straight-line trim (to closest, inside/outside) and dynamic extend slice.
   - [/] Power trim, corner trim, sketch fillet/chamfer, offset entities, sketch transforms and patterns: engine implemented, with a [scoped repair](docs/testing/core-modeling-cm2-editing-repair.md) verified on 14 November 2026. Broader native controls, the course corpus and per-variant acceptance are open.
@@ -110,7 +117,7 @@ task's record is in [task-status.json](docs/testing/task-status.json).
   - [x] CM5.b: Exact transient modeling previews in the CAD worker.
   - [x] CM5.c: Durable persistence, Boolean provenance & explicit repair.
   - [x] CM5.d: Native on-screen depth/thickness/draft manipulators & authoring, verified at five scales (100–200% DPR).
-  - [x] CM5.e: Course workflow verification, on the available Mac. Reopened on 6 December 2026: the earlier cases were rectangle stand-ins, not the course profiles. Closed on 9 December 2026 on two review branches that are not yet reviewed or merged.
+  - [x] CM5.e: Course workflow verification, on the available Mac. Reopened on 6 December 2026: the earlier cases were rectangle stand-ins, not the course profiles. Closed on 9 December 2026; merged by pull request #8 after hosted CI passed on all three systems.
     - Done: T5 Tutorials 1–3 and the T6 contours, sketch reuse and open-cut sides on the actual course profiles ([evidence](docs/testing/core-modeling-cm5-e-course.md)).
     - Done: generated examples for open thin, thin revolve and standalone draft, which have no dimensioned course example.
     - Done: native replay on seeded course sketches at five Cocoa scales ([evidence](docs/testing/core-modeling-cm5-e2-native-course.md)).

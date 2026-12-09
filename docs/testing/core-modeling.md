@@ -797,3 +797,14 @@ fixes evaluated curve endpoints, exact advanced-curve fillets/intersections,
 oriented offsets and caps, chamfer geometry, constraint disclosure, copied point
 identity and pattern input limits. Its scoped checks and acceptance limits are
 recorded separately; broader native controls and deferred gates remain open.
+
+### 9 December — CM1 relations to projected model edges and vertices
+
+A sketch that Convert Entities writes into can now hold drawn geometry, relations and
+dimensions; the converted members and their Fixed relations stay read-only. Conversions
+gain slot identities and member copies (version 2, reader rank 20). The
+[decision](../decisions/core-modeling-cm1-model-edge-operands.md) and the
+[verification record](core-modeling-cm1-model-edge-operands.md) give the store and
+native cases, the full-suite run, five Cocoa scales, falsification and the limits
+(circular-edge and spline/ellipse projected operands have no case). The eight affected
+register rows stay Blocked; full acceptance stays Blocked.

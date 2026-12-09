@@ -101,8 +101,11 @@ Plan::Plan(QCborArray sketches, QCborArray definitions,
         QCborMap declared;
         for (auto member = it->cbegin(); member != it->cend(); ++member) {
             domain::id(member.key());
+            // A sketch edited after Convert Entities keeps a copy of each declared member;
+            // the copy must have the declared role (the rebuild replaces it).
             check((member.value() == "Point" || member.value() == "Curve") &&
-                      !node->members.contains(member.key()),
+                      (!node->members.contains(member.key()) ||
+                       node->members.value(member.key()) == member.value()),
                   "InvalidInput", "Transient member role/identity collision");
             node->members.insert(member.key(), member.value());
             declared.insert(member.key(), member.value());

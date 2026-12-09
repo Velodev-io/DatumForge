@@ -1,0 +1,15 @@
+$ ctest --preset macos-debug -R "cm0.coverage|cm4.workflow_contracts|cm1.model_edge" --output-on-failure
+Test project <repo>/build/macos-debug
+    Start  62: cm0.coverage
+1/4 Test  #62: cm0.coverage .....................   Passed    0.17 sec
+    Start 102: cm1.model_edge_operands
+2/4 Test #102: cm1.model_edge_operands ..........   Passed    1.55 sec
+    Start 106: cm4.workflow_contracts
+3/4 Test #106: cm4.workflow_contracts ...........   Passed   37.39 sec
+    Start 110: cm1.model_edge_native
+4/4 Test #110: cm1.model_edge_native ............   Passed    4.46 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =  43.59 sec
+exit=0

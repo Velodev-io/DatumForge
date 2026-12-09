@@ -171,7 +171,9 @@ SupportEditor::SupportEditor(Client *c, QCborMap d, QWidget *parent, QString sel
     auto *sourceLayout = new QHBoxLayout(sourceButtons);
     sourceLayout->setContentsMargins(0, 0, 0, 0);
     addSource = new QPushButton("Add selected source");
+    addSource->setObjectName("supportAddSource");
     removeSource = new QPushButton("Remove selected source");
+    removeSource->setObjectName("supportRemoveSource");
     sourceLayout->addWidget(addSource);
     sourceLayout->addWidget(removeSource);
     form->addRow(sourceButtons);
@@ -723,7 +725,10 @@ model::SupportDefinition SupportEditor::candidate() const {
             });
             result.attachments.push_back(a);
         } else {
+            // A new conversion names its members by source slot, so relations to them
+            // survive a source repair; an existing one keeps its identities.
             model::Conversion c;
+            c.slotIdentity = true;
             for (auto &old : result.conversions)
                 if (old.id == recordId)
                     c = old;
