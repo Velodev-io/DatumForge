@@ -126,6 +126,13 @@ tests record it and work around it with native tools only.
    sketch. A converted sketch cannot hold drawn geometry here, so the edge is drawn: a
    3 Point Arc between the line ends, concentric with the origin, radius 28. It is not
    associated with the feature's edge.
+
+   Note added later on 9 December 2026: the CM1 model-edge operand work
+   ([decision](../decisions/core-modeling-cm1-model-edge-operands.md)) makes a converted
+   sketch editable and lets relations use projected edges and vertices, which covers
+   deviations 3 and 4 in the product. That work is on its own review branch. This test
+   was not changed and still uses the workarounds above. A circular edge such as the R28
+   edge still converts to a B-spline, so Concentric to it has no case yet.
 5. **The Right Plane sketch frame differs** (T6 Tutorial 1). The desktop's is +Y across
    and +Z up; the course's is −Z across and +Y up. The sketches are drawn as the course
    shows them on screen, so the part is the course part turned a quarter turn about X.
