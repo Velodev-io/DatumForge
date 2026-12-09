@@ -730,6 +730,10 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             return;
         if (x == gestureOrigin.x && y == gestureOrigin.y)
             return;
+        if (convertedMember(id)) {
+            context->setText(convertedReadOnly);
+            return;
+        }
         gestureIsWorker = true;
         gesturePreview.clear();
         auto interaction = fields({{"kind", "Drag"},
@@ -1889,8 +1893,13 @@ void SketchPanel::previewDraft() {
                                    fields({{"sketches", sketch::encode(draft)}}));
     });
 }
+// A Convert Entities sketch is editable: drawn geometry, relations and dimensions may join
+// the converted members, which stay read-only.
 bool SketchPanel::selectionEditable() const {
-    return !model::convertedSketch(supportDocument, sketchId());
+    return true;
+}
+bool SketchPanel::convertedMember(QString id) const {
+    return model::convertedMembers(supportDocument, sketchId()).contains(id);
 }
 bool SketchPanel::dimensionAvailable() const {
     return editing && selectionEditable() && client->ready() && !client->outstanding() &&
@@ -1906,11 +1915,6 @@ void SketchPanel::choosePlane(QString name) {
         plane->setCurrentText(name);
 }
 void SketchPanel::editSelected(QString entity) {
-    if (!selectionEditable()) {
-        context->setText(
-            "Converted members are read-only; edit their source or conversion definition");
-        return;
-    }
     if (!client->ready() || client->outstanding() || committing)
         return;
     if (!editing) {
@@ -2578,6 +2582,10 @@ void SketchPanel::deleteSelected() {
                    cons.end());
         selectedId.clear();
         refreshSpatial();
+        return;
+    }
+    if (convertedMember(selectedId)) {
+        context->setText(convertedReadOnly);
         return;
     }
     view->cancelPointerInput();
