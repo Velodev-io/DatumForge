@@ -664,6 +664,10 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
 
       These variants stay covered only by the analytical engine fixtures (CM-142,
       CM-143, CM-148). They are not course acceptance.
+
+      *Since 9 December 2026* each also has an accepted native build (`cm5.course_rows`):
+      thin revolve on the T5 Tutorial 2 section, standalone draft on the T6 Tutorial 2
+      base, open thin on the generated outline. That is still not course acceptance.
     - *Generated examples (6 December 2026), not course models:* `cm5.course_generated`
       builds course-like examples for those three variants and checks them against
       exact kernel-free oracles:
@@ -703,6 +707,27 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
     - **Dependency recorded separately:** drawing the course sketches with the native
       sketch tools is not replayed, so the end-to-end course claim stays open.
     - Evidence: [CM5.e.2 native course](docs/testing/core-modeling-cm5-e2-native-course.md).
+  - *Course replay, drawn (9 December 2026):* the dependency above is closed on the
+    available Mac. Five slots of a new class `DrawnCoursesCM5` (CTest
+    `cm5.drawn_courses`) build T5 Tutorials 1–3 and T6 Tutorials 1–2 with nothing
+    seeded.
+    - Each sketch is drawn with pointer clicks on the sketch canvas, off its
+      dimensions, then related and dimensioned in the PropertyManager, solved by the
+      worker to `FullyDefined · DOF 0` and accepted. The accepted geometry equals the
+      course coordinates to 1e-9 mm.
+    - The features are then built through the FeaturePanel and the contour dialog and
+      measured against the same closed forms and oracle, with undo, redo, save and
+      reopen.
+    - Two desktop changes were needed: the support editor offers a modeling intent's
+      faces, edges and vertices, and the arc tools join an arc end to an existing point
+      it is placed on.
+    - Twelve deviations from the course are recorded, among them: Convert Entities
+      cannot share a sketch with drawn lines; face edges cannot be referenced from a
+      sketch; Sketch Fillet is not offered by the desktop; the Right Plane sketch frame
+      differs from the course's; input is synthetic and selection is through the
+      entity list.
+    - The seeded slots and every CM5.e.3 mutation scenario stay seeded.
+    - Evidence: [CM5.e native course sketches](docs/testing/core-modeling-cm5-e-native-course-sketches.md).
 - [x] **e.3 — Apply upstream and failure mutations.** Change sketch dimensions,
   datum offset/angle, start/termination support, body stage and revolve axis.
   Confirm reference-ended features follow new geometry while intended direction,
@@ -741,6 +766,11 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
       Up To Vertex, Up To Body, Up To Next and Offset From Surface ends; thickness on a
       reference-ended feature; the `Ambiguous` lineage state; native repair. The
       evidence lists each item of this step against what is covered.
+    - *Since 9 December 2026* `cm5.course_rows` covers natively, on the T6 Tutorial 2
+      base: a start on a face and on a vertex under an upstream edit (refused with
+      `ReferenceMissing`; the start does not follow), and Up To Vertex, Up To Body, Up
+      To Next and Offset From Surface ends. Still not covered: thickness on a
+      reference-ended feature, the `Ambiguous` state, native repair on a course model.
     - Evidence: [CM5.e.3 course mutations](docs/testing/core-modeling-cm5-e3-course-mutations.md).
 - [x] **e.4 — Run final current-source verification once stable.** Run the full
   enabled suite, pinned format, changed/affected-source Clang analysis, ownership,
@@ -759,7 +789,7 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
   - *Note (8 December 2026):* the counts above are from November 2026. The latest
     current-source run is in the [CM5.e.3 evidence](docs/testing/core-modeling-cm5-e3-course-mutations.md):
     136 of 136 enabled tests, 356 sources, five native scales, on the available Mac.
-- [ ] **e.5 — Close coverage and deliver reviewable tasks.** Update each of the
+- [x] **e.5 — Close coverage and deliver reviewable tasks.** Update each of the
   29 rows with actual analytical/native test references and separate implementation,
   engine, storage, native and full-acceptance outcomes. Reconcile CORE_MODELING,
   docs/README, execution summaries and build commands. Keep failed attempts and
@@ -775,10 +805,28 @@ agree. New native tests plus affected workspace/CM4/legacy regressions pass.
     - **Fixed on 9 December 2026:** the native column now names the actual
       `WorkflowContractsCM5` slots, or says None. A new column names the course-model
       engine and store tests. The counts are below the matrix.
-    - **Still open in this step:** separate implementation, engine, storage, native
+    - **Left open by that correction:** separate implementation, engine, storage, native
       and full-acceptance outcomes for each row; the same reconciliation in the
-      page-indexed coverage register; the rows with no native build; drawing the
-      course sketches natively.
+      page-indexed coverage register; the rows with no native build.
+    - **Closed on 9 December 2026:** drawing the course sketches natively (see e.2).
+    - **Closed on 9 December 2026, on the available Mac:** the rest of this step.
+      - *Rows with no native build:* `CourseRowsCM5` (CTest `cm5.course_rows`,
+        `tests/core_modeling/course_rows_cm5.cpp`) gives each of the fourteen an accepted
+        native build with exact measurement, undo, redo, one upstream change or refused
+        setting, save and reopen. Thirteen are on a course sketch or body and one (open
+        thin) on a generated example. None is a step the course performs.
+      - *Outcomes per row:* each CM5 entry of the page-indexed register
+        (`docs/research/core-modeling-coverage.json`) now states its implementation,
+        engine, storage, native and full-acceptance outcome separately and names the
+        actual slots. The stale "drawing the course sketch natively remains open" and
+        "not run" statements are gone. Every row's status stays In progress, because
+        full acceptance is Blocked for every row.
+      - *Found, not changed:* three stated requirements do not hold as written (listed
+        under the matrix).
+      - *Failed attempts kept:* the first native run of the drawn courses (in its
+        artifact folder) and the falsification run of the new slots.
+      - No production source changed in this part.
+    - Evidence: [CM5.e coverage rows](docs/testing/core-modeling-cm5-e-coverage-rows.md).
     - Retained completion status in `PROJECT_STATUS.md` and `docs/CORE_MODELING.md`.
     - Delivered review branch `review/cm5-d-20261114` to remote origin.
 
@@ -787,8 +835,14 @@ available-Mac/course scope passes, remaining acceptance gates are explicit, and
 verified task branches are delivered. Full acceptance stays Blocked until its
 separate missing checks pass; no Module 11 work begins.
 
-*Status of this gate (9 December 2026):* not met. Fourteen of the 29 rows have no
-accepted native build on a course model (see the matrix), and e.5 is open. The Module 11 clause is historical:
+*Status of this gate (9 December 2026):* met for the available-Mac and course scope,
+subject to review. Every row has actual per-variant engine and native evidence, the five
+course models are drawn natively with nothing seeded, and the remaining gates are
+explicit. What the gate does not say: 13 rows are evidenced by variants on course
+geometry and one by a generated example, because the course does not perform them; three
+stated requirements do not hold as written; the work is on two review branches that are
+not reviewed or merged, and hosted CI has not run on them. Full acceptance stays Blocked.
+The Module 11 clause is historical:
 Modules 11 and 12 were authorized on 22 and 23 November 2026 and are implemented.
 
 ## Coverage matrix: all 29 CM5 variants
@@ -805,48 +859,77 @@ How to read the columns, as corrected on 9 December 2026:
 - **Native test** names a real `WorkflowContractsCM5` slot. A slot named `course…` runs
   on a seeded course sketch. "Stand-in" is a rectangle or box with course parameters.
   "Preview only" and "Panel only" build no accepted feature.
+- **`CourseRowsCM5::…`** (CTest `cm5.course_rows`, since 9 December 2026) is an accepted
+  native build for a row that had none. The five dimensioned tutorials do not use these
+  variants, so each is one changed setting of a course feature, one feature added to a
+  course body, or (open thin) a generated example. It is not a course step. Each slot
+  also applies one upstream change or one refused setting.
+- **Drawn course sketches** are not listed per row. Since 9 December 2026 the slots of
+  `DrawnCoursesCM5` (CTest `cm5.drawn_courses`) build the five course models from
+  natively drawn sketches. They give a second accepted native build, with nothing
+  seeded, to 13 rows that already had one: CM-120, 124, 125, 131, 132, 133, 134, 136,
+  138, 141, 144, 145 and 146. They add no row to the counts below.
 - **Course-model engine and store tests** are CTest names. "Generated" means a
   course-like example where the course has no dimensioned one.
 - **Expected independent result** and **Upstream / repair scenario** state the
   requirement. They are not evidence that it was met.
 
-Native counts: 15 rows have an accepted native build on a course model. CM-148 has a
-box stand-in only. Six rows (CM-121, 122, 123, 128, 129, 140) reach the panel or a
-preview without an accepted feature. Seven rows (CM-126, 127, 130, 137, 139, 142, 143)
-have no native test. Rows with no course-model test at all: CM-121, 122, 126, 128, 129,
-130, 137, 139, 140.
+Native counts (9 December 2026, after `cm5.course_rows`):
 
-| Coverage ID | Source pages | Required variant | Analytical engine functions | Native test (`WorkflowContractsCM5` slot) | Course-model engine and store tests | Expected independent result | Upstream / repair scenario | Prerequisites |
+- 28 rows have an accepted native build on a course sketch or a course body. 15 are
+  course steps (13 of them also on natively drawn sketches). 13 are variants on course
+  geometry that the course does not perform: CM-121, 122, 123, 126, 127, 128, 129, 130,
+  137, 139, 140, 143, 148.
+- CM-142 has an accepted native build on a generated example only; the course has no
+  dimensioned one.
+- No row is left at panel only, preview only or none.
+- Rows whose course-model evidence is native only, with no course-model engine or store
+  test: CM-121, 122, 126, 128, 129, 130, 137, 139, 140.
+
+Three stated requirements do not hold as written and were left as found (see the
+[coverage rows evidence](docs/testing/core-modeling-cm5-e-coverage-rows.md)):
+
+- a feature that references a body face or vertex does not follow an upstream change to
+  it; the upstream edit is refused until the reference is replaced (CM-121, 122, 126,
+  127, 128, 148);
+- a zero start offset is accepted (CM-123);
+- an over-thick open thin wall is built trimmed, not refused (CM-142).
+
+The engine column lists `cm5_store:main()` and `cm5_repair:main()` against CM-120, 145
+and 148. Those tests verify the store and the repair mechanism with one Up To Surface
+intent each. They do not store or repair that row's variant.
+
+| Coverage ID | Source pages | Required variant | Analytical engine functions | Native test (`WorkflowContractsCM5` slot unless a class is named) | Course-model engine and store tests | Expected independent result | Upstream / repair scenario | Prerequisites |
 |---|---|---|---|---|---|---|---|---|
 | CM-120 | T5 17–19 | Sketch-plane start | `modeContracts()`, `startsAndLimits()`, `cm5_store:main()` | `courseT5Tutorial1Draft`, `courseT6Tutorial1ContoursAndReuse` (default start, accepted) | `cm5.course_t5`, `cm5.course_t6` | Extrusion starts at Z=0; volume = L * W * depth; bounds match oriented sketch frame | Angled plane/datum support movement rebuilds along new normal without coordinate drift | Planar sketch support datum/face (CM4.a), closed profile wire (CM1) |
-| CM-121 | T5 17–19 | Surface/face/plane start | `modeContracts()`, `startsAndLimits()`, `curvedLimits()` | Panel only: `savedParametersAndPointerRegression` reloads a saved Surface start reference. Nothing is built | None | Extrusion station starts on selected face; cap trimmed to face boundary; independent volume | Upstream solid face movement shifts start station; missing face triggers candidate repair | Prior solid body with selectable face reference (CM5.b/c) |
-| CM-122 | T5 17–19 | Vertex start | `modeContracts()`, `startsAndLimits()` | Preview only: `typedInputsAndParameterHandles`, discarded | None | Start plane projected through topological vertex normal to extrusion direction; exact station | Vertex station moved upstream rebuilds feature at new station; deleted vertex diagnostic | Prior topological vertex reference on separate body or datum |
-| CM-123 | T5 17–19 | Offset start | `modeContracts()`, `startsAndLimits()` | Preview only: `typedInputsAndParameterHandles` (Offset −5 mm), discarded | `cm5.course_mutations` (T5 Tutorial 1 start moved 5 mm; a mutation, not a course step) | Signed distance offset along extrusion axis before start; depth independent of offset | Inverting offset sign or reversing direction preserves magnitude; zero offset rejected | Base sketch plane or selected surface start reference |
+| CM-121 | T5 17–19 | Surface/face/plane start | `modeContracts()`, `startsAndLimits()`, `curvedLimits()` | `CourseRowsCM5::surfaceStartOnT6Tutorial2` (accepted on the T6 Tutorial 2 base; not a course step). Panel only: `savedParametersAndPointerRegression` | None | Extrusion station starts on selected face; cap trimmed to face boundary; independent volume | Upstream solid face movement shifts start station; missing face triggers candidate repair | Prior solid body with selectable face reference (CM5.b/c) |
+| CM-122 | T5 17–19 | Vertex start | `modeContracts()`, `startsAndLimits()` | `CourseRowsCM5::vertexStartOnT6Tutorial2` (accepted on the T6 Tutorial 2 base; not a course step). Preview only: `typedInputsAndParameterHandles` | None | Start plane projected through topological vertex normal to extrusion direction; exact station | Vertex station moved upstream rebuilds feature at new station; deleted vertex diagnostic | Prior topological vertex reference on separate body or datum |
+| CM-123 | T5 17–19 | Offset start | `modeContracts()`, `startsAndLimits()` | `CourseRowsCM5::offsetStartOnT5Tutorial3` (the T5 Tutorial 3 feature with a 5 mm start offset; the offset is not a course step). Preview only: `typedInputsAndParameterHandles` | `cm5.course_mutations` (T5 Tutorial 1 start moved 5 mm; a mutation, not a course step) | Signed distance offset along extrusion axis before start; depth independent of offset | Inverting offset sign or reversing direction preserves magnitude; zero offset rejected | Base sketch plane or selected surface start reference |
 | CM-124 | T5 20–25 | Blind depth | `modeContracts()`, `startsAndLimits()`, `booleansAndBodies()` | `courseT5Tutorial1Draft`; stand-in `asymmetricDraftRectangleFixture` | `cm5.course_t5` (Tutorial 1), `cm5.course_t6` (ring Blind 12 and 34) | Extruded length equals depth; volume = profile_area * depth; viewport handle edits value | Spinbox or manipulator drag updates draft preview; undo/redo restores exact volume | Valid closed profile and positive finite depth parameter |
 | CM-125 | T5 20–25 | Midplane total depth | `modeContracts()`, `startsAndLimits()`, `draftedDirections()` | `courseT5Tutorial3Thin`, `courseT6Tutorial1ContoursAndReuse` | `cm5.course_t5` (Tutorial 3), `cm5.course_t6`; edits in `cm5.course_mutations` | Total depth split symmetrically: depth/2 on each side; Direction 2 controls inactive | Selecting Midplane disables Direction 2; switching to Blind restores Direction 2 | Planar profile and positive total depth value |
-| CM-126 | T5 20–25 | Up To Vertex | `modeContracts()`, `startsAndLimits()` | None | None | Termination planar station matches vertex projected along direction; no fixed depth fallback | Target vertex moved upstream updates termination station; vertex behind start refused | Target topological vertex reference on separate body or datum |
-| CM-127 | T5 20–25 | Up To Surface | `modeContracts()`, `startsAndLimits()`, `curvedLimits()` | None | `cm5.course_mutations` on generated supports (end plane, end face), not course steps | End cap trimmed exactly to target planar/curved face; cap matches face curvature | Target surface moved or curved radius modified updates cap; non-intersecting surface refused | Target face reference spanning profile projection footprint |
-| CM-128 | T5 20–25 | Offset From Surface | `modeContracts()`, `startsAndLimits()`, `curvedLimits()` | Panel only: `savedParametersAndPointerRegression` reloads a saved offset and side. Nothing is built | None | End cap terminates at normal offset distance from reference face; both sides supported | Reversing extrusion direction leaves normal offset side independent; excessive offset refused | Target face reference and positive offset distance |
-| CM-129 | T5 20–25 | Up To Body | `modeContracts()`, `booleansAndBodies()` | Preview only: `typedInputsAndParameterHandles`, discarded | None | Extrusion terminates on first encountered surface of explicit body; merges or new body | Target body moved upstream updates limit; deleted target body preserves pending diagnostic | Explicit target body reference in producing stage |
-| CM-130 | T5 20–25 | Up To Next | `modeContracts()`, `startsAndLimits()`, `booleansAndBodies()` | None | None | Terminates on first admissible intersected boundary of explicit body in direction | Obstructing geometry added/removed changes limit; no intersection returns failure | Intersecting target solid body along direction vector |
+| CM-126 | T5 20–25 | Up To Vertex | `modeContracts()`, `startsAndLimits()` | `CourseRowsCM5::upToVertexOnT6Tutorial2` (accepted on the T6 Tutorial 2 base; not a course step) | None | Termination planar station matches vertex projected along direction; no fixed depth fallback | Target vertex moved upstream updates termination station; vertex behind start refused | Target topological vertex reference on separate body or datum |
+| CM-127 | T5 20–25 | Up To Surface | `modeContracts()`, `startsAndLimits()`, `curvedLimits()` | `CourseRowsCM5::upToSurfaceOnT6Tutorial2` (accepted on the T6 Tutorial 2 base, planar face; not a course step) | `cm5.course_mutations` on generated supports (end plane, end face), not course steps | End cap trimmed exactly to target planar/curved face; cap matches face curvature | Target surface moved or curved radius modified updates cap; non-intersecting surface refused | Target face reference spanning profile projection footprint |
+| CM-128 | T5 20–25 | Offset From Surface | `modeContracts()`, `startsAndLimits()`, `curvedLimits()` | `CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2` (both sides, accepted on the T6 Tutorial 2 base; not a course step). Panel only: `savedParametersAndPointerRegression` | None | End cap terminates at normal offset distance from reference face; both sides supported | Reversing extrusion direction leaves normal offset side independent; excessive offset refused | Target face reference and positive offset distance |
+| CM-129 | T5 20–25 | Up To Body | `modeContracts()`, `booleansAndBodies()` | `CourseRowsCM5::upToBodyOnT6Tutorial2` (accepted on the T6 Tutorial 2 base; not a course step). Preview only: `typedInputsAndParameterHandles` | None | Extrusion terminates on first encountered surface of explicit body; merges or new body | Target body moved upstream updates limit; deleted target body preserves pending diagnostic | Explicit target body reference in producing stage |
+| CM-130 | T5 20–25 | Up To Next | `modeContracts()`, `startsAndLimits()`, `booleansAndBodies()` | `CourseRowsCM5::upToNextOnT6Tutorial2` (accepted on the T6 Tutorial 2 base; not a course step) | None | Terminates on first admissible intersected boundary of explicit body in direction | Obstructing geometry added/removed changes limit; no intersection returns failure | Intersecting target solid body along direction vector |
 | CM-131 | T5 20–25 | Through All | `modeContracts()`, `startsAndLimits()`, `openCuts()` | `courseT6Tutorial2OpenCutSides` | `cm5.course_t6`; `cm5.course_mutations` (cut on the face) | Cut passes completely through target body bounds; volume removed matches intersection | Target body resized upstream automatically re-cuts through enlarged target | Cut operation and intersecting target body |
 | CM-132 | T5 20–25 | Independent Direction 2 | `modeContracts()`, `draftedDirections()` | `courseT5Tutorial1Draft`, `courseT6Tutorial1ContoursAndReuse`; Direction 2 handle in `typedInputsAndParameterHandles` | `cm5.course_t5` (Tutorial 1), `cm5.course_t6`; `cm5.course_mutations` (Direction 2 15 → 22) | Dir 1 depth=10 mm, draft=35 deg; Dir 2 depth=15 mm, draft=0 deg (T5 Tutorial 1 model) | Modifying Direction 2 does not alter Direction 1 depth/draft; independent manipulators | Active Direction 2 checkbox in non-Midplane mode |
 | CM-133 | T5 20–25 | Reverse direction | `modeContracts()`, `startsAndLimits()`, `revolves()` | `courseT6Tutorial2OpenCutSides`; stand-in `t6OpenProfileCut` | `cm5.course_t6` (cut reversed into the part) | Vector flips 180 deg (-Normal); signed depth positive; viewport handle flips axis | Reversing preserves depth magnitude and draft settings; preview updates immediately | Active extrude or revolve intent |
 | CM-134 | T5 20–25 | Draft inward/outward | `modeContracts()`, `draftedDirections()`, `curvedLimits()` | `courseT5Tutorial1Draft` (inward); stand-in `asymmetricDraftRectangleFixture` (outward); refused draft in `courseT6Tutorial1UpstreamEditAndRestart` | `cm5.course_t5` (35° inward; outward also); `cm5.course_mutations` (draft closing the profile refused) | Draft angle expands/contracts area along depth; cap area = base * (1 +/- tan*d/r)^2 | Excessive inward draft causing self-intersection/collapse triggers validation refusal | Draft angle in (0, pi/2) radians |
 | CM-135 | T5 20–25 | Live depth/draft manipulator | `workerContract()`, `transportContract()` | `courseT5Tutorial1Draft` (depth and draft handles); `draftLifecycleAndCancel` (cancel) | Native only | Pointer drag updates depth in real-time; transient mesh published; exact commit on Accept | Escape or Cancel restores accepted mesh; invalid input prevents commit and retains draft | CM5.d display preview protocol and viewport pick handle |
 | CM-136 | T5 36–37, 39–41 | Solid revolve | `modeContracts()`, `revolves()`, `derivedAxis()` | `courseT5Tutorial2Revolve`; stand-in `revolveModesAndAngles` | `cm5.course_t5` (Tutorial 2); `cm5.course_mutations` (axis changes) | Swept solid about coplanar axis; full 2pi torus volume = 2pi*R_centroid*Area; angle in [0, 2pi] | Non-coplanar axis rejected; angle > 2pi refused; axis reference change updates center | Closed profile and coplanar linear axis/sketch line |
-| CM-137 | T5 36–37, 39–41 | Revolve cut | `modeContracts()`, `revolves()`, `booleansAndBodies()` | None | None | Annular cut boolean difference against target body; volume matches swept profile cut | Profile outside target body produces no-volume-change warning; target edit rebuilds cut | Intersecting target body and valid revolve profile and axis |
+| CM-137 | T5 36–37, 39–41 | Revolve cut | `modeContracts()`, `revolves()`, `booleansAndBodies()` | `CourseRowsCM5::revolveCutOnT5Tutorial2` (a groove cut in the T5 Tutorial 2 course revolve; not a course step) | None | Annular cut boolean difference against target body; volume matches swept profile cut | Profile outside target body produces no-volume-change warning; target edit rebuilds cut | Intersecting target body and valid revolve profile and axis |
 | CM-138 | T5 36–37, 39–41 | One-direction thin thickness | `modeContracts()`, `thinSections()` | `courseT5Tutorial3Thin`; stand-in `thinExtrusionRectangleFixture` | `cm5.course_t5` (Tutorial 3); `cm5.course_mutations` (thickness, collapse) | Offset band along normal on one side; wall thickness equals specified; area = perimeter * t | Reversing thickness side flips inner/outer offset; thickness collapsing loop refused | Open or closed sketch wire |
-| CM-139 | T5 36–37, 39–41 | Midplane thin thickness | `modeContracts()`, `thinSections()`, `revolves()` | None | None | Total wall thickness split t/2 inwards, t/2 outwards; distinct from extrusion depth Midplane | Combines orthogonally with Blind, Midplane, or reference depth extents | Base sketch wire and positive wall thickness |
-| CM-140 | T5 36–37, 39–41 | Independent two-direction thickness | `modeContracts()`, `thinSections()` | Fields and handle only: `typedInputsAndParameterHandles`, discarded without a preview | None | Inner t1 and outer t2 independent; total wall = t1 + t2; exact offset boundaries | Edit t1 independently of t2; save/reopen preserves both values without collapsing | Base sketch wire and independent positive thickness values |
+| CM-139 | T5 36–37, 39–41 | Midplane thin thickness | `modeContracts()`, `thinSections()`, `revolves()` | `CourseRowsCM5::midplaneThinOnT5Tutorial3` (the T5 Tutorial 3 feature with its wall split about the outline; not a course step) | None | Total wall thickness split t/2 inwards, t/2 outwards; distinct from extrusion depth Midplane | Combines orthogonally with Blind, Midplane, or reference depth extents | Base sketch wire and positive wall thickness |
+| CM-140 | T5 36–37, 39–41 | Independent two-direction thickness | `modeContracts()`, `thinSections()` | `CourseRowsCM5::twoDirectionThinOnT5Tutorial3` (the T5 Tutorial 3 feature with 3 mm in and 1 mm out; not a course step). Fields and handle: `typedInputsAndParameterHandles` | None | Inner t1 and outer t2 independent; total wall = t1 + t2; exact offset boundaries | Edit t1 independently of t2; save/reopen preserves both values without collapsing | Base sketch wire and independent positive thickness values |
 | CM-141 | T5 36–37, 39–41 | Closed thin profile | `modeContracts()`, `thinSections()`, `startsAndLimits()` | `courseT5Tutorial3Thin` | `cm5.course_t5` (Tutorial 3); `cm5.course_mutations` (centres 60 → 80) | Annular solid tube; T5 3 mm inward example with 20 mm Midplane depth; valid inner/outer walls | Sketch dimension changes update tube cross section; thickness exceeding curvature refused | Closed profile (rectangle/circle) |
-| CM-142 | T5 36–37, 39–41 | Open thin profile | `modeContracts()`, `thinSections()`, `revolves()` | None | `cm5.course_generated` (generated; no course example) | End-capped planar ribbon solid; caps normal to endpoints; volume = wire_length * t * depth | Self-intersecting offset ribbon rejected; editing wire length updates solid length | Open sketch curve chain |
-| CM-143 | T5 36–37, 39–41 | Thin revolve | `modeContracts()`, `revolves()` | None | `cm5.course_generated` (generated; no course example) | Revolved thin section about axis; open/closed sections; Pappus-Guldinus volume check | Axis crossing open wire or offset band rejected; angle parameter updates sector | Open or closed wire and coplanar non-intersecting axis |
+| CM-142 | T5 36–37, 39–41 | Open thin profile | `modeContracts()`, `thinSections()`, `revolves()` | `CourseRowsCM5::openThinOnT6Tutorial2Outline` (generated example; no course example) | `cm5.course_generated` (generated; no course example) | End-capped planar ribbon solid; caps normal to endpoints; volume = wire_length * t * depth | Self-intersecting offset ribbon rejected; editing wire length updates solid length | Open sketch curve chain |
+| CM-143 | T5 36–37, 39–41 | Thin revolve | `modeContracts()`, `revolves()` | `CourseRowsCM5::thinRevolveOnT5Tutorial2` (the T5 Tutorial 2 section as a 1 mm wall; the course revolves it solid) | `cm5.course_generated` (generated; no course example) | Revolved thin section about axis; open/closed sections; Pappus-Guldinus volume check | Axis crossing open wire or offset band rejected; angle parameter updates sector | Open or closed wire and coplanar non-intersecting axis |
 | CM-144 | T6 9–11, 27–28 | Selected contours | `profileContracts()`, `selectedRegions()` | `courseT6Tutorial1ContoursAndReuse`; stand-in `t6SelectedContoursAndReuse` | `cm5.course_t6`; `cm5.course_mutations` (shared sketch edit) | Selected individual cells/holes from complex sketch; stable region descriptors; valid union | Overlapping or touching hole selections rejected; non-selected curve edit preserves cell | Multi-region planar sketch |
 | CM-145 | T6 9–11, 27–28 | Reuse sketch regions | `selectedRegions()`, `cm5_store:main()`, `cm5_repair:main()` | `courseT6Tutorial1ContoursAndReuse`, `courseT6Tutorial1UpstreamEditAndRestart`; stand-in `t6SelectedContoursAndReuse` | `cm5.course_t6`; `cm5.course_mutations` (shared sketch edit, body stages) | Single sketch feeds multiple features; each references distinct/shared cells; sketch unconsumed | Editing shared sketch updates all dependents; deleting one feature leaves sibling intact | Shared sketch with multiple regions |
 | CM-146 | T6 9–11, 27–28 | Open-profile cut | `profileContracts()`, `openCuts()` | `courseT6Tutorial2OpenCutSides`; stand-in `t6OpenProfileCut` | `cm5.course_t6`; `cm5.course_mutations` | Open curve extended across body creates unambiguous curtain; removes material on cut side | Open curve that does not completely cross target body boundary refused with error | Target body and open sketch wire spanning target |
 | CM-147 | T6 9–11, 27–28 | Flip side to cut | `profileContracts()`, `openCuts()` | `courseT6Tutorial2OpenCutSides`; stand-in `t6OpenProfileCut` | `cm5.course_t6`; `cm5.course_mutations` (flipped side refused) | Toggling flipSide removes opposite partition; volume_side1 + volume_side2 = target_volume | Flip state preserved across save/reopen; undo/redo restores flipped partition | Open-profile cut on target body |
-| CM-148 | T8 2 | Standalone draft | `modeContracts()`, `standaloneDraft()`, `cm5_repair:main()` | Stand-in only: `t8StandaloneDraftAndRepair` (box; no course example) | `cm5.course_generated` (generated; no course example) | Draft applied to existing faces using neutral plane and pull direction; exact angle change | Deleted face reference triggers candidate repair; invalid draft causing collapse refused | Existing solid body, neutral plane, pull direction, selected faces |
+| CM-148 | T8 2 | Standalone draft | `modeContracts()`, `standaloneDraft()`, `cm5_repair:main()` | `CourseRowsCM5::standaloneDraftOnT6Tutorial2` (the T6 Tutorial 2 base, inward then outward; no course example). Stand-in: `t8StandaloneDraftAndRepair` (box, face repair) | `cm5.course_generated` (generated; no course example) | Draft applied to existing faces using neutral plane and pull direction; exact angle change | Deleted face reference triggers candidate repair; invalid draft causing collapse refused | Existing solid body, neutral plane, pull direction, selected faces |
 
 ## Verification commands and evidence
 

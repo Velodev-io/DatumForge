@@ -24,6 +24,9 @@ Last Updated: 2026-12-09
   `harness.deliberate_failure` test stays disabled (136 registered).
   With the CM5.e.3 work, which adds one test, 136 of 136 enabled tests passed the
   same day (702 seconds).
+  On 9 December 2026, on the open CM5.e branch that adds `cm5.drawn_courses`, 137 of
+  137 enabled tests passed (653 seconds). On the branch stacked on it, which adds
+  `cm5.course_rows`, 138 of 138 enabled tests passed the same day (724 seconds).
 - **Hosted CI (8 December 2026):** on one commit, Linux (GCC 13.3), Windows
   (MSVC 19.52) and macOS arm64 (AppleClang 21) each passed 134 of 134 tests, run
   headless with no OpenGL and without the hardware-only benchmark. See
@@ -38,10 +41,16 @@ Last Updated: 2026-12-09
   that its work was already on `main`. Branch names quoted further down this file
   are historical. Pull request #7 then carried
   `review/cm5-e3-course-mutations-20261208` (CM5.e.3) to `main`, after its hosted CI
-  run passed.
+  run passed. `review/cm5-e-native-course-sketches-20261209` is open and not merged:
+  it draws the five course models natively. `review/cm5-e-coverage-rows-20261209` is
+  stacked on it, also open and not merged: it gives the fourteen coverage rows that
+  had no accepted native build one each, and closes the per-row register. Hosted CI
+  has not run on either; it runs on a pull request to `main`.
 - **Open work, in order:**
-  1. CM5.e: the 14 of 29 CM5 coverage rows with no accepted native build on a
-     course model, drawing the course sketches natively, and coverage closure (e.5).
+  1. CM5.e is complete on the available Mac, on the two unmerged review branches
+     above. They need review, a pull request (which runs hosted CI) and a merge
+     decision. Three stated requirements that CM5.e found not to hold need a
+     decision too; they are listed under CM5.e below.
   2. The whole-milestone gaps listed under CM0–CM3 and CM9 below.
   3. Smart Dimension Tasks C–G.
   4. Blocked gates that need hardware or credentials: real Windows and Linux
@@ -96,17 +105,21 @@ task's record is in [task-status.json](docs/testing/task-status.json).
   - [x] CM4.c: Durable support persistence & topology evolution tracking.
   - [x] CM4.d: Native datum selection, viewport display & Normal To navigation.
   - [x] CM4.e: Native support authoring & upstream plane/axis repair workflows.
-- [/] **CM5: Complex Features & Draft**
+- [x] **CM5: Complex Features & Draft** — on the available Mac; full course and platform acceptance remains Blocked.
   - [x] CM5.a: Intent contracts (contours, independent starts/ends, thin features, draft).
   - [x] CM5.b: Exact transient modeling previews in the CAD worker.
   - [x] CM5.c: Durable persistence, Boolean provenance & explicit repair.
   - [x] CM5.d: Native on-screen depth/thickness/draft manipulators & authoring, verified at five scales (100–200% DPR).
-  - [/] CM5.e: Course workflow verification. Reopened on 6 December 2026: the earlier cases were rectangle stand-ins, not the course profiles.
+  - [x] CM5.e: Course workflow verification, on the available Mac. Reopened on 6 December 2026: the earlier cases were rectangle stand-ins, not the course profiles. Closed on 9 December 2026 on two review branches that are not yet reviewed or merged.
     - Done: T5 Tutorials 1–3 and the T6 contours, sketch reuse and open-cut sides on the actual course profiles ([evidence](docs/testing/core-modeling-cm5-e-course.md)).
     - Done: generated examples for open thin, thin revolve and standalone draft, which have no dimensioned course example.
     - Done: native replay on seeded course sketches at five Cocoa scales ([evidence](docs/testing/core-modeling-cm5-e2-native-course.md)).
     - Done: upstream and failure mutations on the course models through the project store, with one edit, cancel, worker restart and reopen sequence replayed natively at five Cocoa scales ([evidence](docs/testing/core-modeling-cm5-e3-course-mutations.md)). This replaces a rectangle stand-in. It fixed one defect (a planar sketch could not be attached to a feature face) and recorded open limits, including a reference-ended direction on the T5 Tutorial 1 profile being refused by the 256 KiB topology-history admission.
-    - Open: drawing the course sketches natively (the end-to-end course claim) and coverage closure (e.5). The [CM5 coverage matrix](task.md) was corrected on 9 December 2026 to name real tests: 15 of 29 rows have an accepted native build on a course model, one has a box stand-in only, six reach only the panel or a preview, and seven have no native test.
+    - Done on the open review branch (9 December 2026): the five course models built natively with nothing seeded. Every sketch is drawn on the canvas, related, dimensioned and solved to fully defined, and the features are built from it; `cm5.drawn_courses` passes at five Cocoa scales with synthetic input ([evidence](docs/testing/core-modeling-cm5-e-native-course-sketches.md)). Two desktop changes were needed, and twelve deviations from the course are recorded: for example Convert Entities cannot share a sketch with drawn lines, face edges cannot be referenced from a sketch, and Sketch Fillet is not offered by the desktop.
+    - Done on the second open review branch (9 December 2026): the fourteen coverage rows that had no accepted native build each have one. `cm5.course_rows` passes at five Cocoa scales with synthetic input ([evidence](docs/testing/core-modeling-cm5-e-coverage-rows.md)). Thirteen are on a course sketch or a course body and one, open thin, on a generated example. The course performs none of these variants: each is one changed setting of a course feature or one feature added to a course body, with an exact measurement, undo, redo, one upstream change or refused setting, save and reopen. No production source changed.
+    - Done (e.5): the [CM5 coverage matrix](task.md) names real tests for all 29 rows, and the page-indexed register states the implementation, engine, storage, native and full-acceptance outcome of each. 28 rows have an accepted native build on a course sketch or body (15 are course steps, 13 are variants the course does not perform); open thin has one on a generated example.
+    - Left as found, each needing a decision: a feature that references a body face or vertex does not follow an upstream change to it (the upstream edit is refused until the reference is replaced explicitly); a zero start offset is accepted although the matrix says it is rejected; an over-thick open thin wall is built trimmed, not refused.
+    - Blocked: full acceptance. Not exercised natively: picking these references in the viewport, curved-face starts and ends, candidate repair on a course model.
 - [x] **CM6: Hole Wizard, Ribs, Patterns & Treatments** — [review repairs and scoped evidence](docs/testing/core-modeling-cm6-review.md). Face and full-round blends remain Blocked (R1); full course acceptance remains open.
   - [x] CM6.a: Versioned semantic contracts and bounded typed references.
   - [x] CM6.b: Supported exact adapters repaired; closed-face repetition verified.

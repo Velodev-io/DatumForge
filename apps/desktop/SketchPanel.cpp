@@ -2,6 +2,7 @@
 #include "SupportEditor.hpp"
 #include "domain/Documents.hpp"
 #include "model/SupportEditing.hpp"
+#include "sketch/ArcGeometry.hpp"
 #include "sketch/Constructions.hpp"
 #include "sketch/Curves.hpp"
 #include "sketch/Dimensions.hpp"
@@ -52,6 +53,21 @@ void relationOperands(const sketch::Sketch &s, const QString &kind, QString &a, 
     if ((kind == "Coincident" || kind == "Midpoint") && !a.isEmpty() && !b.isEmpty() &&
         s.entity(a).kind != "Point" && s.entity(b).kind == "Point")
         std::swap(a, b);
+}
+// An arc end placed on an existing point is joined to it, as a snapped click is in
+// SolidWorks. A later solve keeps the arc ending there.
+void joinArcEnd(sketch::Sketch &s, const QString &arc, int end) {
+    auto &e = s.entity(arc);
+    QString point;
+    s.snap(sketch::curveEnd(s, e, end), 1e-10, 0, &point);
+    if (point.isEmpty() || point == e.a)
+        return;
+    sketch::Constraint join;
+    join.kind = "ArcCoincident";
+    join.a = arc;
+    join.b = point;
+    join.value = end;
+    s.constraints.push_back(join);
 }
 bool batchRelation(QString kind) {
     return QStringList{"Horizontal", "Vertical",   "Collinear", "Parallel", "Perpendicular",
@@ -626,7 +642,10 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                         candidate.snap({a, b}, 1e-10, 0, &center);
                         if (center.isEmpty())
                             center = candidate.point({a, b}, construction->isChecked());
-                        candidate.arc(center, radius, start, sweep, construction->isChecked());
+                        auto arc =
+                            candidate.arc(center, radius, start, sweep, construction->isChecked());
+                        joinArcEnd(candidate, arc, 0);
+                        joinArcEnd(candidate, arc, 1);
                         candidate.validate();
                         auto before = current();
                         current() = std::move(candidate);
@@ -662,6 +681,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                         relation.value = ownEnd;
                         relation.second = sourceEnd;
                         candidate.constraints.push_back(relation);
+                        joinArcEnd(candidate, arc, 1 - ownEnd);
                         candidate.validate();
                         auto before = current();
                         current() = std::move(candidate);
@@ -1788,13 +1808,23 @@ void SketchPanel::addAt(sketch::Vec2 p, bool snapInput) {
                 auto first = point(a);
                 newLine = s.line(first, point(p), c);
                 if (pendingArcJoin) {
-                    sketch::Constraint join;
-                    join.kind = "ArcCoincident";
-                    join.a = pendingArcJoin->first;
-                    join.b = first;
-                    join.value = pendingArcJoin->second;
-                    join.second = 0;
-                    s.constraints.push_back(join);
+                    // The arc may already be joined to this point: it ended on it.
+                    bool joined = std::any_of(s.constraints.begin(), s.constraints.end(),
+                                              [&](const sketch::Constraint &c) {
+                                                  return c.kind == "ArcCoincident" &&
+                                                         c.a == pendingArcJoin->first &&
+                                                         c.b == first &&
+                                                         int(c.value) == pendingArcJoin->second;
+                                              });
+                    if (!joined) {
+                        sketch::Constraint join;
+                        join.kind = "ArcCoincident";
+                        join.a = pendingArcJoin->first;
+                        join.b = first;
+                        join.value = pendingArcJoin->second;
+                        join.second = 0;
+                        s.constraints.push_back(join);
+                    }
                     joinedEndpoint = true;
                 }
             }

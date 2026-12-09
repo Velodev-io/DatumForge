@@ -1,0 +1,5 @@
+cm5_course_rows native 100 exit=0
+cm5_course_rows native 125 exit=0
+cm5_course_rows native 150 exit=0
+cm5_course_rows native 175 exit=0
+cm5_course_rows native 200 exit=0

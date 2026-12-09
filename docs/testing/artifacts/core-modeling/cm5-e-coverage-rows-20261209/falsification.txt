@@ -1,0 +1,22 @@
+Check that the assertions fail when an expected value is wrong. Run once on the offscreen
+platform on 9 December 2026, before the scenarios were added and before the final
+verification; the source was then restored. The three assertions are the same in the
+final source, whose hash is in source-sha256.txt. Three deliberate changes to
+tests/core_modeling/course_rows_cm5.cpp:
+
+  thinRevolveOnT5Tutorial2   course_t5::offset(steps, 1)       -> offset(steps, 1.001)
+  upToBodyOnT6Tutorial2      added = 20 * ((30*5 + 75/2) + 40*35) -> 20 * (40 * 40)
+  upToVertexOnT6Tutorial2    r.vertex({30, 0, 50})             -> r.vertex({20, 60, 50})
+
+$ QT_QPA_PLATFORM=offscreen ./build/macos-debug/cm5_course_rows thinRevolveOnT5Tutorial2 upToBodyOnT6Tutorial2 upToVertexOnT6Tutorial2
+(excerpt: result lines only)
+PASS   : CourseRowsCM5::initTestCase()
+FAIL!  : CourseRowsCM5::thinRevolveOnT5Tutorial2() 'std::abs(actual - expected) <= tolerance' returned FALSE. (Expected 0.000133493025333, got 0.000133360608145 (diff 1.32417187871e-07 > 1.33493025333e-13))
+FAIL!  : CourseRowsCM5::thinRevolveOnT5Tutorial2() 'std::abs(actual - expected) <= tolerance' returned FALSE. (Expected 0.000133493025333, got 0.000133360608145 (diff 1.32417187871e-07 > 1.33493025333e-13))
+FAIL!  : CourseRowsCM5::upToBodyOnT6Tutorial2() 'std::abs(actual - expected) <= tolerance' returned FALSE. (Expected 0.000282, got 0.00028175 (diff 2.5e-07 > 2.5e-13))
+FAIL!  : CourseRowsCM5::upToVertexOnT6Tutorial2() The feature was not accepted
+PASS   : CourseRowsCM5::cleanupTestCase()
+Totals: 2 passed, 3 failed, 0 skipped, 0 blacklisted, 20357ms
+
+The vertex (20, 60, 50) is on the upright's face: a pad from the Right Plane to that
+station lies wholly inside the body, changes nothing, and is refused.

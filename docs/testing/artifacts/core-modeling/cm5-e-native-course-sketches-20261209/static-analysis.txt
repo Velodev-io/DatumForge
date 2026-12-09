@@ -1,0 +1,6 @@
+$ python3 tools/static_analysis.py <compile commands of the four changed sources>
+Analyzed apps/desktop/SupportEditor.cpp
+Analyzed tests/core_modeling/drawn_courses_cm5.cpp
+Analyzed tests/core_modeling/workflow_contracts_cm5.cpp
+Analyzed apps/desktop/SketchPanel.cpp
+exit 0

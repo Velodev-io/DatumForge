@@ -4487,22 +4487,29 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (default sketch-plane start) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: startsAndLimits and directed extrusion",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_store.cpp:main()"
+        "tests/core_modeling/modeling_store.cpp:main()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial1Draft()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial1()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial1()"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles; nativeEffectiveScales",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft, courseT6Tutorial1ContoursAndReuse (the course feature on a seeded course sketch: default sketch-plane start); DrawnCoursesCM5::drawnCourseT5Tutorial1, drawnCourseT6Tutorial1 (the same on natively drawn sketches)",
       "expected_result": "Extrusion starts exactly at sketch plane Z=0; volume = L * W * depth; bounds match oriented sketch frame",
       "upstream_repair_scenario": "Arbitrary angled datum/face support movement rebuilds extrusion along new plane normal without coordinate drift",
-      "prerequisites": "Planar sketch support datum/face (CM4.a), closed profile wire (CM1)"
+      "prerequisites": "Planar sketch support datum/face (CM4.a), closed profile wire (CM1)",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial1Draft, WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, DrawnCoursesCM5::drawnCourseT5Tutorial1, DrawnCoursesCM5::drawnCourseT6Tutorial1. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-121",
@@ -4538,22 +4545,25 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. A body face starts or ends the feature on the face itself and must cover the whole profile; a sketch or datum plane is extended. A reference to a body face or vertex is not carried across an upstream change to it: the upstream edit is refused until the reference is replaced explicitly.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pad started on the upright's right face, Blind 15 is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: the base's depth edited upstream is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; the stated requirement that the start follows an upstream change to the face does not hold",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: startsAndLimits; curvedLimits; failureBoundaries; full face/start variants remain open",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:curvedLimits()"
+        "tests/core_modeling/modeling_features.cpp:curvedLimits()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::surfaceStartOnT6Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::surfaceStartOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step); WorkflowContractsCM5: savedParametersAndPointerRegression (a saved Surface start reloads in the panel)",
       "expected_result": "Extrusion station starts on selected planar/curved face; cap trimmed to face boundary; independent volume = profile_area * depth",
       "upstream_repair_scenario": "Upstream solid body face movement shifts start station; missing face triggers explicit candidate inspection and repair",
-      "prerequisites": "Prior solid body with selectable face reference (CM5.b/c)"
+      "prerequisites": "Prior solid body with selectable face reference (CM5.b/c)",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::surfaceStartOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-122",
@@ -4589,21 +4599,24 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. A reference to a body face or vertex is not carried across an upstream change to it: the upstream edit is refused until the reference is replaced explicitly.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pad started at the station of a vertex, Blind 12 is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: the base's depth edited upstream is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; the stated requirement that the start follows an upstream change to the vertex does not hold",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: point-like Vertex start; full topological vertex corpus remains open",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:startsAndLimits()"
+        "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::vertexStartOnT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles",
+      "native_case": "CourseRowsCM5::vertexStartOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step); WorkflowContractsCM5: typedInputsAndParameterHandles (preview only)",
       "expected_result": "Start plane projected through selected topological vertex normal to extrusion direction; exact station",
       "upstream_repair_scenario": "Vertex station moved upstream rebuilds feature at new station; deleted vertex preserves accepted state with actionable diagnostic",
-      "prerequisites": "Prior topological vertex reference on separate body or datum"
+      "prerequisites": "Prior topological vertex reference on separate body or datum",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::vertexStartOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-123",
@@ -4639,21 +4652,25 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course thin extrude with a 5 mm start offset is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: the offset edited to -5 mm gives the same wall the other way. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; the stated \"zero offset rejected\" does not hold: a zero offset is accepted and equals a sketch-plane start",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: signed Offset start",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:startsAndLimits()"
+        "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::offsetStartOnT5Tutorial3()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::offsetStartOnT5Tutorial3 (accepted on the T5 Tutorial 3 course feature; not a course step); WorkflowContractsCM5: typedInputsAndParameterHandles (preview only, -5 mm)",
       "expected_result": "Signed distance offset along extrusion axis before start; start station = offset; depth independent of offset distance",
       "upstream_repair_scenario": "Reversing extrusion direction or inverting offset sign maintains independent parameter values; zero offset rejected",
-      "prerequisites": "Base sketch plane or selected surface start reference"
+      "prerequisites": "Base sketch plane or selected surface start reference",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::offsetStartOnT5Tutorial3. Also cm5.course_mutations (T5 Tutorial 1 start moved 5 mm) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-124",
@@ -4693,23 +4710,28 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (Blind 10 and 15; ring Blind 12 and 34) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: Blind extrusion",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
         "tests/core_modeling/modeling_features.cpp:booleansAndBodies()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial1Draft()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial1()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial1()"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles; asymmetricDraftRectangleFixture; WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft, courseT6Tutorial1ContoursAndReuse (the course feature on a seeded course sketch: Blind 10 and 15; ring Blind 12 and 34); DrawnCoursesCM5::drawnCourseT5Tutorial1, drawnCourseT6Tutorial1 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in asymmetricDraftRectangleFixture",
       "expected_result": "Extruded length equals depth value; volume = profile_area * depth; viewport handle edits parameter directly",
       "upstream_repair_scenario": "Parameter editing via spinbox or manipulator updates pending preview; undo/redo restores exact volume",
-      "prerequisites": "Valid closed profile and positive finite depth parameter"
+      "prerequisites": "Valid closed profile and positive finite depth parameter",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial1Draft, WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, DrawnCoursesCM5::drawnCourseT5Tutorial1, DrawnCoursesCM5::drawnCourseT6Tutorial1. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-125",
@@ -4749,23 +4771,31 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (Mid Plane 20, 70, 62, 18 and 100) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: total Midplane depth and drafted halves",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
         "tests/core_modeling/modeling_features.cpp:draftedDirections()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial3Thin()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial2OpenCutSides()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial3()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial1()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin; WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial3Thin, courseT6Tutorial1ContoursAndReuse, courseT6Tutorial2OpenCutSides (the course feature on a seeded course sketch: Mid Plane 20, 70, 62, 18 and 100); DrawnCoursesCM5::drawnCourseT5Tutorial3, drawnCourseT6Tutorial1, drawnCourseT6Tutorial2 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in thinExtrusionRectangleFixture",
       "expected_result": "Total depth split symmetrically: depth/2 along normal, depth/2 along negative normal; Direction 2 controls inactive",
       "upstream_repair_scenario": "Selecting Midplane disables Direction 2; switching back to Blind restores Direction 2 configuration",
-      "prerequisites": "Planar profile and positive total depth value"
+      "prerequisites": "Planar profile and positive total depth value",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial3Thin, WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, WorkflowContractsCM5::courseT6Tutorial2OpenCutSides, DrawnCoursesCM5::drawnCourseT5Tutorial3, DrawnCoursesCM5::drawnCourseT6Tutorial1, DrawnCoursesCM5::drawnCourseT6Tutorial2. Also cm5.course_mutations (depth edits) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-126",
@@ -4804,21 +4834,24 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. A reference to a body face or vertex is not carried across an upstream change to it: the upstream edit is refused until the reference is replaced explicitly.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pad from the Right Plane to the station of a base vertex is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: turned so the vertex is behind the start it is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; an upstream change to the vertex is not followed (not exercised for this row; see CM-122)",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: point-like UpToVertex termination",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:startsAndLimits()"
+        "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::upToVertexOnT6Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::upToVertexOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step)",
       "expected_result": "Termination planar station matches selected vertex projected along direction; no fixed depth substitution",
       "upstream_repair_scenario": "Target vertex moved upstream updates termination station; vertex behind start station rejected as invalid limit",
-      "prerequisites": "Target topological vertex reference on separate body or datum"
+      "prerequisites": "Target topological vertex reference on separate body or datum",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::upToVertexOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-127",
@@ -4857,26 +4890,30 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "feasibility": {
         "scope": "Narrow isolated seed only; see per-probe limits. No production/native/persistence completion implied.",
         "evidence": "docs/testing/artifacts/core-modeling/20261022T174052.110799Z/verification/feasibility.json"
       },
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. A body face starts or ends the feature on the face itself and must cover the whole profile; a sketch or datum plane is extended. A reference to a body face or vertex is not carried across an upstream change to it: the upstream edit is refused until the reference is replaced explicitly.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pad run back to the upright's right face is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: turned away from the face it is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; an upstream change to a body face is not followed (cm5.course_mutations: refused until repaired); planar faces only natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: inclined, changed upstream, planar and spherical limits; exact cap coverage",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:curvedLimits()"
+        "tests/core_modeling/modeling_features.cpp:curvedLimits()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::upToSurfaceOnT6Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::upToSurfaceOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step)",
       "expected_result": "End cap trimmed exactly to target planar/curved face; cap topology matches target face curvature",
       "upstream_repair_scenario": "Target surface moved or curved radius modified updates extrusion cap; non-intersecting surface refused",
-      "prerequisites": "Target face reference spanning profile projection footprint"
+      "prerequisites": "Target face reference spanning profile projection footprint",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::upToSurfaceOnT6Tutorial2. Also cm5.course_mutations (generated end plane and end face supports) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-128",
@@ -4915,22 +4952,25 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. A body face starts or ends the feature on the face itself and must cover the whole profile; a sketch or datum plane is extended. The offset side follows the reference normal. A reference to a body face or vertex is not carried across an upstream change to it: the upstream edit is refused until the reference is replaced explicitly.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pocket ended 10 mm from the upright's left face, on either side of it is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: an offset that puts the end in front of the start is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; an upstream change to the face is not followed",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: normal surface offset in both directions",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:curvedLimits()"
+        "tests/core_modeling/modeling_features.cpp:curvedLimits()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step); WorkflowContractsCM5: savedParametersAndPointerRegression (a saved offset and side reload in the panel)",
       "expected_result": "End cap terminates at normal offset distance from reference surface; both normal offset sides supported",
       "upstream_repair_scenario": "Reversing extrusion direction leaves surface normal offset side independent; offset exceeding distance refused",
-      "prerequisites": "Target face reference and positive offset distance"
+      "prerequisites": "Target face reference and positive offset distance",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::offsetFromSurfaceOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-129",
@@ -4969,21 +5009,24 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pad ended on the body across two of its faces is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: the base's depth edited upstream is accepted and the pad still ends on the body. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: UpToBody Add and drafted cap",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()"
+        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::upToBodyOnT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles",
+      "native_case": "CourseRowsCM5::upToBodyOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step); WorkflowContractsCM5: typedInputsAndParameterHandles (preview only)",
       "expected_result": "Extrusion terminates on first encountered surface of explicit producing-stage body; merges or remains separate body",
       "upstream_repair_scenario": "Target body boundary moved upstream updates limit; deleted target body preserves pending state with diagnostic",
-      "prerequisites": "Explicit target body reference in producing stage"
+      "prerequisites": "Explicit target body reference in producing stage",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::upToBodyOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-130",
@@ -5022,22 +5065,25 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a pad ended on the first of the target it meets, across two faces is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: turned away from the body it is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: UpToNext Add and drafted cap",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
-        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()"
+        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::upToNextOnT6Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::upToNextOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step)",
       "expected_result": "Terminates on first admissible intersected boundary of explicit target body in extrusion direction",
       "upstream_repair_scenario": "Obstructing geometry added/removed changes termination station; no intersection returns actionable failure",
-      "prerequisites": "Intersecting target solid body along direction vector"
+      "prerequisites": "Intersecting target solid body along direction vector",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::upToNextOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-131",
@@ -5077,23 +5123,27 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (the cut Through All) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: ThroughAll cut",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
         "tests/core_modeling/modeling_features.cpp:openCuts()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial2OpenCutSides()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (the course feature on a seeded course sketch: the cut Through All); DrawnCoursesCM5::drawnCourseT6Tutorial2 (the same on natively drawn sketches)",
       "expected_result": "Cut passes completely through target body bounds along direction; removed volume equals profile * body intersection",
       "upstream_repair_scenario": "Target body resized upstream automatically re-cuts through enlarged target without depth limit",
-      "prerequisites": "Cut operation and intersecting target body"
+      "prerequisites": "Cut operation and intersecting target body",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT6Tutorial2OpenCutSides, DrawnCoursesCM5::drawnCourseT6Tutorial2. Also cm5.course_mutations (the cut on the face) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-132",
@@ -5135,23 +5185,29 @@
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/decisions/core-modeling-cm5-drafted-sections.md",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (Direction 2 Blind 15 beside Direction 1; ring 12 and 34) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: independent 10/15 mm directions and draft; cm5.course_t5: actual T5 Tutorial 1 profile, Direction 1 = 10 mm at 35 deg inward and outward with Direction 2 = 15 mm undrafted, volume and sections against a kernel-free oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:draftedDirections()",
         "tests/core_modeling/course_t5.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial1Draft()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial1()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial1()"
       ],
-      "native_case": "WorkflowContractsCM5::asymmetricDraftRectangleFixture (rectangle fixture only); WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft, courseT6Tutorial1ContoursAndReuse (the course feature on a seeded course sketch: Direction 2 Blind 15 beside Direction 1; ring 12 and 34); DrawnCoursesCM5::drawnCourseT5Tutorial1, drawnCourseT6Tutorial1 (the same on natively drawn sketches); WorkflowContractsCM5: Direction 2 handle in typedInputsAndParameterHandles; stand-in asymmetricDraftRectangleFixture",
       "expected_result": "Direction 1 depth=10 mm, draft=35 deg; Direction 2 depth=15 mm, draft=0 deg (T5 Tutorial 1 course model); exact volume",
       "upstream_repair_scenario": "Modifying Direction 2 parameters does not alter Direction 1 depth or draft angle; independent manipulators",
-      "prerequisites": "Active Direction 2 checkbox in non-Midplane mode"
+      "prerequisites": "Active Direction 2 checkbox in non-Midplane mode",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial1Draft, WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, DrawnCoursesCM5::drawnCourseT5Tutorial1, DrawnCoursesCM5::drawnCourseT6Tutorial1. Also cm5.course_mutations (Direction 2 15 to 22) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-133",
@@ -5191,23 +5247,26 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (the cut reversed into the part) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: reverse extrusion and revolve directions",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial2OpenCutSides()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (the course feature on a seeded course sketch: the cut reversed into the part); DrawnCoursesCM5::drawnCourseT6Tutorial2 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in t6OpenProfileCut",
       "expected_result": "Extrusion/revolve vector flips 180 degrees (-Normal); signed depth remains positive; viewport handle flips axis",
       "upstream_repair_scenario": "Reversing preserves depth magnitude and draft settings; preview mesh updates immediately",
-      "prerequisites": "Active extrude or revolve intent"
+      "prerequisites": "Active extrude or revolve intent",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT6Tutorial2OpenCutSides, DrawnCoursesCM5::drawnCourseT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-134",
@@ -5249,24 +5308,28 @@
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/decisions/core-modeling-cm5-drafted-sections.md",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. CM5.e.2 fix: Boolean history order is stable, so Accept takes the course 35 degree draft.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (35 degree inward draft) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: inward/outward, Midplane and reference/body-terminated draft; cm5.course_t5: 10 and 35 deg inward/outward on the actual T5 Tutorial 1 profile, including sections that change shape (swept-draft construction)",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:draftedDirections()",
         "tests/core_modeling/modeling_features.cpp:curvedLimits()",
         "tests/core_modeling/course_t5.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial1Draft()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial1()"
       ],
-      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft (the course feature on a seeded course sketch: 35 degree inward draft); DrawnCoursesCM5::drawnCourseT5Tutorial1 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in asymmetricDraftRectangleFixture (outward); refused draft in courseT6Tutorial1UpstreamEditAndRestart",
       "expected_result": "Draft angle expands (outward) or contracts (inward) profile area along depth; cap area = base_area * (1 +/- tan(angle)*depth/r)^2",
       "upstream_repair_scenario": "A draft that changes the section shape (vanished faces, holes breaking through, closing necks) builds the mitred-offset solid for Blind/Midplane/ThroughAll; a draft that closes the whole profile before the requested depth, up-to modes with changing sections and non-line/arc edges are refused without crash",
-      "prerequisites": "Draft angle in (0, pi/2) radians"
+      "prerequisites": "Draft angle in (0, pi/2) radians",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial1Draft, DrawnCoursesCM5::drawnCourseT5Tutorial1. Also cm5.course_mutations (a draft that closes the profile is refused) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-135",
@@ -5309,19 +5372,22 @@
         "docs/testing/core-modeling-cm5-e2-native-course.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
-      "engine_verification_status": "Not run: live depth/draft manipulator remains CM5.d/e",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: depth, draft, angle and thickness handles are dragged on seeded course sketches (CM5.e.2) and the accepted values measured exactly; cancel is on a rectangle stand-in. Not repeated on the natively drawn sketches. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; not repeated on the natively drawn sketches",
+      "engine_verification_status": "Not applicable to the exact engine: the manipulator is a UI and transport feature. Pass for the worker and transport contracts: cm5.worker, cm5.transport",
       "exact_test_functions": [
         "tests/core_modeling/modeling_contracts.cpp:workerContract()",
         "tests/core_modeling/modeling_contracts.cpp:transportContract()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial1Draft()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial2Revolve()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial3Thin()"
       ],
-      "native_case": "WorkflowContractsCM5::savedParametersAndPointerRegression; typedInputsAndParameterHandles; WorkflowContractsCM5::courseT5Tutorial1Draft; WorkflowContractsCM5::courseT5Tutorial2Revolve; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial1Draft, courseT5Tutorial2Revolve, courseT5Tutorial3Thin (seeded course sketches: depth, draft, angle and thickness handles); WorkflowContractsCM5: draftLifecycleAndCancel (cancel restores the accepted model); typedInputsAndParameterHandles and savedParametersAndPointerRegression (rectangle stand-ins)",
       "expected_result": "Pointer drag along extrusion normal updates depth in real-time; transient mesh preview published; exact commit on Accept",
       "upstream_repair_scenario": "Escape or Cancel restores accepted mesh; invalid input prevents commit and retains interactive draft",
-      "prerequisites": "CM5.d display preview protocol and viewport pick handle"
+      "prerequisites": "CM5.d display preview protocol and viewport pick handle",
+      "storage_verification_status": "Not applicable to the handle itself: a drag stores nothing until Accept. The accepted values are stored and reopened by the course slots. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-136",
@@ -5361,24 +5427,28 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (revolve 270 degrees about the centreline) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: full/partial/Midplane revolve and exact derived axis; cm5.course_t5: actual T5 Tutorial 2 stepped section revolved 270 deg, area and centroid equal to the course's printed section properties, Pappus volume and x-plane annular sectors",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
         "tests/core_modeling/modeling_features.cpp:derivedAxis()",
         "tests/core_modeling/course_t5.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial2Revolve()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::revolveModesAndAngles (half turn only); WorkflowContractsCM5::courseT5Tutorial2Revolve (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial2Revolve (the course feature on a seeded course sketch: revolve 270 degrees about the centreline); DrawnCoursesCM5::drawnCourseT5Tutorial2 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in revolveModesAndAngles (half turn)",
       "expected_result": "Swept solid about coplanar axis; full 2pi = torus/cylinder volume = 2pi*R_centroid*Area; angle in [0, 2pi]",
       "upstream_repair_scenario": "Non-coplanar axis rejected; angle > 2pi refused; axis reference change updates revolution center",
-      "prerequisites": "Closed profile and coplanar linear axis/sketch line"
+      "prerequisites": "Closed profile and coplanar linear axis/sketch line",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial2Revolve, DrawnCoursesCM5::drawnCourseT5Tutorial2. Also cm5.course_mutations (axis changes) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-137",
@@ -5416,22 +5486,25 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: a groove revolved 360 degrees about a centreline on the course axis and cut is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: the course revolve edited upstream from 270 to 180 degrees is accepted and the groove is cut again. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: revolved annular cut with independent volume",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
-        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()"
+        "tests/core_modeling/modeling_features.cpp:booleansAndBodies()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::revolveCutOnT5Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::revolveCutOnT5Tutorial2 (accepted on the T5 Tutorial 2 course revolve; not a course step)",
       "expected_result": "Annular cut boolean difference against target body; removed volume matches swept profile intersection",
       "upstream_repair_scenario": "Profile outside target body produces no volume change warning; target body edit rebuilds cut",
-      "prerequisites": "Intersecting target body and valid revolve profile and axis"
+      "prerequisites": "Intersecting target body and valid revolve profile and axis",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::revolveCutOnT5Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-138",
@@ -5471,23 +5544,27 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (3 mm inward wall) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: inward/outward rectangle and circular wall bands; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
         "tests/core_modeling/course_t5.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial3Thin()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial3()"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial3Thin (the course feature on a seeded course sketch: 3 mm inward wall); DrawnCoursesCM5::drawnCourseT5Tutorial3 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in thinExtrusionRectangleFixture",
       "expected_result": "Offset band along profile normal on one side; wall thickness equals specified thickness; area = perimeter * t",
       "upstream_repair_scenario": "Reversing thickness side flips inner/outer offset; thickness collapsing inner loop refused",
-      "prerequisites": "Open or closed sketch wire"
+      "prerequisites": "Open or closed sketch wire",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial3Thin, DrawnCoursesCM5::drawnCourseT5Tutorial3. Also cm5.course_mutations (thickness and its collapse) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-139",
@@ -5525,22 +5602,25 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course hooks with the 3 mm wall split about the outline is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: a 30 mm wall is refused with InvalidGeometry; the depth changed to Blind 20 keeps the same wall. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: total Midplane thickness; cm5.features: open thin revolve",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
-        "tests/core_modeling/modeling_features.cpp:revolves()"
+        "tests/core_modeling/modeling_features.cpp:revolves()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::midplaneThinOnT5Tutorial3()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::midplaneThinOnT5Tutorial3 (accepted on the T5 Tutorial 3 course feature; not a course step)",
       "expected_result": "Total wall thickness split t/2 inwards, t/2 outwards from base profile curve; distinct from extrusion depth Midplane",
       "upstream_repair_scenario": "Combines orthogonally with Blind, Midplane, or reference depth extents; parameters remain independent",
-      "prerequisites": "Base sketch wire and positive wall thickness"
+      "prerequisites": "Base sketch wire and positive wall thickness",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::midplaneThinOnT5Tutorial3. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-140",
@@ -5578,21 +5658,24 @@
         "docs/testing/artifacts/core-modeling/cm5-c-20261103/verification/20261103T171243.072151Z/verification.json",
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
-        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json"
+        "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course hooks with 3 mm inward and 1 mm outward is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: the inward thickness edited to 2 mm leaves the outward 1 mm. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: independent 1/2 mm thickness and exact bounds",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
-        "tests/core_modeling/modeling_profiles.cpp:thinSections()"
+        "tests/core_modeling/modeling_profiles.cpp:thinSections()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::twoDirectionThinOnT5Tutorial3()"
       ],
-      "native_case": "WorkflowContractsCM5::typedInputsAndParameterHandles (field/handle independence only)",
+      "native_case": "CourseRowsCM5::twoDirectionThinOnT5Tutorial3 (accepted on the T5 Tutorial 3 course feature; not a course step); WorkflowContractsCM5: typedInputsAndParameterHandles (fields and handle)",
       "expected_result": "Inner thickness t1 and outer thickness t2 independent; total wall = t1 + t2; exact offset boundaries",
       "upstream_repair_scenario": "Edit t1 independently of t2; save/reopen preserves both values without collapsing to symmetric",
-      "prerequisites": "Base sketch wire and independent positive thickness values"
+      "prerequisites": "Base sketch wire and independent positive thickness values",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::twoDirectionThinOnT5Tutorial3. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-141",
@@ -5632,24 +5715,28 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (the closed hook loop as a thin wall) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: closed rectangle/circle thin walls; cm5.course_t5: actual T5 Tutorial 3 loop (Figure 5-47), Mid Plane 20 mm, One-Direction 3 mm inward: volume, sections, bounds and 3 mm wall probes against a kernel-free offset oracle",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
         "tests/core_modeling/modeling_features.cpp:startsAndLimits()",
         "tests/core_modeling/course_t5.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT5Tutorial3Thin()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT5Tutorial3()"
       ],
-      "native_case": "WorkflowContractsCM5::thinExtrusionRectangleFixture; WorkflowContractsCM5::courseT5Tutorial3Thin (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT5Tutorial3Thin (the course feature on a seeded course sketch: the closed hook loop as a thin wall); DrawnCoursesCM5::drawnCourseT5Tutorial3 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in thinExtrusionRectangleFixture",
       "expected_result": "Annular solid tube; T5 3 mm inward example with 20 mm Midplane depth; inner and outer wall faces valid",
       "upstream_repair_scenario": "Sketch dimension changes update tube cross section; thickness exceeding minimum curvature radius refused",
-      "prerequisites": "Closed profile (rectangle/circle)"
+      "prerequisites": "Closed profile (rectangle/circle)",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT5Tutorial3Thin, DrawnCoursesCM5::drawnCourseT5Tutorial3. Also cm5.course_mutations (centres 60 to 80) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-142",
@@ -5688,23 +5775,26 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. CM5.e.1 fix: one-sided open thin on a chain of more than one segment.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: an open chain of five lines, Mid Plane 100, 2 mm wall is built through the FeaturePanel on a generated example (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: a 50 mm wall, whose inner sides meet, is accepted as the trimmed thick wall and equals a hand-built polygon. The course has no dimensioned example. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; no dimensioned course example exists; the stated rejection of an over-thick wall does not hold (the offset is trimmed, never self-intersecting); the course has no dimensioned example",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: open section closure; cm5.features: open thin revolve; no dimensioned course example: T5 describes open thin in text only (page 40), so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T6 Tutorial 2 outline as a five-segment open chain, Midplane/OneDirection both sides/TwoDirection against an exact mitred band polygon; found and fixed the default-side OneDirection open thin defect",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_profiles.cpp:thinSections()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
-        "tests/core_modeling/course_generated.cpp:openThinExtrude()"
+        "tests/core_modeling/course_generated.cpp:openThinExtrude()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::openThinOnT6Tutorial2Outline()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::openThinOnT6Tutorial2Outline (accepted on a generated example (the T6 Tutorial 2 outline without its bottom line); generated; the course has no dimensioned example)",
       "expected_result": "End-capped planar ribbon solid; end caps normal to wire endpoints; volume = wire_length * t * depth",
       "upstream_repair_scenario": "Self-intersecting offset ribbon rejected; editing wire length updates solid length",
-      "prerequisites": "Open sketch curve chain"
+      "prerequisites": "Open sketch curve chain",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::openThinOnT6Tutorial2Outline. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-143",
@@ -5743,22 +5833,25 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Not run for the complete native variant",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course section revolved 270 degrees as a 1 mm wall is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: a 2.5 mm wall is refused with InvalidGeometry; the angle edited to 180 degrees gives two thirds of the volume. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: closed and open thin revolve volume equations; no dimensioned course example: T5 describes thin revolve in text only (page 40), so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T5 Tutorial 2 upper stepped edge as an open chain, thin Midplane 360 deg and OneDirection both sides 270 deg against Pappus on the exact band polygon",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:revolves()",
-        "tests/core_modeling/course_generated.cpp:thinRevolve()"
+        "tests/core_modeling/course_generated.cpp:thinRevolve()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::thinRevolveOnT5Tutorial2()"
       ],
-      "native_case": "Not run: full native variant; engine-only evidence remains separate",
+      "native_case": "CourseRowsCM5::thinRevolveOnT5Tutorial2 (accepted on the T5 Tutorial 2 course section; not a course step)",
       "expected_result": "Revolved thin section about axis; open/closed sections; wall thickness verified; Pappus-Guldinus volume check",
       "upstream_repair_scenario": "Axis crossing open wire or offset band rejected; angle parameter updates revolution sector",
-      "prerequisites": "Open or closed wire and coplanar non-intersecting axis"
+      "prerequisites": "Open or closed wire and coplanar non-intersecting axis",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::thinRevolveOnT5Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-144",
@@ -5798,23 +5891,27 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (the bottom contour and the ring chosen in the contour dialog) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: selected regions/holes, adjacent union, overlap and touching-hole refusal; cm5.course_t6: actual T6 Tutorial 1 bottom contour (selected region with a reversed half-circle use) and ring, areas and cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
         "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
         "tests/core_modeling/course_t6.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial1()"
       ],
-      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse (circle region only); WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (the course feature on a seeded course sketch: the bottom contour and the ring chosen in the contour dialog); DrawnCoursesCM5::drawnCourseT6Tutorial1 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in t6SelectedContoursAndReuse",
       "expected_result": "Selected individual cells/holes from complex intersecting sketch; stable region descriptors; disjoint or adjacent union",
       "upstream_repair_scenario": "Overlapping or touching hole selections rejected with diagnostic; modifying non-selected sketch curve preserves selected cell",
-      "prerequisites": "Multi-region planar sketch"
+      "prerequisites": "Multi-region planar sketch",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, DrawnCoursesCM5::drawnCourseT6Tutorial1. Also cm5.course_mutations (shared sketch edit) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-145",
@@ -5854,24 +5951,29 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (sketch 3 read by two features and not consumed) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.profiles: repeated selection preserves original sketch semantics; durable reuse remains CM5.c/e; cm5.course_t6: actual T6 Tutorial 1 sketch used by features 3 and 4 with different regions, not consumed, cumulative volumes against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/modeling_profiles.cpp:selectedRegions()",
         "tests/core_modeling/modeling_store.cpp:main()",
         "tests/core_modeling/modeling_repair.cpp:main()",
         "tests/core_modeling/course_t6.cpp:main()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse()",
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial1()"
       ],
-      "native_case": "WorkflowContractsCM5::t6SelectedContoursAndReuse; WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, courseT6Tutorial1UpstreamEditAndRestart (the course feature on a seeded course sketch: sketch 3 read by two features and not consumed); DrawnCoursesCM5::drawnCourseT6Tutorial1 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in t6SelectedContoursAndReuse",
       "expected_result": "Single sketch feeds multiple Extrude/Revolve features; each feature references distinct or shared cells; sketch unconsumed",
       "upstream_repair_scenario": "Editing shared sketch updates all dependent features atomically; deleting one feature leaves sketch and sibling intact",
-      "prerequisites": "Shared sketch with multiple regions"
+      "prerequisites": "Shared sketch with multiple regions",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT6Tutorial1ContoursAndReuse, WorkflowContractsCM5::courseT6Tutorial1UpstreamEditAndRestart, DrawnCoursesCM5::drawnCourseT6Tutorial1. Also cm5.course_mutations (shared sketch edit, body stages) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-146",
@@ -5911,23 +6013,27 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md",
+        "docs/testing/core-modeling-cm5-e-native-course-sketches.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. CM5.e.3 and CM5.e fixes: a planar sketch can be attached to a face of a modeling intent, and the support editor offers that face.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (the open-line cut) is built through the FeaturePanel, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2) and on a natively drawn one (cm5.drawn_courses). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the recorded deviations of the natively drawn course sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: exact open cut curtain with ThroughAll/blind extent; cm5.course_t6: actual T6 Tutorial 2 30x30 open-line cut Through All on the right face, 18000 mm^3 removed",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
         "tests/core_modeling/modeling_features.cpp:openCuts()",
         "tests/core_modeling/course_t6.cpp:openCutSides()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial2OpenCutSides()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:DrawnCoursesCM5::drawnCourseT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (blind cut); WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (the course feature on a seeded course sketch: the open-line cut); DrawnCoursesCM5::drawnCourseT6Tutorial2 (the same on natively drawn sketches); WorkflowContractsCM5: stand-in t6OpenProfileCut",
       "expected_result": "Open curve extended across target body creates unambiguous partition curtain; material removed on designated side",
       "upstream_repair_scenario": "Open curve that does not completely cross target body boundary refused with actionable error",
-      "prerequisites": "Target body and open sketch wire spanning target"
+      "prerequisites": "Target body and open sketch wire spanning target",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT6Tutorial2OpenCutSides, DrawnCoursesCM5::drawnCourseT6Tutorial2. Also cm5.course_mutations through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-147",
@@ -5967,23 +6073,25 @@
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
         "docs/testing/core-modeling-cm5-e-course.md",
-        "docs/testing/core-modeling-cm5-e2-native-course.md"
+        "docs/testing/core-modeling-cm5-e2-native-course.md",
+        "docs/testing/core-modeling-cm5-e3-course-mutations.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open; seeded course replay: Pass at five observed Cocoa scales on the available Mac (synthetic Qt input); drawing the course sketch natively remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: the course feature (flipped side refused in one direction and accepted in both) is built, accepted, measured exactly, undone, redone, saved and reopened on a seeded course sketch (CM5.e.2). Not repeated on the natively drawn sketch. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; not repeated on the natively drawn sketches",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: both explicit open cut sides; cm5.course_t6: actual T6 Tutorial 2 flipped side: one-direction Through All refused (would leave two bodies), both directions keeps the corner prism; the sides sum to the base volume",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:profileContracts()",
         "tests/core_modeling/modeling_features.cpp:openCuts()",
         "tests/core_modeling/course_t6.cpp:openCutSides()",
-        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5"
+        "tests/core_modeling/workflow_contracts_cm5.cpp:WorkflowContractsCM5::courseT6Tutorial2OpenCutSides()"
       ],
-      "native_case": "WorkflowContractsCM5::t6OpenProfileCut (saved side flag and volume); WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (actual course feature on a seeded course sketch)",
+      "native_case": "WorkflowContractsCM5::courseT6Tutorial2OpenCutSides (the course feature on a seeded course sketch: flipped side refused in one direction and accepted in both); WorkflowContractsCM5: stand-in t6OpenProfileCut",
       "expected_result": "Toggling flipSide removes opposite partition of target body; volume_side1 + volume_side2 = original_body_volume",
       "upstream_repair_scenario": "Flip state preserved across save/reopen; undo/redo restores flipped partition",
-      "prerequisites": "Open-profile cut on target body"
+      "prerequisites": "Open-profile cut on target body",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in WorkflowContractsCM5::courseT6Tutorial2OpenCutSides. Also cm5.course_mutations (flipped side refused) through the project store. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-148",
@@ -6018,23 +6126,26 @@
         "docs/testing/artifacts/core-modeling/cm5-baseline-20261114/verification/20261114T130849.538779Z/verification.json",
         "docs/testing/core-modeling-cm5-review.md",
         "docs/testing/artifacts/core-modeling/cm5-review-20261115/final-followup/verification.json",
-        "docs/testing/core-modeling-cm5-e-course.md"
+        "docs/testing/core-modeling-cm5-e-course.md",
+        "docs/testing/core-modeling-cm5-e-coverage-rows.md"
       ],
       "contract_status": "Pass: CM5.a versioned semantic parameter/reference contracts on available Mac; exact geometry and native workflow not verified",
-      "implementation_status": "CM5.a-c plus reviewed native authoring; documented exact geometry limits and full source-course acceptance remain open",
-      "native_verification_status": "Pass for named scoped native cases at five observed Cocoa scales; full per-variant/source-course acceptance remains open",
-      "full_acceptance_status": "Blocked: whole source-course/platform/device/installed/resource acceptance",
+      "implementation_status": "Production (CM5.a-d): versioned intent, exact evaluation, durable store and FeaturePanel controls. A reference to a body face or vertex is not carried across an upstream change to it: the upstream edit is refused until the reference is replaced explicitly.",
+      "native_verification_status": "Pass on the available Mac at five Cocoa scales, synthetic Qt input: both end faces drafted 5 degrees about the bottom face, inward then outward is built through the FeaturePanel on course geometry (cm5.course_rows), accepted, measured exactly, undone, redone, saved and reopened. Scenario: 45 degrees inward is refused with InvalidGeometry; the base's depth edited upstream is refused with ReferenceMissing. The variant is not a step of the course tutorials. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, installed builds and deferred gates 6.1b/6.4c/7.4c; the variant is not a step of the course tutorials; candidate repair of its references is not exercised natively; an upstream change to a drafted face is not followed; no dimensioned course example exists",
       "engine_verification_status": "Pass for scoped engine fixtures only: cm5.features: planar and cylindrical standalone draft; broader analytic/tangent corpus remains open; no dimensioned course example: T8 mentions draft only in its page-2 overview, so no actual-course fixture exists; cm5.course_generated (generated, not a course model): T6 Tutorial 2 base end faces drafted 5 deg inward and outward about the Top Plane, volume, section and bounds against closed forms",
       "exact_test_functions": [
         "tests/core_modeling/feature_intent.cpp:modeContracts()",
         "tests/core_modeling/modeling_features.cpp:standaloneDraft()",
         "tests/core_modeling/modeling_repair.cpp:main()",
-        "tests/core_modeling/course_generated.cpp:standaloneDraft()"
+        "tests/core_modeling/course_generated.cpp:standaloneDraft()",
+        "tests/core_modeling/course_rows_cm5.cpp:CourseRowsCM5::standaloneDraftOnT6Tutorial2()"
       ],
-      "native_case": "WorkflowContractsCM5::t8StandaloneDraftAndRepair (planar face only)",
+      "native_case": "CourseRowsCM5::standaloneDraftOnT6Tutorial2 (accepted on the T6 Tutorial 2 base; not a course step); WorkflowContractsCM5: stand-in t8StandaloneDraftAndRepair (box; candidate repair of a drafted face)",
       "expected_result": "Draft applied to existing body faces using neutral plane and pull direction; face angle modified by specified degrees",
       "upstream_repair_scenario": "Deleted face reference triggers explicit candidate repair; invalid draft causing self-intersection refused",
-      "prerequisites": "Existing solid body, neutral plane, pull direction, selected faces"
+      "prerequisites": "Existing solid body, neutral plane, pull direction, selected faces",
+      "storage_verification_status": "Pass on the available Mac: this variant's saved intent is undone, redone, saved, closed and reopened with the same intent and the same exact volume through the worker's store in CourseRowsCM5::standaloneDraftOnT6Tutorial2. Generic: cm5.store, cm5.records and cm5.repair verify the intent collection, provenance, undo/redo, save/reopen, recovery, forged-file refusal and reference repair generically, each with one Up To Surface intent; they do not store this variant."
     },
     {
       "id": "CM-149",

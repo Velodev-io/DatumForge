@@ -617,6 +617,21 @@ void SupportEditor::referenceChoices(int slot, std::optional<domain::GeometryRef
             add(f.value("name").toString() + " / " + role + " · inspect exact choices", r);
         }
     }
+    // A modeling intent publishes its stage under its own id, as a history feature does. Its
+    // faces, edges and vertices are chosen the same way: inspect, then pick the exact one.
+    int order = 0;
+    for (auto value : document.value("modeling").toMap().value("intents").toArray()) {
+        auto f = value.toMap();
+        ++order;
+        auto name = f.value("name").toString();
+        if (name.isEmpty())
+            name = f.value("kind").toString() + " " + QString::number(order);
+        for (auto role : {"Face", "Edge", "Vertex"}) {
+            auto r = ref(f.value("id").toString(), role);
+            r.topology = QString(role).toLower() + "/" + QString(64, '0');
+            add(name + " / " + role + " · inspect exact choices", r);
+        }
+    }
     if (selected && allowed.contains(selected->role)) {
         auto index = box->findData(refData(*selected));
         if (index < 0) {
