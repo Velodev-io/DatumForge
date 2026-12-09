@@ -13,6 +13,7 @@
 #include <BRepAlgoAPI_Common.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepGProp.hxx>
+#include <BRep_Tool.hxx>
 #include <GProp_GProps.hxx>
 #include <QCoreApplication>
 #include <QDir>
@@ -81,6 +82,22 @@ struct Project {
         auto replay = geometry::evaluateModeling(d, intents);
         CHECK(QCborValue(modeling.value("provenance").toArray()).toCbor() ==
               QCborValue(replay.modelingProvenance).toCbor());
+    }
+    // Accepts an edit whose references follow an upstream change: what is stored is the
+    // model with the followed tokens, so the replay uses the stored model and intents.
+    void acceptFollowing(model::SupportDefinition d, const QCborArray &intents) {
+        d.document = document;
+        auto revision = store->revision();
+        store->execute(command("SetModelSupports", payload(d, intents)));
+        CHECK(store->revision() == revision + 1);
+        auto state = store->featureState(document);
+        auto modeling = state.value("modeling").toMap();
+        auto stored = model::SupportDefinition::parse(state.value("supports").toMap());
+        auto replay = geometry::evaluateModeling(stored, modeling.value("intents").toArray());
+        CHECK(QCborValue(modeling.value("provenance").toArray()).toCbor() ==
+              QCborValue(replay.modelingProvenance).toCbor());
+        for (auto value : state.value("support_evolution").toArray())
+            CHECK(value.toMap().value("state") != "Followed");
     }
     // A refused edit: the expected error, and the accepted state and revision untouched.
     void refused(QString code, model::SupportDefinition d, const QCborArray &intents) {
@@ -495,10 +512,10 @@ void faceSupportedCut() {
         d.attachments = {attachment};
         p.refused("ReferenceMissing", d, course);
     }
-    // Open limits, recorded in the CM5.e.3 evidence. A feature edit that moves the face
-    // under the attached sketch (the base 100 -> 120 long) is refused and the accepted
-    // model stays; the support repair evaluates the stored intents, so it cannot carry the
-    // same edit.
+    // A feature edit that moves the face under the attached sketch (the base 100 -> 120
+    // long). The support follows the face, but the line keeps its place on the face's own
+    // frame, whose origin moved to z = -60: its upper end no longer reaches the part's end,
+    // so the open cut is refused and the accepted model stays.
     auto longer = f1;
     longer.insert(QStringLiteral("direction1"), midplane(120 * mm));
     std::cout << "  base 100 -> 120 under the attached sketch\n";
@@ -528,17 +545,18 @@ void faceSupportedCut() {
     }
 
     // Sketch dimension and support. The 40 wide upright becomes 50 wide: the right face
-    // moves from x = 20 to x = 25, so the face the sketch names is gone. Nothing is
-    // guessed: the edit is refused and the accepted model stays.
+    // moves from x = 20 to x = 25, so its token changes. The base keeps its topology, so
+    // the support follows the moved face. Inspecting it is not an edit: it reports the
+    // face it follows to and still offers every face for an explicit choice.
     auto wide = course_t6::tutorial2(50);
     auto section = redimension(t.base, wide.base);
-    std::cout << "  upright 40 -> 50: the supporting face moves\n";
-    p.refused("ReferenceMissing", model(section, face), course);
-    // Inspecting the candidates is not an edit. Cancelling here changes nothing.
+    std::cout << "  upright 40 -> 50: the supporting face moves and the support follows it\n";
     auto pending = model(section, face);
     pending.document = p.document;
     auto inspection = p.store->supportReferenceCandidates(p.document, pending.map(), line.id, 0);
-    CHECK(inspection.value("state") == "Missing");
+    CHECK(inspection.value("state") == "Followed");
+    CHECK(inspection.value("candidates").toArray().size() == 1);
+    CHECK(inspection.value("replacements").toArray().size() > 1);
     CHECK(p.store->featureState(p.document) == accepted);
     QCborMap chosen;
     for (auto value : inspection.value("descriptions").toArray()) {
@@ -549,6 +567,7 @@ void faceSupportedCut() {
             chosen = m.value("reference").toMap();
     }
     CHECK(!chosen.empty());
+    CHECK(inspection.value("candidates").toArray()[0] == chosen.value("topology"));
     auto repair = fields({{"model", pending.map()},
                           {"owner", line.id},
                           {"slot", 0},
@@ -577,6 +596,24 @@ void faceSupportedCut() {
     p.restored();
     auto repaired = p.store->featureState(p.document);
     auto movedFace = domain::GeometryReference::parse(chosen);
+    // The same edit by following: back to the 40 wide upright, then the 50 wide section
+    // with the support still naming the face of the 40 wide base. Accept stores the face
+    // it followed to, which is the face chosen explicitly above.
+    p.accept(model(t.base, face), course);
+    near(p.volume(), t.whole - t.corner, t.whole * 1e-9);
+    auto narrow = p.store->featureState(p.document);
+    p.acceptFollowing(model(section, face), course);
+    std::cout << "  followed: closed form " << wide.whole - wide.corner << " mm^3, engine "
+              << p.volume() << " mm^3\n";
+    near(p.volume(), wide.whole - wide.corner, wide.whole * 1e-9);
+    auto followedModel = model::SupportDefinition::parse(
+        p.store->featureState(p.document).value("supports").toMap());
+    CHECK(followedModel.attachments.size() == 1 &&
+          followedModel.attachments[0].reference.map() == movedFace.map());
+    CHECK(p.store->featureState(p.document).value("supports") == repaired.value("supports"));
+    bounds(p.measure(), {-35, 0, -50}, {35, 60, 50});
+    p.undoRedo(narrow, t.whole - t.corner);
+    p.restored();
 
     // Split topology. A 10 wide groove through the right face comes before the cut, and
     // the sketch is supported by the face as the groove left it: two faces. The choice is
@@ -663,20 +700,21 @@ void faceEndedPocket() {
     auto revision = p.store->revision();
 
     // Upstream feature edit: Mid Plane 100 becomes 120, so the end face moves from z = 50
-    // to z = 60 and the face the pocket names is gone. The edit is refused as it stands.
+    // to z = 60 and its token changes. The base keeps its topology, so the pocket's end
+    // follows the moved face; the explicit choice is still offered.
     auto longer = f1;
     longer.insert(QStringLiteral("direction1"), midplane(120 * mm));
     QCborArray pending{longer, pocket};
-    std::cout << "  Mid Plane 100 -> 120: the end face moves\n";
-    p.refused("ReferenceMissing", d, pending);
+    std::cout << "  Mid Plane 100 -> 120: the end face moves and the end follows it\n";
     auto model = d;
     model.document = p.document;
     auto inspection = p.store->modelingReferenceCandidates(p.document, model.map(), pending,
                                                            pocketId, "direction1/reference");
-    CHECK(inspection.value("state") == "Missing");
+    CHECK(inspection.value("state") == "Followed");
     // Cancel: inspecting is not an edit.
     CHECK(p.store->featureState(p.document) == accepted && p.store->revision() == revision);
     auto moved = endFace(longer, 60);
+    CHECK(inspection.value("candidates").toArray() == QCborArray{moved.topology});
     CHECK(inspection.value("replacements").toArray().contains(moved.map()));
     auto repair = fields({{"model", model.map()},
                           {"intents", pending},
@@ -701,6 +739,19 @@ void faceEndedPocket() {
     p.undoRedo(accepted, t.whole - 10 * 10 * 50);
     p.restored();
     auto repaired = p.store->featureState(p.document);
+    // The same edit by following: back to the 100 long base, then Mid Plane 120 with the
+    // pocket still naming the face at z = 50. Accept stores the face it followed to, the
+    // one chosen explicitly above.
+    p.accept(d, QCborArray{f1, pocket});
+    auto shorter = p.store->featureState(p.document);
+    p.acceptFollowing(d, pending);
+    std::cout << "  followed: closed form " << extended.whole - 10 * 10 * 60 << " mm^3, engine "
+              << p.volume() << " mm^3\n";
+    near(p.volume(), extended.whole - 10 * 10 * 60, extended.whole * 1e-9);
+    CHECK(p.store->featureState(p.document).value("modeling").toMap().value("intents") ==
+          repaired.value("modeling").toMap().value("intents"));
+    p.undoRedo(shorter, t.whole - 10 * 10 * 50);
+    p.restored();
     // The pocket moved outside the section finds no end face over it.
     auto outside = square;
     for (auto &e : outside.entities)
@@ -708,6 +759,42 @@ void faceEndedPocket() {
             e.point.x += 30 * mm;
     auto intents = repaired.value("modeling").toMap().value("intents").toArray();
     p.refused("ReferenceMissing", base({t.base, outside}), intents);
+
+    // The same upstream edit under the two other reference ends. Up To Vertex names the
+    // top corner (20, 60, 50) of the upright's right side; Offset From Surface ends 10
+    // short of the front face. Both follow the base 100 -> 120: the pocket deepens by 10.
+    auto built = geometry::evaluateModeling(d, QCborArray{f1});
+    auto corner = ref(f1id, "Vertex");
+    for (TopExp_Explorer v(built.part.stages.value(f1id), TopAbs_VERTEX); v.More(); v.Next())
+        if (BRep_Tool::Pnt(TopoDS::Vertex(v.Current())).Distance(gp_Pnt(20, 60, 50)) < 1e-7)
+            corner.topology = geometry::supportToken(v.Current());
+    CHECK(!corner.topology.isEmpty());
+    auto toVertex = fields(
+        {{"mode", "UpToVertex"}, {"reference", corner.map()}, {"draft", blind().value("draft")}});
+    auto offset = fields({{"mode", "OffsetFromSurface"},
+                          {"reference", front.map()},
+                          {"offset", 10 * mm},
+                          {"offset_reverse", true},
+                          {"draft", blind().value("draft")}});
+    for (auto [name, end, depth] : {std::tuple{"Up To Vertex", toVertex, 50.},
+                                    std::tuple{"Offset From Surface", offset, 40.}}) {
+        Project q(name);
+        auto ended = pocket;
+        ended.insert(QStringLiteral("direction1"), end);
+        q.accept(d, QCborArray{f1, ended});
+        near(q.volume(), t.whole - 10 * 10 * depth, t.whole * 1e-9);
+        auto before = q.store->featureState(q.document);
+        q.acceptFollowing(d, QCborArray{longer, ended});
+        auto stored = q.store->featureState(q.document).value("modeling").toMap();
+        auto followedEnd = stored.value("intents").toArray()[1].toMap().value("direction1").toMap();
+        CHECK(followedEnd.value("reference") != end.value("reference"));
+        std::cout << "  " << name << " followed: closed form "
+                  << extended.whole - 10 * 10 * (depth + 10) << " mm^3, engine " << q.volume()
+                  << " mm^3\n";
+        near(q.volume(), extended.whole - 10 * 10 * (depth + 10), extended.whole * 1e-9);
+        q.undoRedo(before, t.whole - 10 * 10 * depth);
+        q.restored();
+    }
 }
 
 // T5 Tutorial 2: the stepped section revolved 270 degrees about the centreline.

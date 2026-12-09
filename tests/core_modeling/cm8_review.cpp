@@ -141,13 +141,10 @@ void testT8ShellModel() {
     double expectedVol = (0.100 * 0.100 * 0.050) - (0.090 * 0.090 * 0.040);
     near(shapeVolume(res2.part.bodies[0].shape), expectedVol, 1e-6);
 
-    // Upstream mutation: increase height from 50 mm to 60 mm
+    // Upstream mutation: increase height from 50 mm to 60 mm. The removed top face moves
+    // and its token changes; the base keeps its topology, so the shell's reference follows
+    // it. The explicit replacement below names the same face.
     baseExt.insert(QStringLiteral("direction1"), blind(0.060));
-    error("ReferenceMissing", [&] {
-        store.execute(
-            command("SetModelSupports",
-                    fields({{"model", m1.map()}, {"intents", QCborArray{baseExt, shellIntent}}})));
-    });
 
     auto inspection =
         store.modelingReferenceCandidates(document, m1.map(), QCborArray{baseExt, shellIntent},
@@ -155,6 +152,8 @@ void testT8ShellModel() {
     auto mutatedBase = evaluateModeling(m1, {baseExt});
     auto newTopFace =
         findPlanarFace(mutatedBase.part.bodies[0].shape, baseId, gp_Dir(0, 0, 1), 0.060);
+    CHECK(inspection.value("state") == "Followed");
+    CHECK(inspection.value("candidates").toArray() == QCborArray{newTopFace.topology});
 
     store.execute(command("ResolveModelingReference",
                           fields({{"model", m1.map()},

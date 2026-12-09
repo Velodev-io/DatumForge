@@ -64,15 +64,14 @@ int main(int argc, char **argv) {
         auto accepted = store.featureState(document);
         auto revision = store.revision();
         first.insert(QStringLiteral("direction1"), blind(.02));
+        // The first feature 10 -> 20 deep moves the top face and changes its token. Its
+        // topology stays, so the reference follows the moved face; the explicit choice is
+        // still offered and checked below.
         QCborArray pending{first, second};
-        error("ReferenceMissing", [&] {
-            store.execute(
-                command("SetModelSupports", fields({{"model", d.map()}, {"intents", pending}})));
-        });
-        CHECK(store.featureState(document) == accepted && store.revision() == revision);
         auto inspection = store.modelingReferenceCandidates(
             document, d.map(), pending, second.value("id").toString(), "direction1/reference");
-        CHECK(inspection.value("state") == "Missing");
+        CHECK(inspection.value("state") == "Followed");
+        CHECK(store.featureState(document) == accepted && store.revision() == revision);
         QCborMap chosen;
         for (auto value : inspection.value("descriptions").toArray()) {
             auto m = value.toMap();
@@ -81,6 +80,7 @@ int main(int argc, char **argv) {
                 chosen = m.value("reference").toMap();
         }
         CHECK(!chosen.empty());
+        CHECK(inspection.value("candidates").toArray() == QCborArray{chosen.value("topology")});
         auto payload = fields({{"model", d.map()},
                                {"intents", pending},
                                {"owner", second.value("id")},
@@ -104,6 +104,11 @@ int main(int argc, char **argv) {
         store.execute(command("Undo"));
         CHECK(store.featureState(document) == accepted);
         store.execute(command("Redo"));
+        CHECK(store.featureState(document) == repaired);
+        // The same edit accepted as it stands follows to the face chosen above.
+        store.execute(command("Undo"));
+        store.execute(
+            command("SetModelSupports", fields({{"model", d.map()}, {"intents", pending}})));
         CHECK(store.featureState(document) == repaired);
         sketch::Sketch slit;
         slit.rectangle({.019, -.001}, {.021, .031});

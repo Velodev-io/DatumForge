@@ -27,5 +27,6 @@ SupportResult evaluateSupports(const model::SupportDefinition &definition,
                                const exchange::Control &control = {}, QString inspectOwner = {},
                                int inspectSlot = -1, QString inspectPath = {},
                                QStringList executionOrder = {},
-                               const IntentEvaluation &evaluateIntent = {});
+                               const IntentEvaluation &evaluateIntent = {},
+                               std::shared_ptr<const FormerStages> former = {});
 } // namespace cad::geometry

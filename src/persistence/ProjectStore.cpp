@@ -568,14 +568,67 @@ void validateModelCollection(const QCborMap &c) {
 }
 geometry::SupportResult rebuildSupports(Database &db, const QCborMap &collection,
                                         kernel::ResultCache *cache = nullptr,
-                                        const exchange::Control &control = {}) {
+                                        const exchange::Control &control = {},
+                                        std::shared_ptr<const geometry::FormerStages> former = {}) {
     return geometry::evaluateModeling(
         model::SupportDefinition::parse(collection.value("supports").toMap()),
         collection.value("modeling").toMap().value("intents").toArray(),
         [&](const QCborArray &sketches, const QCborArray &features) {
             return buildPart(db, sketches, features, cache);
         },
-        control);
+        control, {}, {}, -1, std::move(former));
+}
+// The accepted model's result stages, rebuilt only if a reference's token goes missing in
+// the edited model. Used synchronously, inside the rebuild that receives it.
+std::shared_ptr<const geometry::FormerStages> acceptedStages(Database &db, QCborMap accepted,
+                                                             kernel::ResultCache *cache,
+                                                             const exchange::Control &control) {
+    if (!accepted.contains(QStringLiteral("supports")))
+        return {};
+    return std::make_shared<const geometry::FormerStages>(
+        [&db, accepted = std::move(accepted), cache, &control] {
+            return rebuildSupports(db, accepted, cache, control).part.stages;
+        });
+}
+// Reference identity (canonical CBOR) -> the token it followed to, from one rebuild's
+// evolution records.
+QMap<QByteArray, QString> followedReferences(const QCborArray &evolution) {
+    QMap<QByteArray, QString> followed;
+    for (auto value : evolution) {
+        auto record = value.toMap();
+        if (record.value("state") == "Followed")
+            followed.insert(
+                QCborValue(record.value("reference").toMap()).toCbor(QCborValue::SortKeysInMaps),
+                record.value("resolved").toString());
+    }
+    return followed;
+}
+// Replaces the token of every stored reference that followed an upstream edit.
+QCborValue retarget(const QCborValue &value, const QMap<QByteArray, QString> &followed) {
+    if (value.isArray()) {
+        auto array = value.toArray();
+        for (qsizetype i = 0; i < array.size(); ++i)
+            array[i] = retarget(array[i], followed);
+        return array;
+    }
+    if (!value.isMap())
+        return value;
+    auto map = value.toMap();
+    if (map.contains(QStringLiteral("topology")) && map.contains(QStringLiteral("role"))) {
+        try {
+            auto key = QCborValue(domain::GeometryReference::parse(map).map())
+                           .toCbor(QCborValue::SortKeysInMaps);
+            if (followed.contains(key)) {
+                map.insert(QStringLiteral("topology"), followed.value(key));
+                return map;
+            }
+        } catch (const domain::Error &) {
+            // Not a geometry reference; fall through to its members.
+        }
+    }
+    for (auto it = map.begin(); it != map.end(); ++it)
+        it.value() = retarget(it.value(), followed);
+    return map;
 }
 QCborMap mergeSupportCollections(QCborMap modelMap, const QCborMap &priorSupports,
                                  const QCborMap &payload = {}) {
@@ -1330,7 +1383,8 @@ QCborMap ProjectStore::supportReferenceCandidates(QString document, const QCborM
                       [&](const QCborArray &sketches, const QCborArray &features) {
                           return buildPart(*db, sketches, features, &resultCache);
                       },
-                      control, owner, path, slot)
+                      control, owner, path, slot,
+                      acceptedStages(*db, featureState(document), &resultCache, control))
                       .inspection;
     result.insert(
         QStringLiteral("fingerprint"),
@@ -1366,7 +1420,7 @@ QCborMap ProjectStore::previewSupports(QString document, const QCborMap &definit
         [&](const QCborArray &sketches, const QCborArray &features) {
             return buildPart(*db, sketches, features, &resultCache);
         },
-        control);
+        control, {}, {}, -1, acceptedStages(*db, featureState(document), &resultCache, control));
     auto map = result.map(revision());
     if (deflection_mm && !result.part.bodies.empty()) {
         auto packed = pack(result.part.mesh(*deflection_mm));
@@ -1551,7 +1605,8 @@ QCborMap ProjectStore::modelingReferenceCandidates(QString document, const QCbor
                       [&](const QCborArray &sketches, const QCborArray &features) {
                           return buildPart(*db, sketches, features, &resultCache);
                       },
-                      control, ownerId, path)
+                      control, ownerId, path, -1,
+                      acceptedStages(*db, featureState(document), &resultCache, control))
                       .inspection;
     result.insert(
         QStringLiteral("fingerprint"),
@@ -1976,7 +2031,23 @@ QCborMap ProjectStore::deltaFor(const wire::Envelope &e, QCborMap &inverse,
             collection.insert(
                 QStringLiteral("modeling"),
                 values({{"version", 1}, {"intents", intents}, {"provenance", QCborArray{}}}));
-        auto result = rebuildSupports(*db, collection, &resultCache, control);
+        auto result = rebuildSupports(*db, collection, &resultCache, control,
+                                      acceptedStages(*db, accepted, &resultCache, control));
+        if (auto followed = followedReferences(result.evolution); !followed.isEmpty()) {
+            // A face, edge or vertex reference followed the upstream edit. Store the token
+            // it followed to, then rebuild so the stored model resolves without the former
+            // result.
+            model = model::SupportDefinition::parse(retarget(model.map(), followed).toMap());
+            for (qsizetype i = 0; i < intents.size(); ++i)
+                intents[i] = retarget(intents[i], followed);
+            collection.insert(QStringLiteral("features"), model.features);
+            collection.insert(QStringLiteral("supports"), model.map());
+            if (collection.contains(QStringLiteral("modeling")))
+                collection.insert(
+                    QStringLiteral("modeling"),
+                    values({{"version", 1}, {"intents", intents}, {"provenance", QCborArray{}}}));
+            result = rebuildSupports(*db, collection, &resultCache, control);
+        }
         for (qsizetype i = 0; i < model.derived_curves.size(); ++i) {
             auto curve = model.derived_curves[i].toMap();
             const auto exact = result.derived.value(curve.value("id").toString());
