@@ -211,7 +211,8 @@ steps solid, while exactly 2.5 mm is refused.
 
 The fourteen slots take about 60 s on the offscreen platform and about 116 s on Cocoa. They
 are a separate executable, `cm5_course_rows`, with the same offscreen environment and
-300 s limit as the other CM5 native tests. `NativeCM5.hpp` is unchanged.
+300 s limit as the other CM5 native tests. `NativeCM5.hpp` was unchanged by this work. It
+changed once afterwards, for hosted CI ([below](#hosted-ci-pull-request-8)).
 
 ## Verification
 
@@ -232,9 +233,18 @@ suite above on the offscreen platform.
 The native runs use `CAD_NATIVE_TEST=1` with the expected device pixel ratio asserted
 by the session. The runner is `native-run.sh.txt`.
 
-## Not run
+### Hosted CI, pull request #8
 
-- Hosted CI on this branch. It runs on a pull request to `main`; none is open.
+Pull request #8 carries both CM5.e branches. In the first run, Linux x86_64 passed
+137 of 137 enabled tests, with `cm5.course_rows` at 58 s. On macOS arm64, `cm5.course_rows`
+passed in 90 s. `cm5.drawn_courses` failed because its T5 Tutorial 1 reopen ran past a
+15 s wait. The cause and the change are described in
+`core-modeling-cm5-e-native-course-sketches.md`: only the reopen wait was raised, to 60 s.
+After the change, `cm5.drawn_courses`, `cm5.course_rows` and `cm5.workflow_contracts`
+passed again on the available Mac. The hosted result of the rerun is recorded when it
+completes.
+
+## Not run
 - Windows and Linux native sessions, macOS x86_64, the physical 8 GB baseline, input
   devices and assistive technology, and the deferred gates 6.1b, 6.4c and 7.4c. All
   remain Blocked.

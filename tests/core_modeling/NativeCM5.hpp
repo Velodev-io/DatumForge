@@ -29,10 +29,10 @@
 namespace cm5_native {
 using namespace cad;
 
-inline bool wait(std::function<bool()> ready) {
+inline bool wait(std::function<bool()> ready, qint64 limitMs = 15000) {
     QElapsedTimer timer;
     timer.start();
-    while (!ready() && timer.elapsed() < 15000)
+    while (!ready() && timer.elapsed() < limitMs)
         QTest::qWait(5);
     return ready();
 }
@@ -275,7 +275,9 @@ inline void saveReopen(SessionCM5 &s, const QString &name, double volume, double
     s.client->closeProject();
     QVERIFY(s.idle());
     s.client->openProject(path);
-    QVERIFY(wait([&] { return s.client->state().projectOpen && !s.client->outstanding(); }));
+    // Reopen replays the whole history. The drawn T5 Tutorial 1 takes about 13 s in the
+    // debug build on the available Mac and longer on the hosted macOS runner.
+    QVERIFY(wait([&] { return s.client->state().projectOpen && !s.client->outstanding(); }, 60000));
     QCOMPARE(intents(s), saved);
     checkNear(measuredVolume(s), volume, tolerance);
 }

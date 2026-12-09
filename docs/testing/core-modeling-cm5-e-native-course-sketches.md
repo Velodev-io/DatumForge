@@ -217,9 +217,31 @@ All on the available Mac, on the final source of the branch. Artifacts:
 The native runs use `CAD_NATIVE_TEST=1` with the expected device pixel ratio asserted
 by the session, as in CM5.e.2 and e.3. The runner is `native-run.sh.txt`.
 
+### Hosted CI, pull request #8
+
+This branch went to hosted CI as part of pull request #8, together with the coverage-row
+branch stacked on it. In the first run, Linux passed. On the hosted macOS arm64 runner,
+`drawnCourseT5Tutorial1` failed in its last step: the wait for the saved project to
+reopen returned false. All its earlier steps passed, including the build, the
+closed-form volumes, undo and redo. The other four slots passed.
+
+The wait gave up after 15 s. Timed on the available Mac, the five reopens took
+0.9 s (T6 Tutorial 2), 13.3 s (T5 Tutorial 1), 2.5 s (T5 Tutorial 3), 1.4 s
+(T6 Tutorial 1) and 1.6 s (T5 Tutorial 2) in the debug build. The hosted macOS runner
+took about 1.5 times as long as Linux over the same CM5 tests. The reopen of the drawn
+T5 Tutorial 1 therefore ran past the limit there; no assertion on the result failed.
+The probe was temporary and is not in the source.
+
+Only the reopen wait in `saveReopen` (`NativeCM5.hpp`) changed: its limit is now 60 s.
+Every other wait keeps 15 s. With that change, `cm5.drawn_courses`, `cm5.course_rows`
+and `cm5.workflow_contracts` passed again on the available Mac. A 13 s reopen of a
+five-feature course part in the debug build is slow. It is recorded here as a
+performance observation and not investigated in this step.
+
 ## Not run
 
-- Hosted CI on this branch. It runs on a pull request to `main`; none is open yet.
+- The final hosted CI result is recorded in the coverage-row evidence
+  (`core-modeling-cm5-e-coverage-rows.md`).
 - Windows and Linux native sessions, macOS x86_64, the physical 8 GB baseline, input
   devices and assistive technology, and the deferred gates 6.1b, 6.4c and 7.4c. All
   remain Blocked.
