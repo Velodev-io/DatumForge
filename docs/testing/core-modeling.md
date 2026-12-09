@@ -808,3 +808,14 @@ gain slot identities and member copies (version 2, reader rank 20). The
 native cases, the full-suite run, five Cocoa scales, falsification and the limits
 (circular-edge and spline/ellipse projected operands have no case). The eight affected
 register rows stay Blocked; full acceptance stays Blocked.
+
+### 9 December — References follow upstream edits
+
+The user decided the three CM5.e findings. A face, edge or vertex reference whose token
+an upstream edit removes now follows to the matching shape when the referenced result
+keeps its topology and the match is unique; otherwise the edit is refused as before
+until the reference is replaced explicitly. Accept stores the followed token. The zero
+start offset and the trimmed over-thick open thin wall are intended, and the matrix is
+corrected. See the [decision](../decisions/core-modeling-cm5-upstream-follow.md) and the
+[verification record](core-modeling-cm5-upstream-follow.md). Full acceptance stays
+Blocked.

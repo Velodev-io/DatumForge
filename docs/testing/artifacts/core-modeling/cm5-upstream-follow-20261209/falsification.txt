@@ -1,0 +1,10 @@
+$ (followTopology returns an empty token; built and run)
+1/5 Test  #77: cm5.course_mutations .............***Failed    7.88 sec
+2/5 Test  #85: cm5.repair .......................***Failed    0.93 sec
+3/5 Test  #90: cm8.review .......................Subprocess aborted***Exception:   1.02 sec
+4/5 Test #102: cm5.topology_follow ..............***Failed    0.53 sec
+5/5 Test #103: cm1.model_edge_operands ..........***Failed    1.18 sec
+0% tests passed, 5 tests failed out of 5
+$ (source restored and rebuilt)
+100% tests passed, 0 tests failed out of 4  (cm5.topology_follow, cm5.repair, cm8.review, cm1.model_edge_operands)
+cm5.course_mutations passed in the full suite run that followed

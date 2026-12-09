@@ -31,6 +31,9 @@ Last Updated: 2026-12-09
   tests passed (728 seconds); the two failures were a stale assertion of the old
   read-only rule and the register check for an evidence document not yet written.
   Both pass after the fix; the full suite was not rerun.
+  On the upstream-follow branch, which adds `cm5.topology_follow`, 141 of 141 enabled
+  tests passed (767 seconds), and `cm5_course_rows`, `cm5_workflow_contracts` and
+  `cm6_workflow_contracts` passed natively at five Cocoa scales.
 - **Hosted CI (8 December 2026):** on one commit, Linux (GCC 13.3), Windows
   (MSVC 19.52) and macOS arm64 (AppleClang 21) each passed 134 of 134 tests, run
   headless with no OpenGL and without the hardware-only benchmark. See
@@ -50,17 +53,17 @@ Last Updated: 2026-12-09
   run passed. Pull request #8 carried both CM5.e branches
   (`review/cm5-e-native-course-sketches-20261209` and
   `review/cm5-e-coverage-rows-20261209`) to `main` at `6af1a9e` on 9 December 2026,
-  after its hosted CI run passed. `review/cm1-model-edge-operands-20261209` holds the
-  CM1 relations to projected model edges and vertices; its pull request runs hosted
-  CI.
+  after its hosted CI run passed. Pull request #9 carried
+  `review/cm1-model-edge-operands-20261209` (CM1 relations to projected model edges and
+  vertices) to `main` at `73487c2` on 9 December 2026.
+  `review/cm5-upstream-follow-20261209` holds the repair that lets references follow
+  upstream edits.
 - **Open work, in order:**
-  1. Three stated requirements that CM5.e found not to hold need a decision; they
-     are listed under CM5.e below.
-  2. The whole-milestone gaps listed under CM0–CM3 and CM9 below. CM1's projected
+  1. The whole-milestone gaps listed under CM0–CM3 and CM9 below. CM1's projected
      straight-edge and vertex operands are done on the available Mac; circular-edge
      and spline/ellipse projected operands are not.
-  3. Smart Dimension Tasks C–G.
-  4. Blocked gates that need hardware or credentials: real Windows and Linux
+  2. Smart Dimension Tasks C–G.
+  3. Blocked gates that need hardware or credentials: real Windows and Linux
      machines, macOS x86_64, assistive technology, Apple notarization, and
      6.1b/6.4c/7.4c.
 
@@ -125,7 +128,7 @@ task's record is in [task-status.json](docs/testing/task-status.json).
     - Done on the open review branch (9 December 2026): the five course models built natively with nothing seeded. Every sketch is drawn on the canvas, related, dimensioned and solved to fully defined, and the features are built from it; `cm5.drawn_courses` passes at five Cocoa scales with synthetic input ([evidence](docs/testing/core-modeling-cm5-e-native-course-sketches.md)). Two desktop changes were needed, and twelve deviations from the course are recorded: for example Convert Entities cannot share a sketch with drawn lines, face edges cannot be referenced from a sketch, and Sketch Fillet is not offered by the desktop.
     - Done on the second open review branch (9 December 2026): the fourteen coverage rows that had no accepted native build each have one. `cm5.course_rows` passes at five Cocoa scales with synthetic input ([evidence](docs/testing/core-modeling-cm5-e-coverage-rows.md)). Thirteen are on a course sketch or a course body and one, open thin, on a generated example. The course performs none of these variants: each is one changed setting of a course feature or one feature added to a course body, with an exact measurement, undo, redo, one upstream change or refused setting, save and reopen. No production source changed.
     - Done (e.5): the [CM5 coverage matrix](task.md) names real tests for all 29 rows, and the page-indexed register states the implementation, engine, storage, native and full-acceptance outcome of each. 28 rows have an accepted native build on a course sketch or body (15 are course steps, 13 are variants the course does not perform); open thin has one on a generated example.
-    - Left as found, each needing a decision: a feature that references a body face or vertex does not follow an upstream change to it (the upstream edit is refused until the reference is replaced explicitly); a zero start offset is accepted although the matrix says it is rejected; an over-thick open thin wall is built trimmed, not refused.
+    - Decided on 9 December 2026 ([decision](docs/decisions/core-modeling-cm5-upstream-follow.md)): a reference to a body face, edge or vertex now follows an upstream change that keeps the referenced result's topology, and is otherwise refused until it is replaced explicitly (repaired on the open review branch; [verification](docs/testing/core-modeling-cm5-upstream-follow.md)). A zero start offset is accepted and an over-thick open thin wall is built trimmed; both are intended and the matrix is corrected.
     - Blocked: full acceptance. Not exercised natively: picking these references in the viewport, curved-face starts and ends, candidate repair on a course model.
 - [x] **CM6: Hole Wizard, Ribs, Patterns & Treatments** — [review repairs and scoped evidence](docs/testing/core-modeling-cm6-review.md). Face and full-round blends remain Blocked (R1); full course acceptance remains open.
   - [x] CM6.a: Versioned semantic contracts and bounded typed references.
