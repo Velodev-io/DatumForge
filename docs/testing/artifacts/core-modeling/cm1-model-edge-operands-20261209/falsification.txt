@@ -1,0 +1,22 @@
+Check that the store test fails when the product is wrong. Run on 9 December 2026 on the
+available Mac, after the full suite and before this record. Each change was made to the
+source, the build was run, the test was run, and the source was then restored from a
+copy and rebuilt. Both restored builds printed PASS.
+
+1. src/model/SupportEditing.cpp, the check that a converted member is unchanged:
+     domain::check(edited != s.entities.end() && sameEntity(*edited, e), ...)
+   -> domain::check(true, ...)
+
+   $ ./build/macos-debug/cm1_model_edge_operands
+   FAIL: Expected UnsupportedOperation, got :
+
+2. src/geometry/occt/Convert.cpp, slot identity:
+     sources[0].key = "slot/" + QString::number(slot);
+   -> (void)slot;
+
+   $ ./build/macos-debug/cm1_model_edge_operands
+   FAIL: Generated member changed or is missing; repair its reference explicitly
+
+After restoring:
+   $ ./build/macos-debug/cm1_model_edge_operands
+   PASS

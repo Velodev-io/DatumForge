@@ -1,0 +1,15 @@
+Clang static analyzer (AppleClang --analyze), run with each file's
+compile command from build/macos-debug/compile_commands.json, 9 December 2026. A file is listed as
+Analyzed when the analyzer exited 0; no warnings or errors were printed for any of the 10 files.
+
+Analyzed src/model/SupportEditing.cpp
+Analyzed src/geometry/occt/Convert.cpp
+Analyzed src/geometry/occt/Supports.cpp
+Analyzed src/model/Supports.cpp
+Analyzed src/evaluation/Plan.cpp
+Analyzed tests/core_modeling/model_edge_operands.cpp
+Analyzed tests/core_modeling/model_edge_native.cpp
+Analyzed apps/desktop/SupportEditor.cpp
+Analyzed src/persistence/ProjectStore.cpp
+Analyzed apps/desktop/SketchPanel.cpp
+exit=0
