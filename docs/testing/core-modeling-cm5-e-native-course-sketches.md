@@ -220,23 +220,40 @@ by the session, as in CM5.e.2 and e.3. The runner is `native-run.sh.txt`.
 ### Hosted CI, pull request #8
 
 This branch went to hosted CI as part of pull request #8, together with the coverage-row
-branch stacked on it. In the first run, Linux passed. On the hosted macOS arm64 runner,
-`drawnCourseT5Tutorial1` failed in its last step: the wait for the saved project to
-reopen returned false. All its earlier steps passed, including the build, the
+branch stacked on it. In the first run, Linux x86_64 passed. On the other two platforms,
+`drawnCourseT5Tutorial1` failed in its save-and-reopen step:
+
+- macOS arm64: the wait for the saved project to reopen returned false.
+- Windows x86_64: one step earlier, the wait for the save to finish returned false.
+
+On both platforms the earlier steps of that slot passed, including the build, the
 closed-form volumes, undo and redo. The other four slots passed.
 
-The wait gave up after 15 s. Timed on the available Mac, the five reopens took
-0.9 s (T6 Tutorial 2), 13.3 s (T5 Tutorial 1), 2.5 s (T5 Tutorial 3), 1.4 s
-(T6 Tutorial 1) and 1.6 s (T5 Tutorial 2) in the debug build. The hosted macOS runner
-took about 1.5 times as long as Linux over the same CM5 tests. The reopen of the drawn
-T5 Tutorial 1 therefore ran past the limit there; no assertion on the result failed.
-The probe was temporary and is not in the source.
+Both waits gave up after 15 s. A temporary probe timed each step on the available Mac in
+the debug build; the probe is not in the source.
 
-Only the reopen wait in `saveReopen` (`NativeCM5.hpp`) changed: its limit is now 60 s.
-Every other wait keeps 15 s. With that change, `cm5.drawn_courses`, `cm5.course_rows`
-and `cm5.workflow_contracts` passed again on the available Mac. A 13 s reopen of a
-five-feature course part in the debug build is slow. It is recorded here as a
-performance observation and not investigated in this step.
+| Course | Save | Close | Reopen |
+| --- | --- | --- | --- |
+| T6 Tutorial 2 | 0.8 s | < 0.1 s | 0.9 s |
+| T5 Tutorial 1 | 11.2 s | 0.1 s | 13.3 s |
+| T5 Tutorial 3 | 2.1 s | < 0.1 s | 2.5 s |
+| T6 Tutorial 1 | 1.3 s | < 0.1 s | 1.4 s |
+| T5 Tutorial 2 | 1.9 s | < 0.1 s | 1.6 s |
+
+The hosted macOS and Windows runners took about 1.5 times as long as Linux over the same
+CM5 tests. The save and the reopen of the drawn T5 Tutorial 1 therefore ran past the
+limit there. No assertion on a result failed.
+
+The change is in `saveReopen` (`NativeCM5.hpp`): the save and reopen waits now allow
+60 s, and every other wait keeps 15 s. The fix went in two commits: the first, after the
+macOS failure, raised only the reopen wait; the second, after the Windows log, raised the
+save wait as well. The hosted run of the first commit also failed on Linux x86_64 at the
+save wait, where `cm5.drawn_courses` took 111 s against 86 s in the first run. After each, `cm5.drawn_courses`, `cm5.course_rows` and
+`cm5.workflow_contracts` passed again on the available Mac.
+
+An 11 s save and a 13 s reopen of a five-feature course part in the debug build are
+slow. They are recorded here as a performance observation and were not investigated in
+this step.
 
 ## Not run
 

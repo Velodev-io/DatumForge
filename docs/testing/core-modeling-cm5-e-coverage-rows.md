@@ -212,7 +212,7 @@ steps solid, while exactly 2.5 mm is refused.
 The fourteen slots take about 60 s on the offscreen platform and about 116 s on Cocoa. They
 are a separate executable, `cm5_course_rows`, with the same offscreen environment and
 300 s limit as the other CM5 native tests. `NativeCM5.hpp` was unchanged by this work. It
-changed once afterwards, for hosted CI ([below](#hosted-ci-pull-request-8)).
+changed afterwards, for hosted CI ([below](#hosted-ci-pull-request-8)).
 
 ## Verification
 
@@ -235,14 +235,18 @@ by the session. The runner is `native-run.sh.txt`.
 
 ### Hosted CI, pull request #8
 
-Pull request #8 carries both CM5.e branches. In the first run, Linux x86_64 passed
-137 of 137 enabled tests, with `cm5.course_rows` at 58 s. On macOS arm64, `cm5.course_rows`
-passed in 90 s. `cm5.drawn_courses` failed because its T5 Tutorial 1 reopen ran past a
-15 s wait. The cause and the change are described in
-`core-modeling-cm5-e-native-course-sketches.md`: only the reopen wait was raised, to 60 s.
-After the change, `cm5.drawn_courses`, `cm5.course_rows` and `cm5.workflow_contracts`
-passed again on the available Mac. The hosted result of the rerun is recorded when it
-completes.
+Pull request #8 carries both CM5.e branches. In the first run:
+
+- Linux x86_64 passed all 137 enabled tests, with `cm5.course_rows` at 58 s.
+- `cm5.course_rows` also passed on macOS arm64 (90 s) and Windows x86_64 (97 s).
+- On both macOS and Windows, `cm5.drawn_courses` failed in the save-and-reopen step of
+  its T5 Tutorial 1 slot. The step ran past a 15 s wait: the reopen on macOS, the save on
+  Windows.
+
+The cause and the change are described in `core-modeling-cm5-e-native-course-sketches.md`.
+Only the save and reopen waits were raised, to 60 s. After the change, `cm5.drawn_courses`,
+`cm5.course_rows` and `cm5.workflow_contracts` passed again on the available Mac. The
+hosted result of the rerun is recorded when it completes.
 
 ## Not run
 - Windows and Linux native sessions, macOS x86_64, the physical 8 GB baseline, input

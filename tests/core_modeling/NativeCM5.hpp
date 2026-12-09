@@ -270,13 +270,14 @@ inline void saveReopen(SessionCM5 &s, const QString &name, double volume, double
     }
     auto saved = intents(s);
     auto path = s.files.filePath(name + ".cadproj");
+    // Save and reopen are slow for the drawn T5 Tutorial 1: about 11 s and 13 s in the debug
+    // build on the available Mac, and longer on the hosted runners. Both get 60 s.
     s.client->saveProject(path, true);
-    QVERIFY(s.idle());
+    QTest::qWait(20);
+    QVERIFY(wait([&] { return s.client && !s.client->outstanding(); }, 60000));
     s.client->closeProject();
     QVERIFY(s.idle());
     s.client->openProject(path);
-    // Reopen replays the whole history. The drawn T5 Tutorial 1 takes about 13 s in the
-    // debug build on the available Mac and longer on the hosted macOS runner.
     QVERIFY(wait([&] { return s.client->state().projectOpen && !s.client->outstanding(); }, 60000));
     QCOMPARE(intents(s), saved);
     checkNear(measuredVolume(s), volume, tolerance);
