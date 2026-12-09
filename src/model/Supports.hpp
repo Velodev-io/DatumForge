@@ -30,6 +30,11 @@ struct Conversion {
     double angle = 0, scale = 1;
     sketch::Vec2 center, translation;
     bool construction = false;
+    // Version 2. `slotIdentity`: the members of an edge, curve, vertex or point source are named
+    // by the source's slot, not by its geometry, so they keep their identities when the
+    // source is repaired. `copies`: the target sketch keeps a copy of each declared member
+    // so that drawn geometry can be related to it; the rebuild replaces the copies.
+    bool slotIdentity = false, copies = false;
     QCborMap map() const;
     static Conversion parse(const QCborMap &map);
 };

@@ -265,8 +265,20 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
                 QCborArray entities, constraints;
                 QCborMap members;
                 std::vector<SupportCurve> curves;
+                // A declared copy in the target sketch was admitted with the sketch; the
+                // merge below replaces it.
+                auto copied = [&](QString member, QString id, bool constraint) {
+                    if (!conversion.copies || !conversion.members.contains(member))
+                        return false;
+                    if (constraint)
+                        return std::any_of(target.constraints.begin(), target.constraints.end(),
+                                           [&](auto &v) { return v.id == id; });
+                    return std::any_of(target.entities.begin(), target.entities.end(),
+                                       [&](auto &v) { return v.id == id; });
+                };
                 for (auto &e : output.entities) {
-                    admit(e.id);
+                    if (!copied(e.id, e.id, false))
+                        admit(e.id);
                     entities.append(e.id);
                     members.insert(e.id, e.kind == "Point" ? "Point" : "Curve");
                     if (e.kind != "Point") {
@@ -281,7 +293,8 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
                     }
                 }
                 for (auto &c : output.constraints) {
-                    admit(c.id);
+                    if (!copied(c.a, c.id, true))
+                        admit(c.id);
                     constraints.append(c.id);
                 }
                 for (auto it = conversion.members.cbegin(); it != conversion.members.cend(); ++it)
@@ -304,11 +317,34 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
                         check(converted.contains(c.id), "ReferenceMissing",
                               "Derived sketch input has not been evaluated");
                         auto output = converted.value(c.id);
-                        candidate.entities.insert(candidate.entities.end(), output.entities.begin(),
-                                                  output.entities.end());
-                        candidate.constraints.insert(candidate.constraints.end(),
-                                                     output.constraints.begin(),
-                                                     output.constraints.end());
+                        // A sketch edited after conversion keeps a copy of the members its
+                        // relations use. The current projection replaces each copy; only a
+                        // member its conversion declares may be copied.
+                        for (auto &e : output.entities) {
+                            auto copy =
+                                std::find_if(candidate.entities.begin(), candidate.entities.end(),
+                                             [&](auto &v) { return v.id == e.id; });
+                            if (copy == candidate.entities.end()) {
+                                candidate.entities.push_back(e);
+                                continue;
+                            }
+                            check(c.copies && c.members.contains(e.id), "InvalidInput",
+                                  "A converted member copy must be declared by its conversion");
+                            *copy = e;
+                        }
+                        for (auto &fixed : output.constraints) {
+                            auto copy = std::find_if(candidate.constraints.begin(),
+                                                     candidate.constraints.end(),
+                                                     [&](auto &v) { return v.id == fixed.id; });
+                            if (copy == candidate.constraints.end())
+                                candidate.constraints.push_back(fixed);
+                            else {
+                                check(c.copies && c.members.contains(fixed.a), "InvalidInput",
+                                      "A converted member copy must be declared by its "
+                                      "conversion");
+                                *copy = fixed;
+                            }
+                        }
                     }
                 candidate.validate();
                 processed.push_back(candidate);

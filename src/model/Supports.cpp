@@ -188,21 +188,32 @@ QCborMap Conversion::map() const {
               "InvalidInput", "Convert requires an exact point/curve/edge/face");
         refs.append(r.map());
     }
-    return fields({{"version", 1},
-                   {"id", id},
-                   {"sketch", sketch},
-                   {"sources", refs},
-                   {"angle", angle},
-                   {"scale", scale},
-                   {"center", QCborArray{center.x, center.y}},
-                   {"translation", QCborArray{translation.x, translation.y}},
-                   {"construction", construction},
-                   {"members", declared}});
+    auto result = fields({{"version", slotIdentity || copies ? 2 : 1},
+                          {"id", id},
+                          {"sketch", sketch},
+                          {"sources", refs},
+                          {"angle", angle},
+                          {"scale", scale},
+                          {"center", QCborArray{center.x, center.y}},
+                          {"translation", QCborArray{translation.x, translation.y}},
+                          {"construction", construction},
+                          {"members", declared}});
+    if (slotIdentity)
+        result.insert(QStringLiteral("identity"), "Slot");
+    if (copies)
+        result.insert(QStringLiteral("copies"), true);
+    return result;
 }
 Conversion Conversion::parse(const QCborMap &m) {
-    wire::keys(m, {"version", "id", "sketch", "sources", "angle", "scale", "center", "translation",
-                   "construction", "members"});
-    check(wire::integer(m, "version") == 1, "IncompatibleSchema", "Unsupported conversion version");
+    auto version = wire::integer(m, "version");
+    check(version == 1 || version == 2, "IncompatibleSchema", "Unsupported conversion version");
+    QSet<QString> keys{"version", "id",     "sketch",      "sources",      "angle",
+                       "scale",   "center", "translation", "construction", "members"};
+    if (version == 2)
+        for (auto key : {QStringLiteral("identity"), QStringLiteral("copies")})
+            if (m.contains(key))
+                keys.insert(key);
+    wire::keys(m, keys);
     check(m.value("sources").isArray() && m.value("sources").toArray().size() <= 32 &&
               m.value("construction").isBool(),
           "InvalidInput", "Typed conversion fields required");
@@ -226,6 +237,17 @@ Conversion Conversion::parse(const QCborMap &m) {
     c.center = point("center");
     c.translation = point("translation");
     c.construction = m.value("construction").toBool();
+    if (m.contains(QStringLiteral("identity"))) {
+        check(m.value("identity") == QStringLiteral("Slot"), "InvalidInput",
+              "Conversion identity must be Slot");
+        c.slotIdentity = true;
+    }
+    if (m.contains(QStringLiteral("copies"))) {
+        check(m.value("copies").toBool(), "InvalidInput", "Conversion copies must be true");
+        c.copies = true;
+    }
+    check(version == 1 || c.slotIdentity || c.copies, "InvalidInput",
+          "A version 2 conversion names its slots or copies");
     check(m.value("members").isMap() && m.value("members").toMap().size() <= 256, "ResourceLimit",
           "Bounded generated member declarations required");
     auto declared = m.value("members").toMap();

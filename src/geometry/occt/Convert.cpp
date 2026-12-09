@@ -44,8 +44,17 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
         return id;
     };
     try {
-        for (auto &ref : c.sources)
-            for (auto &source : references.curves(ref)) {
+        for (size_t slot = 0; slot < c.sources.size(); ++slot) {
+            const auto &ref = c.sources[slot];
+            auto sources = references.curves(ref);
+            // A face's boundary edges keep their geometric names; any other source has one
+            // member set, named by its slot when the conversion asks for it.
+            if (c.slotIdentity && ref.role != "Face") {
+                domain::check(sources.size() == 1, "InvalidGeometry",
+                              "A converted edge, curve or point source yields one member");
+                sources[0].key = "slot/" + QString::number(slot);
+            }
+            for (auto &source : sources) {
                 if (source.point) {
                     point(*source.point, "point/" + source.key);
                     continue;
@@ -108,6 +117,7 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
                 out.line(pa, pb, c.construction);
                 out.entities.back().id = identity("curve/" + source.key);
             }
+        }
         out.validate();
         return out;
     } catch (const Standard_Failure &e) {
