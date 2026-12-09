@@ -114,9 +114,11 @@ Blocked.
   is no case of Concentric or Coradial with a circular edge (CM-022, CM-023) or of an
   Arc operand.
 - Spline and ellipse tangency to a projected edge (CM-033, CM-034) are not exercised.
-- A relation does not follow an upstream change until the conversion's source is
-  repaired explicitly. This is the CM4 repair contract; CM5.e recorded the same finding
-  for face and vertex references, and it awaits a decision.
+- A relation did not follow an upstream change until the conversion's source was
+  repaired explicitly. Since 9 December 2026 the source follows an upstream edit that
+  keeps the source result's topology; `cm1.model_edge_operands` now accepts the wider
+  box by following ([verification](core-modeling-cm5-upstream-follow.md)). Other edits
+  still need the explicit repair.
 - Members are picked from the PropertyManager's entity list, not on the canvas or in the
   viewport. The repair is exercised through the store, not natively.
 - The CM5.e course test was not changed. It still draws the R28 arc and the construction
