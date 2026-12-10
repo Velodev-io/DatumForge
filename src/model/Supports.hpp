@@ -39,8 +39,13 @@ struct Conversion {
     // becomes a Circle or Arc, with a Fixed centre and generated Diameter (circle) or
     // Radius, StartAngle and Sweep (arc) dimensions, instead of a spline.
     bool analytic = false;
+    // Version 4. `conics` (with `analytic`): also a circle in any other plane, and an
+    // ellipse, become an Ellipse or EllipticalArc with a Fixed centre and focus and
+    // generated MinorRadius (and StartAngle and Sweep) dimensions, unless the projection is
+    // edge-on or a circle.
+    bool conics = false;
     int version() const {
-        return analytic ? 3 : slotIdentity || copies ? 2 : 1;
+        return conics ? 4 : analytic ? 3 : slotIdentity || copies ? 2 : 1;
     }
     QCborMap map() const;
     static Conversion parse(const QCborMap &map);

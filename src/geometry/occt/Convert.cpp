@@ -87,6 +87,64 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
         dimension(e.id, "StartAngle", e.start);
         dimension(e.id, "Sweep", e.sweep);
     };
+    // A circle or ellipse in any plane projects to an ellipse: centre c and conjugate
+    // semi-diameters u and v, p(t) = c + u cos t + v sin t in the source's parameter t. Its
+    // major axis is at the t0 where |p(t) - c| is largest. Returns false, for the spline
+    // path, when the projection is edge-on or has no distinct focus.
+    auto elliptical = [&](const GeomAdaptor_Curve &adaptor, QString key) {
+        gp_Pnt centre;
+        gp_Vec first, second;
+        if (adaptor.GetType() == GeomAbs_Circle) {
+            auto circle = adaptor.Circle();
+            centre = circle.Location();
+            first = gp_Vec(circle.XAxis().Direction()) * circle.Radius();
+            second = gp_Vec(circle.YAxis().Direction()) * circle.Radius();
+        } else {
+            auto ellipse = adaptor.Ellipse();
+            centre = ellipse.Location();
+            first = gp_Vec(ellipse.XAxis().Direction()) * ellipse.MajorRadius();
+            second = gp_Vec(ellipse.YAxis().Direction()) * ellipse.MinorRadius();
+        }
+        auto q = project(centre), pu = project(centre.Translated(first)),
+             pv = project(centre.Translated(second));
+        sketch::Vec2 u{pu.x - q.x, pu.y - q.y}, v{pv.x - q.x, pv.y - q.y};
+        double uu = u.x * u.x + u.y * u.y, vv = v.x * v.x + v.y * v.y, uv = u.x * v.x + u.y * v.y,
+               cross = u.x * v.y - u.y * v.x;
+        double t0 = std::atan2(2 * uv, uu - vv) / 2;
+        auto at = [&](double t) {
+            return sketch::Vec2{u.x * std::cos(t) + v.x * std::sin(t),
+                                u.y * std::cos(t) + v.y * std::sin(t)};
+        };
+        auto axis = at(t0);
+        double major = std::hypot(axis.x, axis.y), minor = std::abs(cross) / major;
+        double focal = std::sqrt(std::max(0.0, major * major - minor * minor));
+        if (minor <= 1e-9 || focal <= 1e-9)
+            return false;
+        double lower = adaptor.FirstParameter(), upper = adaptor.LastParameter();
+        bool full = upper - lower >= 2 * std::numbers::pi - 1e-9;
+        sketch::Entity e;
+        e.id = identity("curve/" + key);
+        e.kind = full ? "Ellipse" : "EllipticalArc";
+        e.construction = c.construction;
+        e.a = point(centre, key + "/center");
+        // The focus on the major axis, as a world point that projects onto it.
+        gp_Vec toFocus = (first * std::cos(t0) + second * std::sin(t0)) * (focal / major);
+        e.b = point(centre.Translated(toFocus), key + "/focus");
+        e.radius = minor;
+        // The sketch parameter runs counter-clockwise from the major axis: t - t0 when the
+        // projection keeps the source's sense, t0 - t when it reverses it.
+        if (!full) {
+            e.start = std::remainder(cross > 0 ? lower - t0 : t0 - upper, 2 * std::numbers::pi);
+            e.sweep = upper - lower;
+        }
+        out.entities.push_back(e);
+        dimension(e.id, "MinorRadius", minor);
+        if (!full) {
+            dimension(e.id, "StartAngle", e.start);
+            dimension(e.id, "Sweep", e.sweep);
+        }
+        return true;
+    };
     try {
         for (size_t slot = 0; slot < c.sources.size(); ++slot) {
             const auto &ref = c.sources[slot];
@@ -110,6 +168,10 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
                     circular(adaptor, source.key);
                     continue;
                 }
+                if (c.conics &&
+                    (adaptor.GetType() == GeomAbs_Circle || adaptor.GetType() == GeomAbs_Ellipse) &&
+                    elliptical(adaptor, source.key))
+                    continue;
                 if (adaptor.GetType() != GeomAbs_Line) {
                     Handle(Geom_TrimmedCurve) trimmed =
                         new Geom_TrimmedCurve(source.curve, std::min(source.first, source.last),
