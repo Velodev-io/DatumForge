@@ -1,0 +1,18 @@
+1. src/geometry/occt/Convert.cpp: `if (c.analytic && adaptor.GetType() == GeomAbs_Circle &&` -> `if (false && c.analytic && adaptor.GetType() == GeomAbs_Circle &&`
+   build exit=0; cm1_analytic_conversion exit=1
+   FAIL: <repo>/tests/core_modeling/analytic_conversion.cpp:117: out.entities.size() == 2 && out.constraints.size() == 2
+2. src/model/SupportEditing.cpp: `QStringList{"Fixed", "Diameter", "Radius", "StartAngle", "Sweep"}.contains(c.kind)` -> `QStringList{"Fixed"}.contains(c.kind)`
+   build exit=0; cm1_analytic_conversion exit=1
+   FAIL: Expected UnsupportedOperation, got : 
+3. src/persistence/ProjectStore.cpp: `semanticRequirement >= 21,` -> `semanticRequirement >= 0,`
+   build exit=0; cm1_analytic_conversion exit=0
+   
+4. apps/desktop/DimensionUI.cpp: `domain::check(!model::generatedConstraint(` -> `domain::check(true || !model::generatedConstraint(`
+   build exit=0; cm1_analytic_native exit=1
+   FAIL!  : AnalyticNative::convertedHoleStaysCircular() 'widget<QLabel>(s, "sketchContext") ->text() .endsWith(QString(SketchPanel::convertedReadOnly))' returned FALSE. (Supported sketch a088fa89 · Editing)
+3b. rank 21 for a version 3 conversion removed from sketchRequirement
+   build exit=0; cm1_analytic_conversion exit=1
+   FAIL: Version 3 conversion reader manifest required
+3c. both: rank removed and semanticRequirement >= 21 check removed
+   build exit=0; cm1_analytic_conversion exit=1
+   FAIL: <repo>/tests/core_modeling/analytic_conversion.cpp:422: database.scalar("SELECT manifest FROM project_meta") .toString() .endsWith(";conversion-v2=1;conversion-v3=1")

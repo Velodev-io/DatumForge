@@ -174,5 +174,8 @@ CM6 is complete on available-Mac development build; no later module was started 
 - CM1 relations to projected model edges and vertices (9 December 2026):
   [decision](decisions/core-modeling-cm1-model-edge-operands.md),
   [verification](testing/core-modeling-cm1-model-edge-operands.md).
+- CM1 converted circles and arcs stay circular (10 December 2026):
+  [decision](decisions/core-modeling-cm1-analytic-conversion.md),
+  [verification](testing/core-modeling-cm1-analytic-conversion.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.
   Pull request #2 merged the stack on 8 December 2026.
