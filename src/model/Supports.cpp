@@ -188,7 +188,7 @@ QCborMap Conversion::map() const {
               "InvalidInput", "Convert requires an exact point/curve/edge/face");
         refs.append(r.map());
     }
-    auto result = fields({{"version", slotIdentity || copies ? 2 : 1},
+    auto result = fields({{"version", version()},
                           {"id", id},
                           {"sketch", sketch},
                           {"sources", refs},
@@ -202,17 +202,21 @@ QCborMap Conversion::map() const {
         result.insert(QStringLiteral("identity"), "Slot");
     if (copies)
         result.insert(QStringLiteral("copies"), true);
+    if (analytic)
+        result.insert(QStringLiteral("curves"), "Analytic");
     return result;
 }
 Conversion Conversion::parse(const QCborMap &m) {
     auto version = wire::integer(m, "version");
-    check(version == 1 || version == 2, "IncompatibleSchema", "Unsupported conversion version");
+    check(version >= 1 && version <= 3, "IncompatibleSchema", "Unsupported conversion version");
     QSet<QString> keys{"version", "id",     "sketch",      "sources",      "angle",
                        "scale",   "center", "translation", "construction", "members"};
-    if (version == 2)
+    if (version >= 2)
         for (auto key : {QStringLiteral("identity"), QStringLiteral("copies")})
             if (m.contains(key))
                 keys.insert(key);
+    if (version == 3)
+        keys.insert(QStringLiteral("curves"));
     wire::keys(m, keys);
     check(m.value("sources").isArray() && m.value("sources").toArray().size() <= 32 &&
               m.value("construction").isBool(),
@@ -246,7 +250,12 @@ Conversion Conversion::parse(const QCborMap &m) {
         check(m.value("copies").toBool(), "InvalidInput", "Conversion copies must be true");
         c.copies = true;
     }
-    check(version == 1 || c.slotIdentity || c.copies, "InvalidInput",
+    if (version == 3) {
+        check(m.value("curves") == QStringLiteral("Analytic"), "InvalidInput",
+              "A version 3 conversion keeps analytic curves");
+        c.analytic = true;
+    }
+    check(version != 2 || c.slotIdentity || c.copies, "InvalidInput",
           "A version 2 conversion names its slots or copies");
     check(m.value("members").isMap() && m.value("members").toMap().size() <= 256, "ResourceLimit",
           "Bounded generated member declarations required");
