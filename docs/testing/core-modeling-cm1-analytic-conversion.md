@@ -96,7 +96,16 @@ gained the arc Concentric with the hole and the circle Coradial with it. That te
 CM1 and CM4 support tests and the CM0 checks were rerun (`ctest-rerun.txt`); the full
 suite was not rerun.
 
-Hosted CI runs on the pull request; its result is not recorded here.
+### Hosted CI
+
+Pull request #11, Actions run 48487873550 on commit `d570521`, headless and without the
+hardware-only benchmark. All three systems passed on the first attempt.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 141 of 141 | 1,177 s |
+| macOS arm64 | 141 of 141 | 1,337 s |
+| Windows x86_64 | 141 of 141 | 968 s |
 
 ### Falsification
 
