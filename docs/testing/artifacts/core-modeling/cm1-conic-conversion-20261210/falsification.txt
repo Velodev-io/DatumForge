@@ -1,0 +1,24 @@
+1. conic branch disabled: src/geometry/occt/Convert.cpp: `elliptical(adaptor, source.key))` -> `false)`
+   build exit=0; cm1_conic_conversion exit=1
+   FAIL: <repo>/tests/core_modeling/conic_conversion.cpp:106: out.entities.size() == 3 && out.constraints.size() == 3
+2. solver uses the pinned spline again: src/sketch/Solver.cpp: `        QMap<QString, ExactSpline> splines;` -> `        QMap<QString, GCS::BSpline> splines;`; src/sketch/Solver.cpp: `                ExactSpline curve;` -> `                GCS::BSpline curve;`
+   build exit=0; cm1_conic_conversion exit=1
+   FAIL: Conflicting constraints: 72854c6a-4df6-44bc-ba50-f9341e46d7d8, 42da14d2-4d1d-4c42-95ea-9d3b874cf3ca, b90881fa-dbf5-4d06-8fd7-ffc2efdb07c0
+3. arc start ignores a reversed projection: src/geometry/occt/Convert.cpp: `cross > 0 ? lower - t0 : t0 - upper` -> `lower - t0`
+   build exit=0; cm1_conic_conversion exit=1
+   FAIL: expected -0.026955, observed -0.021045, tolerance 0.000000
+4. MinorRadius not generated: src/model/SupportEditing.cpp: `"Radius", "MinorRadius", "StartAngle"` -> `"Radius", "StartAngle"`
+   build exit=0; cm1_conic_conversion exit=1
+   FAIL: Expected UnsupportedOperation, got : 
+5. MinorRadius not generated (native): src/model/SupportEditing.cpp: `"Radius", "MinorRadius", "StartAngle"` -> `"Radius", "StartAngle"`
+   build exit=0; cm1_conic_native exit=1
+   FAIL!  : ConicNative::convertedHoleStaysElliptical() 'widget<QLabel>(s, "sketchContext") ->text() .endsWith(QString(SketchPanel::convertedReadOnly))' returned FALSE. (Supported sketch dfa87ad9 · Editing)
+6. version 4 reader check removed: src/persistence/ProjectStore.cpp: `semanticRequirement >= 22,` -> `semanticRequirement >= 0,`
+   build exit=0; cm1_conic_conversion exit=0
+   
+7. version 4 requirement lowered to 21: src/persistence/ProjectStore.cpp: `map.value("version").toInteger() == 4)             result = std::max(result, 22);` -> `map.value("version").toInteger() == 4)             result = std::max(result, 21);`
+   build exit=0; cm1_conic_conversion exit=1
+   FAIL: Version 4 conversion reader manifest required
+8. both: src/persistence/ProjectStore.cpp: `semanticRequirement >= 22,` -> `semanticRequirement >= 0,`; src/persistence/ProjectStore.cpp: `map.value("version").toInteger() == 4)             result = std::max(result, 22);` -> `map.value("version").toInteger() == 4)             result = std::max(result, 21);`
+   build exit=0; cm1_conic_conversion exit=1
+   FAIL: <repo>/tests/core_modeling/conic_conversion.cpp:566: database.scalar("SELECT manifest FROM project_meta") .toString() .endsWith(";conversion-v3=1;conversion-v4=1")

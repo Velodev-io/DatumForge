@@ -74,3 +74,7 @@ circle would change the member's kind under relations that already use it.
   reports. The same happens for the existing converted-member delete refusal.
 - There is no way to convert an existing version 1 or 2 conversion to version 3 other
   than removing it and converting again.
+
+Superseded in part later on 10 December 2026: a version 4 conversion also keeps a circle
+in any other plane, and an ellipse, elliptical. See
+[core-modeling-cm1-conic-conversion.md](core-modeling-cm1-conic-conversion.md).

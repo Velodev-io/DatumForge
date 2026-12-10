@@ -145,3 +145,7 @@ Blocked.
   devices and assistive technology, and the deferred gates 6.1b, 6.4c and 7.4c. All
   remain Blocked.
 - A person at the mouse. All input is synthetic Qt widget input.
+
+Superseded in part later on 10 December 2026: a version 4 conversion also keeps a circle
+in any other plane, and an ellipse, elliptical. See
+[core-modeling-cm1-conic-conversion.md](core-modeling-cm1-conic-conversion.md).
