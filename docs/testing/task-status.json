@@ -1562,7 +1562,7 @@
   },
   "11.4a": {
     "status": "Pass",
-    "scope": "T-41 through T-49 measured on physical 8 GB host: B0 cold/warm launch, B0 idle settle ≤350 MiB, B1-B3 input ack ≤100 ms, navigation ≥30 FPS and frame time ≤50 ms, preview ≤250 ms, edit ≤2s, B2 save ≤3s and reopen ≤5s, B3 coarse reopen ≤10s.",
+    "scope": "T-41 through T-49 measured on physical 8 GB host: B0 cold/warm launch, B0 idle settle \u2264350 MiB, B1-B3 input ack \u2264100 ms, navigation \u226530 FPS and frame time \u226450 ms, preview \u2264250 ms, edit \u22642s, B2 save \u22643s and reopen \u22645s, B3 coarse reopen \u226410s.",
     "evidence": [
       "docs/testing/module-11.md",
       "docs/testing/artifacts/module-11/runs/20261122T201846.672150Z/verification.json",
@@ -1726,7 +1726,7 @@
   },
   "CM1.a": {
     "status": "In progress",
-    "scope": "Schema-4 exact curve, Slot group, multi-operand relation and typed Pierce interval contracts defined. General ModelEdit and projected model-edge/external-vertex association contracts remain in the broader roadmap; no whole CM1 gate closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); circular-edge and spline/ellipse projected operands remain open.",
+    "scope": "Schema-4 exact curve, Slot group, multi-operand relation and typed Pierce interval contracts defined. General ModelEdit and projected model-edge/external-vertex association contracts remain in the broader roadmap; no whole CM1 gate closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); the upstream repair natively, viewport picking and per-variant acceptance remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1738,12 +1738,17 @@
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
       "docs/decisions/core-modeling-cm1-model-edge-operands.md",
-      "docs/testing/core-modeling-cm1-model-edge-operands.md"
+      "docs/testing/core-modeling-cm1-model-edge-operands.md",
+      "docs/decisions/core-modeling-cm1-analytic-conversion.md",
+      "docs/testing/core-modeling-cm1-analytic-conversion.md",
+      "docs/decisions/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-spline-native.md"
     ]
   },
   "CM1.b": {
     "status": "In progress",
-    "scope": "Five rectangle and four slot methods, exact conic/rational spline adaptation, independent residual/rank checks and broader sketch relations implemented. Pierce evaluates exact intersections in sketch dependency order. Projected-edge/external-vertex operands depend on CM4; full acceptance pending. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); circular-edge and spline/ellipse projected operands remain open.",
+    "scope": "Five rectangle and four slot methods, exact conic/rational spline adaptation, independent residual/rank checks and broader sketch relations implemented. Pierce evaluates exact intersections in sketch dependency order. Projected-edge/external-vertex operands depend on CM4; full acceptance pending. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); the upstream repair natively, viewport picking and per-variant acceptance remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1755,7 +1760,12 @@
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
       "docs/decisions/core-modeling-cm1-model-edge-operands.md",
-      "docs/testing/core-modeling-cm1-model-edge-operands.md"
+      "docs/testing/core-modeling-cm1-model-edge-operands.md",
+      "docs/decisions/core-modeling-cm1-analytic-conversion.md",
+      "docs/testing/core-modeling-cm1-analytic-conversion.md",
+      "docs/decisions/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-spline-native.md"
     ]
   },
   "CM1.c": {
@@ -1775,7 +1785,7 @@
   },
   "CM1.d": {
     "status": "In progress",
-    "scope": "Native staged primitive creation, control/parameter editors, multi-selection relations and explicit Pierce branch repair implemented. Expanded widget tests pass; native 100-200 percent verification passes. Projected model-edge selection remains CM4. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); circular-edge and spline/ellipse projected operands remain open.",
+    "scope": "Native staged primitive creation, control/parameter editors, multi-selection relations and explicit Pierce branch repair implemented. Expanded widget tests pass; native 100-200 percent verification passes. Projected model-edge selection remains CM4. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); the upstream repair natively, viewport picking and per-variant acceptance remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1787,12 +1797,17 @@
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
       "docs/decisions/core-modeling-cm1-model-edge-operands.md",
-      "docs/testing/core-modeling-cm1-model-edge-operands.md"
+      "docs/testing/core-modeling-cm1-model-edge-operands.md",
+      "docs/decisions/core-modeling-cm1-analytic-conversion.md",
+      "docs/testing/core-modeling-cm1-analytic-conversion.md",
+      "docs/decisions/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-spline-native.md"
     ]
   },
   "CM1.e": {
     "status": "In progress",
-    "scope": "Implemented available-Mac slice passes the frozen 67-enabled-test suite, 98-unit Clang analysis and native DPR 1/1.25/1.5/1.75/2 matrix. Whole CM1 remains open: CM4-dependent external/projected operands, unrecorded per-variant acceptance and broader resource/platform/device gates are not closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); circular-edge and spline/ellipse projected operands remain open.",
+    "scope": "Implemented available-Mac slice passes the frozen 67-enabled-test suite, 98-unit Clang analysis and native DPR 1/1.25/1.5/1.75/2 matrix. Whole CM1 remains open: CM4-dependent external/projected operands, unrecorded per-variant acceptance and broader resource/platform/device gates are not closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); the upstream repair natively, viewport picking and per-variant acceptance remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1804,7 +1819,12 @@
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
       "docs/decisions/core-modeling-cm1-model-edge-operands.md",
-      "docs/testing/core-modeling-cm1-model-edge-operands.md"
+      "docs/testing/core-modeling-cm1-model-edge-operands.md",
+      "docs/decisions/core-modeling-cm1-analytic-conversion.md",
+      "docs/testing/core-modeling-cm1-analytic-conversion.md",
+      "docs/decisions/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-conic-conversion.md",
+      "docs/testing/core-modeling-cm1-spline-native.md"
     ]
   },
   "CM2.a": {
