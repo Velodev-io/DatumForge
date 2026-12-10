@@ -95,6 +95,19 @@ The other rows' scenarios are unchanged.
 An earlier full run, with four parallel jobs and before the tests were updated, failed
 the five tests listed above. Each expected the old refusal.
 
+### Hosted CI
+
+Pull request #10, Actions run 48351308399 on commit `2724bec`, headless and without the
+hardware-only benchmark. In the first attempt Linux and Windows passed, and the macOS job
+was cancelled because no hosted runner took it. GitHub's capacity notice was on the
+run. Only that job was rerun on 10 December 2026, and it passed.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 140 of 140 | 809 s |
+| macOS arm64 (rerun) | 140 of 140 | 1,235 s |
+| Windows x86_64 | 140 of 140 | 1,537 s |
+
 ### Native runs
 
 `cm5_course_rows`, `cm6_workflow_contracts` and `cm5_workflow_contracts` ran with
