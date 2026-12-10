@@ -808,3 +808,15 @@ gain slot identities and member copies (version 2, reader rank 20). The
 native cases, the full-suite run, five Cocoa scales, falsification and the limits
 (circular-edge and spline/ellipse projected operands have no case). The eight affected
 register rows stay Blocked; full acceptance stays Blocked.
+
+### 10 December — CM1 converted circles and arcs stay circular
+
+A new conversion (version 3, reader rank 21) keeps a circular edge whose axis is
+parallel to the target normal as a Circle or Arc, with a Fixed centre and read-only
+generated Diameter, or Radius, StartAngle and Sweep, dimensions that the canvas shows.
+Drawn circles and arcs are Concentric and Coradial with projected circular edges in the
+store, and a drawn circle natively at five Cocoa scales. The
+[decision](../decisions/core-modeling-cm1-analytic-conversion.md) and the
+[verification record](core-modeling-cm1-analytic-conversion.md) give the cases, the
+full-suite run, falsification and the limits (tilted circles, ellipses and splines still
+convert to splines). Rows CM-022 and CM-023 stay Blocked; full acceptance stays Blocked.

@@ -17,7 +17,7 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | Milestone | State on the available Mac | Open |
 |---|---|---|
 | CM0 | CM0.b, d and e pass | CM0.a reconciliation; CM0.c Blocked |
-| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026) | Circular-edge and spline/ellipse projected operands; per-variant acceptance |
+| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular (10 December 2026) | Tilted-circle, spline and ellipse projected operands; per-variant acceptance |
 | CM2 | Straight-line trim/extend slice passes; other editing operations have a scoped engine repair | Broader native controls, course corpus, per-variant acceptance |
 | CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
 | CM4 | CM4.a–e pass | Full course/platform acceptance |
@@ -100,9 +100,16 @@ stay read-only. Coincident, Distance, Horizontal, Vertical, Concentric and Tange
 projected straight edge or vertex pass in the store and natively at five Cocoa scales,
 including explicit repair after an upstream change. See the
 [decision](decisions/core-modeling-cm1-model-edge-operands.md) and the
-[verification](testing/core-modeling-cm1-model-edge-operands.md). Still open: a circular
-edge projects to a B-spline, so Concentric/Coradial with it and Arc operands have no
-case; spline and ellipse tangency to a projected edge; per-variant acceptance.
+[verification](testing/core-modeling-cm1-model-edge-operands.md).
+
+On 10 December 2026 a new conversion became version 3: a circular edge parallel to the
+target sketch converts to a Circle or Arc with a Fixed centre and read-only generated
+dimensions, which the canvas shows (a user decision; SOLIDWORKS shows none). Drawn
+circles and arcs are Concentric and Coradial with it in the store, and natively at five
+Cocoa scales. See the [decision](decisions/core-modeling-cm1-analytic-conversion.md) and
+the [verification](testing/core-modeling-cm1-analytic-conversion.md). Still open: a
+tilted circle, an ellipse or a spline still projects to a B-spline; spline and ellipse
+tangency to a projected edge; per-variant acceptance.
 
 ### CM2 — Sketch editing
 

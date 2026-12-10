@@ -898,7 +898,9 @@
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
-        "docs/testing/core-modeling-cm1-model-edge-operands.md"
+        "docs/testing/core-modeling-cm1-model-edge-operands.md",
+        "docs/decisions/core-modeling-cm1-analytic-conversion.md",
+        "docs/testing/core-modeling-cm1-analytic-conversion.md"
       ],
       "required_operand_cases": [
         "Circle/Circle",
@@ -919,13 +921,13 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a new conversion (version 3) keeps a circular edge whose axis is parallel to the target normal as a Circle or Arc with a Fixed centre and read-only generated dimensions (docs/decisions/core-modeling-cm1-analytic-conversion.md), so projected circular edges are Concentric and Coradial operands.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "Circle/Vertex": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
         "Arc/Vertex": "Not covered",
-        "Circle/CircularEdge": "Not covered: a circular edge converts to an exact rational B-spline, which has no centre to relate to",
-        "Arc/CircularEdge": "Not covered: a circular edge converts to an exact rational B-spline, which has no centre to relate to"
+        "Circle/CircularEdge": "Pass on the available Mac: tests/core_modeling/analytic_conversion.cpp (cm1.analytic_conversion); native tests/core_modeling/analytic_native.cpp AnalyticNative::convertedHoleStaysCircular",
+        "Arc/CircularEdge": "Pass on the available Mac: tests/core_modeling/analytic_conversion.cpp (cm1.analytic_conversion)"
       }
     },
     {
@@ -957,7 +959,9 @@
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
-        "docs/testing/core-modeling-cm1-model-edge-operands.md"
+        "docs/testing/core-modeling-cm1-model-edge-operands.md",
+        "docs/decisions/core-modeling-cm1-analytic-conversion.md",
+        "docs/testing/core-modeling-cm1-analytic-conversion.md"
       ],
       "required_operand_cases": [
         "Circle/Circle",
@@ -973,10 +977,10 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a new conversion (version 3) keeps a circular edge whose axis is parallel to the target normal as a Circle or Arc with a Fixed centre and read-only generated dimensions (docs/decisions/core-modeling-cm1-analytic-conversion.md), so projected circular edges are Concentric and Coradial operands.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
-        "External projected circular geometry": "Not covered: a circular edge converts to an exact rational B-spline, which has no centre to relate to"
+        "External projected circular geometry": "Pass on the available Mac for a parallel circular edge: tests/core_modeling/analytic_conversion.cpp (cm1.analytic_conversion) (a drawn arc and a drawn circle Coradial with a projected half-circle edge and a projected circular edge). A circle in a tilted plane projects to an ellipse and converts to a spline"
       }
     },
     {

@@ -80,3 +80,7 @@ copies.
   decision.
 - In the native workflow, members are picked from the PropertyManager's entity list,
   not on the canvas or in the viewport, and the repair is not driven natively.
+
+Superseded in part on 10 December 2026: a new conversion keeps a parallel circular edge
+as a Circle or Arc, so Concentric and Coradial with it have cases. See
+[core-modeling-cm1-analytic-conversion.md](core-modeling-cm1-analytic-conversion.md).

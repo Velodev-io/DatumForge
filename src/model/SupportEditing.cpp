@@ -18,18 +18,19 @@ bool sameEntity(const sketch::Entity &a, const sketch::Entity &b) {
            a.poles == b.poles && same(a.weights, b.weights) && same(a.knots, b.knots) &&
            a.multiplicities == b.multiplicities && a.degree == b.degree;
 }
-// Convert Entities fixes each generated point with a constraint whose identity derives
-// from the point's (geometry/occt/Convert.cpp).
-bool generatedFix(const sketch::Constraint &c, const QSet<QString> &generated) {
-    return c.kind == "Fixed" && generated.contains(c.a) &&
-           c.id == QUuid::createUuidV5(QUuid(c.a), QByteArrayLiteral("fixed"))
-                       .toString(QUuid::WithoutBraces);
-}
 bool sameFix(const sketch::Constraint &a, const sketch::Constraint &b) {
-    return a.id == b.id && a.kind == b.kind && a.a == b.a && near(a.value, b.value) &&
-           near(a.second, b.second);
+    return a.id == b.id && a.kind == b.kind && a.a == b.a && a.b == b.b && near(a.value, b.value) &&
+           near(a.second, b.second) && a.driving == b.driving && a.expression == b.expression;
 }
 } // namespace
+// Convert Entities fixes each generated point, and dimensions each generated circle or
+// arc, with a constraint whose identity derives from its member's (geometry/occt/Convert.cpp).
+bool generatedConstraint(const sketch::Constraint &c, const QSet<QString> &generated) {
+    return QStringList{"Fixed", "Diameter", "Radius", "StartAngle", "Sweep"}.contains(c.kind) &&
+           generated.contains(c.a) &&
+           c.id == QUuid::createUuidV5(QUuid(c.a), c.kind.toLower().toUtf8())
+                       .toString(QUuid::WithoutBraces);
+}
 SupportDefinition editableSupports(const QCborMap &document) {
     if (document.contains(QStringLiteral("model_supports")))
         return SupportDefinition::parse(document.value("model_supports").toMap());
@@ -128,7 +129,7 @@ SupportDefinition editSupportedSketches(const QCborMap &document, QCborArray ske
             for (auto *c : conversions)
                 c->copies = true;
             for (auto &c : old->constraints) {
-                if (!generatedFix(c, generated))
+                if (!generatedConstraint(c, generated))
                     continue;
                 auto edited = std::find_if(s.constraints.begin(), s.constraints.end(),
                                            [&](auto &v) { return v.id == c.id; });

@@ -4,6 +4,8 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <Standard_Failure.hxx>
+#include <gp_Circ.hxx>
+#include <numbers>
 namespace cad::geometry {
 sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
                        const SupportReferences &references) {
@@ -43,6 +45,48 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
         out.constraints.push_back(fixed);
         return id;
     };
+    // A circle in a plane parallel to the target projects to a circle of the scaled radius.
+    // Its centre is Fixed and its size and angles are generated, read-only dimensions.
+    gp_Dir normal(vector(target.u).Crossed(vector(target.v)));
+    auto dimension = [&](QString curve, QString kind, double value) {
+        domain::check(out.constraints.size() < 128, "ResourceLimit",
+                      "Converted dimensions exceed existing variable bounds");
+        sketch::Constraint d;
+        d.id = QUuid::createUuidV5(QUuid(curve), kind.toLower().toUtf8())
+                   .toString(QUuid::WithoutBraces);
+        d.kind = kind;
+        d.a = curve;
+        d.value = value;
+        out.constraints.push_back(d);
+    };
+    auto circular = [&](const GeomAdaptor_Curve &adaptor, QString key) {
+        auto circle = adaptor.Circle();
+        double lower = adaptor.FirstParameter(), upper = adaptor.LastParameter();
+        auto center = point(circle.Location(), key + "/center");
+        auto q = project(circle.Location());
+        double radius = c.scale * circle.Radius() / 1000;
+        bool full = upper - lower >= 2 * std::numbers::pi - 1e-9;
+        sketch::Entity e;
+        e.id = identity("curve/" + key);
+        e.kind = full ? "Circle" : "Arc";
+        e.construction = c.construction;
+        e.a = center;
+        e.radius = radius;
+        if (full) {
+            out.entities.push_back(e);
+            dimension(e.id, "Diameter", 2 * radius);
+            return;
+        }
+        // The arc runs counter-clockwise about the target normal from its start point.
+        bool forward = circle.Axis().Direction().Dot(normal) > 0;
+        auto first = project(adaptor.Value(forward ? lower : upper));
+        e.start = std::atan2(first.y - q.y, first.x - q.x);
+        e.sweep = upper - lower;
+        out.entities.push_back(e);
+        dimension(e.id, "Radius", radius);
+        dimension(e.id, "StartAngle", e.start);
+        dimension(e.id, "Sweep", e.sweep);
+    };
     try {
         for (size_t slot = 0; slot < c.sources.size(); ++slot) {
             const auto &ref = c.sources[slot];
@@ -61,6 +105,11 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
                 }
                 GeomAdaptor_Curve adaptor(source.curve, std::min(source.first, source.last),
                                           std::max(source.first, source.last));
+                if (c.analytic && adaptor.GetType() == GeomAbs_Circle &&
+                    adaptor.Circle().Axis().Direction().IsParallel(normal, 1e-9)) {
+                    circular(adaptor, source.key);
+                    continue;
+                }
                 if (adaptor.GetType() != GeomAbs_Line) {
                     Handle(Geom_TrimmedCurve) trimmed =
                         new Geom_TrimmedCurve(source.curve, std::min(source.first, source.last),
