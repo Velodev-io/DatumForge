@@ -105,7 +105,18 @@ straight edges, so their members are unchanged. Both were rerun natively.
 | Format, architecture, core-modeling, isolation, source and specification checks | Pass |
 | Falsification (eight deliberate source changes) | Seven caught; one is covered by a second check. See below. |
 
-Hosted CI runs on the pull request; its result is not recorded here.
+### Hosted CI
+
+The CI workflow runs on pull requests to `main`, and pull request #12 was first based on
+#11's branch, so the workflow was dispatched by hand on this branch: Actions run
+48493729124 on commit `9ed281c`, headless and without the hardware-only benchmark. All
+three systems passed on the first attempt.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 143 of 143 | 790 s |
+| macOS arm64 | 143 of 143 | 1,299 s |
+| Windows x86_64 | 143 of 143 | 1,554 s |
 
 ### Falsification
 
