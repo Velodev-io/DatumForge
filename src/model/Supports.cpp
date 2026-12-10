@@ -202,20 +202,21 @@ QCborMap Conversion::map() const {
         result.insert(QStringLiteral("identity"), "Slot");
     if (copies)
         result.insert(QStringLiteral("copies"), true);
+    check(!conics || analytic, "InvalidInput", "Conic conversion keeps circles analytic");
     if (analytic)
-        result.insert(QStringLiteral("curves"), "Analytic");
+        result.insert(QStringLiteral("curves"), conics ? "Conic" : "Analytic");
     return result;
 }
 Conversion Conversion::parse(const QCborMap &m) {
     auto version = wire::integer(m, "version");
-    check(version >= 1 && version <= 3, "IncompatibleSchema", "Unsupported conversion version");
+    check(version >= 1 && version <= 4, "IncompatibleSchema", "Unsupported conversion version");
     QSet<QString> keys{"version", "id",     "sketch",      "sources",      "angle",
                        "scale",   "center", "translation", "construction", "members"};
     if (version >= 2)
         for (auto key : {QStringLiteral("identity"), QStringLiteral("copies")})
             if (m.contains(key))
                 keys.insert(key);
-    if (version == 3)
+    if (version >= 3)
         keys.insert(QStringLiteral("curves"));
     wire::keys(m, keys);
     check(m.value("sources").isArray() && m.value("sources").toArray().size() <= 32 &&
@@ -250,10 +251,12 @@ Conversion Conversion::parse(const QCborMap &m) {
         check(m.value("copies").toBool(), "InvalidInput", "Conversion copies must be true");
         c.copies = true;
     }
-    if (version == 3) {
-        check(m.value("curves") == QStringLiteral("Analytic"), "InvalidInput",
-              "A version 3 conversion keeps analytic curves");
+    if (version >= 3) {
+        check(m.value("curves") ==
+                  (version == 3 ? QStringLiteral("Analytic") : QStringLiteral("Conic")),
+              "InvalidInput", "A version 3 conversion keeps analytic curves; version 4 conics");
         c.analytic = true;
+        c.conics = version == 4;
     }
     check(version != 2 || c.slotIdentity || c.copies, "InvalidInput",
           "A version 2 conversion names its slots or copies");

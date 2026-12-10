@@ -820,3 +820,14 @@ store, and a drawn circle natively at five Cocoa scales. The
 [verification record](core-modeling-cm1-analytic-conversion.md) give the cases, the
 full-suite run, falsification and the limits (tilted circles, ellipses and splines still
 convert to splines). Rows CM-022 and CM-023 stay Blocked; full acceptance stays Blocked.
+
+### 10 December — CM1 converted ellipses; spline and ellipse operands of projected edges
+
+A new conversion (version 4, reader rank 22) keeps a circle in any other plane, and an
+ellipse, as an Ellipse or EllipticalArc with a Fixed centre and focus and read-only
+generated MinorRadius, StartAngle and Sweep dimensions. The solver's spline
+(`sketch/CurveConstraint.hpp`) gained derivatives, so a spline can be tangent to fixed
+geometry. The [decision](../decisions/core-modeling-cm1-conic-conversion.md) and the
+[verification record](core-modeling-cm1-conic-conversion.md) give the store, solver and
+native cases, the full-suite run, five Cocoa scales, falsification and the limits. Rows
+CM-017, 018, 033 and 034 stay Blocked; full acceptance stays Blocked.

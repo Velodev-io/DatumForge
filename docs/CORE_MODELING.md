@@ -17,7 +17,7 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | Milestone | State on the available Mac | Open |
 |---|---|---|
 | CM0 | CM0.b, d and e pass | CM0.a reconciliation; CM0.c Blocked |
-| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular (10 December 2026) | Tilted-circle, spline and ellipse projected operands; per-variant acceptance |
+| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular, other circles and ellipses elliptical, and spline and ellipse operands of projected edges pass (10 December 2026) | Native spline-operand cases; viewport picking; per-variant acceptance |
 | CM2 | Straight-line trim/extend slice passes; other editing operations have a scoped engine repair | Broader native controls, course corpus, per-variant acceptance |
 | CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
 | CM4 | CM4.a–e pass | Full course/platform acceptance |
@@ -107,9 +107,18 @@ target sketch converts to a Circle or Arc with a Fixed centre and read-only gene
 dimensions, which the canvas shows (a user decision; SOLIDWORKS shows none). Drawn
 circles and arcs are Concentric and Coradial with it in the store, and natively at five
 Cocoa scales. See the [decision](decisions/core-modeling-cm1-analytic-conversion.md) and
-the [verification](testing/core-modeling-cm1-analytic-conversion.md). Still open: a
-tilted circle, an ellipse or a spline still projects to a B-spline; spline and ellipse
-tangency to a projected edge; per-variant acceptance.
+the [verification](testing/core-modeling-cm1-analytic-conversion.md).
+
+Later on 10 December 2026 a new conversion became version 4: a circle in any other plane
+and an ellipse convert to an Ellipse or EllipticalArc with a Fixed centre and focus and
+read-only generated dimensions. The solver's spline gained derivatives, so a spline can
+be tangent to fixed geometry such as a projected edge. A line Tangent to a projected
+ellipse passes in the store and natively at five Cocoa scales; a drawn ellipse and a
+drawn spline tangent to a projected edge, a line tangent to a projected spline, and
+points aligned with a projected spline's control points pass in the store. See the
+[decision](decisions/core-modeling-cm1-conic-conversion.md) and the
+[verification](testing/core-modeling-cm1-conic-conversion.md). Still open: native spline
+cases, viewport picking and per-variant acceptance.
 
 ### CM2 — Sketch editing
 

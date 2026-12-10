@@ -448,7 +448,7 @@ bool SketchPanel::openDimensionEditor(QString constraintId, QStringList pathMemb
                     break;
                 }
         }
-        // Convert Entities sizes and places a converted circle or arc itself.
+        // Convert Entities sizes and places a converted circle, arc or ellipse itself.
         domain::check(!model::generatedConstraint(
                           initial, model::convertedMembers(supportDocument, sketchId())),
                       "UnsupportedOperation", convertedReadOnly);

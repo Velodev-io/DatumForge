@@ -49,4 +49,44 @@ class CurveCoordinate final : public GCS::Constraint {
         return std::max(0., std::min(limit, step));
     }
 };
+// The pinned BSpline::Value returns no derivatives, so a constraint that evaluates a spline
+// through it (CurveCoordinate, the contact of CurveTangent) could not move the spline's
+// parameter or control points: a spline became tangent only by moving the other curve. This
+// project-owned spline adds the derivative with respect to the curve parameter (scaled by
+// `du`) and to each control-point coordinate. Weights and knots are solver constants here.
+class ExactSpline final : public GCS::BSpline {
+  public:
+    ExactSpline() = default;
+    explicit ExactSpline(const GCS::BSpline &source) : GCS::BSpline(source) {}
+    GCS::DeriVector2 Value(double u, double du, const double *derivparam = nullptr) const override {
+        double xw, yw, w, dxw, dyw, dw;
+        valueHomogenous(u, &xw, &yw, &w, &dxw, &dyw, &dw);
+        GCS::DeriVector2 out(xw / w, yw / w);
+        out.dx = du * (dxw * w - xw * dw) / (w * w);
+        out.dy = du * (dyw * w - yw * dw) / (w * w);
+        if (!derivparam)
+            return out;
+        // Basis functions of the degree + 1 controls that act at u, as in valueHomogenous.
+        size_t first = 0;
+        for (size_t j = 1; j < mult.size() && *knots[j] <= u; ++j)
+            first += mult[j];
+        if (first >= poles.size())
+            first = poles.size() - degree - 1;
+        for (size_t i = 0; i <= size_t(degree); ++i) {
+            auto &pole = poles[first + i];
+            if (pole.x != derivparam && pole.y != derivparam)
+                continue;
+            GCS::VEC_D unit(degree + 1);
+            unit[i] = 1;
+            double share = *weights[first + i] *
+                           BSpline::splineValue(u, first + degree, degree, unit, flattenedknots) /
+                           w;
+            (pole.x == derivparam ? out.dx : out.dy) += share;
+        }
+        return out;
+    }
+    ExactSpline *Copy() override {
+        return new ExactSpline(*this);
+    }
+};
 } // namespace cad::sketch

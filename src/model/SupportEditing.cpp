@@ -23,10 +23,11 @@ bool sameFix(const sketch::Constraint &a, const sketch::Constraint &b) {
            near(a.second, b.second) && a.driving == b.driving && a.expression == b.expression;
 }
 } // namespace
-// Convert Entities fixes each generated point, and dimensions each generated circle or
-// arc, with a constraint whose identity derives from its member's (geometry/occt/Convert.cpp).
+// Convert Entities fixes each generated point, and dimensions each generated circle, arc or
+// ellipse, with a constraint whose identity derives from its member's (geometry/occt/Convert.cpp).
 bool generatedConstraint(const sketch::Constraint &c, const QSet<QString> &generated) {
-    return QStringList{"Fixed", "Diameter", "Radius", "StartAngle", "Sweep"}.contains(c.kind) &&
+    return QStringList{"Fixed", "Diameter", "Radius", "MinorRadius", "StartAngle", "Sweep"}
+               .contains(c.kind) &&
            generated.contains(c.a) &&
            c.id == QUuid::createUuidV5(QUuid(c.a), c.kind.toLower().toUtf8())
                        .toString(QUuid::WithoutBraces);

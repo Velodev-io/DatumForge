@@ -519,7 +519,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
         QMap<QString, GCS::Ellipse> ellipses;
         QMap<QString, GCS::ArcOfParabola> parabolas;
         QMap<QString, GCS::Parabola> exactParabolas;
-        QMap<QString, GCS::BSpline> splines;
+        QMap<QString, ExactSpline> splines;
         QSet<QString> joinedArcs;
         for (auto &c : candidate.constraints)
             if (c.driving && c.kind == "PathLength")
@@ -570,7 +570,7 @@ static Result solveLocal(Sketch candidate, const Sketch *previous, bool referenc
                 full.focus1 = curve.focus1;
                 exactParabolas.insert(e.id, full);
             } else if (e.kind == "Spline") {
-                GCS::BSpline curve;
+                ExactSpline curve;
                 curve.degree = e.degree;
                 curve.periodic = false;
                 for (auto id : e.poles)
