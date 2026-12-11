@@ -1674,8 +1674,8 @@
     ]
   },
   "CM0.a": {
-    "status": "In progress",
-    "scope": "257 scheduled rows with page/task/fixture mappings; on 11 December 2026 the source basis, source-stated restrictions, relation operand matrices and status reasons of all 257 rows were reconciled and are machine-checked; 15 course options with no row await a user decision. Restored original PDFs verified against original hashes on 2026-10-23; source-unavailability blocker cleared.",
+    "status": "Pass",
+    "scope": "272 scheduled rows with page/task/fixture mappings; on 11 December 2026 the source basis, source-stated restrictions, relation operand matrices and status reasons of the 257 original rows were reconciled and are machine-checked, and on the user's decision of the same day the 15 course options with no row were added as CM-258 to CM-272 (246 In progress, 26 Blocked). Pass covers register coverage and traceability on the available Mac; it does not implement or accept any row, and full course/platform/device acceptance remains Blocked. Restored original PDFs verified against original hashes on 2026-10-23; source-unavailability blocker cleared.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",

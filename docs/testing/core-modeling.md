@@ -75,7 +75,7 @@ open. This note and the branch metadata were recorded after the run.
 ## Current execution status
 
 CM0 is in progress. The page-indexed register is scheduled coverage, not proof of
-257 working capabilities. Operand matrices and restrictions remain in review;
+272 working capabilities. Operand matrices and restrictions were reconciled on 11 December 2026 (CM0.a);
 coverage integrity checks do not establish semantic completeness. CM1 has an
 implemented rectangle/slot methods, exact conic/rational spline editors and broader
 sketch relations, including dependency-ordered Pierce. The available-Mac
@@ -852,4 +852,7 @@ for its status. Implementation notes left the source-restriction field. Eight CM
 moved from Blocked to In progress, and 20 stale CM4 native entries were corrected.
 `tools/check_core_modeling.py` checks all of it. The
 [verification record](core-modeling-cm0-a-reconciliation.md) lists 15 course options
-that have no row; adding them is the user's decision, so CM0.a stays In progress.
+that had no row. On the same day the user decided to add all 15; they are CM-258 to
+CM-272 (246 In progress and 26 Blocked of 272 rows), each with its existing evidence or
+marked scheduled, and CM0.a passes for coverage and traceability. No row is implemented
+or accepted by that Pass.

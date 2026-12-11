@@ -1,96 +1,146 @@
 {
   "date": "2026-12-11",
-  "status": "Proposed; not added. Awaiting a user decision.",
+  "status": "Added on 11 December 2026 by the user's decision; each proposal names its row.",
   "proposals": [
     {
       "option": "Line Horizontal and Vertical relations, including external edges, planes and axes acting as lines",
       "source": "T4 p.13",
       "suggested_milestone": "CM1",
-      "note": "Implemented as baseline relations since Module 3; no CM register row traces them."
+      "note": "Implemented as baseline relations since Module 3; no CM register row traces them.",
+      "row": "CM-258",
+      "milestone": "CM1",
+      "row_status": "In progress"
     },
     {
       "option": "Parallel and Perpendicular relations",
       "source": "T4 p.14",
       "suggested_milestone": "CM1",
-      "note": "Baseline relations; no CM row."
+      "note": "Baseline relations; no CM row.",
+      "row": "CM-259",
+      "milestone": "CM1",
+      "row_status": "In progress"
     },
     {
       "option": "Equal relation of line lengths",
       "source": "T4 p.17",
       "suggested_milestone": "CM1",
-      "note": "CM-035/036 cover arc and circle radii only."
+      "note": "CM-035/036 cover arc and circle radii only.",
+      "row": "CM-260",
+      "milestone": "CM1",
+      "row_status": "In progress"
     },
     {
       "option": "Existing Relations rollout: delete one or all relations; Display/Delete Relations",
       "source": "T4 pp.13, 18, 36",
       "suggested_milestone": "CM1",
-      "note": "Relation management workflow."
+      "note": "Relation management workflow.",
+      "row": "CM-261",
+      "milestone": "CM1",
+      "row_status": "In progress"
     },
     {
       "option": "Make Horizontal and Make Collinear buttons",
       "source": "T4 pp.31-32",
       "suggested_milestone": "CM1 or CM3",
-      "note": "Needs a reading of the pages to place."
+      "note": "Needs a reading of the pages to place.",
+      "row": "CM-262",
+      "milestone": "CM1",
+      "row_status": "In progress"
     },
     {
       "option": "Perimeter Circle tool",
       "source": "T3 p.6",
       "suggested_milestone": "CM1",
-      "note": "Circle creation method."
+      "note": "Circle creation method.",
+      "row": "CM-263",
+      "milestone": "CM1",
+      "row_status": "In progress"
     },
     {
       "option": "Grid and snap settings (Grid/Snap, System Snaps)",
       "source": "T2 pp.14-15, 24, 33; T3 pp.5, 19",
       "suggested_milestone": "CM3",
-      "note": "Inference and snapping settings."
+      "note": "Inference and snapping settings.",
+      "row": "CM-264",
+      "milestone": "CM3",
+      "row_status": "In progress"
     },
     {
       "option": "Instances to Skip in sketch and feature patterns",
       "source": "T3 Figure 3-10 (p.14); T7 p.19",
       "suggested_milestone": "CM2 and CM6",
-      "note": "Listed in the CM6 plan item 0.4."
+      "note": "Listed in the CM6 plan item 0.4.",
+      "row": "CM-265",
+      "milestone": "CM6",
+      "row_status": "In progress"
     },
     {
       "option": "Simple Hole tool, distinct from Hole Wizard",
       "source": "T7 p.14",
       "suggested_milestone": "CM6",
-      "note": "Listed in the CM6 plan item 0.4."
+      "note": "Listed in the CM6 plan item 0.4.",
+      "row": "CM-266",
+      "milestone": "CM6",
+      "row_status": "In progress"
     },
     {
       "option": "Vertex chamfer",
       "source": "T7 p.2 (objectives)",
       "suggested_milestone": "CM6",
-      "note": "Listed in the CM6 plan item 0.4."
+      "note": "Listed in the CM6 plan item 0.4.",
+      "row": "CM-267",
+      "milestone": "CM6",
+      "row_status": "In progress"
     },
     {
       "option": "Face fillet with a hold line",
       "source": "T7 p.50",
       "suggested_milestone": "CM6",
-      "note": "Face fillets are Blocked by R1 (CM-183)."
+      "note": "Face fillets are Blocked by R1 (CM-183).",
+      "row": "CM-268",
+      "milestone": "CM6",
+      "row_status": "Blocked"
     },
     {
       "option": "Pattern callouts",
       "source": "T7 p.18",
       "suggested_milestone": "CM6",
-      "note": "Listed in the CM6 plan item 0.4."
+      "note": "Listed in the CM6 plan item 0.4.",
+      "row": "CM-269",
+      "milestone": "CM6",
+      "row_status": "In progress"
     },
     {
       "option": "Contour Select Tool",
       "source": "T7 pp.37, 39",
       "suggested_milestone": "CM5",
-      "note": "May be covered by CM-144 Selected contours; needs a reading."
+      "note": "May be covered by CM-144 Selected contours; needs a reading.",
+      "row": "CM-270",
+      "milestone": "CM5",
+      "row_status": "In progress"
     },
     {
       "option": "Wireframe display style",
       "source": "T7 p.7",
       "suggested_milestone": "CM9",
-      "note": "CM-245/246 cover hidden lines visible and shaded with edges only."
+      "note": "CM-245/246 cover hidden lines visible and shaded with edges only.",
+      "row": "CM-271",
+      "milestone": "CM9",
+      "row_status": "In progress"
     },
     {
       "option": "Machine Threads option of cosmetic threads",
       "source": "T7 p.29",
       "suggested_milestone": "CM6",
-      "note": "Thread standard detail."
+      "note": "Thread standard detail.",
+      "row": "CM-272",
+      "milestone": "CM6",
+      "row_status": "In progress"
     }
-  ]
+  ],
+  "decision": {
+    "date": "2026-12-11",
+    "by": "user",
+    "outcome": "Add all 15 proposals to the coverage register."
+  }
 }

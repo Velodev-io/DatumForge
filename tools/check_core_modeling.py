@@ -50,6 +50,18 @@ for row in coverage['entries']:
     if row['status'] == 'Blocked':
         assert row.get('blocker'), row['id']
     assert not row.get('native_verification_status', '').startswith('Not run: native datum/support controls remain'), row['id']
+# CM0.a decision (2026-12-11): every proposed course option was added as a row, and each
+# added row carries that decision.
+rows = {row['id']: row for row in coverage['entries']}
+proposals = json.loads((ROOT/'docs/testing/artifacts/core-modeling/cm0-a-reconciliation-20261211/'
+                        'proposed-register-additions.json').read_text())
+assert proposals['decision']['outcome'].startswith('Add all'), proposals['decision']
+for item in proposals['proposals']:
+    added = rows[item['row']]
+    assert added['milestone'] == item['milestone'] and added['status'] == item['row_status'], item
+    assert 'user\'s decision' in added['reconciliation']['note'], item['row']
+    assert added['implementation_status'], item['row']
+assert len({item['row'] for item in proposals['proposals']}) == len(proposals['proposals'])
 if a.sources:
     for row in coverage['sources'].values():
         path=a.sources/row['file']
@@ -60,4 +72,4 @@ for key in ['6.1b','6.4c','7.4c']:
 baseline = json.loads((ROOT/'docs/testing/artifacts/module-10/deferred-gates.json').read_text())
 for key in ['6.1b','6.4c','7.4c']:
     assert status[key] == baseline[key], 'Previously deferred gate changed: '+key
-print(f'Pass: {len(seen)} CM requirements with page/task/fixture mappings; source/evidence bounds and preserved deferred gates')
+print(f'Pass: {len(seen)} CM requirements with page/task/fixture mappings; source/evidence bounds, {len(proposals["proposals"])} decided CM0.a additions and preserved deferred gates')

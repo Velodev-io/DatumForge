@@ -16,7 +16,7 @@ merging the review branches into `main`; pull request #2 merged the stack on
 
 | Milestone | State on the available Mac | Open |
 |---|---|---|
-| CM0 | CM0.b, d and e pass; the register reconciliation is done (11 December 2026) | CM0.a: a user decision on 15 course options outside the register; CM0.c Blocked |
+| CM0 | CM0.a, b, d and e pass; the register was reconciled and, on the user's decision, 15 course options were added as rows (11 December 2026) | CM0.c Blocked |
 | CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular, other circles and ellipses elliptical, and spline and ellipse operands of projected edges pass (10 December 2026); the spline operands also pass natively (10 December 2026) | Native upstream repair; viewport picking; per-variant acceptance |
 | CM2 | Straight-line trim/extend slice passes; other editing operations have a scoped engine repair | Broader native controls, course corpus, per-variant acceptance |
 | CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
@@ -27,8 +27,8 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | CM8 | CM8.a–e pass for the supported combinations | Restrictions listed under CM8 |
 | CM9 | Implementation and development verification pass for a small catalog | Redistribution gate; broad catalog coverage |
 
-No coverage row is closed for full acceptance: of 257 rows, 232 are In progress
-and 25 are Blocked (after the 11 December 2026 reconciliation). Windows, Linux, physical devices and installed-release checks
+No coverage row is closed for full acceptance: of 272 rows, 246 are In progress
+and 26 are Blocked (after the 11 December 2026 reconciliation and additions). Windows, Linux, physical devices and installed-release checks
 are Blocked for every milestone. [PROJECT_STATUS.md](../PROJECT_STATUS.md) holds
 the whole-project view.
 
@@ -74,7 +74,7 @@ still have verified slices; the text under each milestone says which.
 
 ### CM0 — Coverage, baseline and isolated feasibility
 
-- [ ] **CM0.a:** Freeze page-indexed coverage, requirement/test identities, authorization and preserved gates. In progress: 257 rows are scheduled with page, task and fixture mappings. On 11 December 2026 every row's source basis, source-stated restriction, relation operand matrix and status reason were reconciled and are machine-checked ([verification](testing/core-modeling-cm0-a-reconciliation.md)). Open: a user decision on 15 course options that have no row.
+- [x] **CM0.a:** Freeze page-indexed coverage, requirement/test identities, authorization and preserved gates. Pass (11 December 2026): on 11 December 2026 every row's source basis, source-stated restriction, relation operand matrix and status reason were reconciled and are machine-checked, and on the user's decision of the same day the 15 course options that had no row were added as CM-258 to CM-272, so 272 rows are scheduled with page, task and fixture mappings ([verification](testing/core-modeling-cm0-a-reconciliation.md)). The Pass covers the register's coverage and traceability only: no row is implemented or accepted by it, and full course, platform and device acceptance stays Blocked.
 - [x] **CM0.b:** Capture a fresh configure/build/CTest/static/ownership baseline and source identity. See [scoped baseline result](testing/artifacts/core-modeling/20261023T170331.720328Z/verification/baseline-scope.json); its later native activation failure is retained separately.
 - [ ] **CM0.c:** Run isolated face/full-round fillet, multi-thickness shell, surface-termination, constrained-spline and guided-loft experiments against pinned libraries. Blocked: five narrow probes succeeded, the full-round fillet seed failed and general face blends are unproven.
 - [x] **CM0.d:** Record successful and blocked capabilities, analytical invariants and nonproduction boundaries; schedule independent downstream work.

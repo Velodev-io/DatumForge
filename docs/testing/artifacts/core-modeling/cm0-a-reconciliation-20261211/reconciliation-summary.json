@@ -4770,5 +4770,102 @@
       "restriction_stated": false,
       "status": "In progress"
     }
-  ]
+  ],
+  "after_user_decision": {
+    "date": "2026-12-11",
+    "decision": "The user added all 15 proposed course options as rows.",
+    "rows": 272,
+    "added_rows": {
+      "CM-258": {
+        "milestone": "CM1",
+        "variant": "Line Horizontal/Vertical",
+        "status": "In progress"
+      },
+      "CM-259": {
+        "milestone": "CM1",
+        "variant": "Parallel and Perpendicular",
+        "status": "In progress"
+      },
+      "CM-260": {
+        "milestone": "CM1",
+        "variant": "Equal line lengths",
+        "status": "In progress"
+      },
+      "CM-261": {
+        "milestone": "CM1",
+        "variant": "Existing Relations: delete one, Delete All, Display/Delete Relations",
+        "status": "In progress"
+      },
+      "CM-262": {
+        "milestone": "CM1",
+        "variant": "Pop-up relation toolbar (Make Horizontal, Make Collinear)",
+        "status": "In progress"
+      },
+      "CM-263": {
+        "milestone": "CM1",
+        "variant": "Perimeter circle (three points on the circle)",
+        "status": "In progress"
+      },
+      "CM-264": {
+        "milestone": "CM3",
+        "variant": "Grid and snap settings (Grid/Snap, System Snaps)",
+        "status": "In progress"
+      },
+      "CM-265": {
+        "milestone": "CM6",
+        "variant": "Instances to Skip",
+        "status": "In progress"
+      },
+      "CM-266": {
+        "milestone": "CM6",
+        "variant": "Simple Hole tool (placed hole, positioned afterwards)",
+        "status": "In progress"
+      },
+      "CM-267": {
+        "milestone": "CM6",
+        "variant": "Vertex chamfer",
+        "status": "In progress"
+      },
+      "CM-268": {
+        "milestone": "CM6",
+        "variant": "Face fillet with hold line",
+        "status": "Blocked"
+      },
+      "CM-269": {
+        "milestone": "CM6",
+        "variant": "Pattern direction callouts",
+        "status": "In progress"
+      },
+      "CM-270": {
+        "milestone": "CM5",
+        "variant": "Contour Select Tool",
+        "status": "In progress"
+      },
+      "CM-271": {
+        "milestone": "CM9",
+        "variant": "Wireframe",
+        "status": "In progress"
+      },
+      "CM-272": {
+        "milestone": "CM6",
+        "variant": "Machine Threads type of cosmetic threads",
+        "status": "In progress"
+      }
+    },
+    "source_basis": {
+      "Course text": 231,
+      "Course figure": 3,
+      "Roadmap extension": 24,
+      "Course text on pages not previously cited": 4,
+      "Course text in another tutorial": 3,
+      "Course mention only": 2,
+      "Course review questions only": 5
+    },
+    "rows_with_source_restriction": 41,
+    "rows_with_implementation_restriction": 102,
+    "status": {
+      "In progress": 246,
+      "Blocked": 26
+    }
+  }
 }

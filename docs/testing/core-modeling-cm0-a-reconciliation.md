@@ -18,9 +18,17 @@ page numbers only.
 |---|---|
 | Experiments | None. |
 | Production implementation | Unchanged. |
-| Register reconciliation | Done for all 257 rows: source basis, source-stated restrictions, relation operand matrices and status reasons. Checked by `tools/check_core_modeling.py`. |
-| CM0.a | Stays **In progress**: 15 course options outside the register need a user decision (below). |
-| Full acceptance | Not affected; every row keeps its own acceptance state. |
+| Register reconciliation | Done for all 257 original rows: source basis, source-stated restrictions, relation operand matrices and status reasons. Checked by `tools/check_core_modeling.py`. |
+| User decision (11 December 2026) | The user decided to add all 15 course options found outside the register. They are rows CM-258 to CM-272 (below). The register now has 272 rows: 246 In progress and 26 Blocked. |
+| CM0.a | **Pass** (scope below). |
+| Full acceptance | Not affected; every row keeps its own acceptance state. No row is closed for full acceptance. |
+
+What the CM0.a Pass covers: every course option found in T2–T8 has a register row with
+its pages, milestone, lettered tasks, fixture and workflow identities, source basis,
+source-stated restriction, status reason and, for relations, its operand cases. The
+checker enforces all of this. The Pass does not mean any row is implemented or
+accepted. Full course, platform, device and installed-release acceptance stays Blocked.
+The limits listed under Limits below still apply.
 
 ## What "reconciliation" covered
 
@@ -87,8 +95,9 @@ row this work recorded:
 
 ## Course options outside the register
 
-These appear in T2–T8 and have no row. Nothing was added; adding rows is the user's
-decision. They are listed with pages and a suggested milestone in
+These appear in T2–T8 and had no row. The first commit of this branch added nothing,
+because adding rows was the user's decision. They are listed with pages and a suggested
+milestone in
 [proposed-register-additions.json](artifacts/core-modeling/cm0-a-reconciliation-20261211/proposed-register-additions.json):
 
 - **Relations:**
@@ -109,6 +118,42 @@ decision. They are listed with pages and a suggested milestone in
   - Machine Threads
 - **Display:** Wireframe
 
+### Rows added on the user's decision (11 December 2026)
+
+The user decided to add all 15. Each proposal in the artifact now names its row, and
+each row's reconciliation note records the decision. Existing evidence is recorded only
+where code and tests already cover part of the option; the rest is marked scheduled and
+not implemented.
+
+| Row | Milestone | Option | Status | Existing evidence |
+|---|---|---|---|---|
+| CM-258 | CM1 | Line Horizontal/Vertical (T4 p. 13) | In progress | Solver on lines (`module3.solver`), native on drawn lines (`cm1.model_edge_native`), automatic inference (`completion.cpp`). Projected edges, planes and axes as lines not exercised. |
+| CM-259 | CM1 | Parallel and Perpendicular (T4 p. 14) | In progress | Solver on two lines (`module3.solver`); Perpendicular inference. No native command test. |
+| CM-260 | CM1 | Equal line lengths (T4 p. 17) | In progress | Solver on two lines (`module3.solver`). No native command test. |
+| CM-261 | CM1 | Existing Relations: delete one, Delete All, Display/Delete Relations (T4 pp. 13, 18, 36) | In progress | "Delete selected constraint" in native tests. Delete All and Display/Delete Relations not implemented. |
+| CM-262 | CM1 | Pop-up relation toolbar: Make Horizontal, Make Collinear (T4 pp. 18, 31–32) | In progress | None; scheduled. |
+| CM-263 | CM1 | Perimeter circle (T3 p. 6) | In progress | None; scheduled. |
+| CM-264 | CM3 | Grid and snap settings (T2 pp. 14–15, 24, 33; T3 pp. 5, 19, 30) | In progress | A fixed 1 mm grid snap behind a hidden check box. Spacing, display and System Snaps settings scheduled. |
+| CM-265 | CM6 | Instances to Skip (T7 p. 19; T3 Figure 3-10) | In progress | None; scheduled. Also holds the sketch-pattern case. |
+| CM-266 | CM6 | Simple Hole tool (T7 pp. 2, 4, 14–16) | In progress | The Hole feature's Simple family (`cm6.features`, `cm6.contracts`). The separate sketchless command is not implemented. |
+| CM-267 | CM6 | Vertex chamfer (T7 p. 2, objectives only) | In progress | None; scheduled. OCCT has no vertex chamfer operation. |
+| CM-268 | CM6 | Face fillet with hold line (T7 p. 50, review question) | Blocked | None. R1, as for face fillets (CM-183). |
+| CM-269 | CM6 | Pattern direction callouts (T7 pp. 17–18) | In progress | None; scheduled. |
+| CM-270 | CM5 | Contour Select Tool (T7 pp. 37, 39) | In progress | Selected contours through the feature panel dialog (`cm5.workflow_contracts`; CM-144). The viewport selection tool is not implemented. |
+| CM-271 | CM9 | Wireframe (T7 p. 7) | In progress | Viewport Wireframe mode (`module1.contracts`, `cm9.features`, `parity.workspace`). No pixel check. |
+| CM-272 | CM6 | Machine Threads type of cosmetic threads (T7 p. 29) | In progress | The type is stored and used in `cm6.features`, `cm6.contracts` and `cm6.workflow_contracts`. It does not select a size table. |
+
+Source basis of the added rows: Course text 13, Course mention only 1 (CM-267), Course
+review questions only 1 (CM-268). Totals for all 272 rows: Course text 231, Roadmap
+extension 24, Course review questions only 5, Course text on pages not previously cited
+4, Course figure 3, Course text in another tutorial 3, Course mention only 2. Rows with a
+source-stated restriction: 41 (CM-262 adds one). Rows with an `implementation_restriction`:
+102.
+
+The checker now also requires that the decision record says to add all proposals, that
+each proposal maps to its own row, and that each added row matches the record's
+milestone and status, carries the decision note and states its implementation.
+
 ## Results
 
 | Check | Result |
@@ -117,6 +162,9 @@ decision. They are listed with pages and a suggested milestone in
 | `ctest -R "^cm0\."` (`ctest.txt`) | 1 of 1 passed (`cm0.coverage`) |
 | Format, isolation, source and specification checks (`structural-checks.txt`) | Pass |
 | Falsification of the checker (seven register breaks) | Seven caught. See `falsification.txt`. |
+| After the 15 additions: checker (272 rows), with `--sources`, format, isolation, source and specification checks (`additions-structural-checks.txt`) | Pass |
+| After the 15 additions: `ctest -R "^cm0\."` (`additions-ctest.txt`) | 1 of 1 passed |
+| Falsification of the decision checks (six breaks; `additions-falsification.txt`) | Six caught; files restored byte for byte. |
 
 The checker now also requires, for every row:
 - a reconciliation record whose found pages lie in the page index;
@@ -139,5 +187,19 @@ The checker now also requires, for every row:
 
 ## Not run
 
-- Native or platform checks: no product behaviour changed.
-- Hosted CI: RESULT_CI
+- Native or platform checks: no product behaviour changed. The added rows cite
+  existing tests; those tests were not rerun for this record.
+
+### Hosted CI
+
+The first commit pair (`78d5bf7`) ran the CI workflow by hand (Actions run
+48734932723), headless and without the hardware-only benchmark. All three systems
+passed.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 144 of 144 | 814 s |
+| macOS arm64 | 144 of 144 | 1,299 s |
+| Windows x86_64 | 144 of 144 | 1,596 s |
+
+The commit that adds the 15 rows has its own run, recorded separately.
