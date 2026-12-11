@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Append the 15 user-approved CM0.a proposals to the coverage register (11 December 2026)."""
+import json, sys
+from pathlib import Path
+ROOT = Path(sys.argv[1])
+REG = ROOT / 'docs/research/core-modeling-coverage.json'
+d = json.loads(REG.read_text())
+rows = d['entries']
+assert len(rows) == 257 and rows[-1]['id'] == 'CM-257', 'already applied?'
+
+DECISION = ('Added on 11 December 2026 by the user\'s decision to add all 15 options proposed '
+            'by the CM0.a reconciliation (proposed-register-additions.json).')
+SCHEDULED = 'Scheduled; not implemented. No production code or test covers this option.'
+
+def row(n, milestone, source, pages, category, variant, *, restriction, status, evidence,
+        basis, found, note, status_basis, impl, acceptance, other=None, operands=None,
+        options=None, operand_basis=None, blocker=None, impl_restriction=None,
+        dependency=None):
+    r = {
+        'id': f'CM-{n:03d}', 'milestone': milestone, 'source': source, 'pages': pages,
+        'category': category, 'variant': variant, 'restriction': restriction,
+        'tasks': [milestone + '.' + c for c in 'abcde'],
+        'analytical_fixture': f'cm-{n:03d}-geometry', 'native_workflow': f'cm-{n:03d}-native',
+        'status': status, 'evidence': evidence,
+    }
+    if operands: r['required_operand_cases'] = operands
+    if options: r['required_option_cases'] = options
+    if blocker: r['blocker'] = blocker
+    r['implementation_status'] = impl
+    if impl_restriction: r['implementation_restriction'] = impl_restriction
+    if dependency: r['dependency_note'] = dependency
+    r['acceptance_scope'] = acceptance
+    rec = {'date': '2026-12-11', 'source_basis': basis, 'found_pages': found,
+           'note': DECISION + ' ' + note, 'status_basis': status_basis}
+    if other: rec['other_source_pages'] = other
+    if operand_basis: rec['operand_basis'] = operand_basis
+    r['reconciliation'] = rec
+    return r
+
+NONE = 'None stated on the cited pages.'
+OPEN = 'No per-variant acceptance; Windows, Linux, device and installed-release checks are Blocked.'
+IP_PARTIAL = 'In progress: existing evidence covers part of the option; the remaining cases and per-variant acceptance are available-Mac work.'
+IP_SCHED = 'In progress: scheduled and not implemented; the work needs no outside input.'
+DOC = 'docs/testing/core-modeling-cm0-a-reconciliation.md'
+
+new = [
+    row(258, 'CM1', 'T4', [13], 'Relations', 'Line Horizontal/Vertical',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/module3/solver.cpp', 'tests/core_modeling/model_edge_native.cpp',
+                  'tests/core_modeling/completion.cpp'],
+        operands=['Line', 'Centerline', 'Several lines at once',
+                  'Projected model edge acting as a line', 'Plane acting as a line',
+                  'Axis acting as a line', 'Line of an external sketch'],
+        operand_basis='T4 p. 13: one or more lines or centerlines; an external edge, plane, axis or sketch curve of another sketch may act as the line. Point-pair cases are CM-017 and CM-018.',
+        impl='Drawn lines: the solver applies Horizontal and Vertical to lines (module3.solver, a fully defined rectangle), the native sketch applies them to drawn lines (cm1.model_edge_native, relationsToProjectedEdgeAndVertex) and automatic inference proposes them (tests/core_modeling/completion.cpp). Not exercised: centerlines as a separate case, projected edges, planes or axes acting as a line, and lines of another sketch.',
+        acceptance=OPEN, basis='Course text', found=[13],
+        note='The option was implemented as a baseline relation before the register existed; this row traces it.',
+        status_basis=IP_PARTIAL),
+    row(259, 'CM1', 'T4', [14], 'Relations', 'Parallel and Perpendicular',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/module3/solver.cpp', 'tests/core_modeling/completion.cpp'],
+        operands=['Line/Line (Parallel)', 'Line/Line (Perpendicular)', 'Line/Centerline',
+                  'Line/Projected model edge'],
+        operand_basis='T4 p. 14: two selected lines (Figures 4-12 and 4-13).',
+        impl='The solver applies Parallel and Perpendicular to two drawn lines with residual below 1e-7 (module3.solver); automatic inference proposes Perpendicular (tests/core_modeling/completion.cpp). Not exercised: a native relation command for either kind, centerlines and projected model edges as operands.',
+        acceptance=OPEN, basis='Course text', found=[14],
+        note='Baseline relations with no earlier CM row.', status_basis=IP_PARTIAL),
+    row(260, 'CM1', 'T4', [17], 'Relations', 'Equal line lengths',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/module3/solver.cpp'],
+        operands=['Line/Line', 'Line/Centerline', 'Line/Projected model edge'],
+        operand_basis='T4 p. 17: selected lines get equal length; arc and circle radii are CM-035 and CM-036.',
+        impl='The solver applies Equal to two drawn lines with residual below 1e-7 (module3.solver). Not exercised: a native relation command for line Equal, centerlines and projected model edges.',
+        acceptance=OPEN, basis='Course text', found=[17],
+        note='CM-035 and CM-036 cover radii only.', status_basis=IP_PARTIAL),
+    row(261, 'CM1', 'T4', [13, 18, 36], 'Relation management',
+        'Existing Relations: delete one, Delete All, Display/Delete Relations',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/module3/contracts.cpp', 'tests/core_modeling/contracts.cpp'],
+        options=['Existing Relations list of the selected entities', 'Delete one relation',
+                 'Delete All relations of the selection', 'Display/Delete Relations command'],
+        impl='The sketch panel lists the sketch\'s constraints and its "Delete selected constraint" button deletes one; the native tests in tests/module3/contracts.cpp and tests/core_modeling/contracts.cpp exercise it. Not implemented: a list limited to the selected entities, Delete All, and a Display/Delete Relations command.',
+        acceptance=OPEN, basis='Course text', found=[13, 18],
+        note='T4 p. 36 names Display/Delete Relations in a review question only.',
+        status_basis=IP_PARTIAL),
+    row(262, 'CM1', 'T4', [18, 31, 32], 'Relation commands',
+        'Pop-up relation toolbar (Make Horizontal, Make Collinear)',
+        restriction='The pop-up toolbar disappears when the cursor moves away from the selection (T4 p. 32).',
+        status='In progress', evidence=[DOC],
+        options=['Make Horizontal for two points (T4 p. 31)', 'Make Collinear for lines (T4 p. 32)',
+                 'Relations offered for the current selection (T4 p. 18)'],
+        impl=SCHEDULED + ' The relations themselves exist (CM-017, CM-021); the pop-up toolbar that offers them for a selection does not.',
+        acceptance=OPEN, basis='Course text', found=[18, 31, 32],
+        note='Placed in CM1 because the toolbar applies CM1 relations.', status_basis=IP_SCHED),
+    row(263, 'CM1', 'T3', [6], 'Curve', 'Perimeter circle (three points on the circle)',
+        restriction=NONE, status='In progress', evidence=[DOC],
+        impl=SCHEDULED + ' The sketch has a center-radius circle and a 3 Point Arc; no circle through three points.',
+        acceptance=OPEN, basis='Course text', found=[6],
+        note='T3 p. 6 describes the Perimeter Circle method in the Circle Type rollout.',
+        status_basis=IP_SCHED),
+    row(264, 'CM3', 'T2', [14, 15, 24, 33], 'Inference settings',
+        'Grid and snap settings (Grid/Snap, System Snaps)',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/core_modeling/contracts.cpp'],
+        options=['Major grid spacing and minor lines per major set the snap increment',
+                 'Display grid on or off', 'Grid snap enabled in System Snaps',
+                 'Snap only when the grid is displayed (T3 p. 19)'],
+        impl='Partial: the sketch view snaps to a fixed 1 mm grid when its "Snap to 1 mm grid" check box is on; the check box is hidden in the current panel layout and tests only turn it off (tests/core_modeling/contracts.cpp). Not implemented: grid spacing settings, grid display and the System Snaps options.',
+        acceptance=OPEN, basis='Course text', found=[14, 15, 24, 33],
+        other={'T3': [5, 19, 30]},
+        note='The same settings recur in T3.', status_basis=IP_SCHED.replace('scheduled and not implemented', 'a fixed 1 mm snap exists; the settings are scheduled and not implemented')),
+    row(265, 'CM6', 'T7', [19], 'Feature repetition', 'Instances to Skip',
+        restriction=NONE, status='In progress', evidence=[DOC],
+        options=['Skip feature pattern instances (T7 p. 19)',
+                 'Resume a skipped instance (T7 p. 19)',
+                 'Skip sketch pattern instances (T3 Figure 3-10, p. 14)'],
+        impl=SCHEDULED + ' Feature and sketch patterns create every instance.',
+        dependency='The sketch-pattern case belongs to the CM2 sketch patterns (CM-066, CM-067); it is held here so that one row traces the option.',
+        acceptance=OPEN, basis='Course text', found=[19], other={'T3': [14]},
+        note='T3 shows the rollout in Figure 3-10 only.', status_basis=IP_SCHED),
+    row(266, 'CM6', 'T7', [2, 4, 14, 15, 16], 'Hole', 'Simple Hole tool (placed hole, positioned afterwards)',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/core_modeling/cm6_features.cpp', 'tests/core_modeling/cm6_contracts.cpp'],
+        options=['Place on a planar face without a sketch', 'Through All and Blind end conditions',
+                 'Position later by editing the hole\'s sketch (T7 pp. 15-16)'],
+        impl='Partial: the Hole feature\'s Simple family cuts a cylinder of the given diameter at sketch points on a face (cm6.features testHoles, cm6.contracts). Not implemented: a separate Simple Hole command that places the hole without a sketch and lets it be positioned afterwards.',
+        acceptance=OPEN, basis='Course text', found=[2, 4, 14, 15, 16],
+        note='CM-156 is the Hole Wizard simple hole; this row is the separate tool.',
+        status_basis=IP_PARTIAL),
+    row(267, 'CM6', 'T7', [2], 'Solid treatments', 'Vertex chamfer',
+        restriction=NONE, status='In progress', evidence=[DOC],
+        impl=SCHEDULED + ' OCCT has no vertex chamfer operation; a planar corner cut is the expected method and is unproven.',
+        acceptance=OPEN, basis='Course mention only', found=[2],
+        note='T7 names vertex chamfers in its objectives only; the procedure is not described.',
+        status_basis=IP_SCHED),
+    row(268, 'CM6', 'T7', [50], 'Solid treatments', 'Face fillet with hold line',
+        restriction=NONE, status='Blocked', evidence=[DOC],
+        blocker='R1: face fillets have no verified exact OCCT blend (CM-183); a hold line adds a variable boundary to that blend.',
+        impl=SCHEDULED, impl_restriction='R1: no verified exact face-set fillet.',
+        acceptance=OPEN, basis='Course review questions only', found=[],
+        note='T7 p. 50 names the option in a review question.',
+        status_basis='Blocked: R1, no verified exact OCCT blend for this case.'),
+    row(269, 'CM6', 'T7', [17, 18], 'Feature repetition', 'Pattern direction callouts',
+        restriction=NONE, status='In progress', evidence=[DOC],
+        options=['Instance count edit box', 'Spacing edit box', 'Callout per direction'],
+        impl=SCHEDULED + ' Pattern count and spacing are set in the feature panel only.',
+        acceptance=OPEN, basis='Course text', found=[17, 18],
+        note='The callout is attached to the direction edge.', status_basis=IP_SCHED),
+    row(270, 'CM5', 'T7', [37, 39], 'Profile regions', 'Contour Select Tool',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/core_modeling/workflow_contracts_cm5.cpp'],
+        impl='Partial: a feature can use selected contours of a sketch, chosen in the "Select contour boundaries" dialog of the feature panel (cm5.workflow_contracts t6SelectedContoursAndReuse; CM-144). Not implemented: the Contour Select Tool command that picks a closed contour in the viewport before a feature starts.',
+        acceptance=OPEN, basis='Course text', found=[37, 39],
+        note='CM-144 is the selected-contours profile; this row is the selection tool.',
+        status_basis=IP_PARTIAL),
+    row(271, 'CM9', 'T7', [7], 'Model display', 'Wireframe',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/module1/contracts.cpp', 'tests/core_modeling/cm9_features.cpp',
+                  'tests/parity/workspace.cpp'],
+        impl='The viewport has a Wireframe mode that draws every edge without faces; the view-mode control selects it (module1.contracts), cm9.features sets it, and parity.workspace captures it. No test checks the pixels for hidden edges.',
+        acceptance=OPEN, basis='Course text', found=[7],
+        note='CM-245 and CM-246 cover the other display styles.', status_basis=IP_PARTIAL),
+    row(272, 'CM6', 'T7', [29], 'Thread', 'Machine Threads type of cosmetic threads',
+        restriction=NONE, status='In progress',
+        evidence=[DOC, 'tests/core_modeling/cm6_features.cpp', 'tests/core_modeling/cm6_contracts.cpp',
+                  'tests/core_modeling/workflow_contracts_cm6.cpp'],
+        impl='Partial: a cosmetic thread stores its type, the feature panel offers Machine Thread and Pipe Thread, and tests use the Machine Thread type (cm6.features testCosmeticThread, cm6.contracts, cm6.workflow_contracts). The type is a stored label: it does not select a size table, and the course size (ANSI Metric M42x3.0, Up To Next) is not in a bundled table.',
+        impl_restriction='CM9/R2: standard thread size tables depend on the catalog redistribution gate.',
+        acceptance=OPEN, basis='Course text', found=[29],
+        note='Thread standard detail of CM-169 and CM-170.', status_basis=IP_PARTIAL),
+]
+assert len(new) == 15
+rows.extend(new)
+d['scope'] = d['scope'].replace(
+    'course options outside the register await a user decision.',
+    'on 2026-12-11 the user added the 15 course options found outside the register as CM-258 to CM-272.')
+REG.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
+from collections import Counter
+print(len(rows), Counter(r['status'] for r in rows))

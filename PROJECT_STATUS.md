@@ -7,7 +7,7 @@ Format: `[ ]` not started, `[/]` in progress, `[x]` done, `[~]` deferred/blocked
 does not mean full acceptance. Linux and Windows have only been built and tested
 headless on hosted CI runners, never in a real desktop session, and the
 [coverage register](docs/research/core-modeling-coverage.json) has no row closed
-for full course acceptance (257 rows: 224 In progress, 33 Blocked).
+for full course acceptance (272 rows: 246 In progress, 26 Blocked).
 
 Last Updated: 2026-12-09
 
@@ -62,7 +62,8 @@ Last Updated: 2026-12-09
   10 December 2026. Pull request #10 carried `review/cm5-upstream-follow-20261209`, the
   repair that lets references follow upstream edits, on 11 December 2026.
   `review/cm1-native-spline-operands-20261210` (pull request #13) adds the native spline
-  test.
+  test. `review/cm0-a-register-reconciliation-20261211` (pull request #14), stacked on
+  it, reconciles the coverage register and adds the 15 decided rows.
 - **Open work, in order:**
   1. The whole-milestone gaps listed under CM0–CM3 and CM9 below. CM1's projected
      straight-edge, vertex, circular-edge, ellipse and spline operands are done on
@@ -108,7 +109,7 @@ device, resource or failure-injection evidence that this Mac does not provide in
 The lettered task boxes are in [docs/CORE_MODELING.md](docs/CORE_MODELING.md). Each
 task's record is in [task-status.json](docs/testing/task-status.json).
 
-- [/] **CM0: Baseline & Feasibility** — CM0.b, d and e pass. CM0.a is In progress (operand/restriction reconciliation open). CM0.c is Blocked: the full-round fillet experiment failed and general face blends are unproven.
+- [/] **CM0: Baseline & Feasibility** — CM0.a, b, d and e pass. CM0.a passed on 11 December 2026: the register was reconciled, and on the user's decision the 15 course options with no row were added as CM-258 to CM-272 ([verification](docs/testing/core-modeling-cm0-a-reconciliation.md)); the Pass covers coverage and traceability, not implementation or acceptance of any row. CM0.c is Blocked: the full-round fillet experiment failed and general face blends are unproven.
 - [/] **CM1: Sketch Primitives & Relations** — Verified slices: five rectangle methods, four slot methods, ellipse/elliptical arc/parabola/spline, broader relations and cross-sketch Pierce. Relations to projected straight model edges and vertices pass on the available Mac (9 December 2026; [verification](docs/testing/core-modeling-cm1-model-edge-operands.md)). Converted circles and arcs in parallel planes stay circular, with read-only generated dimensions, so Concentric and Coradial use projected circular edges (10 December 2026; [verification](docs/testing/core-modeling-cm1-analytic-conversion.md)). Other converted circles and ellipses stay elliptical, and spline and ellipse tangency and spline control points of projected edges pass (10 December 2026; [verification](docs/testing/core-modeling-cm1-conic-conversion.md)). The spline cases also pass natively at five Cocoa scales (10 December 2026; [verification](docs/testing/core-modeling-cm1-spline-native.md)). Open: the upstream repair natively, viewport picking, and per-variant acceptance.
 - [/] **CM2: Sketch Editing**
   - [x] Straight-line trim (to closest, inside/outside) and dynamic extend slice.

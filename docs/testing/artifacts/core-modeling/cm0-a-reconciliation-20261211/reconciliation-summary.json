@@ -1,0 +1,4871 @@
+{
+  "date": "2026-12-11",
+  "rows": 257,
+  "source_basis": {
+    "Course text": 218,
+    "Course figure": 3,
+    "Roadmap extension": 24,
+    "Course text on pages not previously cited": 4,
+    "Course text in another tutorial": 3,
+    "Course mention only": 1,
+    "Course review questions only": 4
+  },
+  "rows_with_source_restriction": 40,
+  "rows_with_implementation_restriction": 100,
+  "status": {
+    "In progress": 232,
+    "Blocked": 25
+  },
+  "reopened_from_blocked": [
+    "CM-017",
+    "CM-018",
+    "CM-019",
+    "CM-022",
+    "CM-023",
+    "CM-029",
+    "CM-033",
+    "CM-034"
+  ],
+  "page_index_additions": {
+    "CM-079": [
+      29
+    ],
+    "CM-116": [
+      18
+    ],
+    "CM-133": [
+      37,
+      41
+    ],
+    "CM-147": [
+      42
+    ],
+    "CM-241": [
+      36
+    ]
+  },
+  "operand_cases_added": {
+    "CM-017": 3,
+    "CM-029": 2,
+    "CM-038": 1,
+    "CM-039": 1,
+    "CM-040": 1
+  },
+  "stale_fields_corrected": {
+    "native_verification_status (CM4)": 20,
+    "implementation_restriction (CM-164)": 1
+  },
+  "method": "Automated match of every variant word against the retained page text (docs/research/course-source-cache), manual review of the 94 rows it did not settle and of spurious matches, rendered original pages reviewed for T2 p.35-36, T3 p.10,14,25, T5 p.12,21, T6 p.15-16, T7 p.21, T8 p.14. No course text is reproduced here.",
+  "rows_detail": [
+    {
+      "id": "CM-001",
+      "source": "T2",
+      "pages": [
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-002",
+      "source": "T2",
+      "pages": [
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-003",
+      "source": "T2",
+      "pages": [
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-004",
+      "source": "T2",
+      "pages": [
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-005",
+      "source": "T2",
+      "pages": [
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-006",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35,
+        36,
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-007",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course figure",
+      "found_pages": [
+        36
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-008",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course figure",
+      "found_pages": [
+        36
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-009",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course figure",
+      "found_pages": [
+        36
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-010",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-011",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-012",
+      "source": "T2",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-013",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        24
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10,
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-014",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        24
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        10,
+        11,
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-015",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        24
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10,
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-016",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        24
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10,
+        11,
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-017",
+      "source": "T4",
+      "pages": [
+        12,
+        13,
+        18
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-018",
+      "source": "T4",
+      "pages": [
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-019",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-020",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-021",
+      "source": "T4",
+      "pages": [
+        14
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-022",
+      "source": "T4",
+      "pages": [
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-023",
+      "source": "T4",
+      "pages": [
+        14
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-024",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-025",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-026",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-027",
+      "source": "T4",
+      "pages": [
+        17,
+        18
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-028",
+      "source": "T4",
+      "pages": [
+        18
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        18
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-029",
+      "source": "T4",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-030",
+      "source": "T4",
+      "pages": [
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-031",
+      "source": "T4",
+      "pages": [
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-032",
+      "source": "T4",
+      "pages": [
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-033",
+      "source": "T4",
+      "pages": [
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-034",
+      "source": "T4",
+      "pages": [
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-035",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-036",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-037",
+      "source": "T4",
+      "pages": [
+        17
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-038",
+      "source": "T4",
+      "pages": [
+        14
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-039",
+      "source": "T4",
+      "pages": [
+        15
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-040",
+      "source": "T4",
+      "pages": [
+        15
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-041",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-042",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-043",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-044",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-045",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12,
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-046",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-047",
+      "source": "T3",
+      "pages": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11,
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-048",
+      "source": "T3",
+      "pages": [
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24,
+        25
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-049",
+      "source": "T3",
+      "pages": [
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        25
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-050",
+      "source": "T3",
+      "pages": [
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-051",
+      "source": "T3",
+      "pages": [
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-052",
+      "source": "T3",
+      "pages": [
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-053",
+      "source": "T3",
+      "pages": [
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-054",
+      "source": "T3",
+      "pages": [
+        26,
+        27
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        26
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-055",
+      "source": "T3",
+      "pages": [
+        26,
+        27
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        26
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-056",
+      "source": "T3",
+      "pages": [
+        26,
+        27
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        26,
+        27
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-057",
+      "source": "T3",
+      "pages": [
+        27
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        27
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-058",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-059",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-060",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-061",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-062",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-063",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-064",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-065",
+      "source": "T3",
+      "pages": [
+        32,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-066",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-067",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14,
+        15,
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-068",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-069",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-070",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-071",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-072",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-073",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-074",
+      "source": "T3",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        32
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-075",
+      "source": "T5",
+      "pages": [
+        6,
+        7
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        7
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-076",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-077",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        21,
+        22,
+        24,
+        32
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-078",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        21,
+        22,
+        24,
+        32,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-079",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        29,
+        32,
+        33
+      ],
+      "source_basis": "Course text on pages not previously cited",
+      "found_pages": [
+        29
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-080",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-081",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-082",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-083",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        22
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-084",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        22
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-085",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        22
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-086",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        22,
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-087",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-088",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-089",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-090",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-091",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        23,
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-092",
+      "source": "T4",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-093",
+      "source": "T5",
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-094",
+      "source": "T5",
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12,
+        14,
+        15
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-095",
+      "source": "T5",
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        15
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-096",
+      "source": "T5",
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_basis": "Course text in another tutorial",
+      "found_pages": [],
+      "other_source_pages": {
+        "T4": [
+          9,
+          12
+        ]
+      },
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-097",
+      "source": "T5",
+      "pages": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-098",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-099",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-100",
+      "source": "T6",
+      "pages": [
+        15,
+        16,
+        32,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-101",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-102",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-103",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-104",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-105",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-106",
+      "source": "T6",
+      "pages": [
+        15,
+        16
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-107",
+      "source": "T6",
+      "pages": [
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-108",
+      "source": "T6",
+      "pages": [
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-109",
+      "source": "T6",
+      "pages": [
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-110",
+      "source": "T6",
+      "pages": [
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-111",
+      "source": "T6",
+      "pages": [
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-112",
+      "source": "T6",
+      "pages": [
+        7,
+        15,
+        16,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        16
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-113",
+      "source": "T6",
+      "pages": [
+        7,
+        15,
+        16,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        16,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-114",
+      "source": "T6",
+      "pages": [
+        7,
+        15,
+        16,
+        33
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-115",
+      "source": "T6",
+      "pages": [
+        7,
+        15,
+        16,
+        33
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        7,
+        16,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-116",
+      "source": "T6",
+      "pages": [
+        7,
+        15,
+        16,
+        18,
+        33
+      ],
+      "source_basis": "Course text on pages not previously cited",
+      "found_pages": [
+        18
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-117",
+      "source": "T8",
+      "pages": [
+        43,
+        44,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        44
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-118",
+      "source": "T8",
+      "pages": [
+        43,
+        44,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        44
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-119",
+      "source": "T8",
+      "pages": [
+        43,
+        44,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        44
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-120",
+      "source": "T5",
+      "pages": [
+        17,
+        18,
+        19
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17,
+        19
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-121",
+      "source": "T5",
+      "pages": [
+        17,
+        18,
+        19
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-122",
+      "source": "T5",
+      "pages": [
+        17,
+        18,
+        19
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17,
+        18,
+        19
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-123",
+      "source": "T5",
+      "pages": [
+        17,
+        18,
+        19
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17,
+        19
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-124",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-125",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        25
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-126",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-127",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        22,
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-128",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        22
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-129",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        22,
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-130",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        22,
+        23,
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-131",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-132",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        24,
+        25
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-133",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        37,
+        41
+      ],
+      "source_basis": "Course text on pages not previously cited",
+      "found_pages": [
+        37,
+        41
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-134",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-135",
+      "source": "T5",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        24
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-136",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        36,
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-137",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text in another tutorial",
+      "found_pages": [],
+      "other_source_pages": {
+        "T6": [
+          26,
+          34,
+          36
+        ]
+      },
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-138",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        39,
+        40,
+        41
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-139",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        40,
+        41
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-140",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        41
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-141",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        40
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-142",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        40
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-143",
+      "source": "T5",
+      "pages": [
+        36,
+        37,
+        39,
+        40,
+        41
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        40,
+        41
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-144",
+      "source": "T6",
+      "pages": [
+        9,
+        10,
+        11,
+        27,
+        28
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        9,
+        10,
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-145",
+      "source": "T6",
+      "pages": [
+        9,
+        10,
+        11,
+        27,
+        28
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        9,
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-146",
+      "source": "T6",
+      "pages": [
+        9,
+        10,
+        11,
+        27,
+        28
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-147",
+      "source": "T6",
+      "pages": [
+        9,
+        10,
+        11,
+        27,
+        28,
+        42
+      ],
+      "source_basis": "Course text on pages not previously cited",
+      "found_pages": [
+        42
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-148",
+      "source": "T8",
+      "pages": [
+        2
+      ],
+      "source_basis": "Course mention only",
+      "found_pages": [
+        2
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-149",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11,
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-150",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12,
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-151",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-152",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-153",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-154",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11,
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-155",
+      "source": "T7",
+      "pages": [
+        11,
+        12,
+        13
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        13
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-156",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14,
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-157",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20,
+        21,
+        22,
+        23,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-158",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-159",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-160",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-161",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-162",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-163",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-164",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21,
+        22,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-165",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        22
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-166",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14,
+        16,
+        22,
+        23,
+        44
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-167",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        22,
+        44
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-168",
+      "source": "T7",
+      "pages": [
+        14,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        43,
+        44
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        22,
+        43
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-169",
+      "source": "T7",
+      "pages": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        29,
+        30
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-170",
+      "source": "T7",
+      "pages": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        29
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-171",
+      "source": "T7",
+      "pages": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        30,
+        31
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-172",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10,
+        17,
+        18,
+        19,
+        23
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-173",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10,
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-174",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-175",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-176",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text in another tutorial",
+      "found_pages": [],
+      "other_source_pages": {
+        "T3": [
+          14,
+          15,
+          16
+        ],
+        "T8": [
+          37,
+          38,
+          40,
+          42
+        ]
+      },
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-177",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17,
+        18
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-178",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-179",
+      "source": "T7",
+      "pages": [
+        9,
+        10,
+        17,
+        18,
+        19,
+        23,
+        45
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-180",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-181",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32,
+        33
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-182",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-183",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        31,
+        32,
+        41
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-184",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32,
+        40,
+        41,
+        42
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "Blocked"
+    },
+    {
+      "id": "CM-185",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        47
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-186",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        47
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-187",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        47
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-188",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        47
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-189",
+      "source": "T7",
+      "pages": [
+        31,
+        32,
+        33,
+        40,
+        41,
+        42,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        48
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-190",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        20
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-191",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        18,
+        27,
+        49
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-192",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        26
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-193",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        26
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-194",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        19,
+        20,
+        21,
+        25,
+        26,
+        27
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-195",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        18,
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-196",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-197",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        20
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-198",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-199",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Course review questions only",
+      "found_pages": [
+        49
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-200",
+      "source": "T8",
+      "pages": [
+        18,
+        19,
+        20,
+        21,
+        25,
+        26,
+        27,
+        48,
+        49
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-201",
+      "source": "T8",
+      "pages": [
+        10,
+        11,
+        12
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        10,
+        11,
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-202",
+      "source": "T8",
+      "pages": [
+        10,
+        11,
+        12
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-203",
+      "source": "T8",
+      "pages": [
+        10,
+        11,
+        12
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-204",
+      "source": "T8",
+      "pages": [
+        10,
+        11,
+        12
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-205",
+      "source": "T8",
+      "pages": [
+        10,
+        11,
+        12
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        11,
+        12
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-206",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14,
+        15,
+        22,
+        27,
+        28,
+        48
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-207",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        27
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-208",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        48
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-209",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        15,
+        48
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-210",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        27,
+        28,
+        48
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-211",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-212",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-213",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        17
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-214",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-215",
+      "source": "T8",
+      "pages": [
+        48,
+        49,
+        52
+      ],
+      "source_basis": "Course review questions only",
+      "found_pages": [
+        48,
+        49
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-216",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        16,
+        48,
+        49
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-217",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-218",
+      "source": "T8",
+      "pages": [
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        27,
+        28,
+        48,
+        49
+      ],
+      "source_basis": "Course review questions only",
+      "found_pages": [
+        49
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-219",
+      "source": "T8",
+      "pages": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        32,
+        35,
+        36
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-220",
+      "source": "T8",
+      "pages": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-221",
+      "source": "T8",
+      "pages": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course review questions only",
+      "found_pages": [
+        48
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-222",
+      "source": "T8",
+      "pages": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35,
+        46
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-223",
+      "source": "T8",
+      "pages": [
+        47,
+        49
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        47,
+        49
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-224",
+      "source": "T8",
+      "pages": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        36
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-225",
+      "source": "T8",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        36,
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-226",
+      "source": "T8",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        36
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-227",
+      "source": "T8",
+      "pages": [
+        35,
+        36,
+        37
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        37
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-228",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-229",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-230",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        27
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-231",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        42
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-232",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        42
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-233",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        27,
+        42
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-234",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        42
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-235",
+      "source": "T5",
+      "pages": [
+        27,
+        28,
+        29,
+        41,
+        42
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        27
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-236",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-237",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-238",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-239",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-240",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        28
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-241",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35,
+        36
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": true,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-242",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34,
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-243",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-244",
+      "source": "T5",
+      "pages": [
+        28,
+        34,
+        35
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        35
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-245",
+      "source": "T7",
+      "pages": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        7,
+        8
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-246",
+      "source": "T7",
+      "pages": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        7,
+        8
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-247",
+      "source": "T7",
+      "pages": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33,
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-248",
+      "source": "T7",
+      "pages": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        33,
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-249",
+      "source": "T7",
+      "pages": [
+        7,
+        8,
+        33,
+        34
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        34
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-250",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-251",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Course text",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-252",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-253",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-254",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-255",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-256",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    },
+    {
+      "id": "CM-257",
+      "source": "T7",
+      "pages": [
+        21,
+        29
+      ],
+      "source_basis": "Roadmap extension",
+      "found_pages": [
+        21
+      ],
+      "other_source_pages": {},
+      "restriction_stated": false,
+      "status": "In progress"
+    }
+  ],
+  "after_user_decision": {
+    "date": "2026-12-11",
+    "decision": "The user added all 15 proposed course options as rows.",
+    "rows": 272,
+    "added_rows": {
+      "CM-258": {
+        "milestone": "CM1",
+        "variant": "Line Horizontal/Vertical",
+        "status": "In progress"
+      },
+      "CM-259": {
+        "milestone": "CM1",
+        "variant": "Parallel and Perpendicular",
+        "status": "In progress"
+      },
+      "CM-260": {
+        "milestone": "CM1",
+        "variant": "Equal line lengths",
+        "status": "In progress"
+      },
+      "CM-261": {
+        "milestone": "CM1",
+        "variant": "Existing Relations: delete one, Delete All, Display/Delete Relations",
+        "status": "In progress"
+      },
+      "CM-262": {
+        "milestone": "CM1",
+        "variant": "Pop-up relation toolbar (Make Horizontal, Make Collinear)",
+        "status": "In progress"
+      },
+      "CM-263": {
+        "milestone": "CM1",
+        "variant": "Perimeter circle (three points on the circle)",
+        "status": "In progress"
+      },
+      "CM-264": {
+        "milestone": "CM3",
+        "variant": "Grid and snap settings (Grid/Snap, System Snaps)",
+        "status": "In progress"
+      },
+      "CM-265": {
+        "milestone": "CM6",
+        "variant": "Instances to Skip",
+        "status": "In progress"
+      },
+      "CM-266": {
+        "milestone": "CM6",
+        "variant": "Simple Hole tool (placed hole, positioned afterwards)",
+        "status": "In progress"
+      },
+      "CM-267": {
+        "milestone": "CM6",
+        "variant": "Vertex chamfer",
+        "status": "In progress"
+      },
+      "CM-268": {
+        "milestone": "CM6",
+        "variant": "Face fillet with hold line",
+        "status": "Blocked"
+      },
+      "CM-269": {
+        "milestone": "CM6",
+        "variant": "Pattern direction callouts",
+        "status": "In progress"
+      },
+      "CM-270": {
+        "milestone": "CM5",
+        "variant": "Contour Select Tool",
+        "status": "In progress"
+      },
+      "CM-271": {
+        "milestone": "CM9",
+        "variant": "Wireframe",
+        "status": "In progress"
+      },
+      "CM-272": {
+        "milestone": "CM6",
+        "variant": "Machine Threads type of cosmetic threads",
+        "status": "In progress"
+      }
+    },
+    "source_basis": {
+      "Course text": 231,
+      "Course figure": 3,
+      "Roadmap extension": 24,
+      "Course text on pages not previously cited": 4,
+      "Course text in another tutorial": 3,
+      "Course mention only": 2,
+      "Course review questions only": 5
+    },
+    "rows_with_source_restriction": 41,
+    "rows_with_implementation_restriction": 102,
+    "status": {
+      "In progress": 246,
+      "Blocked": 26
+    }
+  }
+}

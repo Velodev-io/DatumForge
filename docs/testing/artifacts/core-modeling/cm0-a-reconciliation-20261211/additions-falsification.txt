@@ -1,0 +1,7 @@
+caught (exit 1): A decided row removed from the register
+caught (exit 1): A decided row status differs from the decision record
+caught (exit 1): A decided row lacks the decision note
+caught (exit 1): The decision record reverted to undecided
+caught (exit 1): Two proposals mapped to one row
+caught (exit 1): A decided row with an empty implementation_status
+restored byte for byte: True

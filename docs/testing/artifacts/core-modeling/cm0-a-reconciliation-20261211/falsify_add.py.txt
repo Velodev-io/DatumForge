@@ -1,0 +1,30 @@
+import json, subprocess, sys, shutil
+from pathlib import Path
+ROOT=Path(sys.argv[1]); REG=ROOT/'docs/research/core-modeling-coverage.json'
+ART=ROOT/'docs/testing/artifacts/core-modeling/cm0-a-reconciliation-20261211/proposed-register-additions.json'
+orig={p:p.read_bytes() for p in (REG,ART)}
+def reg(f):
+    d=json.loads(orig[REG]); f(d); REG.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+def art(f):
+    d=json.loads(orig[ART]); f(d); ART.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+def drop(d): d['entries']=[r for r in d['entries'] if r['id']!='CM-265']
+def status(d): [r for r in d['entries'] if r['id']=='CM-271'][0].update(status='Pass')
+def note(d): [r for r in d['entries'] if r['id']=='CM-260'][0]['reconciliation']['note']='Automated match.'
+def undecided(d): d['decision']['outcome']='Awaiting a user decision.'
+def duprow(d): d['proposals'][1]['row']=d['proposals'][0]['row']
+def noimpl(d): [r for r in d['entries'] if r['id']=='CM-263'][0]['implementation_status']=''
+cases=[('A decided row removed from the register',reg,drop),
+       ('A decided row status differs from the decision record',reg,status),
+       ('A decided row lacks the decision note',reg,note),
+       ('The decision record reverted to undecided',art,undecided),
+       ('Two proposals mapped to one row',art,duprow),
+       ('A decided row with an empty implementation_status',reg,noimpl)]
+try:
+    for name,target,f in cases:
+        target(f)
+        r=subprocess.run([sys.executable,str(ROOT/'tools/check_core_modeling.py')],capture_output=True,text=True)
+        print(f"{'caught' if r.returncode else 'MISSED'} (exit {r.returncode}): {name}")
+        for p,b in orig.items(): p.write_bytes(b)
+finally:
+    for p,b in orig.items(): p.write_bytes(b)
+print('restored byte for byte:', all(p.read_bytes()==b for p,b in orig.items()))

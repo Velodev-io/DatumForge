@@ -1,0 +1,20 @@
+import json,subprocess,shutil,sys
+P='docs/research/core-modeling-coverage.json'; B=sys.argv[1]
+cases=[
+ ('a Blocked row without a blocker', lambda E: E['CM-183'].pop('blocker')),
+ ('an empty source restriction', lambda E: E['CM-001'].__setitem__('restriction','')),
+ ('an implementation note back in the restriction field', lambda E: E['CM-150'].__setitem__('restriction','Supported subset only; x')),
+ ('a relation row without operand cases', lambda E: E['CM-038'].pop('required_operand_cases')),
+ ('a found page outside the page index', lambda E: E['CM-002']['reconciliation'].__setitem__('found_pages',[35])),
+ ('a status reason that disagrees with the status', lambda E: E['CM-017'].__setitem__('status','Blocked') or E['CM-017'].__setitem__('blocker','x')),
+ ('the stale CM4 native entry restored', lambda E: E['CM-098'].__setitem__('native_verification_status','Not run: native datum/support controls remain CM4.d')),
+]
+out=[]
+for i,(name,f) in enumerate(cases,1):
+    d=json.load(open(B)); E={e['id']:e for e in d['entries']}; f(E)
+    open(P,'w').write(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+    r=subprocess.run([sys.executable,'tools/check_core_modeling.py'],capture_output=True,text=True)
+    last=(r.stderr.strip().splitlines() or [''])[-1]
+    out.append(f'{i}. {name}: exit={r.returncode} {last}')
+shutil.copy(B,P)
+print('\n'.join(out))
