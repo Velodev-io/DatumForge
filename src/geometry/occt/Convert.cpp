@@ -148,6 +148,45 @@ sketch::Sketch convert(const model::Conversion &c, const sketch::Frame &target,
     try {
         for (size_t slot = 0; slot < c.sources.size(); ++slot) {
             const auto &ref = c.sources[slot];
+            if (ref.role == "Plane" || ref.role == "Axis") {
+                // Version 5: an edge-on datum plane or an axis acts as a line. Its trace
+                // in the target is a 100 mm segment centred on the point nearest the
+                // target origin, named by its slot (or by the source when unnamed).
+                domain::check(c.datumLines, "UnsupportedOperation",
+                              "Converting a plane or an axis needs a version 5 conversion");
+                auto key = c.slotIdentity ? "slot/" + QString::number(slot)
+                                          : ref.role.toLower() + "/" + ref.object;
+                gp_Pnt origin = kernelPoint(target.origin);
+                gp_Pnt base;
+                gp_Dir along;
+                if (ref.role == "Plane") {
+                    auto f = references.plane(ref);
+                    gp_Dir n(vector(f.u).Crossed(vector(f.v)));
+                    domain::check(std::abs(n.Dot(normal)) <= 1e-9, "InvalidGeometry",
+                                  "Only a plane seen edge-on projects as a line");
+                    along = normal.Crossed(n);
+                    gp_Vec across = gp_Vec(along).Crossed(gp_Vec(normal));
+                    double t = gp_Vec(origin, kernelPoint(f.origin)).Dot(gp_Vec(n)) /
+                               across.Dot(gp_Vec(n));
+                    base = origin.Translated(across * t);
+                } else {
+                    auto axis = references.axis(ref);
+                    gp_Vec direction = vector(axis.direction);
+                    direction -= gp_Vec(normal) * direction.Dot(gp_Vec(normal));
+                    domain::check(direction.Magnitude() > 1e-9, "InvalidGeometry",
+                                  "An axis normal to the sketch projects to a point");
+                    along = gp_Dir(direction);
+                    gp_Pnt p = kernelPoint(axis.origin);
+                    p.Translate(gp_Vec(normal) * -gp_Vec(origin, p).Dot(gp_Vec(normal)));
+                    base = p.Translated(gp_Vec(along) * gp_Vec(p, origin).Dot(gp_Vec(along)));
+                }
+                auto a = base.Translated(gp_Vec(along) * -50),
+                     b = base.Translated(gp_Vec(along) * 50);
+                auto pa = point(a, key + "/start"), pb = point(b, key + "/end");
+                out.line(pa, pb, c.construction);
+                out.entities.back().id = identity("curve/" + key);
+                continue;
+            }
             auto sources = references.curves(ref);
             // A face's boundary edges keep their geometric names; any other source has one
             // member set, named by its slot when the conversion asks for it.

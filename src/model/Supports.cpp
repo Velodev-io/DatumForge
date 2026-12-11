@@ -184,7 +184,8 @@ QCborMap Conversion::map() const {
     QCborArray refs;
     for (auto &r : sources) {
         r.validate();
-        check(curve(r) || r.role == "Point" || r.role == "Vertex" || r.role == "Face",
+        check(curve(r) || r.role == "Point" || r.role == "Vertex" || r.role == "Face" ||
+                  (datumLines && (r.role == "Plane" || r.role == "Axis")),
               "InvalidInput", "Convert requires an exact point/curve/edge/face");
         refs.append(r.map());
     }
@@ -203,13 +204,14 @@ QCborMap Conversion::map() const {
     if (copies)
         result.insert(QStringLiteral("copies"), true);
     check(!conics || analytic, "InvalidInput", "Conic conversion keeps circles analytic");
+    check(!datumLines || conics, "InvalidInput", "A datum-line conversion keeps conics");
     if (analytic)
         result.insert(QStringLiteral("curves"), conics ? "Conic" : "Analytic");
     return result;
 }
 Conversion Conversion::parse(const QCborMap &m) {
     auto version = wire::integer(m, "version");
-    check(version >= 1 && version <= 4, "IncompatibleSchema", "Unsupported conversion version");
+    check(version >= 1 && version <= 5, "IncompatibleSchema", "Unsupported conversion version");
     QSet<QString> keys{"version", "id",     "sketch",      "sources",      "angle",
                        "scale",   "center", "translation", "construction", "members"};
     if (version >= 2)
@@ -254,9 +256,11 @@ Conversion Conversion::parse(const QCborMap &m) {
     if (version >= 3) {
         check(m.value("curves") ==
                   (version == 3 ? QStringLiteral("Analytic") : QStringLiteral("Conic")),
-              "InvalidInput", "A version 3 conversion keeps analytic curves; version 4 conics");
+              "InvalidInput",
+              "A version 3 conversion keeps analytic curves; versions 4 and 5 conics");
         c.analytic = true;
-        c.conics = version == 4;
+        c.conics = version >= 4;
+        c.datumLines = version == 5;
     }
     check(version != 2 || c.slotIdentity || c.copies, "InvalidInput",
           "A version 2 conversion names its slots or copies");

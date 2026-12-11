@@ -44,8 +44,13 @@ struct Conversion {
     // generated MinorRadius (and StartAngle and Sweep) dimensions, unless the projection is
     // edge-on or a circle.
     bool conics = false;
+    // Version 5. `datumLines` (with `conics`): a datum plane seen edge-on and a datum axis
+    // not normal to the target project as a Line with two Fixed points, so a plane or an
+    // axis can act as a line in a relation. The segment is 100 mm long, centred on the
+    // point of the trace nearest the target origin.
+    bool datumLines = false;
     int version() const {
-        return conics ? 4 : analytic ? 3 : slotIdentity || copies ? 2 : 1;
+        return datumLines ? 5 : conics ? 4 : analytic ? 3 : slotIdentity || copies ? 2 : 1;
     }
     QCborMap map() const;
     static Conversion parse(const QCborMap &map);
