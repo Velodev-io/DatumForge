@@ -394,6 +394,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     }
     for (auto [key, label] : std::initializer_list<std::pair<const char *, const char *>>{
              {"shared_radius", "Equal radius to an existing arc"},
+             {"keep_corner", "Keep constrained corners"},
              {"reverse", "Reverse direction"},
              {"bidirectional", "Bidirectional"},
              {"make_construction", "Make base construction"},
@@ -417,6 +418,28 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                 clearLineEdit();
                 layoutSketchEdit();
             }
+        });
+    // Instances to Skip: every instance but the seed, checked when kept. Unchecking one, or
+    // clicking a previewed instance on the canvas, skips it.
+    editSkip = new QListWidget;
+    editSkip->setObjectName("sketchEditSkip");
+    editSkip->setMaximumHeight(110);
+    editSkip->setToolTip("Uncheck an instance, or click it in the preview, to skip it");
+    editForm->addRow("Instances (uncheck to skip)", editSkip);
+    connect(editSkip, &QListWidget::itemChanged, this, [this](QListWidgetItem *item) {
+        if (syncing)
+            return;
+        int index = item->data(Qt::UserRole).toInt();
+        if (item->checkState() == Qt::Checked)
+            patternSkip.remove(index);
+        else
+            patternSkip.insert(index);
+        clearLineEdit();
+    });
+    for (auto key : {"count", "count1", "count2"})
+        connect(editNumbers[key], &QLineEdit::textChanged, this, [this] {
+            if (!syncing)
+                refreshSkipList();
         });
     lineEditPreview = new QPushButton("Preview");
     lineEditPreview->setObjectName("previewLineEdit");
@@ -445,6 +468,9 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             return;
         }
         editOperation.clear();
+        patternRecord.clear();
+        patternSkip.clear();
+        lineEditMode->setEnabled(true);
         updateToolFields();
         context->setText("Sketch editing operation closed · draft unchanged");
     });
@@ -466,8 +492,11 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             draft = std::move(candidate);
             selectedId.clear();
             relationSelectionOrder.clear();
-            auto family = editOperation;
+            auto family = patternRecord.isEmpty() ? editOperation : QString("Edit pattern");
             editOperation.clear();
+            patternRecord.clear();
+            patternSkip.clear();
+            lineEditMode->setEnabled(true);
             remember(std::move(before));
             rebuild();
             context->setText((family.isEmpty() ? QString("Line edit") : family) +
@@ -852,7 +881,8 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     connect(view, &SketchView::canceled, this, &SketchPanel::hideRelationPopup);
     view->installEventFilter(this);
     connect(view, &SketchView::dragStarted, this, [this](QString, double x, double y) {
-        if (editing) {
+        // A sketch edit preview is on the canvas (or pending): the draft is not dragged.
+        if (editing && lineEditBefore.empty()) {
             dragFeedback.clear();
             clearInference();
             gestureBefore = current();
@@ -2271,6 +2301,8 @@ void SketchPanel::redoDraftEdit() {
     emit editingChanged();
 }
 void SketchPanel::selectEntity(QString id) {
+    if (togglePreviewedInstance(id))
+        return;
     selectedId = id;
     relationSelectionOrder = id.isEmpty() ? QStringList{} : QStringList{id};
     QSignalBlocker block(entities);
@@ -3284,8 +3316,8 @@ bool SketchPanel::relationPopupVisible() const {
 }
 void SketchPanel::armRelationPopup() {
     hideRelationPopup();
-    relationPopupArmed =
-        editing && !is3D && tool->currentText() == "Select / drag" && !relationIds().isEmpty();
+    relationPopupArmed = editing && !is3D && tool->currentText() == "Select / drag" &&
+                         lineEditBefore.empty() && !relationIds().isEmpty();
     if (relationPopupArmed)
         relationPopupTimer->start();
 }

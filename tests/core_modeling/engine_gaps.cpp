@@ -388,6 +388,51 @@ void sharedRadiusCorners() {
     CHECK(ids.size() == 4);
 }
 
+// An offset chain picked out of order (as the PropertyManager lists picks in sketch order) is
+// walked into its connected order from the first pick.
+void offsetChainOrder() {
+    sketch::Sketch s;
+    auto loop = s.rectangle({0, 0}, {.04, .03});
+    QStringList lines;
+    for (auto id : loop)
+        if (s.entity(id).kind == "Line")
+            lines.append(id);
+    CHECK(lines.size() == 4);
+    auto run = [&](QCborArray chain) {
+        return preview(s, fields({{"mode", "Offset entities"},
+                                  {"source", chain[0]},
+                                  {"chain", chain},
+                                  {"distance", .005}}))
+            .sketch;
+    };
+    auto ordered = run({lines[0], lines[1], lines[2], lines[3]});
+    auto shuffled = run({lines[0], lines[2], lines[3], lines[1]});
+    CHECK(lastRecord(ordered).value("descendants").toArray().size() == 4);
+    CHECK(lastRecord(shuffled).value("descendants").toArray().size() == 4);
+    auto extent = [](const sketch::Sketch &out) {
+        double low = 1, high = -1;
+        for (auto id : lastRecord(out).value("descendants").toArray())
+            for (auto p : {out.entity(out.entity(id.toString()).a).point,
+                           out.entity(out.entity(id.toString()).b).point}) {
+                low = std::min(low, p.x);
+                high = std::max(high, p.x);
+            }
+        return high - low;
+    };
+    near(extent(shuffled), extent(ordered), 1e-12);
+    // A chain with a gap is still refused.
+    sketch::Sketch gap;
+    auto g1 = gap.line(gap.point({0, 0}), gap.point({.01, 0}));
+    auto g2 = gap.line(gap.point({.02, 0}), gap.point({.03, 0}));
+    auto g3 = gap.line(gap.point({.03, 0}), gap.point({.03, .01}));
+    rejects([&] {
+        sketch::previewLineEdit(gap, fields({{"mode", "Offset entities"},
+                                             {"source", g1},
+                                             {"chain", QCborArray{g1, g2, g3}},
+                                             {"distance", .002}}));
+    });
+}
+
 void mark(QString path) {
     QFile f(path + "/.cad-test-root");
     CHECK(f.open(QIODevice::WriteOnly));
@@ -489,6 +534,7 @@ int main(int argc, char **argv) {
         definitionValidation();
         keepConstrainedCorners();
         sharedRadiusCorners();
+        offsetChainOrder();
         storeContract();
     });
 }

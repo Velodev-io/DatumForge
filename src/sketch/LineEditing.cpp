@@ -1302,6 +1302,48 @@ QCborMap previewOffset(const Sketch &source, const QCborMap &request) {
                           "Cannot offset an existing offset");
         }
     }
+    // A chain picked in any order is walked into a connected order from its first member
+    // (canvas picks arrive in click order, list picks in sketch order).
+    auto connectedOrder = [&](const QStringList &chainIds) {
+        Vec2 previous = endpoints(source, source.entity(chainIds[0])).second;
+        auto [c, d] = endpoints(source, source.entity(chainIds[1]));
+        auto [a, b] = endpoints(source, source.entity(chainIds[0]));
+        if (!(length(b, c) < 1e-9 || length(b, d) < 1e-9))
+            previous = a;
+        for (int i = 1; i < chainIds.size(); ++i) {
+            auto [u, v] = endpoints(source, source.entity(chainIds[i]));
+            if (length(previous, u) < 1e-9)
+                previous = v;
+            else if (length(previous, v) < 1e-9)
+                previous = u;
+            else
+                return false;
+        }
+        return true;
+    };
+    if (ids.size() > 2 && !connectedOrder(ids)) {
+        auto [a, b] = endpoints(source, source.entity(ids[0]));
+        Vec2 head = a, tail = b;
+        QStringList ordered{ids[0]}, rest = ids.mid(1);
+        for (bool progress = true; progress && !rest.empty();) {
+            progress = false;
+            for (int i = 0; i < rest.size() && !progress; ++i) {
+                auto [u, v] = endpoints(source, source.entity(rest[i]));
+                if (length(tail, u) < 1e-9 || length(tail, v) < 1e-9) {
+                    tail = length(tail, u) < 1e-9 ? v : u;
+                    ordered.append(rest[i]);
+                } else if (length(head, u) < 1e-9 || length(head, v) < 1e-9) {
+                    head = length(head, u) < 1e-9 ? v : u;
+                    ordered.prepend(rest[i]);
+                } else
+                    continue;
+                rest.removeAt(i);
+                progress = true;
+            }
+        }
+        if (rest.empty())
+            ids = ordered;
+    }
     std::vector<bool> forward(ids.size(), true);
     if (ids.size() > 1) {
         auto [a, b] = endpoints(source, source.entity(ids[0]));

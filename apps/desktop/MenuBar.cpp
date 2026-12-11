@@ -99,6 +99,7 @@ void MainWindow::arrangeSolidWorksMenus() {
                       "sketch.op.DynamicMirror",
                       "sketch.op.LinearPattern",
                       "sketch.op.CircularPattern",
+                      "sketch.op.EditPattern",
                       "sketch.op.Move",
                       "sketch.op.Copy",
                       "sketch.op.Rotate",
