@@ -5,6 +5,14 @@ Date: 9 December 2026. Branch: `review/cm5-e-coverage-rows-20261209`, from
 only (Apple Silicon, macOS 27.2.1, Qt 6.10, OCCT 7.9). Windows, Linux, the physical 8 GB
 baseline and the deferred gates 6.1b, 6.4c and 7.4c remain Blocked and were not run.
 
+> **Decided on 9 December 2026.** The three differences listed under
+> [Where the product differs](#where-the-product-differs-from-the-stated-requirement)
+> were decided by the user: references now follow an upstream edit that keeps the
+> referenced result's topology, and the zero start offset and the trimmed over-thick wall
+> are intended ([decision](../decisions/core-modeling-cm5-upstream-follow.md),
+> [verification](core-modeling-cm5-upstream-follow.md)). The scenarios for CM-121, 122
+> and 148 in `cm5.course_rows` now expect the upstream edit to be accepted.
+
 ## What this closes
 
 Fourteen of the 29 CM5 coverage rows had no accepted native build on a course model.

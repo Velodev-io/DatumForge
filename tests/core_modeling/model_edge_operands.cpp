@@ -242,18 +242,22 @@ int main(int argc, char **argv) {
         store.execute(command("Redo"));
         check(.03);
 
-        // Upstream: the box gets wider. The edge is a different edge now; the rebuild
-        // refuses until the conversion's edge source is replaced, and then the relations
-        // hold on the new projection.
+        // Upstream: the box gets wider. The edge's token changes, but the box keeps its
+        // topology, so the conversion's edge source follows the widened edge: the edit is
+        // accepted in one revision and the relations hold on the new projection.
         auto wider = supports();
         auto widened = box(sketchId, featureId, .05, .03);
         wider.sketches[0] = widened.base.map();
         revision = store.revision();
-        error("ReferenceMissing", [&] { setModel(wider); });
-        CHECK(store.revision() == revision);
+        setModel(wider);
+        CHECK(store.revision() == revision + 1);
+        CHECK(supports().conversions[0].sources[0].topology == frontTopEdge(widened));
+        // The explicit replacement stays available: inspection reports the followed source
+        // and offers every edge.
         auto repair = [&](const model::SupportDefinition &m, int slot, QString token) {
             auto inspection = store.supportReferenceCandidates(doc, m.map(), conversion.id, slot);
-            CHECK(inspection.value("state") == "Missing");
+            CHECK(inspection.value("state") == "Followed");
+            CHECK(inspection.value("candidates").toArray() == QCborArray{token});
             QCborMap chosen;
             for (auto value : inspection.value("replacements").toArray())
                 if (value.toMap().value("topology") == token)
@@ -266,23 +270,20 @@ int main(int argc, char **argv) {
                                           {"replacement", chosen},
                                           {"fingerprint", inspection.value("fingerprint")}})));
         };
-        repair(wider, 0, frontTopEdge(widened));
-        CHECK(store.revision() == revision + 1);
         auto repaired = find(accepted(), target.id);
         near(sketch::length(repaired.entity(repaired.entity(projectedEdge).a).point,
                             repaired.entity(repaired.entity(projectedEdge).b).point),
              .05, 1e-12);
         check(.03);
 
-        // Upstream: the box gets deeper. The vertex moves; after its repair the drawn
-        // geometry follows it.
+        // Upstream: the box gets deeper. The vertex moves; replaced explicitly (the vertex
+        // it would follow to), the drawn geometry follows it.
         auto deeper = supports();
         auto deepened = box(sketchId, featureId, .05, .035);
         deeper.sketches[0] = deepened.base.map();
         revision = store.revision();
-        error("ReferenceMissing", [&] { setModel(deeper); });
-        CHECK(store.revision() == revision);
         repair(deeper, 1, backTopVertex(deepened, .035));
+        CHECK(store.revision() == revision + 1);
         check(.035);
         CHECK(find(accepted(), target.id).entity(projectedEdge).id == projectedEdge);
         CHECK(edgeStart == find(accepted(), target.id).entity(projectedEdge).a);

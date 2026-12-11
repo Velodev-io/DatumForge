@@ -1,0 +1,14 @@
+$ python3 tools/static_analysis.py <compile commands of the 12 changed sources>
+Analyzed src/geometry/occt/TopologyFollow.cpp
+Analyzed tests/core_modeling/cm8_review.cpp
+Analyzed tests/core_modeling/modeling_repair.cpp
+Analyzed src/geometry/occt/Supports.cpp
+Analyzed tests/core_modeling/topology_follow.cpp
+Analyzed src/geometry/occt/ModelingFeatures.cpp
+Analyzed src/geometry/occt/SupportReferences.cpp
+Analyzed tests/core_modeling/model_edge_operands.cpp
+Analyzed tests/core_modeling/workflow_contracts_cm6.cpp
+Analyzed tests/core_modeling/course_mutations.cpp
+Analyzed tests/core_modeling/course_rows_cm5.cpp
+Analyzed src/persistence/ProjectStore.cpp
+exit 0

@@ -179,7 +179,9 @@ class CourseRowsCM5 : public QObject {
         const double finally = scenario(s, after, tolerance);
         if (QTest::currentTestFailed())
             return {};
-        if (intents(s)[1].toMap() != saved[1].toMap()) {
+        // A scenario may change the tokens of references that followed an upstream edit,
+        // and nothing else of the feature under test.
+        if (withoutTokens(intents(s)[1]) != withoutTokens(saved[1])) {
             QTest::qFail("The scenario changed the feature under test", __FILE__, __LINE__);
             return {};
         }
@@ -225,14 +227,45 @@ class CourseRowsCM5 : public QObject {
         QCOMPARE(intents(s), saved);
         checkNear(measuredVolume(s), volume, tolerance);
     }
+    // A value with the topology tokens of its geometry references removed.
+    static QCborValue withoutTokens(const QCborValue &value) {
+        if (value.isArray()) {
+            QCborArray out;
+            for (auto v : value.toArray())
+                out.append(withoutTokens(v));
+            return out;
+        }
+        if (!value.isMap())
+            return value;
+        QCborMap out;
+        auto map = value.toMap();
+        for (auto it = map.cbegin(); it != map.cend(); ++it)
+            if (it.key().toString() != QLatin1String("topology"))
+                out.insert(it.key(), withoutTokens(it.value()));
+        return out;
+    }
     // Scenario for a feature that references a face or a vertex of the base: the base's Mid
-    // Plane 100 is edited to 120, which changes every face and vertex of the base. The
-    // feature does not follow by itself: the edit is refused until the reference is
-    // replaced explicitly, and the accepted model stays.
-    static double upstreamRefused(SessionCM5 &s, double volume, double tolerance) {
-        refusedEdit(s, 0, "ReferenceMissing", volume, tolerance,
-                    [&] { widget<QDoubleSpinBox>(s, "featureDepth")->setValue(120); });
-        return volume;
+    // Plane 100 is edited to 120, which changes the token of every face and vertex of the
+    // base. The base keeps its topology, so the reference follows the moved face or vertex:
+    // the edit is accepted in one revision, the base grows by a fifth and the feature's
+    // own change is unchanged. Its stored reference now names the moved face or vertex.
+    static double upstreamFollowed(SessionCM5 &s, double volume, double tolerance) {
+        const double grown =
+            (course_t6::tutorial2(40, 120).whole - course_t6::tutorial2().whole) * 1e-9;
+        auto before = intents(s);
+        auto revision = s.client->state().revision;
+        if (!acceptedEdit(s, 0,
+                          [&] { widget<QDoubleSpinBox>(s, "featureDepth")->setValue(120); })) {
+            QTest::qFail("The upstream edit was not accepted", __FILE__, __LINE__);
+            return volume;
+        }
+        if (s.client->state().revision != revision + 1)
+            QTest::qFail("The upstream edit took more than one revision", __FILE__, __LINE__);
+        auto after = intents(s);
+        if (after.size() != 2 || after[1].toMap() == before[1].toMap())
+            QTest::qFail("The feature's reference did not follow", __FILE__, __LINE__);
+        checkNear(measuredVolume(s), volume + grown, tolerance);
+        return volume + grown;
     }
     // Scenario for a feature with a reference or body end: turned away from its end,
     // nothing ends it, and it is refused.
@@ -397,7 +430,7 @@ class CourseRowsCM5 : public QObject {
                 widget<QDoubleSpinBox>(s, "featureDepth")->setValue(15);
                 return choose(widget<QComboBox>(s, "featureStartReference"), face);
             },
-            upstreamRefused);
+            upstreamFollowed);
         if (QTest::currentTestFailed())
             return;
         auto start = f.value("start").toMap();
@@ -418,7 +451,7 @@ class CourseRowsCM5 : public QObject {
                 widget<QDoubleSpinBox>(s, "featureDepth")->setValue(12);
                 return choose(widget<QComboBox>(s, "featureStartReference"), vertex);
             },
-            upstreamRefused);
+            upstreamFollowed);
         if (QTest::currentTestFailed())
             return;
         auto start = f.value("start").toMap();
@@ -888,12 +921,19 @@ class CourseRowsCM5 : public QObject {
         });
         if (QTest::currentTestFailed())
             return;
-        // Upstream: the base's Mid Plane 100 edited to 120 moves both drafted faces. The
-        // draft does not follow by itself; the edit is refused.
-        upstreamRefused(s, whole + change, tolerance);
+        // Upstream: the base's Mid Plane 100 edited to 120 moves both drafted faces to
+        // z = +-60. The draft follows them: the same 5 degrees outward on the longer base.
+        // The ends now hinge at z = +-60 on the bottom face, so the drafted change is the
+        // same and the top of each end reaches 60 tan(5 deg) further out.
+        const auto drafted = intents(s)[1].toMap();
+        const double longer = upstreamFollowed(s, whole + change, tolerance);
         if (QTest::currentTestFailed())
             return;
-        saveReopen(s, "row_cm148_standalone_draft", whole + change, tolerance);
+        QCOMPARE(withoutTokens(intents(s)[1]), withoutTokens(drafted));
+        QVERIFY(intents(s)[1].toMap().value("faces") != drafted.value("faces"));
+        m = measurement(s);
+        checkNear(m.value("maximum_m").toArray()[2].toDouble(), (60 + 60 * k) * 1e-3, 1e-9);
+        saveReopen(s, "row_cm148_standalone_draft", longer, tolerance);
     }
 };
 
