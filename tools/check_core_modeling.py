@@ -50,6 +50,40 @@ for row in coverage['entries']:
     if row['status'] == 'Blocked':
         assert row.get('blocker'), row['id']
     assert not row.get('native_verification_status', '').startswith('Not run: native datum/support controls remain'), row['id']
+    # CM5.e.5 and CM1-D (2026-12-11): each CM1 and CM5 row records its outcome per layer,
+    # names test functions that exist, and is never fully accepted: full acceptance stays
+    # Blocked on the platform, device and resource gates. CM5 rows added by the CM0.a
+    # decision are not implemented yet and are exempt until they are.
+    if row['milestone'] == 'CM1' or (row['milestone'] == 'CM5' and
+                                     'user\'s decision' not in rec['note']):
+        for field in ['contract_status', 'implementation_status', 'engine_verification_status',
+                      'storage_verification_status', 'native_verification_status',
+                      'full_acceptance_status', 'exact_test_functions', 'native_case',
+                      'expected_result', 'upstream_repair_scenario', 'prerequisites']:
+            assert row.get(field), (row['id'], field)
+        assert row['full_acceptance_status'].startswith('Blocked:'), row['id']
+        assert row['status'] != 'Pass', row['id']
+        for name in row['exact_test_functions']:
+            path, function = name.split(':', 1)
+            text = (ROOT/path).read_text()
+            assert function.split('::')[-1].rstrip('()') + '(' in text, (row['id'], name)
+    if row['milestone'] == 'CM1':
+        assert row.get('acceptance_outcome'), row['id']
+        cases = (row.get('required_operand_cases') or []) + (row.get('required_option_cases') or [])
+        variants = row.get('variant_evidence') or {}
+        assert sorted(variants) == sorted(cases), row['id']
+        outcomes = {'Pass on the available Mac', 'Partial', 'Store only', 'Native only', 'Not covered'}
+        for name, v in variants.items():
+            assert v['outcome'] in outcomes, (row['id'], name)
+            assert v['store'] and v['native'] and v['scales'], (row['id'], name)
+            if v['outcome'] == 'Pass on the available Mac':
+                assert v['store'] != 'None' and v['native'] != 'None', (row['id'], name)
+                assert v['scales'].startswith('Cocoa 100, 125, 150, 175 and 200 %'), (row['id'], name)
+            if v['outcome'] in {'Not covered', 'Partial'}:
+                assert v.get('note'), (row['id'], name)
+        all_pass = bool(cases) and all(v['outcome'] == 'Pass on the available Mac'
+                                       for v in variants.values())
+        assert row['acceptance_outcome'].startswith('All variants pass') == all_pass, row['id']
 # CM0.a decision (2026-12-11): every proposed course option was added as a row, and each
 # added row carries that decision.
 rows = {row['id']: row for row in coverage['entries']}

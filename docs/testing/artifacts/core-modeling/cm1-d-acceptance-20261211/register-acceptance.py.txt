@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""CM1-D: per-row and per-variant acceptance outcomes for the 43 CM1 register rows.
+
+Run from the repository root. Adds the CM5-style outcome fields to every CM1 row, and to
+relation rows a `variant_evidence` entry for each required operand or option case. Full
+acceptance stays Blocked on every row."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('.')
+PATH = ROOT / 'docs/research/core-modeling-coverage.json'
+raw = PATH.read_text()
+data = json.loads(raw)
+rows = {r['id']: r for r in data['entries']}
+
+DATE = '11 December 2026'
+SCALES = 'Cocoa 100, 125, 150, 175 and 200 % on the available Mac, ' + DATE + ' (CM1-D)'
+BLOCKED = ('Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input '
+           'devices and assistive technology, a person at the mouse, installed builds and '
+           'deferred gates 6.1b/6.4c/7.4c')
+PASS, STORE, NATIVE, PARTIAL, NONE = ('Pass on the available Mac', 'Store only', 'Native only',
+                                      'Partial', 'Not covered')
+
+# Native tests, each run at the five scales in CM1-D.
+CT = 'cm1_contracts nativeRelations (CAD_NATIVE_TESTS)'
+RRN = 'cm1.relation_rows_native'
+PN = 'cm1.picking_native'
+MEN = 'cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex'
+SN = 'cm1.spline_native SplineNative::splineOperandsOfProjectedEdges'
+AN = 'cm1.analytic_native AnalyticNative::convertedHoleStaysCircular'
+CN = 'cm1.conic_native ConicNative::convertedHoleStaysElliptical'
+UN = 'cm1.upstream_native UpstreamNative::topologyRepair, featureEdits'
+DC1 = 'cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1'
+DC2 = 'cm5.drawn_courses DrawnCoursesCM5::drawnCourseT6Tutorial2'
+
+
+def case(outcome, store='', native='', note=''):
+    entry = {'outcome': outcome, 'store': store or 'None', 'native': native or 'None',
+             'scales': SCALES if native else 'None'}
+    if note:
+        entry['note'] = note
+    return entry
+
+
+SC = 'cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks)'
+CTS = 'cm1.contracts pointRelations (relation list, undo, redo, save and reopen)'
+INR = 'cm1.intent relations()'
+INT = 'cm1.intent symmetryAndTangency()'
+INC = 'cm1.intent contacts() (CurveTangent, scales 0.001/1/1000)'
+MEO = 'cm1.model_edge_operands'
+AC = 'cm1.analytic_conversion'
+CC = 'cm1.conic_conversion'
+RR = 'cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)'
+
+VARIANTS = {
+    'CM-017': {
+        'Point/Point (explicit sketch points, including referenced curve centers/endpoints)': case(
+            PASS, SC + '; ' + CTS, CT + ' (Horizontal point pairs, mm and in); ' + RRN +
+            ' lineRelations (two points, canvas picks); ' + DC1 + ' (line ends)'),
+        'Multi-point selection': case(
+            PASS, CTS + ': HorizontalMultiple (three points, two relations)',
+            CT + ': HorizontalMultiple'),
+        'External projected points/vertices and spline controls': case(
+            PASS, MEO + ' (a converted body vertex)', MEN + ' (converted vertex); ' + SN +
+            ' (spline control point); ' + PN + ' canvasRelations (spline controls, canvas picks)'),
+        'Sketch origin': case(
+            NONE, note='The sketch origin is not a selectable sketch entity here. The native '
+            'tests relate a Fixed construction point at (0, 0) instead (Drawing::origin in '
+            'cm1.model_edge_native, cm1.analytic_native, cm1.conic_native).'),
+        'External axis': case(
+            PARTIAL, RR + ' (version 5 axis trace)', RRN + ' projectedOperands (a drawn line '
+            'Horizontal with the converted axis trace)',
+            'The axis acts as a line once converted; a point pair Horizontal with an axis is '
+            'not exercised.'),
+        'Point of another sketch': case(
+            NONE, note='Another sketch\'s line converts into a line operand (CM-258); '
+            'Horizontal with one of its points, or with a point of another sketch picked '
+            'without converting, is not exercised.'),
+    },
+    'CM-018': {
+        'Point/Point (explicit sketch points, including referenced curve centers/endpoints)': case(
+            PASS, SC + '; ' + CTS, CT + ' (Vertical point pairs, mm and in); ' + MEN +
+            ' (drawn points); ' + DC1 + ' (bar ends and fillet centres)'),
+        'Multi-point selection': case(
+            PASS, RRN + ' lineRelations saves and reopens the three relations; the command '
+            'path is the one HorizontalMultiple stores (cm1.contracts)',
+            RRN + ' lineRelations (three points Vertical together, canvas picks)'),
+        'External projected points/vertices and spline controls': case(
+            PASS, MEO + ' (a converted body vertex)', MEN + ' (converted vertex); ' + SN +
+            ' (spline control point); ' + PN + ' canvasRelations'),
+    },
+    'CM-019': {
+        'Point/Line (infinite support)': case(
+            PASS, SC + ' (Coincident); ' + CTS + ': CoincidentLine; ' + RRN + ' operandMatrix '
+            'saves and reopens it', CT + ': CoincidentLine; ' + RRN + ' operandMatrix (a point '
+            'Coincident with a line lands on its extension, beyond the end)'),
+        'Point/ProjectedEdge': case(
+            PASS, MEO, MEN + '; ' + PN + ' canvasRelations (canvas picks)'),
+    },
+    'CM-020': {
+        'Point/Circle': case(PASS, SC + ' (Coincident with a circle); ' + CTS +
+                             ': CoincidentCircle', CT + ': CoincidentCircle'),
+        'Point/Arc (trimmed-domain behavior)': case(
+            PARTIAL, DC1 + ' saves and reopens it', DC1 + ' (a line end Coincident with the '
+            'R82 arc)', 'The trimmed-domain diagnostic (a point beyond the arc ends) is not '
+            'asserted.'),
+        'Point/Ellipse': case(PASS, 'cm1.curves values() (a point Coincident with an '
+                              'ellipse, scales 0.001/1/1000)', RRN + ' operandMatrix'),
+    },
+    'CM-021': {
+        'Line/Line': case(PASS, SC + ' (Collinear); ' + CTS + ': Collinear', CT +
+                          ': Collinear; ' + RRN + ' projectedOperands (Collinear with a plane '
+                          'trace and with another sketch\'s line)'),
+        'Multiple selected lines': case(PASS, CTS + ': CollinearMultiple',
+                                        CT + ': CollinearMultiple'),
+    },
+    'CM-022': {
+        'Circle/Circle': case(PASS, SC + ' (Circle/Circle)', RRN + ' operandMatrix'),
+        'Circle/Arc': case(PASS, SC + ' (Circle/Arc); ' + CTS + ': Concentric',
+                           CT + ': Concentric (circle and arc)'),
+        'Arc/Arc': case(PASS, SC + ' (Arc/Arc)', RRN + ' operandMatrix'),
+        'Circle/Point': case(PASS, INR + ' (circle with a point, both operand orders)',
+                             RRN + ' operandMatrix'),
+        'Arc/Point': case(PASS, INR + ' (arc with a point, both operand orders)',
+                          DC1 + ' (arcs Concentric with the origin point and with line ends)'),
+        'Circle/Vertex': case(PASS, MEO, MEN),
+        'Arc/Vertex': case(NONE, note='A drawn arc Concentric with a converted body vertex is '
+                           'not exercised.'),
+        'Circle/CircularEdge': case(PASS, AC, AN + '; ' + PN + ' canvasConicRelations (canvas '
+                                    'picks); ' + UN + ' (followed and explicitly repaired)'),
+        'Arc/CircularEdge': case(STORE, AC, note='Not exercised natively.'),
+    },
+    'CM-023': {
+        'Circle/Circle': case(PASS, SC + ' (Circle/Circle)', RRN + ' operandMatrix (Coradial)'),
+        'Circle/Arc': case(PASS, SC + ' (Circle/Arc); ' + CTS + ': Coradial',
+                           CT + ': Coradial'),
+        'Arc/Arc': case(PASS, SC + ' (Arc/Arc)', DC1 + ' (the two hub arcs)'),
+        'External projected circular geometry': case(
+            PASS, AC + ' (a parallel circular edge)', PN + ' canvasConicRelations (a drawn arc '
+            'Coradial with a converted circle, canvas picks)'),
+    },
+    'CM-024': {
+        'Point/Line': case(PASS, SC + ' (Midpoint, over-constraint refusal); ' + CTS +
+                           ': Midpoint', CT + ': Midpoint; ' + DC2),
+    },
+    'CM-025': {
+        'Point/Point + centerline': case(PASS, INR + ' (mirror)', CT + ': SymmetricPoint'),
+        'Line/Line + centerline': case(PASS, INT + ' (Line)', CT + ': SymmetricLine'),
+        'Arc/Arc + centerline': case(PASS, INT + ' (Arc)', CT + ': SymmetricArc'),
+        'Ellipse/Ellipse + centerline': case(PASS, INT + ' (Ellipse)', CT +
+                                             ': SymmetricEllipse'),
+    },
+    'CM-026': {
+        'Point + Line/Line (unique intersection)': case(PASS, INR, CT + ': Intersection; ' +
+                                                        DC1 + ' (virtual sharps)'),
+        'Parallel or coincident lines (diagnostic)': case(
+            PASS, INR + ' (refused: "unique intersection")', RRN + ' operandMatrix (two '
+            'parallel lines: the solve is refused with ReferenceAmbiguous, "Intersection became '
+            'ambiguous", and nothing is accepted)'),
+    },
+    'CM-027': {
+        'SketchPoint/SketchPoint': case(PASS, INR + ' (Merge)', CT + ': Merge; ' + RRN +
+                                        ' popupToolbar (Merge Points offered for two points)'),
+        'Endpoint/Endpoint': case(PASS, RRN + ' operandMatrix saves and reopens it', RRN +
+                                  ' operandMatrix (two line ends merged)'),
+        'Endpoint/SketchPoint': case(PASS, RRN + ' operandMatrix saves and reopens it', RRN +
+                                     ' operandMatrix (a line end and a point merged)'),
+    },
+    'CM-028': {
+        'SketchPoint/other-sketch curve': case(
+            STORE, 'cm1.pierce intersections() and persistence() (a free point; every curve '
+            'kind, scales 0.001/1/1000, missing and ambiguous references)',
+            note='The native Pierce workflow pierces a line endpoint, not a free point.'),
+        'Endpoint/other-sketch curve': case(
+            NATIVE, native='cm1_contracts nativePierceTools (a line end pierced by another '
+            'sketch\'s line and circle; explicit branch repair)',
+            note='The store test pierces a free point; the endpoint case is stored only '
+            'through the native workflow\'s accept.'),
+    },
+    'CM-029': {
+        'Line/Arc': case(PASS, INT + ' (Line/Arc)', DC1 + ' (Tangent Arc tool: tangent at '
+                         'endpoints from the inclined lines)'),
+        'ProjectedEdge/Arc': case(STORE, MEO, note='Not exercised natively.'),
+        'Line/Circle (T4 Figure 4-14)': case(PASS, RR + ' (perimeter circle tangent to three '
+                                             'lines)', RRN + ' perimeterCircle (tangent to three '
+                                             'clicked lines)'),
+        'ProjectedEdge/Circle': case(PASS, MEO, MEN + '; ' + PN + ' canvasRelations (canvas '
+                                     'picks)'),
+    },
+    'CM-030': {
+        'Arc/Arc (external tangent)': case(PASS, INT + ' (Arc/Arc, external)', RRN +
+                                           ' operandMatrix'),
+        'Arc/Arc (internal tangent)': case(PASS, INT + ' (Arc/Arc, internal)', RRN +
+                                           ' operandMatrix'),
+    },
+    'CM-031': {
+        'Circle/Arc (external tangent)': case(PASS, INT + ' (Circle/Arc, external)', RRN +
+                                              ' operandMatrix'),
+        'Circle/Arc (internal tangent)': case(PASS, INT + ' (Circle/Arc, internal)', RRN +
+                                              ' operandMatrix'),
+    },
+    'CM-032': {
+        'Circle/Circle (external tangent)': case(PASS, INT + ' (Circle/Circle, external)', RRN +
+                                                 ' operandMatrix'),
+        'Circle/Circle (internal tangent)': case(PASS, INT + ' (Circle/Circle, internal)', RRN +
+                                                 ' operandMatrix'),
+    },
+    'CM-033': {
+        'Spline/Line': case(PASS, INC + ' (Line/Spline)', SN + ' (a drawn line Curve tangent '
+                            'to a drawn spline); ' + PN + ' canvasRelations (a drawn line Curve '
+                            'tangent to a converted spline, canvas picks)'),
+        'Spline/Arc': case(STORE, INC + ' (Arc/Spline)', note='A native Curve tangent on a drawn 3 Point Arc was refused in CM1-D trials with '
+                                 '"Contact parameter lies outside its selected curve range" '
+                                 'at the arc\'s lowest point (3π/2 and -π/2); not resolved.'),
+        'Spline/Circle': case(PASS, INC + ' (Circle/Spline)', RRN + ' operandMatrix'),
+        'Spline/Spline': case(PASS, INC + ' (Spline/Spline); ' + CTS + ': CurveTangent',
+                              CT + ': CurveTangent'),
+        'Spline/Ellipse': case(PASS, INC + ' (Ellipse/Spline)', RRN + ' operandMatrix'),
+        'Spline/ProjectedEdge': case(PASS, CC + ' splineTangency', SN + ' (a drawn spline '
+                                     'Curve tangent to a converted straight edge)'),
+    },
+    'CM-034': {
+        'Ellipse/Line': case(PASS, INC + ' (Line/Ellipse); ' + CC, CN + ' (a drawn line '
+                             'Tangent to a converted ellipse); ' + PN + ' canvasConicRelations '
+                             '(canvas picks)'),
+        'Ellipse/Arc': case(STORE, INC + ' (Arc/Ellipse)', note='A native Curve tangent on a drawn 3 Point Arc was refused in CM1-D trials with '
+                                 '"Contact parameter lies outside its selected curve range" '
+                                 'at the arc\'s lowest point (3π/2 and -π/2); not resolved.'),
+        'Ellipse/Circle': case(PASS, INC + ' (Circle/Ellipse)', RRN + ' operandMatrix'),
+        'Ellipse/Ellipse': case(PASS, INC + ' (Ellipse/Ellipse)', RRN + ' operandMatrix'),
+        'Ellipse/Spline': case(PASS, INC + ' (Ellipse/Spline)', RRN + ' operandMatrix (the '
+                               'spline/ellipse pair)'),
+        'Ellipse/ProjectedEdge': case(PASS, CC + ' (a drawn ellipse tangent to a converted '
+                                      'straight edge)', SN + ' (a drawn ellipse Tangent to the '
+                                      'converted straight edge)'),
+    },
+    'CM-035': {
+        'Arc/Arc (radii only, independent sweeps)': case(
+            PASS, SC + ' (Equal Arc/Arc)', DC1 + ' (four fillet arcs Equal)'),
+    },
+    'CM-036': {
+        'Circle/Arc (radii only, independent sweep)': case(
+            PASS, SC + ' (Equal Circle/Arc); ' + CTS + ': Equal', CT + ': Equal'),
+    },
+    'CM-037': {
+        'SketchPoint': case(PASS, SC + ' (Fixed points throughout)', MEN + '; ' + AN + '; ' +
+                            CN + ' (Fixed from the relation list)'),
+        'Line (course location-vs-size behavior)': case(
+            PASS, INR + ' (a Fixed line keeps its location; Horizontal and Length then size '
+            'it)', RRN + ' operandMatrix (Fixed, then Length 30 mm: the location is kept)'),
+        'Arc (course location-vs-size behavior)': case(
+            PASS, RRN + ' operandMatrix saves and reopens it', RRN + ' operandMatrix (Fixed, '
+            'then Radius 12 mm: the location is kept)'),
+    },
+    'CM-258': {
+        'Line': case(PASS, RR + '; module3.solver', RRN + ' lineRelations'),
+        'Centerline': case(PASS, RR, RRN + ' lineRelations'),
+        'Several lines at once': case(PASS, RR + ' (two lines no longer refused)',
+                                      RRN + ' lineRelations (two lines Horizontal together)'),
+        'Projected model edge acting as a line': case(
+            PASS, RR, RRN + ' projectedOperands (refused for a slanted converted edge, as '
+            'documented: a converted member cannot move)'),
+        'Plane acting as a line': case(PASS, RR + ' (version 5 plane trace)', RRN +
+                                       ' projectedOperands (Vertical with the plane trace)'),
+        'Axis acting as a line': case(PASS, RR + ' (version 5 axis trace)', RRN +
+                                      ' projectedOperands (Horizontal with the axis trace)'),
+        'Line of an external sketch': case(
+            PARTIAL, RR, RRN + ' projectedOperands (another sketch\'s line, converted, '
+            'Collinear)', 'Only after Convert Entities; a line of another sketch picked '
+            'without converting it is open.'),
+    },
+    'CM-259': {
+        'Line/Line (Parallel)': case(PASS, RR + '; module3.solver', RRN + ' lineRelations'),
+        'Line/Line (Perpendicular)': case(PASS, RR + '; module3.solver', RRN +
+                                          ' lineRelations'),
+        'Line/Centerline': case(PASS, RR, RRN + ' lineRelations (Parallel and Perpendicular '
+                                'with the centerline)'),
+        'Line/Projected model edge': case(PASS, RR, RRN + ' projectedOperands (Parallel and '
+                                          'Perpendicular to the converted edge)'),
+    },
+    'CM-260': {
+        'Line/Line': case(PASS, RR + '; module3.solver', RRN + ' lineRelations'),
+        'Line/Centerline': case(PASS, RR, RRN + ' lineRelations'),
+        'Line/Projected model edge': case(PASS, RR, RRN + ' projectedOperands'),
+    },
+    'CM-261': {
+        'Existing Relations list of the selected entities': case(PASS, RR, RRN +
+                                                                 ' relationManagement'),
+        'Delete one relation': case(PASS, RR, RRN + ' relationManagement (with undo and redo)'),
+        'Delete All relations of the selection': case(PASS, RR, RRN + ' relationManagement'),
+        'Display/Delete Relations command': case(PASS, RR, RRN + ' relationManagement'),
+    },
+    'CM-262': {
+        'Make Horizontal for two points (T4 p. 31)': case(PASS, RR, RRN + ' popupToolbar'),
+        'Make Collinear for lines (T4 p. 32)': case(PASS, RR, RRN + ' popupToolbar'),
+        'Relations offered for the current selection (T4 p. 18)': case(PASS, RR, RRN +
+                                                                        ' popupToolbar'),
+    },
+}
+
+# Rows without operand matrices: one native workflow each.
+PRIMITIVES = {
+    'CM-001': ('Corner', 'nativeRectangles', 'cm1.rectangles', 'rectangles.cpp'),
+    'CM-002': ('Center', 'nativeRectangles', 'cm1.rectangles', 'rectangles.cpp'),
+    'CM-003': ('3 Point Corner', 'nativeRectangles', 'cm1.rectangles', 'rectangles.cpp'),
+    'CM-004': ('3 Point Center', 'nativeRectangles', 'cm1.rectangles', 'rectangles.cpp'),
+    'CM-005': ('Parallelogram', 'nativeRectangles', 'cm1.rectangles', 'rectangles.cpp'),
+    'CM-006': ('Straight', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-007': ('Centerpoint Straight', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-008': ('3 Point Arc', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-009': ('Centerpoint Arc', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-010': ('Center-to-center length', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-011': ('Overall length', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-012': ('Automatic dimensions', 'nativeSlotTools', 'cm1.slots', 'slots.cpp'),
+    'CM-013': ('Ellipse', 'nativeCurveTools, nativePointerPrimitives', 'cm1.curves',
+               'curves.cpp'),
+    'CM-014': ('Elliptical arc', 'nativeCurveTools, nativePointerPrimitives', 'cm1.curves',
+               'curves.cpp'),
+    'CM-015': ('Parabola', 'nativeCurveTools, nativePointerPrimitives', 'cm1.curves',
+               'curves.cpp'),
+    'CM-016': ('Editable spline', 'nativeCurveTools, nativePointerPrimitives', 'cm1.curves',
+               'curves.cpp'),
+}
+
+FUNCTIONS = {
+    'CM-001': ['tests/core_modeling/rectangles.cpp:main()',
+               'tests/core_modeling/contracts.cpp:nativeRectangles()'],
+    'CM-006': ['tests/core_modeling/slots.cpp:main()',
+               'tests/core_modeling/contracts.cpp:nativeSlotTools()'],
+    'CM-013': ['tests/core_modeling/curves.cpp:values()', 'tests/core_modeling/curves.cpp:exact()',
+               'tests/core_modeling/contracts.cpp:nativeCurveTools()',
+               'tests/core_modeling/contracts.cpp:nativePointerPrimitives()'],
+}
+for i in range(2, 6):
+    FUNCTIONS[f'CM-00{i}'] = FUNCTIONS['CM-001']
+for i in range(7, 13):
+    FUNCTIONS[f'CM-{i:03d}'] = FUNCTIONS['CM-006']
+for i in range(14, 17):
+    FUNCTIONS[f'CM-0{i}'] = FUNCTIONS['CM-013']
+FUNCTIONS['CM-016'] = FUNCTIONS['CM-013'] + [
+    'tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()']
+FUNCTIONS['CM-263'] = ['tests/core_modeling/relation_rows.cpp:perimeterCircle()',
+                       'tests/core_modeling/relation_rows_native.cpp:perimeterCircle()']
+
+# Exact test functions named by the relation evidence above.
+NAMES = {
+    'cm1.relations solverCorpus': 'tests/core_modeling/relations.cpp:solverCorpus()',
+    'cm1.relations persistence': 'tests/core_modeling/relations.cpp:persistence()',
+    'cm1.contracts pointRelations': 'tests/core_modeling/contracts.cpp:pointRelations()',
+    'cm1_contracts nativeRelations': 'tests/core_modeling/contracts.cpp:nativeRelations()',
+    'cm1.intent relations()': 'tests/core_modeling/intent.cpp:relations()',
+    'cm1.intent symmetryAndTangency()': 'tests/core_modeling/intent.cpp:symmetryAndTangency()',
+    'cm1.intent contacts()': 'tests/core_modeling/intent.cpp:contacts()',
+    'cm1.curves values()': 'tests/core_modeling/curves.cpp:values()',
+    'cm1.pierce intersections()': 'tests/core_modeling/pierce.cpp:intersections()',
+    'nativePierceTools': 'tests/core_modeling/contracts.cpp:nativePierceTools()',
+    'cm1.model_edge_operands': 'tests/core_modeling/model_edge_operands.cpp:main()',
+    'cm1.analytic_conversion': 'tests/core_modeling/analytic_conversion.cpp:modelEdges()',
+    'cm1.conic_conversion': 'tests/core_modeling/conic_conversion.cpp:modelEdges()',
+    'splineTangency': 'tests/core_modeling/conic_conversion.cpp:splineTangency()',
+    'cm1.relation_rows (contract': 'tests/core_modeling/relation_rows.cpp:contract()',
+    'datumGeometry': 'tests/core_modeling/relation_rows.cpp:datumGeometry()',
+    'lineRelations': 'tests/core_modeling/relation_rows_native.cpp:lineRelations()',
+    'projectedOperands': 'tests/core_modeling/relation_rows_native.cpp:projectedOperands()',
+    'relationManagement': 'tests/core_modeling/relation_rows_native.cpp:relationManagement()',
+    'popupToolbar': 'tests/core_modeling/relation_rows_native.cpp:popupToolbar()',
+    'operandMatrix': 'tests/core_modeling/relation_rows_native.cpp:operandMatrix()',
+    'perimeterCircle': 'tests/core_modeling/relation_rows_native.cpp:perimeterCircle()',
+    'canvasRelations': 'tests/core_modeling/picking_native.cpp:canvasRelations()',
+    'canvasConicRelations': 'tests/core_modeling/picking_native.cpp:canvasConicRelations()',
+    'relationsToProjectedEdgeAndVertex':
+        'tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()',
+    'splineOperandsOfProjectedEdges':
+        'tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()',
+    'convertedHoleStaysCircular': 'tests/core_modeling/analytic_native.cpp:convertedHoleStaysCircular()',
+    'convertedHoleStaysElliptical':
+        'tests/core_modeling/conic_native.cpp:convertedHoleStaysElliptical()',
+    'topologyRepair': 'tests/core_modeling/upstream_native.cpp:topologyRepair()',
+    'drawnCourseT5Tutorial1': 'tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()',
+    'drawnCourseT6Tutorial2': 'tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT6Tutorial2()',
+}
+
+
+def functions_of(variants):
+    text = json.dumps(variants)
+    found = []
+    for key, name in NAMES.items():
+        if key in text and name not in found:
+            found.append(name)
+    return found
+
+
+def counts(variants):
+    out = {}
+    for v in variants.values():
+        k = v['outcome']
+        out[k] = out.get(k, 0) + 1
+    return out
+
+
+def summary(variants):
+    c = counts(variants)
+    order = [PASS, PARTIAL, STORE, NATIVE, NONE]
+    return ', '.join(f'{c[k]} {k.lower() if k != PASS else "pass on the available Mac"}'
+                     for k in order if k in c)
+
+
+for rid, row in rows.items():
+    if row['milestone'] != 'CM1':
+        continue
+    cases = (row.get('required_operand_cases') or []) + (row.get('required_option_cases') or [])
+    if cases:
+        variants = VARIANTS[rid]
+        assert sorted(variants) == sorted(cases), (rid, sorted(set(cases) ^ set(variants)))
+        row['variant_evidence'] = {c: variants[c] for c in cases}
+        c = counts(variants)
+        every = c.get(PASS, 0) == len(cases)
+        row['exact_test_functions'] = functions_of(variants)
+        row['contract_status'] = ('Pass on the available Mac: versioned relation contract '
+                                  '(schema-4 sketch relations; conversion versions 2-5 for '
+                                  'projected operands)')
+        row['engine_verification_status'] = (
+            ('Pass' if every else 'Partial') + ' for the exact solver: ' + summary(variants) +
+            ' of ' + str(len(cases)) + ' cases have store or engine evidence' +
+            ('' if every else ' or are recorded open') + ' (variant_evidence).')
+        stored = sum(1 for v in variants.values() if v['store'] != 'None')
+        row['storage_verification_status'] = (
+            f'{"Pass" if stored == len(cases) else "Partial"} on the available Mac: {stored} of '
+            f'{len(cases)} cases are saved and reopened, undone or redone, or persisted by a '
+            'store test (variant_evidence).')
+        native = sum(1 for v in variants.values() if v['native'] != 'None')
+        row['native_verification_status'] = (
+            f'{"Pass" if native == len(cases) else "Partial"} at five Cocoa scales on the '
+            f'available Mac, synthetic Qt input: {native} of {len(cases)} cases '
+            '(variant_evidence). Not run: Windows, Linux, input devices and assistive '
+            'technology, a person at the mouse.')
+        row['native_case'] = '; '.join(sorted({v['native'] for v in variants.values()
+                                               if v['native'] != 'None'})) or (
+            'None: no case of this row is exercised natively (variant_evidence)')
+        row['acceptance_outcome'] = ('All variants pass on the available Mac'
+                                     if every else 'Open on the available Mac: ' +
+                                     summary(variants))
+    else:
+        variant, native_fn, store, _ = PRIMITIVES.get(rid, (row['variant'], '', '', ''))
+        row['exact_test_functions'] = FUNCTIONS[rid]
+        if rid == 'CM-263':
+            row['contract_status'] = ('Pass on the available Mac: the circle is stored as an '
+                                      'ordinary Circle with Coincident or Tangent relations')
+            row['engine_verification_status'] = ('Pass: cm1.relation_rows perimeterCircle '
+                                                 '(three free points, an existing point, three '
+                                                 'tangent lines)')
+            row['storage_verification_status'] = ('Pass on the available Mac: cm1.relation_rows '
+                                                  'store')
+            row['native_verification_status'] = (
+                'Pass at five Cocoa scales on the available Mac, synthetic Qt input: ' + RRN +
+                ' perimeterCircle (' + DATE + '). Not run: Windows, Linux, input devices and '
+                'assistive technology, a person at the mouse.')
+            row['native_case'] = RRN + ' perimeterCircle'
+        else:
+            row['contract_status'] = ('Pass on the available Mac: schema-4 curve, group and '
+                                      'primitive contract (docs/decisions/'
+                                      'core-modeling-cm1-primitives.md)')
+            row['engine_verification_status'] = (f'Pass for scoped fixtures: {store} ({variant}; '
+                                                 'exact geometry and freedom at scales '
+                                                 '0.001/1/1000)')
+            row['storage_verification_status'] = (
+                f'Pass on the available Mac: {store} and cm1_contracts (undo, redo, save, '
+                'reopen, restart, copies and manifest refusal)')
+            row['native_verification_status'] = (
+                f'Pass at five Cocoa scales on the available Mac, synthetic Qt input: '
+                f'cm1_contracts {native_fn} (' + DATE + ', CAD_NATIVE_TESTS). Not run: '
+                'Windows, Linux, input devices and assistive technology, a person at the '
+                'mouse.')
+            row['native_case'] = f'cm1_contracts {native_fn}'
+            if rid == 'CM-016':
+                row['native_case'] += '; ' + SN
+        row['acceptance_outcome'] = ('The row\'s creation workflow passes on the available Mac; '
+                                     'its remaining gates (remaining_gates, where recorded) '
+                                     'stay open')
+    row['implementation_status'] = row.get('implementation_status') or (
+        'Production (CM1.a-d): ' + (row.get('implementation_scope') or row.get('acceptance_scope')))
+    row['full_acceptance_status'] = BLOCKED
+    row['expected_result'] = row.get('expected_result') or (
+        'Exact solve with the stated relation or primitive, undo and redo, save and reopen '
+        'unchanged; see the evidence of each case' if cases else
+        'Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged')
+    row['upstream_repair_scenario'] = row.get('upstream_repair_scenario') or (
+        'Converted operands follow an upstream edit that keeps topology and are refused with '
+        'ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft '
+        '(cm1.upstream_native); drawn-only operands have no upstream source')
+    row['prerequisites'] = row.get('prerequisites') or (
+        'Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)' if cases else
+        'Planar sketch (CM1)')
+    rec = row['reconciliation']
+    rec['status_basis'] = ('In progress: per-variant acceptance recorded on ' + DATE +
+                           ' (CM1-D); ' + row['acceptance_outcome'] + '; full acceptance '
+                           'Blocked.')
+
+out = json.dumps(data, indent=2, ensure_ascii=True) + ('\n' if raw.endswith('\n') else '')
+PATH.write_text(out)
+total = {}
+for row in data['entries']:
+    for v in (row.get('variant_evidence') or {}).values():
+        total[v['outcome']] = total.get(v['outcome'], 0) + 1
+print(json.dumps(total, indent=1))
+print(sum(total.values()), 'cases;', sum(1 for r in data['entries'] if r['milestone'] == 'CM1'),
+      'CM1 rows')
