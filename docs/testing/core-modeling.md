@@ -891,3 +891,27 @@ edges and a vertex picked in the viewport. It passes at five Cocoa scales; offsc
 See the [decision](../decisions/core-modeling-cm1-picking.md) and the
 [verification record](core-modeling-cm1-b-picking.md). Converting a model edge picked
 while editing a sketch stays open; the rows stay open and full acceptance stays Blocked.
+
+### 11 December — CM1 relation rows CM-258 to CM-263
+
+The rows that the user added from the CM0.a proposals were implemented:
+- Horizontal and Vertical take one or more lines, two included, and centerlines.
+- A projected edge, a datum plane seen edge-on, a datum axis and a line of another
+  sketch act as lines after Convert Entities. Planes and axes use the new version 5
+  conversion: reader rank 23 and `;conversion-v5=1`, refused by older readers.
+- Relations of converted members only are refused, and so is a slanted converted line in
+  Horizontal or Vertical.
+- The PropertyManager lists the selection's relations, with Delete and Delete All.
+- The Display/Delete Relations command lists all relations or the selection's, and
+  deletes the rows chosen.
+- A pop-up relation toolbar offers, near the resting pointer, the relations the list
+  enables, and hides when the pointer moves away.
+- The Perimeter Circle tool makes a circle through three clicks, tangent to the lines
+  clicked.
+
+`cm1.relation_rows` covers the version 5 contract, geometry and store, and the Perimeter
+Circle construction. `cm1.relation_rows_native` makes every relation with canvas clicks,
+and passes at five Cocoa scales. See the
+[decision](../decisions/core-modeling-cm1-relation-rows.md) and the
+[verification record](core-modeling-cm1-c-relation-rows.md). The rows stay open and full
+acceptance stays Blocked.

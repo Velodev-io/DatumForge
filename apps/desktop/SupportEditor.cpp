@@ -617,7 +617,8 @@ QStringList SupportEditor::roles(int slot) const {
     if (k == 2)
         return slot == 0 ? plane : QStringList{};
     if (k == 3)
-        return slot == 0 ? QStringList{"Point", "Vertex", "Curve", "Edge", "Face"} : QStringList{};
+        return slot == 0 ? QStringList{"Point", "Vertex", "Curve", "Edge", "Face", "Plane", "Axis"}
+                         : QStringList{};
     if (m == "Principal")
         return {};
     if (m == "ThreePoints")
@@ -838,6 +839,11 @@ model::SupportDefinition SupportEditor::candidate() const {
                     sources->item(i)->data(Qt::UserRole).value<QCborMap>()));
             if (c.sources.empty())
                 c.sources = {reference(0)};
+            // Version 5 only where it is needed: a datum plane or axis acting as a line.
+            c.datumLines =
+                c.datumLines || std::any_of(c.sources.begin(), c.sources.end(), [](auto &r) {
+                    return r.role == "Plane" || r.role == "Axis";
+                });
             c.angle = rad;
             c.scale = scale->value();
             c.center = {centerX->value() * unit(), centerY->value() * unit()};

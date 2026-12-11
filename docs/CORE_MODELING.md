@@ -147,6 +147,34 @@ scales. See the [decision](decisions/core-modeling-cm1-picking.md) and the
 after an edit that changes the source topology, natively; converting a model edge picked
 while editing a sketch; and per-variant acceptance.
 
+On 11 December 2026 (CM1-C), the rows the user added from the CM0.a proposals,
+CM-258 to CM-263, were implemented:
+- **CM-258.** Horizontal and Vertical take one or more lines, two included, and
+  centerlines.
+- **Converted lines.** A projected edge, a datum plane seen edge-on, a datum axis and a
+  line of another sketch act as a line once Convert Entities projects them. Planes and
+  axes need a version 5 conversion (reader rank 23, `;conversion-v5=1`), which writes
+  each trace as a read-only 100 mm Line. A relation needs drawn geometry that can move,
+  so a selection of converted members only is refused, and so is a slanted converted
+  line in Horizontal or Vertical.
+- **CM-259 and CM-260.** Parallel, Perpendicular and Equal have native command tests,
+  with centerlines and projected edges.
+- **CM-261.** The PropertyManager lists the relations of the selection with their
+  status, and offers Delete and Delete All. The new Display/Delete Relations command
+  lists all relations of the sketch or those of the selection. Every deletion is one
+  undoable draft edit.
+- **CM-262.** The pop-up relation toolbar appears near the pointer once it rests after a
+  canvas selection. It offers the relations the relation list enables, through the same
+  check, and hides when the pointer moves away.
+- **CM-263.** The Perimeter Circle tool makes a Circle through three clicks. A click on
+  a point makes it Coincident, and a click on a line, circle or arc makes the circle
+  Tangent to it. Three lines give the inscribed or escribed circle nearest the clicks.
+
+`cm1.relation_rows` and `cm1.relation_rows_native` pass, the native test at five Cocoa
+scales. See the [decision](decisions/core-modeling-cm1-relation-rows.md) and the
+[verification](testing/core-modeling-cm1-c-relation-rows.md). The rows stay open for
+per-variant acceptance and the cases the decision lists.
+
 ### CM2 — Sketch editing
 
 - [ ] **CM2.a:** Define split/descendant identities and explicit affected-constraint disclosure.

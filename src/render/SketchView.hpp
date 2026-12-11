@@ -74,6 +74,7 @@ class SketchView : public QWidget {
     sketch::Vec2 cursor;
     QPoint previous, pressedAt;
     QPoint lastDragGlobal;
+    QString pressedPick;
     bool primitivePressed = false, secondPress = false, spaceDown = false;
     // The canvas held the keyboard when a refresh hid or disabled it for a moment.
     bool refocus = false;
@@ -134,6 +135,10 @@ class SketchView : public QWidget {
     QPointF screen(sketch::Vec2 p) const;
     sketch::Vec2 local(QPointF p) const;
     QString pick(QPointF p) const;
+    // Entity under the pointer at the last click-tool press (CM-263 Perimeter Circle).
+    QString pressedEntity() const {
+        return pressedPick;
+    }
     QRectF dimensionLabelRect(QString id) const {
         return dimensionHits.value(id);
     }

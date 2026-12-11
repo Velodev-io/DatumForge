@@ -191,6 +191,10 @@ CM6 is complete on available-Mac development build; no later module was started 
 - CM1 picking relation members on the sketch canvas and conversion sources in the 3D
   viewport (11 December 2026): [decision](decisions/core-modeling-cm1-picking.md),
   [verification](testing/core-modeling-cm1-b-picking.md).
+- CM1 relation rows CM-258 to CM-263: line relations with projected edges, plane and
+  axis traces, relation management, the pop-up relation toolbar and Perimeter Circle
+  (11 December 2026): [decision](decisions/core-modeling-cm1-relation-rows.md),
+  [verification](testing/core-modeling-cm1-c-relation-rows.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

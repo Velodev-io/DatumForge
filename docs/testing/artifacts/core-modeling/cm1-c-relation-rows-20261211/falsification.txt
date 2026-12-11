@@ -1,0 +1,67 @@
+== 1. Two lines are not a batch for Horizontal/Vertical (batchSelection needs three) (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native lineRelations exit=1
+  FAIL!  : RelationRowsNative::lineRelations() 'relatePicked(d, "Horizontal", {{15, 4}, {15, 25.5}}, {low, high}, empty)' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1696ms
+== 2. Selections of converted members only are accepted (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native projectedOperands exit=1
+  FAIL!  : RelationRowsNative::projectedOperands() 'refusedPicked(d, "Parallel", {edgeAt, traceAt}, {edge, trace}, empty, "cannot move")' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 2529ms
+== 3. A slanted converted line may join Horizontal/Vertical (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native projectedOperands exit=1
+  FAIL!  : RelationRowsNative::projectedOperands() 'refusedPicked(d, "Horizontal", {{68.5, 17.5}, edgeAt}, {along, edge}, empty, "not horizontal cannot move")' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 2592ms
+== 4. A plane's trace runs along the plane normal (worker) (src/geometry/occt/Convert.cpp)
+build exit=0
+cm1_relation_rows exit=1 FAIL: Sketch coordinates must be finite and within 1 km
+cm1_relation_rows_native projectedOperands exit=1
+  FAIL!  : RelationRowsNative::projectedOperands() '!targetId.isEmpty()' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 17009ms
+== 5. A version 5 conversion is saved with the version 4 manifest (ProjectStore) (src/persistence/ProjectStore.cpp)
+build exit=0
+cm1_relation_rows exit=1 FAIL: Version 5 conversion reader manifest required
+== 6. Deleting relations is not an undoable draft edit (no remember) (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native relationManagement exit=1
+  FAIL!  : RelationRowsNative::relationManagement() Compared values are not the same
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1395ms
+== 7. Existing Relations lists every relation, not the selection's (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native relationManagement exit=1
+  FAIL!  : RelationRowsNative::relationManagement() Compared values are not the same
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 812ms
+== 8. Display/Delete Relations ignores its deletions on OK (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native relationManagement exit=1
+  FAIL!  : RelationRowsNative::relationManagement() Compared values are not the same
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 909ms
+== 9. The pop-up toolbar offers every kind without validation (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native popupToolbar exit=1
+  FAIL!  : RelationRowsNative::popupToolbar() '!offered.contains("Tangent") && !offered.contains("Merge")' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1228ms
+== 10. The pop-up toolbar stays when the pointer moves away (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native popupToolbar exit=1
+  FAIL!  : RelationRowsNative::popupToolbar() '!d.panel->relationPopupVisible()' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1562ms
+== 11. Pointer moves do not delay the pop-up toolbar (shown at once) (apps/desktop/SketchPanel.cpp)
+build exit=0
+cm1_relation_rows_native popupToolbar exit=1
+  FAIL!  : RelationRowsNative::popupToolbar() '!d.panel->relationPopupVisible()' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1664ms
+== 12. Perimeter Circle adds no relations to clicked entities (src/sketch/Constructions.cpp)
+build exit=0
+cm1_relation_rows exit=1 FAIL: <repo>/tests/core_modeling/relation_rows.cpp:165: std::any_of(s.constraints.begin(), s.constraints.end(), [&](auto &c) { return c.kind == "Coincident" && c.a == p && c.b == id; })
+cm1_relation_rows_native perimeterCircle exit=1
+  FAIL!  : RelationRowsNative::perimeterCircle() 'std::any_of(sk.constraints.begin(), sk.constraints.end(), [&](auto &k) { return k.kind == "Coincident" && k.a == guideId && k.b == throughId; })' returned FALSE. ()
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1807ms
+== 13. Perimeter Circle picks the tangent circle farthest from the clicks (src/sketch/Constructions.cpp)
+build exit=0
+cm1_relation_rows exit=1 FAIL: expected 0.020000, observed 0.060000, tolerance 0.000000
+cm1_relation_rows_native perimeterCircle exit=1
+  FAIL!  : RelationRowsNative::perimeterCircle() 'std::abs(actual - expected) <= tolerance' returned FALSE. (Expected 0.0200364403003, got 0.0598782203986 (diff 0.0398417800983 > 1e-09))
+  FAIL!  : RelationRowsNative::perimeterCircle() 'std::abs(actual - expected) <= tolerance' returned FALSE. (Expected 0.02, got 0.0598782203986 (diff 0.0398782203986 > 0.00115818348839))
+  Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 2047ms

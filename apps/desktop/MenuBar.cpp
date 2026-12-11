@@ -83,16 +83,17 @@ void MainWindow::arrangeSolidWorksMenus() {
 
     auto *tools = menuBar()->addMenu("&Tools");
     auto *entities = tools->addMenu("Sketch &Entities");
-    for (auto name :
-         {"Select / drag", "Line", "Rectangle", "Circle", "Arc", "3 Point Arc", "Tangent Arc",
-          "Slot", "Ellipse", "EllipticalArc", "Parabola", "Spline", "Polyline", "Point"})
+    for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Perimeter Circle", "Arc",
+                      "3 Point Arc", "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola",
+                      "Spline", "Polyline", "Point"})
         if (auto *action = commands.get("sketch.tool." + QString(name))) {
             entities->addAction(action);
             placed.insert(action);
         }
     auto *sketchTools = tools->addMenu("Sketch &Tools");
     put(sketchTools, {"sketch.tool.Trim / extend", "sketch.edit", "sketch.finish", "sketch.cancel",
-                      "sketch.infer", "sketch.fullyDefine", "sketch.delete", "sketch.grid"});
+                      "sketch.infer", "sketch.fullyDefine", "sketch.displayRelations",
+                      "sketch.delete", "sketch.grid"});
     put(tools->addMenu("&Dimensions"),
         {"sketch.dimension", "sketch.dimension.Horizontal", "sketch.dimension.Vertical",
          "sketch.ordinates", "sketch.pathLength"});

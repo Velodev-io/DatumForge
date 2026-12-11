@@ -55,13 +55,15 @@ void MainWindow::buildCommandTabs() {
     connect(inference, &QAction::triggered, sketchPanel, &SketchPanel::inferSelection);
     auto *fullyDefine = add("sketch.fullyDefine", "Fully Define");
     connect(fullyDefine, &QAction::triggered, sketchPanel, &SketchPanel::fullyDefineSelection);
+    auto *relations = add("sketch.displayRelations", "Display/Delete Relations");
+    connect(relations, &QAction::triggered, sketchPanel, &SketchPanel::displayRelations);
     auto *remove = add("sketch.delete", "Delete");
     connect(remove, &QAction::triggered, sketchPanel, &SketchPanel::removeSelection);
     auto *group = new QActionGroup(this);
     group->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
-    for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Arc", "3 Point Arc",
-                      "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola", "Spline",
-                      "Polyline", "Point", "Trim / extend"}) {
+    for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Perimeter Circle", "Arc",
+                      "3 Point Arc", "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola",
+                      "Spline", "Polyline", "Point", "Trim / extend"}) {
         auto *action =
             add("sketch.tool." + QString(name), QString(name) == "Select / drag" ? "Select"
                                                 : QString(name) == "Arc"         ? "Centerpoint Arc"
@@ -162,6 +164,7 @@ void MainWindow::buildCommandTabs() {
                     "sketch.pathLength",
                     "sketch.infer",
                     "sketch.fullyDefine",
+                    "sketch.displayRelations",
                     "sketch.delete",
                     "sketch.grid",
                     "",
@@ -201,6 +204,25 @@ void MainWindow::buildCommandTabs() {
         if (name == "Arc" || name == "3 Point Arc" || name == "Tangent Arc")
             arcButton->setDefaultAction(commands.get("sketch.tool." + name));
     });
+    // Circle and Perimeter Circle share one flyout, as in SOLIDWORKS, so the Sketch tab keeps
+    // its width.
+    auto *circleButton =
+        qobject_cast<QToolButton *>(sketchBar->widgetForAction(commands.get("sketch.tool.Circle")));
+    auto *circleMenu = new QMenu(circleButton);
+    for (auto name : {"Circle", "Perimeter Circle"}) {
+        auto *action = commands.get("sketch.tool." + QString(name));
+        circleMenu->addAction(action);
+        connect(action, &QAction::triggered, circleButton,
+                [circleButton, action] { circleButton->setDefaultAction(action); });
+    }
+    connect(sketchPanel, &SketchPanel::toolChanged, circleButton,
+            [this, circleButton](QString name) {
+                if (name == "Circle" || name == "Perimeter Circle")
+                    circleButton->setDefaultAction(commands.get("sketch.tool." + name));
+            });
+    circleButton->setObjectName("sketchCircleFlyout");
+    circleButton->setMenu(circleMenu);
+    circleButton->setPopupMode(QToolButton::MenuButtonPopup);
     arcButton->setObjectName("sketchArcFlyout");
     arcButton->setMenu(arcMenu);
     arcButton->setPopupMode(QToolButton::MenuButtonPopup);
@@ -265,13 +287,16 @@ void MainWindow::refreshCommandTabs() {
         a->setProperty("unavailableReason", enabled ? QString() : why);
         a->setToolTip(enabled ? a->text() : a->text() + " — " + why);
     };
-    for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Arc", "3 Point Arc",
-                      "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola", "Spline",
-                      "Polyline", "Point", "Trim / extend"}) {
+    for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Perimeter Circle", "Arc",
+                      "3 Point Arc", "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola",
+                      "Spline", "Polyline", "Point", "Trim / extend"}) {
         auto *a = commands.get("sketch.tool." + QString(name));
         available(a->objectName(), editing && idle, "Start or edit a sketch");
         if (editing && idle && QString(name) == "3 Point Arc")
             a->setToolTip("3 Point Arc — click start/end, move to bend, click to finish");
+        if (editing && idle && QString(name) == "Perimeter Circle")
+            a->setToolTip("Perimeter Circle — click three points on the circle; click lines to "
+                          "make it tangent to them");
         if (editing && idle && QString(name) == "Tangent Arc")
             a->setToolTip("Tangent Arc — choose a line/arc endpoint, move or drag to size");
         if (QString(name) == "Arc" && editing && idle)
@@ -304,6 +329,7 @@ void MainWindow::refreshCommandTabs() {
               "Create geometry in an active sketch");
     available("sketch.fullyDefine", editing && idle && sketchPanel->proposalAvailable(),
               "Create geometry in an active sketch");
+    available("sketch.displayRelations", editing && idle, "Edit a sketch");
     available("sketch.delete", editing && idle && !sketchPanel->selectedEntity().isEmpty(),
               "Select geometry in an active sketch");
     available("sketch.grid", part, "Open a Part document");
