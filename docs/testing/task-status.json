@@ -1856,7 +1856,7 @@
   },
   "CM2.a": {
     "status": "In progress",
-    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open.",
+    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open. CM2-A (11 December 2026): every engine operation now has native Sketch tab and Tools > Sketch Tools controls (Sketch Fillet/Chamfer, Offset Entities, Mirror/Dynamic Mirror, Linear/Circular Sketch Pattern, Move/Copy/Rotate/Scale, Power trim and Corner with canvas picks) in one PropertyManager with canvas selection in click order, bounded stale-safe worker previews, constraint disclosure and draft undo; cm2.editing_native passes at Cocoa 100/125/150/175/200 % on the available Mac. Not offered: Instances to Skip and keep-constrained-corner fillets (no engine support), and editing an applied pattern. Course corpus, per-variant acceptance, Windows/Linux/device and resource gates remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1867,12 +1867,15 @@
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+      "docs/decisions/core-modeling-cm2-native-controls.md",
+      "docs/testing/core-modeling-cm2-a-native-controls.md",
+      "tests/core_modeling/editing_native.cpp"
     ]
   },
   "CM2.b": {
     "status": "In progress",
-    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open.",
+    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open. CM2-A (11 December 2026): every engine operation now has native Sketch tab and Tools > Sketch Tools controls (Sketch Fillet/Chamfer, Offset Entities, Mirror/Dynamic Mirror, Linear/Circular Sketch Pattern, Move/Copy/Rotate/Scale, Power trim and Corner with canvas picks) in one PropertyManager with canvas selection in click order, bounded stale-safe worker previews, constraint disclosure and draft undo; cm2.editing_native passes at Cocoa 100/125/150/175/200 % on the available Mac. Not offered: Instances to Skip and keep-constrained-corner fillets (no engine support), and editing an applied pattern. Course corpus, per-variant acceptance, Windows/Linux/device and resource gates remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1883,12 +1886,15 @@
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+      "docs/decisions/core-modeling-cm2-native-controls.md",
+      "docs/testing/core-modeling-cm2-a-native-controls.md",
+      "tests/core_modeling/editing_native.cpp"
     ]
   },
   "CM2.c": {
     "status": "In progress",
-    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open.",
+    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open. CM2-A (11 December 2026): every engine operation now has native Sketch tab and Tools > Sketch Tools controls (Sketch Fillet/Chamfer, Offset Entities, Mirror/Dynamic Mirror, Linear/Circular Sketch Pattern, Move/Copy/Rotate/Scale, Power trim and Corner with canvas picks) in one PropertyManager with canvas selection in click order, bounded stale-safe worker previews, constraint disclosure and draft undo; cm2.editing_native passes at Cocoa 100/125/150/175/200 % on the available Mac. Not offered: Instances to Skip and keep-constrained-corner fillets (no engine support), and editing an applied pattern. Course corpus, per-variant acceptance, Windows/Linux/device and resource gates remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1899,12 +1905,15 @@
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+      "docs/decisions/core-modeling-cm2-native-controls.md",
+      "docs/testing/core-modeling-cm2-a-native-controls.md",
+      "tests/core_modeling/editing_native.cpp"
     ]
   },
   "CM2.d": {
     "status": "In progress",
-    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open.",
+    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open. CM2-A (11 December 2026): every engine operation now has native Sketch tab and Tools > Sketch Tools controls (Sketch Fillet/Chamfer, Offset Entities, Mirror/Dynamic Mirror, Linear/Circular Sketch Pattern, Move/Copy/Rotate/Scale, Power trim and Corner with canvas picks) in one PropertyManager with canvas selection in click order, bounded stale-safe worker previews, constraint disclosure and draft undo; cm2.editing_native passes at Cocoa 100/125/150/175/200 % on the available Mac. Not offered: Instances to Skip and keep-constrained-corner fillets (no engine support), and editing an applied pattern. Course corpus, per-variant acceptance, Windows/Linux/device and resource gates remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1915,12 +1924,15 @@
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+      "docs/decisions/core-modeling-cm2-native-controls.md",
+      "docs/testing/core-modeling-cm2-a-native-controls.md",
+      "tests/core_modeling/editing_native.cpp"
     ]
   },
   "CM2.e": {
     "status": "In progress",
-    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open.",
+    "scope": "First production straight-line trim/extend slice implemented and verified on available Mac: five methods, explicit constraint-loss review, split lineage, schema-5 history, undo/reopen and bounded/stale-safe previews. All 69 enabled tests, 103-unit analysis and native DPR 1/1.25/1.5/1.75/2 pass. Whole CM2 remains incomplete: Power trim, Corner, other curve targets/boundaries, treatments, offsets, transforms and broader per-variant/native/resource/platform acceptance remain open. CM2-A (11 December 2026): every engine operation now has native Sketch tab and Tools > Sketch Tools controls (Sketch Fillet/Chamfer, Offset Entities, Mirror/Dynamic Mirror, Linear/Circular Sketch Pattern, Move/Copy/Rotate/Scale, Power trim and Corner with canvas picks) in one PropertyManager with canvas selection in click order, bounded stale-safe worker previews, constraint disclosure and draft undo; cm2.editing_native passes at Cocoa 100/125/150/175/200 % on the available Mac. Not offered: Instances to Skip and keep-constrained-corner fillets (no engine support), and editing an applied pattern. Course corpus, per-variant acceptance, Windows/Linux/device and resource gates remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1931,7 +1943,10 @@
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
       "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+      "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+      "docs/decisions/core-modeling-cm2-native-controls.md",
+      "docs/testing/core-modeling-cm2-a-native-controls.md",
+      "tests/core_modeling/editing_native.cpp"
     ]
   },
   "CM3.a": {

@@ -1,0 +1,18 @@
+M1 takeEditSelection disabled:
+FAIL!  : EditingNative::filletAndChamfer() Compared values are not the same
+FAIL!  : EditingNative::offsetChain() Compared values are not the same
+FAIL!  : EditingNative::mirror() 'previewApply(s, d, "Dynamic mirror") > 0' returned FALSE. ()
+FAIL!  : EditingNative::patterns() Compared values are not the same
+FAIL!  : EditingNative::transforms() 'select(d, {{15, 5}}, {-20, 40}, 1)' returned FALSE. ()
+Totals: 5 passed, 5 failed, 0 skipped, 0 blacklisted, 18968ms
+M2 angle unit conversion removed:
+FAIL!  : EditingNative::filletAndChamfer() 'previewApply(s, d, "Chamfer") > 0' returned FALSE. ()
+FAIL!  : EditingNative::patterns() 'hasLine(*done, {50, 10}, {50, 20})' returned FALSE. ()
+FAIL!  : EditingNative::transforms() 'hasLine(*done, {-15, 10}, {-15, 20})' returned FALSE. ()
+Totals: 7 passed, 3 failed, 0 skipped, 0 blacklisted, 19746ms
+M3 cap_ends not sent:
+FAIL!  : EditingNative::offsetChain() Compared values are not the same
+Totals: 9 passed, 1 failed, 0 skipped, 0 blacklisted, 5259ms
+M4 corner first-pick state never set:
+FAIL!  : EditingNative::powerTrimAndCorner() 'previewApply(s, d, "Corner", false) > 0' returned FALSE. ()
+Totals: 9 passed, 1 failed, 0 skipped, 0 blacklisted, 20157ms

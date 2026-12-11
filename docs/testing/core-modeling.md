@@ -925,3 +925,14 @@ New native evidence at five Cocoa scales: `cm1.upstream_native`, `cm1.picking_na
 (`sketchModeConversion`, the face pick) and `cm1.relation_rows_native` (`operandMatrix`).
 See the [decision](../decisions/core-modeling-cm1-acceptance.md) and the
 [verification record](core-modeling-cm1-d-acceptance.md). Full acceptance stays Blocked.
+
+### CM2-A native controls (11 December 2026)
+
+Every operation the worker's `PreviewSketchEdit` implements now has native controls: the
+Sketch tab's Fillet, Offset, Mirror, Pattern and Move buttons (four of them flyouts),
+Tools > Sketch Tools, and one sketch-edit PropertyManager that takes the canvas selection in
+click order. `cm2.editing_native` passes 10 of 10 offscreen and at Cocoa 100, 125, 150, 175
+and 200 % on the available Mac, and four production mutations each make it fail. See the
+[decision](../decisions/core-modeling-cm2-native-controls.md) and the
+[verification record](core-modeling-cm2-a-native-controls.md). The course corpus and
+per-variant acceptance stay open for CM2-B; Windows, Linux and device checks were not run.
