@@ -379,6 +379,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
              {"spacing2", "Spacing, direction 2", "10"},
              {"angle2", "Angle, direction 2 (deg)", "90"},
              {"count", "Instances", "4"},
+             {"sweep", "Total angle (deg)", "360"},
              {"spacing", "Angle between instances (deg)", "90"},
              {"center_x", "Center X", "0"},
              {"center_y", "Center Y", "0"},
@@ -404,8 +405,10 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
         editForm->addRow(check);
         editChecks.insert(key, check);
         connect(check, &QCheckBox::toggled, this, [this] {
-            if (!syncing)
+            if (!syncing) {
                 clearLineEdit();
+                layoutSketchEdit();
+            }
         });
     }
     for (auto *combo : {editMirrorLine, editMethod, editCaps})

@@ -91,12 +91,26 @@ void MainWindow::arrangeSolidWorksMenus() {
             placed.insert(action);
         }
     auto *sketchTools = tools->addMenu("Sketch &Tools");
-    put(sketchTools, {"sketch.tool.Trim / extend", "sketch.op.Fillet", "sketch.op.Chamfer",
-                      "sketch.op.Offset", "sketch.op.Mirror", "sketch.op.DynamicMirror",
-                      "sketch.op.LinearPattern", "sketch.op.CircularPattern", "sketch.op.Move",
-                      "sketch.op.Copy", "sketch.op.Rotate", "sketch.op.Scale", "sketch.edit", "sketch.finish", "sketch.cancel",
-                      "sketch.infer", "sketch.fullyDefine", "sketch.displayRelations",
-                      "sketch.delete", "sketch.grid"});
+    put(sketchTools, {"sketch.tool.Trim / extend",
+                      "sketch.op.Fillet",
+                      "sketch.op.Chamfer",
+                      "sketch.op.Offset",
+                      "sketch.op.Mirror",
+                      "sketch.op.DynamicMirror",
+                      "sketch.op.LinearPattern",
+                      "sketch.op.CircularPattern",
+                      "sketch.op.Move",
+                      "sketch.op.Copy",
+                      "sketch.op.Rotate",
+                      "sketch.op.Scale",
+                      "sketch.edit",
+                      "sketch.finish",
+                      "sketch.cancel",
+                      "sketch.infer",
+                      "sketch.fullyDefine",
+                      "sketch.displayRelations",
+                      "sketch.delete",
+                      "sketch.grid"});
     put(tools->addMenu("&Dimensions"),
         {"sketch.dimension", "sketch.dimension.Horizontal", "sketch.dimension.Vertical",
          "sketch.ordinates", "sketch.pathLength"});

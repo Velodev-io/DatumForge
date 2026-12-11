@@ -5,10 +5,10 @@
 namespace cad {
 namespace {
 // Request fields measured in the document's length unit, and in degrees.
-const QStringList lengthKeys{"radius",   "distance", "distance1", "distance2", "spacing1",
-                             "spacing2", "center_x", "center_y",  "delta_x",   "delta_y",
-                             "base_x",   "base_y"};
-const QStringList angleKeys{"angle", "angle1", "angle2", "spacing"};
+const QStringList lengthKeys{"radius",   "distance", "distance1", "distance2",
+                             "spacing1", "spacing2", "center_x",  "center_y",
+                             "delta_x",  "delta_y",  "base_x",    "base_y"};
+const QStringList angleKeys{"angle", "angle1", "angle2", "spacing", "sweep"};
 bool lineOnly(const QString &mode) {
     return sketch::lineEditModes().contains(mode);
 }
@@ -34,7 +34,7 @@ QStringList parameters(const QString &mode, const QString &chamferMethod, bool e
     if (mode == "Linear pattern")
         return {"count1", "spacing1", "angle1", "count2", "spacing2", "angle2"};
     if (mode == "Circular pattern") {
-        QStringList keys{"center_x", "center_y", "count", "angle", "equal_spacing"};
+        QStringList keys{"center_x", "center_y", "count", "sweep", "equal_spacing"};
         if (!equalSpacing)
             keys.append("spacing");
         return keys;
@@ -83,6 +83,9 @@ void SketchPanel::beginEditOperation(const QString &family, const QString &mode)
             setTool("Select / drag");
         editOperation = family;
         {
+            // Mirror keeps the original by default; Rotate and Scale move it.
+            QSignalBlocker copy(editChecks["copy"]);
+            editChecks["copy"]->setChecked(family == "Mirror");
             QSignalBlocker block(lineEditMode);
             lineEditMode->clear();
             lineEditMode->addItems(modes);
@@ -139,20 +142,20 @@ void SketchPanel::layoutSketchEdit() {
         return;
     auto mode = lineEditMode->currentText();
     bool trim = editOperation.isEmpty();
-    lineEditGroup->setTitle(trim                           ? QString("Trim / extend lines")
-                            : editOperation == "Fillet"    ? QString("Sketch Fillet / Chamfer")
-                            : editOperation == "Offset"    ? QString("Offset Entities")
-                            : editOperation == "Mirror"    ? QString("Mirror Entities")
-                            : editOperation == "Pattern"   ? QString("Sketch Pattern")
-                                                           : QString("Move Entities"));
+    lineEditGroup->setTitle(trim                         ? QString("Trim / extend lines")
+                            : editOperation == "Fillet"  ? QString("Sketch Fillet / Chamfer")
+                            : editOperation == "Offset"  ? QString("Offset Entities")
+                            : editOperation == "Mirror"  ? QString("Mirror Entities")
+                            : editOperation == "Pattern" ? QString("Sketch Pattern")
+                                                         : QString("Move Entities"));
     auto label = [&](QWidget *field, QString text) {
         if (auto *l = qobject_cast<QLabel *>(form->labelForField(field)))
             l->setText(text);
     };
     bool list = entityList(mode);
-    label(lineEditSource, lineOnly(mode)           ? "Line"
-                          : list                   ? "Entities to " + mode.toLower()
-                          : mode == "Fillet"       ? "First entity or corner point"
+    label(lineEditSource, lineOnly(mode)              ? "Line"
+                          : list                      ? "Entities to " + mode.toLower()
+                          : mode == "Fillet"          ? "First entity or corner point"
                           : mode == "Offset entities" ? "Entity to offset"
                                                       : "First entity");
     label(lineEditBoundaries, lineOnly(mode) || mode == "Power trim"
@@ -178,8 +181,8 @@ void SketchPanel::layoutSketchEdit() {
     form->setRowVisible(editMethod, mode == "Chamfer");
     form->setRowVisible(editCaps,
                         mode == "Offset entities" && editChecks["bidirectional"]->isChecked());
-    auto shown = parameters(mode, editMethod->currentText(),
-                            editChecks["equal_spacing"]->isChecked());
+    auto shown =
+        parameters(mode, editMethod->currentText(), editChecks["equal_spacing"]->isChecked());
     for (auto [key, field] : editNumbers.asKeyValueRange())
         form->setRowVisible(field, shown.contains(key));
     for (auto [key, check] : editChecks.asKeyValueRange())
@@ -226,8 +229,8 @@ void SketchPanel::refreshLineEdit() {
     lineEditSource->clear();
     lineEditBoundaries->clear();
     editMirrorLine->clear();
-    bool points = mode == "Fillet" || mode == "Move" || mode == "Copy" || mode == "Rotate" ||
-                  mode == "Scale";
+    bool points =
+        mode == "Fillet" || mode == "Move" || mode == "Copy" || mode == "Rotate" || mode == "Scale";
     if (!(editing ? draft : accepted).empty()) {
         int number = 0;
         for (auto &e : current().entities) {
@@ -340,7 +343,8 @@ QCborMap SketchPanel::sketchEditRequest() const {
             value = domain::toSI(value, "length", units);
         else if (angleKeys.contains(key))
             value = domain::toSI(value, "angle", "deg");
-        request.insert(key, value);
+        // A circular pattern's total angle has its own field (default 360 degrees).
+        request.insert(key == "sweep" ? QString("angle") : key, value);
     }
     return request;
 }
