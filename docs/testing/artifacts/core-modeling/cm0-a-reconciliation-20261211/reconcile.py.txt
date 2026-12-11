@@ -1,0 +1,246 @@
+"""CM0.a register reconciliation, 11 December 2026. Applies reviewed decisions to
+docs/research/core-modeling-coverage.json. Decisions paraphrase the course; no course
+text is quoted. Run from the repository root."""
+import json
+import sys
+from pathlib import Path
+
+DATE = '2026-12-11'
+PATH = Path('docs/research/core-modeling-coverage.json')
+SCAN = json.loads(Path(sys.argv[1]).read_text())  # automated page-text match per row
+reg = json.loads(PATH.read_text())
+E = {e['id']: e for e in reg['entries']}
+
+# Basis kinds.
+TEXT, FIGURE, OTHER_PAGES, OTHER_DOC, ROADMAP, QUIZ, MENTION = (
+    'Course text', 'Course figure', 'Course text on pages not previously cited',
+    'Course text in another tutorial', 'Roadmap extension', 'Course review questions only',
+    'Course mention only')
+
+# Manual decisions for rows the automated match did not settle or got wrong:
+# id -> (basis, found pages, note)
+M = {
+    'CM-007': (FIGURE, [36], 'Slot flyout figure (Figure 2-28) names the tool; rendered page reviewed.'),
+    'CM-008': (FIGURE, [36], 'Slot flyout figure (Figure 2-28) names the tool; rendered page reviewed.'),
+    'CM-009': (FIGURE, [36], 'Slot flyout figure (Figure 2-28) names the tool; rendered page reviewed.'),
+    'CM-014': (ROADMAP, [10, 11, 24], 'The pages name ellipses as trim and fillet operands; an elliptical arc is not described.'),
+    'CM-017': (TEXT, [13], 'The Horizontal relation of two or more points is described.'),
+    'CM-018': (TEXT, [13], 'The Vertical relation of two or more points is described.'),
+    'CM-037': (TEXT, [17], 'The Fix relation is described.'),
+    'CM-048': (TEXT, [24, 25], 'Equal radii when Dimension each fillet is cleared.'),
+    'CM-049': (TEXT, [25], 'Individual dimensions when Dimension each fillet is selected.'),
+    'CM-053': (TEXT, [24], 'Spline/spline, spline/line and spline/arc fillets are listed.'),
+    'CM-055': (TEXT, [26], 'Clearing Equal distance shows a second distance.'),
+    'CM-057': (TEXT, [27], 'A chamfer that loses a sketch constraint asks for confirmation.'),
+    'CM-058': (TEXT, [33], 'Clearing chain selection offsets only the selected entity.'),
+    'CM-062': (TEXT, [33], 'Cap ends option.'),
+    'CM-063': (TEXT, [33], 'Arc cap ends option.'),
+    'CM-065': (TEXT, [32], 'Offset of model edges and faces.'),
+    'CM-066': (TEXT, [14], 'First and second linear directions of a linear sketch pattern.'),
+    'CM-070': (ROADMAP, [], 'Copy Entities is not described in this tutorial.'),
+    'CM-071': (ROADMAP, [], 'Move Entities is not described in this tutorial; the earlier automatic match was a generic word.'),
+    'CM-072': (ROADMAP, [], 'Rotate Entities is not described in this tutorial (T8 p. 44 mentions Rotate in a tip; see CM-119).'),
+    'CM-073': (ROADMAP, [], 'Scale Entities is not described in this tutorial (T8 p. 44 mentions Scale in a tip; see CM-119).'),
+    'CM-076': (TEXT, [20], 'Aligned dimension.'),
+    'CM-079': (OTHER_PAGES, [29], 'Angular dimensions appear on T4 p. 29, not on the pages first cited.'),
+    'CM-082': (TEXT, [32, 33], 'Diameter dimension about a centerline.'),
+    'CM-088': (TEXT, [24], 'Arithmetic entered in the Modify dialog.'),
+    'CM-090': (TEXT, [23], 'Reverse or flip of a dimension.'),
+    'CM-091': (TEXT, [23, 24], 'Spinner increment setting.'),
+    'CM-092': (TEXT, [24], 'Marking dimensions to be imported into a drawing.'),
+    'CM-093': (ROADMAP, [], 'An arc-length dimension is not described; T5 p. 12 describes an angular dimension of an arc.'),
+    'CM-095': (ROADMAP, [15], 'T5 p. 15 describes the Fully Define Sketch tool; a selected-entity scope is not described.'),
+    'CM-096': (OTHER_DOC, [], 'Inferencing lines are described in T4 (pp. 9, 12), not on the T5 pages cited.'),
+    'CM-097': (ROADMAP, [], 'Constraint-preserving drag is not described on the cited pages.'),
+    'CM-100': (TEXT, [16, 33], 'Plane at an angle.'),
+    'CM-103': (TEXT, [16], 'Plane on a non-planar surface.'),
+    'CM-104': (TEXT, [16], 'Plane in the middle of two faces or planes.'),
+    'CM-106': (TEXT, [15, 16], 'Flip check box; Flip normal in Figure 6-17 (rendered page reviewed).'),
+    'CM-112': (TEXT, [15, 16], 'Plane offset from a planar face used as a sketching plane.'),
+    'CM-113': (TEXT, [15, 16, 33], 'Reference plane used as the sketching plane.'),
+    'CM-114': (ROADMAP, [], 'Associative update after an upstream change is not described on the cited pages.'),
+    'CM-115': (TEXT, [7, 16, 33], 'Normal To view.'),
+    'CM-116': (OTHER_PAGES, [18], 'Hiding a reference plane is described on T6 p. 18.'),
+    'CM-118': (TEXT, [44], 'Convert Entities on a model face.'),
+    'CM-119': (TEXT, [44], 'A tip uses Convert Entities, Rotate and Scale to build a sketch.'),
+    'CM-125': (TEXT, [20, 25], 'Mid Plane end condition.'),
+    'CM-133': (OTHER_PAGES, [37, 41], 'Reverse Direction is named for later features (T5 pp. 37, 41), not on the extrude pages cited.'),
+    'CM-135': (TEXT, [24], 'Dragging the preview arrow to set a blind depth.'),
+    'CM-137': (OTHER_DOC, [], 'Revolved Cut is described in T6 (pp. 26, 34, 36), not on the T5 pages cited.'),
+    'CM-139': (TEXT, [40, 41], 'Mid-Plane thin type.'),
+    'CM-141': (TEXT, [40], 'Thin feature of a closed sketch.'),
+    'CM-142': (TEXT, [40], 'Thin feature of an open sketch.'),
+    'CM-143': (ROADMAP, [40, 41], 'Thin feature types are described; a thin revolve specifically is not.'),
+    'CM-145': (TEXT, [9, 11], 'Selected Contours reuse of one sketch.'),
+    'CM-146': (TEXT, [28], 'Cut from an open sketch.'),
+    'CM-147': (OTHER_PAGES, [42], 'Flip side to cut is named on T6 p. 42.'),
+    'CM-148': (MENTION, [2], 'Draft is named in the tutorial introduction only.'),
+    'CM-149': (TEXT, [11, 13], 'Rib from a sketch.'),
+    'CM-156': (TEXT, [14, 21], 'Simple hole.'),
+    'CM-162': (TEXT, [43], 'Legacy hole.'),
+    'CM-164': (TEXT, [21, 22, 43], 'Standard, Type and Size lists.'),
+    'CM-168': (TEXT, [15, 22, 43], 'End conditions of holes.'),
+    'CM-169': (TEXT, [29, 30], 'Cosmetic thread standard and size.'),
+    'CM-170': (TEXT, [29], 'Cosmetic thread end condition.'),
+    'CM-176': (OTHER_DOC, [], 'A circular feature pattern is described in T8 (pp. 37-42) and a circular sketch pattern in T3 (pp. 14-16), not on the T7 pages cited.'),
+    'CM-186': (TEXT, [47], 'Distance-distance chamfer.'),
+    'CM-192': (TEXT, [26], 'TAB switches the 3D sketch plane.'),
+    'CM-193': (TEXT, [26], 'Drawing along an axis direction in a 3D sketch.'),
+    'CM-197': (ROADMAP, [20], 'Projected curves are described; choosing a projection branch is not.'),
+    'CM-198': (ROADMAP, [], 'A composite curve is not described; the 3D path on pp. 25-27 is one sketch.'),
+    'CM-199': (QUIZ, [49], 'A spiral is named only in a review question.'),
+    'CM-200': (ROADMAP, [], 'Endpoint and tangent frames are an implementation requirement, not course content.'),
+    'CM-202': (TEXT, [11], 'Shell with no removed face gives a closed hollow body.'),
+    'CM-203': (TEXT, [11], 'Shell on the inner side when Shell outward is cleared.'),
+    'CM-211': (TEXT, [17], 'A tip describes a thin sweep; its direction types are not described.'),
+    'CM-212': (ROADMAP, [17], 'A thin sweep is described; a mid-plane thin sweep is not.'),
+    'CM-213': (ROADMAP, [17], 'A thin sweep is described; a two-direction thin sweep is not.'),
+    'CM-215': (QUIZ, [48, 49], 'Sweep guide curves appear only in review questions on the cited pages.'),
+    'CM-217': (ROADMAP, [], 'A sweep corner transition is not described; the earlier match was the confirmation corner.'),
+    'CM-218': (QUIZ, [49], 'Preview sections appear only in a review question.'),
+    'CM-219': (TEXT, [32, 35, 36], 'Loft through ordered sections.'),
+    'CM-220': (TEXT, [35], 'Elliptical loft sections.'),
+    'CM-221': (QUIZ, [48], 'Open loft sections appear only in a review question.'),
+    'CM-222': (TEXT, [35, 46], 'Loft of closed sections.'),
+    'CM-225': (TEXT, [36, 37], 'Loft connectors.'),
+    'CM-228': (TEXT, [28], 'Material families in the material library.'),
+    'CM-229': (ROADMAP, [], 'Search, favorites and custom libraries are not described.'),
+    'CM-232': (TEXT, [42], 'Body selection filter for appearance.'),
+    'CM-240': (TEXT, [28], 'Moments of inertia.'),
+    'CM-242': (TEXT, [34, 35], 'Section centroid.'),
+    'CM-243': (TEXT, [35], 'Section moments and polar moment.'),
+    'CM-247': (TEXT, [33, 34], 'Section view.'),
+    'CM-248': (TEXT, [33, 34], 'Section plane or face.'),
+    'CM-249': (TEXT, [34], 'Section offset.'),
+    'CM-250': (ROADMAP, [21], 'The Standard list is described; ANSI Inch is not named.'),
+    'CM-251': (TEXT, [21], 'ANSI Metric is chosen in the tutorial.'),
+    'CM-252': (ROADMAP, [21], 'The Standard list is described; ISO is not named.'),
+    'CM-253': (ROADMAP, [21], 'The Standard list is described; DIN is not named (the earlier match was a word fragment).'),
+    'CM-254': (ROADMAP, [21], 'The Standard list is described; BSI is not named.'),
+    'CM-255': (ROADMAP, [21], 'The Standard list is described; JIS is not named.'),
+    'CM-256': (ROADMAP, [21], 'The Standard list is described; GB is not named.'),
+    'CM-257': (ROADMAP, [21], 'The Standard list is described; GOST is not named.'),
+}
+OTHER_SOURCE = {
+    'CM-096': {'T4': [9, 12]},
+    'CM-137': {'T6': [26, 34, 36]},
+    'CM-176': {'T3': [14, 15, 16], 'T8': [37, 38, 40, 42]},
+}
+# Pages found outside the cited set, added to the row's page index.
+ADD_PAGES = {'CM-079': [29], 'CM-116': [18], 'CM-147': [42], 'CM-241': [36]}
+
+# Source-stated restrictions, paraphrased with their pages.
+NONE = 'None stated on the cited pages.'
+FILLET = ('Operands are two nonparallel lines, two arcs, two splines, an arc and a line, a spline '
+          'and a line, or a spline and an arc; a fillet between arcs and a line depends on whether '
+          'the geometry can be extended; the intersection vertex may be selected; with Dimension each '
+          'fillet cleared, only the last set is dimensioned and the others get Equal relations '
+          '(T3 pp. 24-25).')
+CHAMFER = ('Two nonparallel lines, intersecting or not; a chamfer of non-intersecting lines depends '
+           'on their lengths and the distance; with Equal distance only Distance 1 is shown; a '
+           'chamfer that loses a sketch constraint asks for confirmation (T3 pp. 26-27).')
+OFFSET = 'Not for fit splines, already offset splines, or a self-intersecting result (T3 p. 32).'
+EXTEND = ('An entity that cannot reach the boundary extends to the apparent intersection; otherwise a '
+          'message says it cannot be extended (T3 pp. 11-12).')
+R = {}
+for k in ['CM-048', 'CM-049', 'CM-050', 'CM-051', 'CM-052', 'CM-053']:
+    R[k] = FILLET
+for k in ['CM-054', 'CM-055', 'CM-056']:
+    R[k] = CHAMFER
+R['CM-057'] = 'A chamfer that loses a sketch constraint asks for confirmation before it is made (T3 p. 27).'
+for k in ['CM-058', 'CM-061', 'CM-064', 'CM-065']:
+    R[k] = OFFSET
+R['CM-059'] = OFFSET[:-1] + '; with chain selection cleared, only the selected entity is offset (T3 p. 33).'
+R['CM-060'] = OFFSET[:-1] + '; Reverse is not shown when Bi-directional is selected (T3 p. 33).'
+R['CM-062'] = OFFSET[:-1] + '; Cap ends is available only with Bi-directional (T3 p. 33).'
+R['CM-063'] = R['CM-062']
+R['CM-046'] = R['CM-047'] = EXTEND
+for k in ['CM-038', 'CM-039', 'CM-040']:
+    R[k] = 'A line of a 3D sketch and a plane are selected (T4 pp. 14-15).'
+R['CM-083'] = R['CM-084'] = ('The Modify dialog is not shown while ordinate dimensions are placed; '
+                             'values are edited afterwards (T4 p. 21).')
+R['CM-092'] = 'Only marked dimensions are generated as model annotations in drawing views (T4 p. 24).'
+R['CM-130'] = R['CM-131'] = 'Available only after a base feature exists (T5 p. 23).'
+R['CM-132'] = 'Not available when Direction 1 uses Mid Plane (T5 p. 25).'
+R['CM-136'] = 'With more than one centerline, the axis of revolution must be chosen (T5 p. 36).'
+R['CM-146'] = 'A cut from an open sketch offers only Through All and Through All - Both (T6 p. 28).'
+R['CM-178'] = 'Faces mirrored about a plane or planar face must form a closed body (T7 p. 10).'
+R['CM-225'] = R['CM-226'] = ('With circular, elliptical or closed-spline start and end sections the '
+                             'preview shows one connector (T8 p. 35).')
+for k in ['CM-236', 'CM-237', 'CM-238', 'CM-239', 'CM-240']:
+    R[k] = 'The mass properties tool is unavailable without a solid model (T5 p. 28).'
+R['CM-241'] = ('Section properties of a closed sketch with non-intersecting closed loops come only '
+               'from the Section Properties tool (T5 p. 36).')
+
+# Operand matrices completed against T4 pp. 13-17.
+OPERANDS = {
+    'CM-017': ['Sketch origin', 'External axis', 'Point of another sketch'],
+    'CM-029': ['Line/Circle (T4 Figure 4-14)', 'ProjectedEdge/Circle'],
+    'CM-038': ['3D sketch line + plane or planar face'],
+    'CM-039': ['3D sketch line + plane or planar face'],
+    'CM-040': ['3D sketch line + plane or planar face'],
+}
+OPERAND_NOTES = {
+    'CM-017': 'T4 p. 13 lists sketch points, centre points, endpoints, spline control points and external origin, vertex, axis or points of another sketch.',
+    'CM-018': 'T4 p. 13 states two or more points without listing their kinds; the operand list follows CM-017.',
+    'CM-019': 'T4 p. 17 states a point on a line; ProjectedEdge is a roadmap extension.',
+    'CM-029': 'T4 p. 16: an arc, circle, spline or ellipse becomes tangent to an arc, circle, spline, ellipse, line or edge; this row holds line and edge tangency to arcs and circles.',
+}
+
+reopened = []
+for e in reg['entries']:
+    k = e['id']
+    s = SCAN[k]
+    if k in M:
+        basis, found, note = M[k]
+    else:
+        basis, found, note = TEXT, s['confirmed'], 'Every word of the variant is on the found pages (automated match of retained page text).'
+    if k in ADD_PAGES or basis == OTHER_PAGES:
+        e['pages'] = sorted(set(e['pages']) | set(ADD_PAGES.get(k, [])) | set(found))
+    # Implementation notes that sat in the source-restriction field move out of it.
+    old = e['restriction']
+    if old and k not in R and not old.startswith(('Refuse fit', 'Fillet trims', 'Two nonparallel')):
+        e['implementation_restriction'] = old
+    e['restriction'] = R.get(k, NONE)
+    if k in OPERANDS:
+        e['required_operand_cases'] = e.get('required_operand_cases', []) + OPERANDS[k]
+    rec = {'date': DATE, 'source_basis': basis, 'found_pages': found, 'note': note}
+    if k in OTHER_SOURCE:
+        rec['other_source_pages'] = OTHER_SOURCE[k]
+    if k in OPERAND_NOTES:
+        rec['operand_basis'] = OPERAND_NOTES[k]
+    # Status rule: Blocked only when every remaining item needs an outside input.
+    if e['status'] == 'Blocked' and e['milestone'] == 'CM1':
+        e['status'] = 'In progress'
+        reopened.append(k)
+        if 'dependency_note' in e:
+            e['dependency_note'] = e['dependency_note'].replace('The row stays Blocked:', 'The row stays open:')
+        rec['status_basis'] = ('In progress: available-Mac work remains (viewport picking, the listed operand '
+                               'cases, per-variant acceptance); was Blocked until 11 December 2026.')
+    elif e['status'] == 'Blocked' and e['milestone'] == 'CM3':
+        e['blocker'] = ('Only outside gates remain: physical devices, assistive technology, installed builds, '
+                        'other platforms and the full resource matrix (CM3.e).')
+        rec['status_basis'] = 'Blocked: implementation and native verification pass; only outside gates remain.'
+    elif k == 'CM-164':
+        e['blocker'] = ('R2: no independent check of the bundled datasets\' redistribution rights or values '
+                        '(CM9.a); the catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT (CM9.e).')
+        e['implementation_restriction'] = ('Native catalog search and size picker exist for the bundled sizes '
+                                          '(cm9.ui); the earlier note of no dataset or picker is superseded.')
+        rec['status_basis'] = 'Blocked: R2 redistribution gate and catalog breadth.'
+    elif e['status'] == 'Blocked':
+        rec['status_basis'] = 'Blocked: R1, no verified exact OCCT blend for this case.'
+    else:
+        rec['status_basis'] = 'In progress: available-Mac work or per-variant acceptance remains.'
+    if e.get('native_verification_status', '').startswith('Not run: native datum/support controls remain CM4.d'):
+        e['native_verification_status'] = ('Pass: CM4.d native display and CM4.e native authoring on the available '
+                                           'Mac at five Cocoa scales (see the two native fields below); the '
+                                           'earlier Not run entry predated CM4.d.')
+    e['reconciliation'] = rec
+
+reg['scope'] = reg['scope'].replace(
+    'this register remains in review until all source modes and restrictions have been reconciled.',
+    'source bases, restrictions and relation operand matrices were reconciled on 2026-12-11 '
+    '(docs/testing/core-modeling-cm0-a-reconciliation.md); course options outside the register await '
+    'a user decision.')
+PATH.write_text(json.dumps(reg, indent=2, ensure_ascii=False) + '\n')
+print('reopened', reopened)

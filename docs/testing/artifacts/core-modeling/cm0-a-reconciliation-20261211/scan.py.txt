@@ -1,0 +1,31 @@
+import json,re,sys
+root='docs/research/'
+reg=json.load(open(root+'core-modeling-coverage.json'))
+names={k:v['file'][:-4] for k,v in reg['sources'].items()}
+pages={k:{p['page']:p['text'] for p in json.load(open(root+'course-source-cache/'+n+'.json'))} for k,n in names.items()}
+stop=set('and or the to of a an with per from on in by for selected multiple editable live independent'.split())
+def words(v):
+    w=[x.lower() for x in re.findall(r"[A-Za-z0-9]+",v) if x.lower() not in stop and len(x)>2]
+    return w
+R=re.compile(r"[^.]*\b(cannot|can not|only|must|not available|not possible|unless|disabled|grayed|greyed|restricted|should not|will not)\b[^.]*\.",re.I)
+out={}
+for e in reg['entries']:
+    ws=words(e['variant'])+words(e['category'])
+    hits={}
+    cands=[]
+    for p in e['pages']:
+        t=pages[e['source']].get(p,'')
+        tl=t.lower()
+        h=[w for w in ws if w in tl]
+        hits[p]=h
+        for m in R.finditer(t.replace('\n',' ')):
+            s=m.group(0).strip()
+            if any(w in s.lower() for w in words(e['variant'])): cands.append((p,s[:260]))
+    vw=words(e['variant'])
+    conf=[p for p,h in hits.items() if vw and all(w in h for w in vw)]
+    part=[p for p,h in hits.items() if any(w in h for w in vw)]
+    out[e['id']]={'variant':e['variant'],'confirmed':conf,'partial':part,'cands':cands}
+json.dump(out,open(sys.argv[1],'w'),indent=1)
+nc=[k for k,v in out.items() if not v['confirmed']]
+print('fully confirmed',257-len(nc),'not',len(nc))
+for k in nc: print(k,out[k]['variant'],'partial',out[k]['partial'])

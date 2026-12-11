@@ -57,7 +57,8 @@ Last Updated: 2026-12-09
   `review/cm1-conic-conversion-20261210`, which keeps other converted circles and
   ellipses elliptical and lets a spline be tangent to fixed geometry; both on
   10 December 2026. `review/cm1-native-spline-operands-20261210` adds the native spline
-  test; it is not merged.
+  test; it is not merged. `review/cm0-a-register-reconciliation-20261211`, stacked on it,
+  reconciles the coverage register; it is not merged.
 - **Open work, in order:**
   1. Three stated requirements that CM5.e found not to hold need a decision; they
      are listed under CM5.e below.
@@ -105,7 +106,7 @@ device, resource or failure-injection evidence that this Mac does not provide in
 The lettered task boxes are in [docs/CORE_MODELING.md](docs/CORE_MODELING.md). Each
 task's record is in [task-status.json](docs/testing/task-status.json).
 
-- [/] **CM0: Baseline & Feasibility** — CM0.b, d and e pass. CM0.a is In progress (operand/restriction reconciliation open). CM0.c is Blocked: the full-round fillet experiment failed and general face blends are unproven.
+- [/] **CM0: Baseline & Feasibility** — CM0.b, d and e pass. CM0.a is In progress: the register reconciliation is done (11 December 2026; [verification](docs/testing/core-modeling-cm0-a-reconciliation.md)), and 15 course options with no row await a decision. CM0.c is Blocked: the full-round fillet experiment failed and general face blends are unproven.
 - [/] **CM1: Sketch Primitives & Relations** — Verified slices: five rectangle methods, four slot methods, ellipse/elliptical arc/parabola/spline, broader relations and cross-sketch Pierce. Relations to projected straight model edges and vertices pass on the available Mac (9 December 2026; [verification](docs/testing/core-modeling-cm1-model-edge-operands.md)). Converted circles and arcs in parallel planes stay circular, with read-only generated dimensions, so Concentric and Coradial use projected circular edges (10 December 2026; [verification](docs/testing/core-modeling-cm1-analytic-conversion.md)). Other converted circles and ellipses stay elliptical, and spline and ellipse tangency and spline control points of projected edges pass (10 December 2026; [verification](docs/testing/core-modeling-cm1-conic-conversion.md)). The spline cases also pass natively at five Cocoa scales (10 December 2026; [verification](docs/testing/core-modeling-cm1-spline-native.md)). Open: the upstream repair natively, viewport picking, and per-variant acceptance.
 - [/] **CM2: Sketch Editing**
   - [x] Straight-line trim (to closest, inside/outside) and dynamic extend slice.

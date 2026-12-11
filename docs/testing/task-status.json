@@ -1675,12 +1675,13 @@
   },
   "CM0.a": {
     "status": "In progress",
-    "scope": "257 scheduled rows with page/task/fixture mappings; operand/restriction reconciliation still open. Restored original PDFs verified against original hashes on 2026-10-23; source-unavailability blocker cleared.",
+    "scope": "257 scheduled rows with page/task/fixture mappings; on 11 December 2026 the source basis, source-stated restrictions, relation operand matrices and status reasons of all 257 rows were reconciled and are machine-checked; 15 course options with no row await a user decision. Restored original PDFs verified against original hashes on 2026-10-23; source-unavailability blocker cleared.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
       "docs/research/core-modeling-coverage.json",
-      "docs/testing/artifacts/core-modeling/source-restoration-2026-10-23.json"
+      "docs/testing/artifacts/core-modeling/source-restoration-2026-10-23.json",
+      "docs/testing/core-modeling-cm0-a-reconciliation.md"
     ]
   },
   "CM0.b": {

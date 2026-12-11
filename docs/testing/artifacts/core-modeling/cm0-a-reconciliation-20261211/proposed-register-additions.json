@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-11",
+  "status": "Proposed; not added. Awaiting a user decision.",
+  "proposals": [
+    {
+      "option": "Line Horizontal and Vertical relations, including external edges, planes and axes acting as lines",
+      "source": "T4 p.13",
+      "suggested_milestone": "CM1",
+      "note": "Implemented as baseline relations since Module 3; no CM register row traces them."
+    },
+    {
+      "option": "Parallel and Perpendicular relations",
+      "source": "T4 p.14",
+      "suggested_milestone": "CM1",
+      "note": "Baseline relations; no CM row."
+    },
+    {
+      "option": "Equal relation of line lengths",
+      "source": "T4 p.17",
+      "suggested_milestone": "CM1",
+      "note": "CM-035/036 cover arc and circle radii only."
+    },
+    {
+      "option": "Existing Relations rollout: delete one or all relations; Display/Delete Relations",
+      "source": "T4 pp.13, 18, 36",
+      "suggested_milestone": "CM1",
+      "note": "Relation management workflow."
+    },
+    {
+      "option": "Make Horizontal and Make Collinear buttons",
+      "source": "T4 pp.31-32",
+      "suggested_milestone": "CM1 or CM3",
+      "note": "Needs a reading of the pages to place."
+    },
+    {
+      "option": "Perimeter Circle tool",
+      "source": "T3 p.6",
+      "suggested_milestone": "CM1",
+      "note": "Circle creation method."
+    },
+    {
+      "option": "Grid and snap settings (Grid/Snap, System Snaps)",
+      "source": "T2 pp.14-15, 24, 33; T3 pp.5, 19",
+      "suggested_milestone": "CM3",
+      "note": "Inference and snapping settings."
+    },
+    {
+      "option": "Instances to Skip in sketch and feature patterns",
+      "source": "T3 Figure 3-10 (p.14); T7 p.19",
+      "suggested_milestone": "CM2 and CM6",
+      "note": "Listed in the CM6 plan item 0.4."
+    },
+    {
+      "option": "Simple Hole tool, distinct from Hole Wizard",
+      "source": "T7 p.14",
+      "suggested_milestone": "CM6",
+      "note": "Listed in the CM6 plan item 0.4."
+    },
+    {
+      "option": "Vertex chamfer",
+      "source": "T7 p.2 (objectives)",
+      "suggested_milestone": "CM6",
+      "note": "Listed in the CM6 plan item 0.4."
+    },
+    {
+      "option": "Face fillet with a hold line",
+      "source": "T7 p.50",
+      "suggested_milestone": "CM6",
+      "note": "Face fillets are Blocked by R1 (CM-183)."
+    },
+    {
+      "option": "Pattern callouts",
+      "source": "T7 p.18",
+      "suggested_milestone": "CM6",
+      "note": "Listed in the CM6 plan item 0.4."
+    },
+    {
+      "option": "Contour Select Tool",
+      "source": "T7 pp.37, 39",
+      "suggested_milestone": "CM5",
+      "note": "May be covered by CM-144 Selected contours; needs a reading."
+    },
+    {
+      "option": "Wireframe display style",
+      "source": "T7 p.7",
+      "suggested_milestone": "CM9",
+      "note": "CM-245/246 cover hidden lines visible and shaded with edges only."
+    },
+    {
+      "option": "Machine Threads option of cosmetic threads",
+      "source": "T7 p.29",
+      "suggested_milestone": "CM6",
+      "note": "Thread standard detail."
+    }
+  ]
+}

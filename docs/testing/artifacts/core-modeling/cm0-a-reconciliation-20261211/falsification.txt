@@ -1,0 +1,7 @@
+1. a Blocked row without a blocker: exit=1 AssertionError: CM-183
+2. an empty source restriction: exit=1 AssertionError: CM-001
+3. an implementation note back in the restriction field: exit=1 AssertionError: CM-150
+4. a relation row without operand cases: exit=1 AssertionError: CM-038
+5. a found page outside the page index: exit=1 AssertionError: CM-002
+6. a status reason that disagrees with the status: exit=1 AssertionError: CM-017
+7. the stale CM4 native entry restored: exit=1 AssertionError: CM-098
