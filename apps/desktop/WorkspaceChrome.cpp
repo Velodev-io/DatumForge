@@ -59,6 +59,27 @@ void MainWindow::buildCommandTabs() {
     connect(relations, &QAction::triggered, sketchPanel, &SketchPanel::displayRelations);
     auto *remove = add("sketch.delete", "Delete");
     connect(remove, &QAction::triggered, sketchPanel, &SketchPanel::removeSelection);
+    // CM2 sketch editing operations: each opens its PropertyManager in the active sketch.
+    for (auto [id, title, family, mode] :
+         std::initializer_list<std::tuple<const char *, const char *, const char *, const char *>>{
+             {"sketch.op.Fillet", "Sketch Fillet", "Fillet", "Fillet"},
+             {"sketch.op.Chamfer", "Sketch Chamfer", "Fillet", "Chamfer"},
+             {"sketch.op.Offset", "Offset Entities", "Offset", "Offset entities"},
+             {"sketch.op.Mirror", "Mirror Entities", "Mirror", "Mirror"},
+             {"sketch.op.DynamicMirror", "Dynamic Mirror", "Mirror", "Dynamic mirror"},
+             {"sketch.op.LinearPattern", "Linear Sketch Pattern", "Pattern", "Linear pattern"},
+             {"sketch.op.CircularPattern", "Circular Sketch Pattern", "Pattern",
+              "Circular pattern"},
+             {"sketch.op.Move", "Move Entities", "Move", "Move"},
+             {"sketch.op.Copy", "Copy Entities", "Move", "Copy"},
+             {"sketch.op.Rotate", "Rotate Entities", "Move", "Rotate"},
+             {"sketch.op.Scale", "Scale Entities", "Move", "Scale"}}) {
+        auto *action = add(id, title);
+        connect(action, &QAction::triggered, sketchPanel,
+                [this, family = QString(family), mode = QString(mode)] {
+                    sketchPanel->beginEditOperation(family, mode);
+                });
+    }
     auto *group = new QActionGroup(this);
     group->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
     for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Perimeter Circle", "Arc",
@@ -162,6 +183,13 @@ void MainWindow::buildCommandTabs() {
                     "sketch.dimension",
                     "sketch.ordinates",
                     "sketch.pathLength",
+                    "",
+                    "sketch.op.Fillet",
+                    "sketch.op.Offset",
+                    "sketch.op.Mirror",
+                    "sketch.op.LinearPattern",
+                    "sketch.op.Move",
+                    "",
                     "sketch.infer",
                     "sketch.fullyDefine",
                     "sketch.displayRelations",
@@ -223,6 +251,34 @@ void MainWindow::buildCommandTabs() {
     circleButton->setObjectName("sketchCircleFlyout");
     circleButton->setMenu(circleMenu);
     circleButton->setPopupMode(QToolButton::MenuButtonPopup);
+    // The editing tools share flyouts as in SOLIDWORKS: Fillet/Chamfer, Mirror/Dynamic Mirror,
+    // Linear/Circular pattern and Move/Copy/Rotate/Scale.
+    for (auto [first, name, members] :
+         std::initializer_list<std::tuple<const char *, const char *, QStringList>>{
+             {"sketch.op.Fillet", "sketchFilletFlyout", {"sketch.op.Fillet", "sketch.op.Chamfer"}},
+             {"sketch.op.Mirror",
+              "sketchMirrorFlyout",
+              {"sketch.op.Mirror", "sketch.op.DynamicMirror"}},
+             {"sketch.op.LinearPattern",
+              "sketchPatternFlyout",
+              {"sketch.op.LinearPattern", "sketch.op.CircularPattern"}},
+             {"sketch.op.Move",
+              "sketchMoveFlyout",
+              {"sketch.op.Move", "sketch.op.Copy", "sketch.op.Rotate", "sketch.op.Scale"}}}) {
+        auto *button = qobject_cast<QToolButton *>(sketchBar->widgetForAction(commands.get(first)));
+        if (!button)
+            continue;
+        auto *menu = new QMenu(button);
+        for (auto id : members) {
+            auto *action = commands.get(id);
+            menu->addAction(action);
+            connect(action, &QAction::triggered, button,
+                    [button, action] { button->setDefaultAction(action); });
+        }
+        button->setObjectName(name);
+        button->setMenu(menu);
+        button->setPopupMode(QToolButton::MenuButtonPopup);
+    }
     arcButton->setObjectName("sketchArcFlyout");
     arcButton->setMenu(arcMenu);
     arcButton->setPopupMode(QToolButton::MenuButtonPopup);
@@ -330,6 +386,11 @@ void MainWindow::refreshCommandTabs() {
     available("sketch.fullyDefine", editing && idle && sketchPanel->proposalAvailable(),
               "Create geometry in an active sketch");
     available("sketch.displayRelations", editing && idle, "Edit a sketch");
+    for (auto id : {"sketch.op.Fillet", "sketch.op.Chamfer", "sketch.op.Offset", "sketch.op.Mirror",
+                    "sketch.op.DynamicMirror", "sketch.op.LinearPattern",
+                    "sketch.op.CircularPattern", "sketch.op.Move", "sketch.op.Copy",
+                    "sketch.op.Rotate", "sketch.op.Scale"})
+        available(id, editing && idle && !sketchPanel->is3DSketch(), "Edit a 2D sketch");
     available("sketch.delete", editing && idle && !sketchPanel->selectedEntity().isEmpty(),
               "Select geometry in an active sketch");
     available("sketch.grid", part, "Open a Part document");

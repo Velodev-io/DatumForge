@@ -325,15 +325,13 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     auto *editForm = new QFormLayout(lineEditGroup);
     editForm->setRowWrapPolicy(QFormLayout::WrapAllRows);
     editForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    auto *help = new QLabel(
-        "Choose a line and boundaries, then pick an interval or endpoint half. Empty boundaries "
-        "use all curves. Conic/spline boundaries are supported; edit rectangle/slot members as a "
-        "group.");
-    help->setWordWrap(true);
-    editForm->addRow(help);
+    lineEditHelp = new QLabel;
+    lineEditHelp->setObjectName("lineEditHelp");
+    lineEditHelp->setWordWrap(true);
+    editForm->addRow(lineEditHelp);
     lineEditMode = new QComboBox;
     lineEditMode->setObjectName("lineEditMode");
-    lineEditMode->addItems(sketch::lineEditModes());
+    lineEditMode->addItems(editOperationModes({}));
     editForm->addRow("Method", lineEditMode);
     lineEditSource = new QComboBox;
     lineEditSource->setObjectName("lineEditSource");
@@ -352,7 +350,72 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     };
     lineEditX = editInput("Pick X", "lineEditPickX");
     lineEditY = editInput("Pick Y", "lineEditPickY");
-    lineEditPreview = new QPushButton("Preview line edit");
+    editPick2X = editInput("Second pick X", "lineEditPick2X");
+    editPick2Y = editInput("Second pick Y", "lineEditPick2Y");
+    // The operations' parameters, keyed by the worker's request field. Lengths are in the
+    // document unit and angles in degrees; both are converted when the request is built.
+    editMirrorLine = new QComboBox;
+    editMirrorLine->setObjectName("sketchEditMirrorLine");
+    editForm->addRow("Mirror about", editMirrorLine);
+    editMethod = new QComboBox;
+    editMethod->setObjectName("sketchEditMethod");
+    editMethod->addItems({"Equal distance", "Unequal distance", "Angle distance"});
+    editForm->addRow("Chamfer type", editMethod);
+    editCaps = new QComboBox;
+    editCaps->setObjectName("sketchEditCaps");
+    editCaps->addItems({"None", "Line", "Arc"});
+    editForm->addRow("Cap ends", editCaps);
+    for (auto [key, label, initial] :
+         std::initializer_list<std::tuple<const char *, const char *, const char *>>{
+             {"radius", "Radius", "5"},
+             {"distance", "Distance", "5"},
+             {"distance1", "Distance 1", "5"},
+             {"distance2", "Distance 2", "3"},
+             {"angle", "Angle (deg)", "45"},
+             {"count1", "Instances, direction 1", "3"},
+             {"spacing1", "Spacing, direction 1", "10"},
+             {"angle1", "Angle, direction 1 (deg)", "0"},
+             {"count2", "Instances, direction 2", "1"},
+             {"spacing2", "Spacing, direction 2", "10"},
+             {"angle2", "Angle, direction 2 (deg)", "90"},
+             {"count", "Instances", "4"},
+             {"spacing", "Angle between instances (deg)", "90"},
+             {"center_x", "Center X", "0"},
+             {"center_y", "Center Y", "0"},
+             {"delta_x", "Delta X", "10"},
+             {"delta_y", "Delta Y", "0"},
+             {"base_x", "Base point X", "0"},
+             {"base_y", "Base point Y", "0"},
+             {"factor", "Scale factor", "2"}}) {
+        auto *field = editInput(label, QString("sketchEdit_") + key);
+        field->setText(initial);
+        editNumbers.insert(key, field);
+    }
+    for (auto [key, label] : std::initializer_list<std::pair<const char *, const char *>>{
+             {"shared_radius", "Equal radius to an existing arc"},
+             {"reverse", "Reverse direction"},
+             {"bidirectional", "Bidirectional"},
+             {"make_construction", "Make base construction"},
+             {"equal_spacing", "Equal spacing"},
+             {"copy", "Keep original (copy)"}}) {
+        auto *check = new QCheckBox(label);
+        check->setObjectName(QString("sketchEdit_") + key);
+        check->setChecked(QString(key) == "equal_spacing");
+        editForm->addRow(check);
+        editChecks.insert(key, check);
+        connect(check, &QCheckBox::toggled, this, [this] {
+            if (!syncing)
+                clearLineEdit();
+        });
+    }
+    for (auto *combo : {editMirrorLine, editMethod, editCaps})
+        connect(combo, &QComboBox::currentIndexChanged, this, [this] {
+            if (!syncing) {
+                clearLineEdit();
+                layoutSketchEdit();
+            }
+        });
+    lineEditPreview = new QPushButton("Preview");
     lineEditPreview->setObjectName("previewLineEdit");
     editForm->addRow(lineEditPreview);
     lineEditDisclosure = new QListWidget;
@@ -363,16 +426,25 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     lineEditConsent = new QCheckBox("Remove the listed constraints");
     lineEditConsent->setObjectName("lineEditConsent");
     editForm->addRow(lineEditConsent);
-    lineEditApply = new QPushButton("Apply line edit to draft");
+    lineEditApply = new QPushButton("Apply to draft");
     lineEditApply->setObjectName("applyLineEdit");
     editForm->addRow(lineEditApply);
-    lineEditCancel = new QPushButton("Cancel line edit preview");
+    lineEditCancel = new QPushButton("Cancel");
     lineEditCancel->setObjectName("cancelLineEdit");
     editForm->addRow(lineEditCancel);
     form->addRow(lineEditGroup);
     connect(lineEditPreview, &QPushButton::clicked, this,
             [this] { guard([&] { requestLineEdit(); }); });
-    connect(lineEditCancel, &QPushButton::clicked, this, &SketchPanel::clearLineEdit);
+    connect(lineEditCancel, &QPushButton::clicked, this, [this] {
+        // Cancel drops a pending preview; with none pending it closes the operation.
+        if (!lineEditBefore.empty() || editOperation.isEmpty()) {
+            clearLineEdit();
+            return;
+        }
+        editOperation.clear();
+        updateToolFields();
+        context->setText("Sketch editing operation closed · draft unchanged");
+    });
     connect(lineEditConsent, &QCheckBox::toggled, this, [this] {
         lineEditApply->setEnabled(!lineEditCandidate.empty() && (lineEditDisclosure->count() == 0 ||
                                                                  lineEditConsent->isChecked()));
@@ -391,20 +463,27 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             draft = std::move(candidate);
             selectedId.clear();
             relationSelectionOrder.clear();
+            auto family = editOperation;
+            editOperation.clear();
             remember(std::move(before));
             rebuild();
-            context->setText("Line edit applied to draft · Finish Sketch to commit");
+            context->setText((family.isEmpty() ? QString("Line edit") : family) +
+                             " applied to draft · Finish Sketch to commit");
         });
     });
-    for (auto *field : {lineEditX, lineEditY})
+    QList<QLineEdit *> editFields{lineEditX, lineEditY, editPick2X, editPick2Y};
+    editFields.append(editNumbers.values());
+    for (auto *field : editFields)
         connect(field, &QLineEdit::textChanged, this, [this] {
             if (!syncing)
                 clearLineEdit();
         });
     for (auto *combo : {lineEditMode, lineEditSource})
         connect(combo, &QComboBox::currentIndexChanged, this, [this] {
-            if (!syncing)
+            if (!syncing) {
                 clearLineEdit();
+                layoutSketchEdit();
+            }
         });
     connect(lineEditBoundaries, &QListWidget::itemSelectionChanged, this, [this] {
         if (!syncing)
@@ -659,8 +738,23 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     connect(view, &SketchView::clicked, this, [this](double a, double b) {
         if (editing && tool->currentText() == "Trim / extend") {
             double unit = domain::toSI(1, "length", property("units").toString());
-            lineEditX->setText(preciseNumber(a / unit));
-            lineEditY->setText(preciseNumber(b / unit));
+            // Corner keeps the part of each curve clicked: the first click picks on the first
+            // curve, the second on the second and previews.
+            if (lineEditMode->currentText() == "Corner" && !cornerFirstPick) {
+                lineEditX->setText(preciseNumber(a / unit));
+                lineEditY->setText(preciseNumber(b / unit));
+                cornerFirstPick = true;
+                context->setText("Corner · click the part of the second curve to keep");
+                return;
+            }
+            if (lineEditMode->currentText() == "Corner") {
+                editPick2X->setText(preciseNumber(a / unit));
+                editPick2Y->setText(preciseNumber(b / unit));
+                cornerFirstPick = false;
+            } else {
+                lineEditX->setText(preciseNumber(a / unit));
+                lineEditY->setText(preciseNumber(b / unit));
+            }
             guard([&] { requestLineEdit(); });
             return;
         }
@@ -838,6 +932,8 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             view->showSketch(current(), selectedId, editing);
         view->setSelectedIds(relationSelectionOrder);
         updateSelection();
+        if (!editOperation.isEmpty() && lineEditBefore.empty())
+            takeEditSelection();
         emit selectionChanged();
     });
     connect(preview, &QPushButton::clicked, this, &SketchPanel::previewDraft);
@@ -1700,7 +1796,13 @@ void SketchPanel::updateToolFields() {
     auto *form = qobject_cast<QFormLayout *>(x->parentWidget()->layout());
     auto t = tool->currentText();
     bool draw = t != "Select / drag" && t != "Trim / extend" && t != "Smart Dimension";
-    lineEditGroup->setVisible(editing && t == "Trim / extend");
+    // A sketch editing operation runs under Select / drag; another tool closes it.
+    if (!editing || (t != "Select / drag" && !editOperation.isEmpty())) {
+        if (!editOperation.isEmpty())
+            clearLineEdit();
+        editOperation.clear();
+    }
+    refreshLineEdit();
     bool arc = t == "Arc" || t == "3 Point Arc" || t == "Tangent Arc";
     rootForm->setRowVisible(splineDegree, t == "Spline");
     rootForm->setRowVisible(splineClosed, t == "Spline");
@@ -2183,6 +2285,8 @@ void SketchPanel::selectEntity(QString id) {
         view->showSketch(current(), selectedId, editing);
     updateRelations();
     updateSelection();
+    if (!editOperation.isEmpty() && lineEditBefore.empty())
+        takeEditSelection();
     emit selectionChanged();
 }
 void SketchPanel::toggleEntity(QString id) {
