@@ -209,6 +209,11 @@ void SketchView::setCurveInput(QString kind, std::vector<sketch::Vec2> inputs, i
     curveInputs = std::move(inputs);
     curveDegree = degree;
     curveClosed = closed;
+    if (kind == "Perimeter Circle")
+        setAccessibleDescription(
+            QString("Perimeter Circle · click point %1 of 3 on the circle · click a line to make "
+                    "it tangent · Esc to cancel")
+                .arg(std::min<int>(curveInputs.size() + 1, 3)));
     if (sketch::advancedCurve(kind)) {
         QStringList stages =
             kind == "Parabola" ? QStringList{"focus", "vertex", "first extent", "last extent"}
@@ -733,6 +738,22 @@ void SketchView::paintEvent(QPaintEvent *) {
                 }
             } else
                 p.drawLine(screen(*inputAnchor), screen(cursor));
+        } else if (tool == "Perimeter Circle") {
+            // CM-263: the circle through the clicks so far and the pointer.
+            auto inputs = curveInputs;
+            inputs.push_back(cursor);
+            for (auto q : inputs)
+                p.drawEllipse(screen(q), 3, 3);
+            if (inputs.size() == 3) {
+                try {
+                    sketch::Sketch preview;
+                    auto &e = preview.entity(sketch::createPerimeterCircle(
+                        preview, {inputs[0], inputs[1], inputs[2]}, {}));
+                    drawRound(p, preview.entity(e.a).point, e.radius, 0, tau);
+                } catch (const domain::Error &) {
+                }
+            } else
+                p.drawLine(screen(*inputAnchor), screen(cursor));
         } else if (tool == "Rectangle") {
             auto inputs = rectangleInputs;
             inputs.push_back(cursor);
@@ -754,7 +775,8 @@ void SketchView::paintEvent(QPaintEvent *) {
         } else
             p.drawLine(screen(*inputAnchor), screen(cursor));
     }
-    if (editable && (tool == "Rectangle" || tool == "Slot" || sketch::advancedCurve(tool))) {
+    if (editable && (tool == "Rectangle" || tool == "Slot" || tool == "Perimeter Circle" ||
+                     sketch::advancedCurve(tool))) {
         p.setPen(dark ? QColor(255, 218, 140) : QColor(142, 86, 11));
         p.drawText(QPointF(14, 52), accessibleDescription());
     }
@@ -1155,6 +1177,7 @@ void SketchView::mousePressEvent(QMouseEvent *e) {
             primitivePressed = tool == "Rectangle" || tool == "Line" || tool == "Slot" ||
                                sketch::advancedCurve(tool);
             auto p = snapPoint(local(e->position()));
+            pressedPick = pick(e->position());
             if (!((sketch::advancedCurve(tool) && !curveInputs.empty() &&
                    sketch::length(p, curveInputs.back()) < 1e-9) ||
                   (tool == "Rectangle" && rectangleInputs.size() == 2 &&

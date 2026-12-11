@@ -8,10 +8,14 @@
 #include "sketch/Dimensions.hpp"
 #include "sketch/LineEditing.hpp"
 #include "sketch/Slots.hpp"
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLocale>
+#include <QMouseEvent>
 #include <QRegularExpression>
 #include <QScrollArea>
 #include <QShortcut>
@@ -20,6 +24,7 @@
 #include <QStandardItemModel>
 #include <QTimer>
 #include <QToolButton>
+#include <QTreeWidget>
 #include <QVBoxLayout>
 namespace cad {
 using sketch::fields;
@@ -78,6 +83,17 @@ bool batchRelation(QString kind) {
     return QStringList{"Horizontal", "Vertical",   "Collinear", "Parallel", "Perpendicular",
                        "Equal",      "Concentric", "Coradial",  "Merge",    "Fixed"}
         .contains(kind);
+}
+// A selection the relation applies to member by member: more than two entities, or two lines
+// made Horizontal or Vertical ("one or more lines", T4 p13), or two entities Fixed.
+bool batchSelection(const sketch::Sketch &s, const QString &kind, const QStringList &ids) {
+    if (!batchRelation(kind) || ids.size() < 2)
+        return false;
+    if (ids.size() > 2 || kind == "Fixed")
+        return true;
+    return (kind == "Horizontal" || kind == "Vertical") &&
+           std::all_of(ids.begin(), ids.end(),
+                       [&](auto id) { return s.entity(id).kind == "Line"; });
 }
 std::vector<sketch::Constraint> relationBatch(const sketch::Sketch &s, QString kind,
                                               const QStringList &ids) {
@@ -162,9 +178,9 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     edit = button("Edit selected sketch", "editSketchButton");
     tool = new QComboBox;
     tool->setObjectName("sketchTool");
-    tool->addItems({"Point", "Line", "Polyline", "Rectangle", "Circle", "Arc", "3 Point Arc",
-                    "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola", "Spline",
-                    "Select / drag", "Trim / extend", "Smart Dimension"});
+    tool->addItems({"Point", "Line", "Polyline", "Rectangle", "Circle", "Perimeter Circle", "Arc",
+                    "3 Point Arc", "Tangent Arc", "Slot", "Ellipse", "EllipticalArc", "Parabola",
+                    "Spline", "Select / drag", "Trim / extend", "Smart Dimension"});
     tool->setCurrentText("Select / drag");
     form->addRow("Tool", tool);
     automaticRelations = new QCheckBox("Automatic relations");
@@ -530,6 +546,33 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     constraints->setObjectName("sketchConstraints");
     constraints->setMaximumHeight(110);
     form->addRow("Constraints", constraints);
+    // Existing Relations of the selected entities (T4 p. 18): their status, Delete and
+    // Delete All.
+    existingRelations = new QListWidget;
+    existingRelations->setObjectName("sketchExistingRelations");
+    existingRelations->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    existingRelations->setMaximumHeight(90);
+    form->addRow("Existing relations", existingRelations);
+    deleteExisting = button("Delete", "deleteExistingRelation");
+    deleteAllExisting = button("Delete All", "deleteAllExistingRelations");
+    connect(deleteExisting, &QPushButton::clicked, this, [this] {
+        guard([&] {
+            QStringList ids;
+            for (auto *item : existingRelations->selectedItems())
+                ids << item->data(Qt::UserRole).toString();
+            domain::check(!ids.empty(), "InvalidInput", "Select an existing relation to delete");
+            deleteRelations(ids);
+        });
+    });
+    connect(deleteAllExisting, &QPushButton::clicked, this, [this] {
+        guard([&] {
+            QStringList ids;
+            for (int i = 0; i < existingRelations->count(); ++i)
+                ids << existingRelations->item(i)->data(Qt::UserRole).toString();
+            domain::check(!ids.empty(), "InvalidInput", "The selection has no relations");
+            deleteRelations(ids);
+        });
+    });
     connect(constraints, &QListWidget::currentRowChanged, this, [this](int row) {
         if (syncing || !editing || draft.empty() || row < 0 ||
             size_t(row) >= current().constraints.size())
@@ -584,6 +627,9 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
         }
     });
     connect(tool, &QComboBox::currentTextChanged, this, [this] {
+        relationPopupArmed = false;
+        if (relationPopupTimer)
+            hideRelationPopup();
         clearDimensionInput();
         clearLineEdit();
         clicks.clear();
@@ -698,6 +744,16 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             });
     connect(view, &SketchView::selected, this, &SketchPanel::selectEntity);
     connect(view, &SketchView::selectionToggled, this, &SketchPanel::toggleEntity);
+    // CM-262: a canvas pick arms the pop-up relation toolbar; the handlers above have
+    // already updated the selection when these run.
+    relationPopupTimer = new QTimer(this);
+    relationPopupTimer->setSingleShot(true);
+    relationPopupTimer->setInterval(400);
+    connect(relationPopupTimer, &QTimer::timeout, this, &SketchPanel::showRelationPopup);
+    connect(view, &SketchView::selected, this, &SketchPanel::armRelationPopup);
+    connect(view, &SketchView::selectionToggled, this, &SketchPanel::armRelationPopup);
+    connect(view, &SketchView::canceled, this, &SketchPanel::hideRelationPopup);
+    view->installEventFilter(this);
     connect(view, &SketchView::dragStarted, this, [this](QString, double x, double y) {
         if (editing) {
             dragFeedback.clear();
@@ -774,6 +830,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             if (!relationSelectionOrder.contains(id))
                 relationSelectionOrder.append(id);
         updateRelations();
+        refreshExistingRelations();
         selectedId = selected.empty() ? QString() : selected.first()->data(Qt::UserRole).toString();
         if (is3D)
             view->setSpatialDrawing(currentSpatial());
@@ -943,6 +1000,9 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                 conflict.append(id.toString());
             for (auto id : d.value("redundant").toArray())
                 redundant.append(id.toString());
+            conflictingRelations = QSet<QString>(conflict.begin(), conflict.end());
+            redundantRelations = QSet<QString>(redundant.begin(), redundant.end());
+            refreshExistingRelations();
             for (int i = 0; i < constraints->count(); ++i) {
                 auto *row = constraints->item(i);
                 auto id = current().constraints[i].id;
@@ -1152,6 +1212,9 @@ void SketchPanel::install(QCborMap d, bool idle) {
         }
         draftSpatial = acceptedSpatial;
         editing = false;
+        relationPopupArmed = false;
+        if (relationPopupTimer)
+            hideRelationPopup();
         is3D = false;
         pendingArcJoin.reset();
         resumeLineTool.clear();
@@ -1479,6 +1542,9 @@ void SketchPanel::discard() {
         return;
     if (is3D) {
         editing = false;
+        relationPopupArmed = false;
+        if (relationPopupTimer)
+            hideRelationPopup();
         is3D = false;
         draftSpatial = acceptedSpatial;
         draftSpatialUndo.clear();
@@ -1507,6 +1573,9 @@ void SketchPanel::discard() {
     draft = accepted;
     selectedId.clear();
     editing = false;
+    relationPopupArmed = false;
+    if (relationPopupTimer)
+        hideRelationPopup();
     draftUndo.clear();
     draftRedo.clear();
     clicks.clear();
@@ -1686,6 +1755,7 @@ void SketchPanel::rebuild() {
         view->showSketch(s, selectedId, editing);
     } else
         view->clearSketch();
+    refreshExistingRelations();
     view->setInputAnchor(clicks.empty() ? std::nullopt : std::optional(clicks.back()));
     view->setRectangleInput(rectangleMethod->currentText(), clicks);
     view->setSlotInput(slotMethod->currentText(), clicks);
@@ -1787,6 +1857,24 @@ void SketchPanel::addAt(sketch::Vec2 p, bool snapInput) {
             domain::check(a && b, "InvalidInput", "Numeric arc angles required");
             s.arc(point(p), r, domain::toSI(startAngle, "angle", "deg"),
                   domain::toSI(sweepAngle, "angle", "deg"), c);
+        }
+    } else if (t == "Perimeter Circle") {
+        // CM-263: three clicks on the periphery. A click on a line, circle or arc makes the
+        // circle tangent to it; a click on a point puts the point on the circle.
+        if (nextClicks.empty())
+            perimeterPicks.clear();
+        nextClicks.push_back(p);
+        // Only a canvas click carries the entity under the pointer.
+        auto hit = snapInput ? view->pressedEntity() : QString();
+        bool known = std::any_of(s.entities.begin(), s.entities.end(),
+                                 [&](const auto &e) { return e.id == hit; });
+        perimeterPicks.append(known ? hit : QString());
+        if (nextClicks.size() == 3) {
+            sketch::createPerimeterCircle(
+                s, {nextClicks[0], nextClicks[1], nextClicks[2]},
+                {perimeterPicks.value(0), perimeterPicks.value(1), perimeterPicks.value(2)}, c);
+            nextClicks.clear();
+            perimeterPicks.clear();
         }
     } else if (sketch::advancedCurve(t)) {
         domain::check(nextClicks.size() < 63, "ResourceLimit", "At most 63 input control points");
@@ -2705,49 +2793,13 @@ void SketchPanel::updateRelations() {
                                                            pierceBranch, repairPierce})
         form->setRowVisible(field, kind == "Pierce");
     repairPierce->setEnabled(!client->outstanding());
-    auto selected = entities->selectedItems();
-    QStringList ids;
-    for (auto id : relationSelectionOrder)
-        for (auto *item : selected)
-            if (item->data(Qt::UserRole).toString() == id)
-                ids.append(id);
-    for (auto *item : selected) {
-        auto id = item->data(Qt::UserRole).toString();
-        if (!ids.contains(id))
-            ids.append(id);
-    }
+    auto ids = relationIds();
     auto *model = qobject_cast<QStandardItemModel *>(relation->model());
-    for (auto id : ids)
-        if (std::none_of(current().entities.begin(), current().entities.end(),
-                         [&](auto &entity) { return entity.id == id; })) {
-            for (int i = 0; i < relation->count(); ++i) {
-                model->item(i)->setEnabled(false);
-                model->item(i)->setToolTip("Selection changed; select geometry again");
-            }
-            addConstraint->setEnabled(false);
-            return;
-        }
     for (int i = 0; i < relation->count(); ++i) {
-        QString a = ids.value(0), b = ids.value(1), third = ids.value(2);
         auto kind = relation->itemData(i).toString();
         if (kind.isEmpty())
             kind = relation->itemText(i);
-        relationOperands(current(), kind, a, b, third);
-        QString reason;
-        if (ids.size() > 2 && batchRelation(kind)) {
-            try {
-                relationBatch(current(), kind, ids);
-            } catch (const domain::Error &e) {
-                reason = e.what();
-            }
-        } else {
-            reason = ids.size() > 3 ? QString("This relation uses at most three entities")
-                                    : sketch::constraintReason(current(), kind, a, b, third);
-            if (ids.size() == 3 && kind != "Intersection" && kind != "Symmetric")
-                reason = "This relation uses at most two entities";
-        }
-        if (kind == "Pierce" && pierceSource->count() == 0)
-            reason = "Create source geometry in another sketch first";
+        auto reason = relationReason(kind, ids);
         auto row = model->item(i);
         row->setEnabled(reason.isEmpty());
         row->setToolTip(reason);
@@ -2762,9 +2814,156 @@ void SketchPanel::addRelation() {
         return;
     }
     domain::check(editing, "InvalidInput", "Begin a sketch edit first");
-    auto selected = entities->selectedItems();
-    domain::check(!selected.empty() && selected.size() <= 256, "InvalidInput",
+    auto ids = relationIds();
+    domain::check(!ids.empty() && ids.size() <= 256, "InvalidInput",
                   "Select geometry for the relation");
+    auto kind = relation->currentData().toString();
+    if (kind.isEmpty())
+        kind = relation->currentText();
+    applyRelation(kind, ids);
+}
+QString SketchPanel::entityLabel(const QString &id) {
+    auto &s = current();
+    for (size_t i = 0; i < s.entities.size(); ++i)
+        if (s.entities[i].id == id)
+            return s.entities[i].kind + " " + QString::number(i + 1);
+    return id.right(8);
+}
+QString SketchPanel::relationStatus(const sketch::Constraint &c) const {
+    if (conflictingRelations.contains(c.id))
+        return "Conflicting";
+    if (redundantRelations.contains(c.id))
+        return "Redundant";
+    return "Satisfied";
+}
+QString SketchPanel::relationLabel(const sketch::Constraint &c) {
+    QStringList operands;
+    for (auto id : {c.a, c.b, c.third})
+        if (!id.isEmpty())
+            operands << entityLabel(id);
+    return c.kind + " · " + operands.join(", ") + " · " + relationStatus(c);
+}
+// The relations of the selected entities (the Existing Relations rollout).
+void SketchPanel::refreshExistingRelations() {
+    if (!existingRelations)
+        return;
+    QSignalBlocker blocker(existingRelations);
+    existingRelations->clear();
+    if (!editing || draft.empty() || is3D) {
+        deleteExisting->setEnabled(false);
+        deleteAllExisting->setEnabled(false);
+        return;
+    }
+    QSet<QString> selected;
+    for (auto *item : entities->selectedItems())
+        selected.insert(item->data(Qt::UserRole).toString());
+    for (auto &c : current().constraints) {
+        if (sketch::dimensional(c.kind) ||
+            !(selected.contains(c.a) || selected.contains(c.b) || selected.contains(c.third)))
+            continue;
+        auto *item = new QListWidgetItem(relationLabel(c), existingRelations);
+        item->setData(Qt::UserRole, c.id);
+    }
+    deleteExisting->setEnabled(existingRelations->count() > 0);
+    deleteAllExisting->setEnabled(existingRelations->count() > 0);
+}
+// Deletes relations as one draft edit. A relation that keeps a rectangle construction, or
+// one generated by Convert Entities, is refused and nothing is deleted.
+void SketchPanel::deleteRelations(const QStringList &ids) {
+    domain::check(editing && !is3D, "InvalidInput", "Begin a sketch edit first");
+    auto before = current(), candidate = before;
+    auto generated = model::convertedMembers(supportDocument, sketchId());
+    for (auto &id : ids) {
+        auto it = std::find_if(candidate.constraints.begin(), candidate.constraints.end(),
+                               [&](auto &c) { return c.id == id; });
+        domain::check(it != candidate.constraints.end(), "InvalidInput",
+                      "Selection changed; select the relation again");
+        domain::check(!model::generatedConstraint(*it, generated), "UnsupportedOperation",
+                      convertedReadOnly);
+        for (auto &g : candidate.groups)
+            domain::check(!g.relations.contains(id), "ConstructionRelation",
+                          "This relation preserves a rectangle construction. Edit or "
+                          "delete the construction instead.");
+    }
+    std::erase_if(candidate.constraints, [&](auto &c) { return ids.contains(c.id); });
+    candidate.validate();
+    current() = std::move(candidate);
+    remember(std::move(before));
+    rebuild();
+}
+// Display/Delete Relations (T4 p. 36): every relation of the sketch, or those of the
+// selection, with their entities and status. Deletions apply on OK as one draft edit.
+void SketchPanel::displayRelations() {
+    guard([&] {
+        domain::check(editing && !is3D && !draft.empty(), "InvalidInput",
+                      "Begin a sketch edit first");
+        QDialog dialog(this);
+        dialog.setObjectName("displayRelationsDialog");
+        dialog.setWindowTitle("Display/Delete Relations");
+        auto *layout = new QVBoxLayout(&dialog);
+        auto *filter = new QComboBox;
+        filter->setObjectName("displayRelationsFilter");
+        filter->addItems({"All in this sketch", "Selected entities"});
+        if (!entities->selectedItems().empty())
+            filter->setCurrentIndex(1);
+        layout->addWidget(filter);
+        auto *table = new QTreeWidget;
+        table->setObjectName("displayRelationsList");
+        table->setHeaderLabels({"Relation", "Entities", "Status"});
+        table->setSelectionMode(QAbstractItemView::ExtendedSelection);
+        layout->addWidget(table);
+        auto *buttonsRow = new QHBoxLayout;
+        auto *remove = new QPushButton("Delete");
+        remove->setObjectName("displayRelationsDelete");
+        auto *removeAll = new QPushButton("Delete All");
+        removeAll->setObjectName("displayRelationsDeleteAll");
+        buttonsRow->addWidget(remove);
+        buttonsRow->addWidget(removeAll);
+        layout->addLayout(buttonsRow);
+        auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+        layout->addWidget(box);
+        connect(box, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+        connect(box, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+        QSet<QString> deleted, selected;
+        for (auto *item : entities->selectedItems())
+            selected.insert(item->data(Qt::UserRole).toString());
+        auto fill = [&] {
+            table->clear();
+            for (auto &c : current().constraints) {
+                if (sketch::dimensional(c.kind) || deleted.contains(c.id))
+                    continue;
+                if (filter->currentIndex() == 1 &&
+                    !(selected.contains(c.a) || selected.contains(c.b) ||
+                      selected.contains(c.third)))
+                    continue;
+                QStringList operands;
+                for (auto id : {c.a, c.b, c.third})
+                    if (!id.isEmpty())
+                        operands << entityLabel(id);
+                auto *row = new QTreeWidgetItem(
+                    table, QStringList{c.kind, operands.join(", "), relationStatus(c)});
+                row->setData(0, Qt::UserRole, c.id);
+            }
+        };
+        fill();
+        connect(filter, &QComboBox::currentIndexChanged, &dialog, [&] { fill(); });
+        connect(remove, &QPushButton::clicked, &dialog, [&] {
+            for (auto *row : table->selectedItems())
+                deleted.insert(row->data(0, Qt::UserRole).toString());
+            fill();
+        });
+        connect(removeAll, &QPushButton::clicked, &dialog, [&] {
+            for (int i = 0; i < table->topLevelItemCount(); ++i)
+                deleted.insert(table->topLevelItem(i)->data(0, Qt::UserRole).toString());
+            fill();
+        });
+        if (dialog.exec() == QDialog::Accepted && !deleted.empty())
+            deleteRelations(QStringList(deleted.begin(), deleted.end()));
+    });
+}
+// The selection in click order, then any other selected rows in list order.
+QStringList SketchPanel::relationIds() const {
+    auto selected = entities->selectedItems();
     QStringList ids;
     for (auto id : relationSelectionOrder)
         for (auto *item : selected)
@@ -2775,11 +2974,60 @@ void SketchPanel::addRelation() {
         if (!ids.contains(id))
             ids.append(id);
     }
+    return ids;
+}
+// Why `kind` cannot relate `ids`, or empty when it can. The PropertyManager's relation list
+// and the pop-up relation toolbar both use it.
+QString SketchPanel::relationReason(QString kind, const QStringList &ids) const {
+    const auto &drawn = const_cast<SketchPanel *>(this)->current();
+    if (ids.empty())
+        return "Select geometry for the relation";
+    for (auto id : ids)
+        if (std::none_of(drawn.entities.begin(), drawn.entities.end(),
+                         [&](auto &entity) { return entity.id == id; }))
+            return "Selection changed; select geometry again";
+    // As in SOLIDWORKS, a relation needs at least one entity that can move: converted
+    // members (projected edges, vertices, planes and axes) are read-only.
+    if (std::all_of(ids.begin(), ids.end(), [&](auto &id) { return convertedMember(id); }))
+        return "Converted members cannot move; select drawn geometry too";
+    // A projected edge, plane or axis acts as a line (T4 p13), but cannot turn: it may join
+    // a Horizontal or Vertical relation only when it already lies that way.
+    if (kind == "Horizontal" || kind == "Vertical")
+        for (const auto &id : ids) {
+            const auto &e = drawn.entity(id);
+            if (!convertedMember(id) || e.kind != "Line")
+                continue;
+            auto a = drawn.entity(e.a).point, b = drawn.entity(e.b).point;
+            double off = kind == "Horizontal" ? b.y - a.y : b.x - a.x;
+            if (std::abs(off) > 1e-9 * std::max(1e-3, sketch::length(a, b)))
+                return "A converted line that is not " + kind.toLower() + " cannot move";
+        }
+    QString reason;
+    if (batchSelection(drawn, kind, ids)) {
+        try {
+            relationBatch(drawn, kind, ids);
+        } catch (const domain::Error &e) {
+            reason = e.what();
+        }
+    } else {
+        QString a = ids.value(0), b = ids.value(1), third = ids.value(2);
+        relationOperands(drawn, kind, a, b, third);
+        reason = ids.size() > 3 ? QString("This relation uses at most three entities")
+                                : sketch::constraintReason(drawn, kind, a, b, third);
+        if (ids.size() == 3 && kind != "Intersection" && kind != "Symmetric")
+            reason = "This relation uses at most two entities";
+    }
+    if (reason.isEmpty() && kind == "Pierce" && pierceSource->count() == 0)
+        reason = "Create source geometry in another sketch first";
+    return reason;
+}
+void SketchPanel::applyRelation(QString kind, QStringList ids) {
+    domain::check(editing, "InvalidInput", "Begin a sketch edit first");
+    auto reason = relationReason(kind, ids);
+    domain::check(reason.isEmpty(), "UnsupportedOperation", reason);
     sketch::Constraint c;
-    c.kind = relation->currentData().toString();
-    if (c.kind.isEmpty())
-        c.kind = relation->currentText();
-    if (ids.size() > 2 && batchRelation(c.kind)) {
+    c.kind = kind;
+    if (batchSelection(current(), c.kind, ids)) {
         auto candidate = current();
         auto batch = relationBatch(candidate, c.kind, ids);
         candidate.constraints.insert(candidate.constraints.end(), batch.begin(), batch.end());
@@ -2794,8 +3042,6 @@ void SketchPanel::addRelation() {
     c.b = ids.value(1);
     c.third = ids.value(2);
     relationOperands(current(), c.kind, c.a, c.b, c.third);
-    auto reason = sketch::constraintReason(current(), c.kind, c.a, c.b, c.third);
-    domain::check(reason.isEmpty(), "UnsupportedOperation", reason);
     if (c.kind == "Pierce")
         c.reference = pierceReference();
     if (c.kind == "CurveTangent") {
@@ -2839,5 +3085,123 @@ void SketchPanel::addRelation() {
     current().constraints.push_back(c);
     remember(std::move(before));
     rebuild();
+}
+QString SketchPanel::popupLabel(const QString &kind) {
+    if (kind == "Merge")
+        return "Merge Points";
+    if (kind == "Fixed")
+        return "Fix";
+    return "Make " + kind;
+}
+QStringList SketchPanel::popupRelations() const {
+    // Relations that need no value or extra input, in the order of the PropertyManager list.
+    // Each one passes the same relationReason check that enables a row of that list.
+    static const QStringList kinds{"Horizontal",    "Vertical",   "Collinear", "Parallel",
+                                   "Perpendicular", "Tangent",    "Equal",     "Coincident",
+                                   "Midpoint",      "Concentric", "Coradial",  "Symmetric",
+                                   "Intersection",  "Merge",      "Fixed"};
+    QStringList offered;
+    if (!editing || is3D)
+        return offered;
+    auto ids = relationIds();
+    if (ids.isEmpty())
+        return offered;
+    for (const auto &kind : kinds)
+        if (relationReason(kind, ids).isEmpty())
+            offered << kind;
+    return offered;
+}
+bool SketchPanel::relationPopupVisible() const {
+    return relationPopup && relationPopup->isVisible();
+}
+void SketchPanel::armRelationPopup() {
+    hideRelationPopup();
+    relationPopupArmed =
+        editing && !is3D && tool->currentText() == "Select / drag" && !relationIds().isEmpty();
+    if (relationPopupArmed)
+        relationPopupTimer->start();
+}
+void SketchPanel::hideRelationPopup() {
+    relationPopupTimer->stop();
+    if (relationPopup)
+        relationPopup->hide();
+}
+void SketchPanel::showRelationPopup() {
+    if (!relationPopupArmed)
+        return;
+    auto kinds = popupRelations();
+    if (kinds.isEmpty())
+        return;
+    if (!relationPopup) {
+        relationPopup = new QFrame(view);
+        relationPopup->setObjectName("sketchRelationPopup");
+        relationPopup->setFrameShape(QFrame::StyledPanel);
+        relationPopup->setAutoFillBackground(true);
+        auto *row = new QHBoxLayout(relationPopup);
+        row->setContentsMargins(3, 3, 3, 3);
+        row->setSpacing(2);
+    }
+    auto *row = relationPopup->layout();
+    while (auto *item = row->takeAt(0)) {
+        delete item->widget();
+        delete item;
+    }
+    for (const auto &kind : kinds) {
+        auto *button = new QToolButton(relationPopup);
+        button->setObjectName("relationPopup" + kind);
+        button->setText(popupLabel(kind));
+        button->setToolTip(popupLabel(kind));
+        row->addWidget(button);
+        connect(button, &QToolButton::clicked, this, [this, kind] {
+            auto ids = relationIds();
+            relationPopupArmed = false;
+            hideRelationPopup();
+            guard([&] { applyRelation(kind, ids); });
+        });
+    }
+    relationPopup->adjustSize();
+    // Below and right of the pointer, kept inside the canvas.
+    auto at = relationPopupAnchor + QPoint(16, 16);
+    at.setX(std::clamp(at.x(), 0, std::max(0, view->width() - relationPopup->width())));
+    at.setY(std::clamp(at.y(), 0, std::max(0, view->height() - relationPopup->height())));
+    relationPopup->move(at);
+    relationPopup->show();
+    relationPopup->raise();
+}
+bool SketchPanel::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == view && relationPopupTimer) {
+        switch (event->type()) {
+        case QEvent::MouseButtonPress:
+            // A new pick re-arms the toolbar through the selection signals.
+            hideRelationPopup();
+            relationPopupAnchor = static_cast<QMouseEvent *>(event)->position().toPoint();
+            break;
+        case QEvent::MouseMove: {
+            auto *e = static_cast<QMouseEvent *>(event);
+            auto at = e->position().toPoint();
+            if (e->buttons() != Qt::NoButton) {
+                hideRelationPopup(); // A drag: wait for the release.
+            } else if (relationPopupVisible()) {
+                // The toolbar disappears once the pointer moves away from it.
+                if ((at - relationPopupAnchor).manhattanLength() > 96) {
+                    relationPopupArmed = false;
+                    hideRelationPopup();
+                }
+            } else if (relationPopupArmed) {
+                // It appears only when the mouse rests: each move restarts the wait.
+                relationPopupAnchor = at;
+                relationPopupTimer->start();
+            }
+            break;
+        }
+        case QEvent::MouseButtonRelease:
+            if (relationPopupArmed && !relationPopupVisible())
+                relationPopupTimer->start();
+            break;
+        default:
+            break;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 } // namespace cad

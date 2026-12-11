@@ -12,7 +12,10 @@
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSet>
 #include <QSpinBox>
+class QFrame;
+class QTimer;
 namespace cad {
 class SketchPanel : public QWidget {
     Q_OBJECT
@@ -115,6 +118,7 @@ class SketchPanel : public QWidget {
     bool openDimensionEditor(QString constraint = {}, QStringList path = {},
                              std::optional<sketch::Constraint> candidate = {});
     std::vector<sketch::Vec2> clicks;
+    QStringList perimeterPicks; // Entity under each Perimeter Circle click.
     sketch::Sketch &current();
     void rebuild();
     void addAt(sketch::Vec2 p, bool snapInput = false);
@@ -122,6 +126,23 @@ class SketchPanel : public QWidget {
     void finishSplineInput();
     void guard(std::function<void()> fn);
     void addRelation();
+    QStringList relationIds() const;
+    QListWidget *existingRelations = nullptr;
+    QPushButton *deleteExisting = nullptr, *deleteAllExisting = nullptr;
+    QSet<QString> conflictingRelations, redundantRelations;
+    QString entityLabel(const QString &id);
+    QString relationStatus(const sketch::Constraint &c) const;
+    QString relationLabel(const sketch::Constraint &c);
+    void refreshExistingRelations();
+    // CM-262: the pop-up relation toolbar, shown near the pointer after a canvas selection
+    // once the mouse rests, and hidden when the pointer moves away.
+    QFrame *relationPopup = nullptr;
+    QTimer *relationPopupTimer = nullptr;
+    QPoint relationPopupAnchor;
+    bool relationPopupArmed = false;
+    void armRelationPopup();
+    void showRelationPopup();
+    void hideRelationPopup();
     void updateRelations();
     void cancelInput();
     void updateToolFields();
@@ -132,6 +153,9 @@ class SketchPanel : public QWidget {
     void applySelected();
     void deleteSelected();
     void remember(sketch::Sketch before);
+
+  protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
   public:
     explicit SketchPanel(Client *client, QWidget *parent = nullptr);
@@ -148,6 +172,17 @@ class SketchPanel : public QWidget {
     void setActiveSpatialPlane(const QString &plane);
     void applySpatialProposal(int index = -1);
     void addSpatialRelation(QString kind);
+    // Validation and application shared by the relation list and the pop-up toolbar.
+    QString relationReason(QString kind, const QStringList &ids) const;
+    void applyRelation(QString kind, QStringList ids);
+    // Deletes relations as one undoable draft edit (Existing Relations, Display/Delete).
+    void deleteRelations(const QStringList &ids);
+    void displayRelations();
+    // Relation kinds the pop-up toolbar offers for the selection, in list order; each one
+    // passed relationReason, the check the PropertyManager list uses.
+    QStringList popupRelations() const;
+    static QString popupLabel(const QString &kind);
+    bool relationPopupVisible() const;
     void addSpatialDimension(double val, bool driving = true);
     void dragSpatialEntity(QString id, sketch::Vec3 target);
     void discard();
