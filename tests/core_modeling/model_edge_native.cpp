@@ -8,7 +8,10 @@
 //     related to the projections through the PropertyManager: a point on the edge, a
 //     distance and an alignment to the vertex, a circle concentric with the vertex and a
 //     circle tangent to the edge.
-//  4. The converted members cannot be deleted. The result is saved and reopened.
+//  4. The converted members cannot be deleted.
+//  5. Upstream, the base sketch's 30 mm dimension becomes 35 mm through Edit Sketch and
+//     Modify. The conversion follows the edit and the drawn relations are solved again.
+//     The result is saved and reopened.
 #include "NativeCM5.hpp"
 
 using namespace cad;
@@ -20,6 +23,12 @@ int rowOf(Drawing &d, const QString &id) {
         if (d.id(i) == id)
             return i;
     return -1;
+}
+sketch::Sketch sketchOf(SessionCM5 &s, const QString &id) {
+    for (auto &sk : sketch::parse(s.document().value("sketches").toArray()))
+        if (sk.id == id)
+            return sk;
+    return {};
 }
 bool at(const sketch::Sketch &s, const QString &id, double xMm, double yMm) {
     auto p = s.entity(id).point;
@@ -240,8 +249,38 @@ class ModelEdgeNative : public QObject {
         QVERIFY(rowOf(d, vertex) >= 0);
         s.window->command("sketch.cancel")->trigger();
         QVERIFY(wait([&] { return !d.panel->active() && !s.client->outstanding(); }));
+        // 5. Upstream: the box becomes 35 mm deep. Edit Sketch on the base sketch, Modify on
+        //    its 30 mm dimension, Finish. The converted members follow the edit (references
+        //    follow upstream edits) and the drawn geometry is solved again against them.
+        QString depth;
+        for (auto &c : base->constraints)
+            if (c.kind == "Length" && std::abs(c.value - .03) < 1e-12)
+                depth = c.id;
+        QVERIFY(!depth.isEmpty());
+        QVERIFY(changeDimension(s, d, base->id, depth, "35 mm"));
+        const double deeper = 40 * 35 * 10 * 1e-9;
+        checkNear(measuredVolume(s), deeper, deeper * 1e-9);
+        auto followed = sketchOf(s, targetId);
+        QCOMPARE(followed.entities.size(), solved.entities.size());
+        QVERIFY(at(followed, vertex, 0, 35));
+        // The edge may run either way: its ends are (0, 0) and (40, 0) mm.
+        auto ends = std::minmax(followed.entity(followed.entity(edge).a).point.x,
+                                followed.entity(followed.entity(edge).b).point.x);
+        QVERIFY(std::abs(ends.first) < 1e-9 && std::abs(ends.second - .04) < 1e-9);
+        QVERIFY(std::abs(followed.entity(followed.entity(edge).a).point.y) < 1e-9 &&
+                std::abs(followed.entity(followed.entity(edge).b).point.y) < 1e-9);
+        // The point on the edge stays 50 mm from the vertex: x = sqrt(50^2 - 35^2) mm.
+        const double reach = std::sqrt(50. * 50 - 35. * 35);
+        QVERIFY(at(followed, ids[0], reach, 0));
+        QVERIFY(at(followed, ids[1], reach, 35));
+        QVERIFY(at(followed, ids[2], 0, 35));
+        QVERIFY(at(followed, ids[3], reach, 4));
+        QVERIFY(at(followed, ids[6], 0, 4));
+        QVERIFY(std::abs(followed.entity(ids[4]).radius - .005) < 1e-12);
+        QVERIFY(std::abs(followed.entity(ids[5]).radius - .004) < 1e-12);
+        QVERIFY(fullyDefined(s, followed));
         auto sketches = s.document().value("sketches").toArray();
-        saveReopen(s, "model-edge-operands", volume, volume * 1e-9);
+        saveReopen(s, "model-edge-operands", deeper, deeper * 1e-9);
         QCOMPARE(s.document().value("sketches").toArray(), sketches);
     }
 };

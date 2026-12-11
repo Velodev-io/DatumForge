@@ -525,6 +525,62 @@ struct Drawing {
         return all.back();
     }
 };
+// An upstream edit through the desktop: Edit Sketch on an accepted sketch, a double-click on
+// one of its dimension labels, the new value in the Modify dialog (previewed, then applied)
+// and Finish Sketch. True when the edit is accepted as one new revision. A caller's earlier
+// test::whenModal that never fired must be released first, or it takes this dialog.
+inline bool changeDimension(SessionCM5 &s, Drawing &d, const QString &sketch,
+                            const QString &dimension, const QString &expression) {
+    if (!d.edit(sketch))
+        return false;
+    d.pick("Select / drag");
+    d.canvas->repaint();
+    // The label is where the last paint put it. Wait until two paints agree, so a view that
+    // is still settling after Edit Sketch does not move it under the pointer.
+    QRectF label;
+    if (!wait([&] {
+            QTest::qWait(20);
+            d.canvas->repaint();
+            auto now = d.canvas->dimensionLabelRect(dimension);
+            bool settled = !now.isEmpty() && now == label;
+            label = now;
+            return settled;
+        })) {
+        qWarning() << "Dimension label not drawn:" << dimension << label;
+        return false;
+    }
+    bool applied = false, opened = false;
+    auto modal = test::whenModal(s.window.get(), [&](QDialog *dialog) {
+        opened = true;
+        dialog->findChild<QLineEdit *>("dimensionExpression")->setText(expression);
+        dialog->findChild<QPushButton *>("dimensionPreview")->click();
+        auto *apply = dialog->findChild<QPushButton *>("dimensionApply");
+        if (!wait([&] { return apply->isEnabled(); })) {
+            qWarning() << "Modify refused:" << expression
+                       << dialog->findChild<QLabel *>("dimensionStatus")->text();
+            dialog->reject();
+            return;
+        }
+        apply->click();
+        applied = true;
+    });
+    QTest::mouseDClick(d.canvas, Qt::LeftButton, Qt::NoModifier,
+                       d.canvas->dimensionLabelRect(dimension).center().toPoint());
+    if (!s.idle() || !applied) {
+        qWarning() << "Modify not applied: opened" << opened << "label"
+                   << d.canvas->dimensionLabelRect(dimension)
+                   << widget<QLabel>(s, "sketchContext")->text();
+        return false;
+    }
+    auto revision = s.client->state().revision;
+    s.window->command("sketch.finish")->trigger();
+    if (!wait([&] { return !d.panel->active() && !s.client->outstanding(); }) ||
+        s.client->state().revision != revision + 1) {
+        qWarning() << "Upstream edit not accepted:" << s.client->state().message;
+        return false;
+    }
+    return true;
+}
 // The accepted sketch has no freedom left: its relations and dimensions fix every point,
 // radius and arc end. The worker solves it alone, for a sketch whose own preview went
 // through the model rebuild and so reported no status.
