@@ -61,9 +61,11 @@ Last Updated: 2026-12-09
   circles and ellipses elliptical and lets a spline be tangent to fixed geometry, on
   10 December 2026. Pull request #10 carried `review/cm5-upstream-follow-20261209`, the
   repair that lets references follow upstream edits, on 11 December 2026.
-  `review/cm1-native-spline-operands-20261210` (pull request #13) adds the native spline
-  test. `review/cm0-a-register-reconciliation-20261211` (pull request #14), stacked on
-  it, reconciles the coverage register and adds the 15 decided rows.
+  Pull request #13 carried `review/cm1-native-spline-operands-20261210`, the native
+  spline test, to `main` at `5d55a23`, and pull request #14 carried
+  `review/cm0-a-register-reconciliation-20261211`, which reconciles the coverage register
+  and adds the 15 decided rows, at `bb7d6f3`; both on 11 December 2026, after their
+  hosted CI runs passed.
 - **Open work, in order:**
   1. The whole-milestone gaps listed under CM0–CM3 and CM9 below. CM1's projected
      straight-edge, vertex, circular-edge, ellipse and spline operands are done on
