@@ -185,6 +185,16 @@ After the fix:
 
 The full suite was not rerun locally after this fix.
 
+The CI workflow then ran on commit `f102971` (Actions run 48787408554), headless and
+without the hardware-only benchmark. All three systems passed. The headless runs include
+`cm1.relation_rows` and `cm1.relation_rows_native` with all five slots.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 148 of 148 | 1,271 s |
+| macOS arm64 | 148 of 148 | 1,387 s |
+| Windows x86_64 | 148 of 148 | 1,282 s |
+
 ### Intermittent timeout
 
 The first five-scale run on the restored build passed at 100, 125, 175 and 200 %. At
