@@ -155,12 +155,35 @@ Vertical.
 
 | Check | Result |
 |---|---|
-| `cm1_relation_rows_native`, Cocoa at 100, 125, 150, 175, 200 % | Second run: 7 of 7 functions (5 test slots plus init and cleanup) at each scale. The test checks the expected device pixel ratio. The first run passed at four scales and timed out at 150 % (see below). |
+| `cm1_relation_rows_native`, Cocoa at 100, 125, 150, 175, 200 % | 7 of 7 functions (5 test slots plus init and cleanup) at each scale in the second run and in the third run, after the [Circle flyout fix](#hosted-ci). The test checks the expected device pixel ratio. The first run passed at four scales and timed out at 150 % (see below). The per-scale logs are from the third run. |
 | `cm1.relation_rows` and `cm1.relation_rows_native` offscreen | Pass |
-| Full suite, `ctest --preset macos-debug -j2` (`ctest.txt`) | 149 of 149 passed (771 s), including `cm1.relation_rows` and `cm1.relation_rows_native` (offscreen); `harness.deliberate_failure` is disabled by design |
+| Full suite, `ctest --preset macos-debug -j2` (`ctest.txt`), before the Circle flyout fix | 149 of 149 passed (771 s), including `cm1.relation_rows` and `cm1.relation_rows_native` (offscreen); `harness.deliberate_failure` is disabled by design |
 | Clang static analysis of the eleven changed or new `.cpp` files (`static-analysis.txt`) | Ten without findings. `src/render/SketchView.cpp` has the one known finding, `cplusplus.NewDeleteLeaks` in Qt's `QMetaObject::invokeMethod` called from `SketchView::event`. The record of pull request #16 shows the same finding in `origin/main`'s file, and this change does not touch that function. |
 | Format, core-modeling, isolation, source, architecture and specification checks (`structural-checks.txt`) | Pass |
 | Falsification (13 deliberate source changes, `falsification.txt`) | 13 of 13 caught |
+
+### Hosted CI
+
+Pull request #17 ran the CI workflow on commit `2d05072` (Actions run 48779838850),
+headless:
+- **macOS arm64 and Windows x86_64:** passed.
+- **Linux x86_64:** failed, with 147 of 148 passing. `module4.workspace` failed in
+  `Workspace::layout`: "Smart Dimension is not visible in the Sketch tab at 1280x800".
+
+This change caused the Linux failure. Its separate Perimeter Circle button made the
+Sketch tab wider, and with the runner's fonts Smart Dimension no longer fitted. The
+available Mac's fonts are narrower, so the local suite passed. As in SOLIDWORKS,
+Perimeter Circle now shares the Circle button's flyout (`sketchCircleFlyout`). The Sketch
+tab then has the same buttons before Smart Dimension as on `main`, and Display/Delete
+Relations comes after it. `cm1.relation_rows_native` checks the flyout.
+
+After the fix:
+- `module4.workspace`, `parity.workspace`, `cm1.relation_rows` and
+  `cm1.relation_rows_native` pass offscreen;
+- `cm1_relation_rows_native` passes at the five Cocoa scales;
+- the structural checks pass.
+
+The full suite was not rerun locally after this fix.
 
 ### Intermittent timeout
 

@@ -120,8 +120,11 @@ The SOLIDWORKS toolbar shows icons. This one shows text labels, because the appl
 has no relation icon set. The course's examples are Make Horizontal for two points and
 Make Collinear for lines.
 
-**8. Perimeter Circle (T3 p6).** "Perimeter Circle" is a sketch tool, beside Circle in
-the CommandManager, the tool list and Tools > Sketch Entities. It takes three clicks on
+**8. Perimeter Circle (T3 p6).** "Perimeter Circle" is a sketch tool. It shares the
+Circle button's flyout in the CommandManager Sketch tab (`sketchCircleFlyout`), as in
+SOLIDWORKS, and it is beside Circle in the tool list and in Tools > Sketch Entities. A
+separate button had widened the Sketch tab until Smart Dimension no longer fitted at
+1280 × 800 in the Linux CI run. It takes three clicks on
 the circle's periphery (typed coordinates work too). The result is the existing `Circle`
 entity plus relations, so it needs no new entity type and no schema change:
 - **Free clicks.** The circle passes through the three clicks. Clicks that are repeated

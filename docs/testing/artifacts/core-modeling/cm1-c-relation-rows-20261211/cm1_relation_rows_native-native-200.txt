@@ -3,24 +3,24 @@ Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared 
 PASS   : RelationRowsNative::initTestCase()
 QWARN  : RelationRowsNative::lineRelations() Before newProject: ready= true  outstanding= 0
 QWARN  : RelationRowsNative::lineRelations() After newProject: outstanding= 1  phase= 0
-QWARN  : RelationRowsNative::lineRelations() Wait result= true  projectOpen= true  activeDoc= "8481f1a1-7063-471d-942b-3a2ad8abf8af"  message= ""
+QWARN  : RelationRowsNative::lineRelations() Wait result= true  projectOpen= true  activeDoc= "701762a7-940a-4850-bb49-8cafeee4b437"  message= ""
 PASS   : RelationRowsNative::lineRelations()
 QWARN  : RelationRowsNative::projectedOperands() Before newProject: ready= true  outstanding= 0
 QWARN  : RelationRowsNative::projectedOperands() After newProject: outstanding= 1  phase= 0
-QWARN  : RelationRowsNative::projectedOperands() Wait result= true  projectOpen= true  activeDoc= "2288fc1a-e365-4b22-bbdb-d639933b9937"  message= ""
+QWARN  : RelationRowsNative::projectedOperands() Wait result= true  projectOpen= true  activeDoc= "5b029c24-4f13-4945-a88e-99c803bcb7f7"  message= ""
 PASS   : RelationRowsNative::projectedOperands()
 QWARN  : RelationRowsNative::relationManagement() Before newProject: ready= true  outstanding= 0
 QWARN  : RelationRowsNative::relationManagement() After newProject: outstanding= 1  phase= 0
-QWARN  : RelationRowsNative::relationManagement() Wait result= true  projectOpen= true  activeDoc= "2b53199d-4ae1-4be7-9b59-47c7fa6d5440"  message= ""
+QWARN  : RelationRowsNative::relationManagement() Wait result= true  projectOpen= true  activeDoc= "1db578be-a3fa-4467-8266-e4818c9d4177"  message= ""
 PASS   : RelationRowsNative::relationManagement()
 QWARN  : RelationRowsNative::popupToolbar() Before newProject: ready= true  outstanding= 0
 QWARN  : RelationRowsNative::popupToolbar() After newProject: outstanding= 1  phase= 0
-QWARN  : RelationRowsNative::popupToolbar() Wait result= true  projectOpen= true  activeDoc= "f6a76b8d-ea3b-4c18-9200-077d456b1a41"  message= ""
+QWARN  : RelationRowsNative::popupToolbar() Wait result= true  projectOpen= true  activeDoc= "f872cb23-8358-4d82-a094-a8775205eb7d"  message= ""
 PASS   : RelationRowsNative::popupToolbar()
 QWARN  : RelationRowsNative::perimeterCircle() Before newProject: ready= true  outstanding= 0
 QWARN  : RelationRowsNative::perimeterCircle() After newProject: outstanding= 1  phase= 0
-QWARN  : RelationRowsNative::perimeterCircle() Wait result= true  projectOpen= true  activeDoc= "8e2387e7-6f48-4a50-8ed6-8d21a97c7496"  message= ""
+QWARN  : RelationRowsNative::perimeterCircle() Wait result= true  projectOpen= true  activeDoc= "37388258-caea-46f4-a45f-d88f980438c3"  message= ""
 PASS   : RelationRowsNative::perimeterCircle()
 PASS   : RelationRowsNative::cleanupTestCase()
-Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 19162ms
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 19213ms
 ********* Finished testing of RelationRowsNative *********
