@@ -9,8 +9,12 @@
 //     spline is Curve tangent to the projected straight edge, a drawn line is Curve
 //     tangent to the projected spline, and two points are Horizontal and Vertical with
 //     two of its control points.
+//     A drawn ellipse is Tangent to the projected straight edge.
 //  4. Dragging a projected control point on the canvas is refused as read-only and leaves
-//     the sketch unchanged. The result is saved and reopened.
+//     the sketch unchanged.
+//  5. Upstream, the plate's 20 mm Distance between its inner control points becomes 24 mm
+//     through Edit Sketch and Modify. The converted spline follows the edit and every
+//     drawn relation holds again. The result is saved and reopened.
 #include "NativeCM5.hpp"
 
 using namespace cad;
@@ -94,6 +98,25 @@ const sketch::Constraint *curveTangent(const sketch::Sketch &s, const QString &a
             return &c;
     return nullptr;
 }
+// A line touches an ellipse when, in the ellipse's frame scaled to a unit circle, it is at
+// distance one from the centre.
+bool lineTouches(const sketch::Sketch &s, const QString &lineId, const QString &ellipseId) {
+    auto &e = s.entity(ellipseId), &line = s.entity(lineId);
+    auto c = s.entity(e.a).point, f = s.entity(e.b).point;
+    double focal = sketch::length(c, f), ax = (f.x - c.x) / focal, ay = (f.y - c.y) / focal,
+           major = std::hypot(focal, e.radius);
+    auto local = [&](sketch::Vec2 p) {
+        double x = (p.x - c.x) * ax + (p.y - c.y) * ay, y = -(p.x - c.x) * ay + (p.y - c.y) * ax;
+        return sketch::Vec2{x / major, y / e.radius};
+    };
+    auto p = local(s.entity(line.a).point), q = local(s.entity(line.b).point);
+    double distance = std::abs(p.x * q.y - p.y * q.x) / sketch::length(p, q);
+    if (std::abs(distance - 1) > 1e-9) {
+        qWarning() << "Line" << lineId << "is" << distance << "from ellipse" << ellipseId;
+        return false;
+    }
+    return true;
+}
 QString number(double v) {
     return QString::number(v, 'g', 17);
 }
@@ -127,6 +150,10 @@ class SplineNative : public QObject {
         auto curves = d.rows(from, "Spline");
         QCOMPARE(curves.size(), size_t(1));
         auto humpId = d.id(curves[0]);
+        // A Distance between the two inner control points, edited upstream in step 5.
+        auto poleRows = d.rows(from, "Point");
+        QCOMPARE(poleRows.size(), size_t(4));
+        QVERIFY(d.relate("Distance", {poleRows[1], poleRows[2]}, "20 mm"));
         auto chord = d.lines({{100, 0}, {60, 0}});
         QCOMPARE(chord.size(), size_t(1));
         auto chordId = d.id(chord[0]);
@@ -278,6 +305,13 @@ class SplineNative : public QObject {
         int level = d.guidePoint({120, 29}), under = d.guidePoint({91, 40});
         QVERIFY(level >= 0 && under >= 0);
         auto levelId = d.id(level), underId = d.id(under);
+        // An ellipse under the straight edge, right of the drawn spline.
+        from = d.list->count();
+        d.pick("Ellipse");
+        QVERIFY(d.click({85, -6}) && d.click({91, -6}) && d.click({85, -2}));
+        auto pebbles = d.rows(from, "Ellipse");
+        QCOMPARE(pebbles.size(), size_t(1));
+        auto pebbleId = d.id(pebbles[0]);
 
         int edgeRow = rowOf(d, edge), splineRow = rowOf(d, spline), leftRow = rowOf(d, left),
             rightRow = rowOf(d, right), waveRow = rowOf(d, waveId), rayRow = rowOf(d, rayId);
@@ -297,6 +331,7 @@ class SplineNative : public QObject {
         QVERIFY(d.relate("Curve tangent", {rayRow, splineRow}));
         QVERIFY(d.relate("Horizontal", {level, leftRow}));
         QVERIFY(d.relate("Vertical", {under, rightRow}));
+        QVERIFY(d.relate("Tangent", {edgeRow, rowOf(d, pebbleId)}));
         QVERIFY(d.solve(false));
         QVERIFY(d.finish());
 
@@ -310,6 +345,7 @@ class SplineNative : public QObject {
         QVERIFY(waveTangent->value > 0 && waveTangent->value < 1);
         checkNear(solved.entity(levelId).point.y, leftAt.y, 1e-9);
         checkNear(solved.entity(underId).point.x, rightAt.x, 1e-9);
+        QVERIFY(lineTouches(solved, edge, pebbleId));
         // The projections did not move.
         for (auto &pole : projected.poles)
             QVERIFY(sketch::length(solved.entity(pole).point, converted.entity(pole).point) <
@@ -344,8 +380,38 @@ class SplineNative : public QObject {
         QCOMPARE(sketchOf(s, targetId).map(), solved.map());
         s.window->command("sketch.cancel")->trigger();
         QVERIFY(wait([&] { return !d.panel->active() && !s.client->outstanding(); }));
+        // 5. Upstream: the inner control points move 24 mm apart. The converted spline
+        //    follows, and the drawn geometry is solved again against it.
+        QString spread;
+        for (auto &c : base->constraints)
+            if (c.kind == "Distance")
+                spread = c.id;
+        QVERIFY(!spread.isEmpty());
+        auto innerLeft = hump.poles[1], innerRight = hump.poles[2];
+        QVERIFY(changeDimension(s, d, base->id, spread, "24 mm"));
+        auto reshaped = sketchOf(s, base->id);
+        checkNear(
+            sketch::length(reshaped.entity(innerLeft).point, reshaped.entity(innerRight).point),
+            .024, 1e-12);
+        const double reshapedVolume = enclosedArea(reshaped, reshaped.entity(humpId)) * .01;
+        checkNear(measuredVolume(s), reshapedVolume, reshapedVolume * 1e-8);
+        auto followed = sketchOf(s, targetId);
+        QCOMPARE(followed.entities.size(), solved.entities.size());
+        auto movedLeft = followed.entity(left).point, movedRight = followed.entity(right).point;
+        QVERIFY(sketch::length(movedLeft, reshaped.entity(innerLeft).point) < 1e-12);
+        QVERIFY(sketch::length(movedRight, reshaped.entity(innerRight).point) < 1e-12);
+        QVERIFY(sketch::length(movedLeft, leftAt) > 1e-4 ||
+                sketch::length(movedRight, rightAt) > 1e-4);
+        checkNear(followed.entity(levelId).point.y, movedLeft.y, 1e-9);
+        checkNear(followed.entity(underId).point.x, movedRight.x, 1e-9);
+        auto *waveAfter = curveTangent(followed, edge, waveId),
+             *rayAfter = curveTangent(followed, rayId, spline);
+        QVERIFY(waveAfter && rayAfter);
+        QVERIFY(touching(followed, *waveAfter));
+        QVERIFY(touching(followed, *rayAfter));
+        QVERIFY(lineTouches(followed, edge, pebbleId));
         auto sketches = s.document().value("sketches").toArray();
-        saveReopen(s, "spline-operands", volume, volume * 1e-8);
+        saveReopen(s, "spline-operands", reshapedVolume, reshapedVolume * 1e-8);
         QCOMPARE(s.document().value("sketches").toArray(), sketches);
     }
 };

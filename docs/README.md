@@ -185,6 +185,9 @@ CM6 is complete on available-Mac development build; no later module was started 
   [verification](testing/core-modeling-cm1-conic-conversion.md).
 - CM1 spline operands of projected edges, natively (10 December 2026):
   [verification](testing/core-modeling-cm1-spline-native.md).
+- CM1 a drawn ellipse tangent to a projected edge, and upstream edits through the
+  desktop (11 December 2026):
+  [verification](testing/core-modeling-cm1-a-native-ellipse-upstream.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

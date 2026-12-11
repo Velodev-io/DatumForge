@@ -202,4 +202,15 @@ passed.
 | macOS arm64 | 144 of 144 | 1,299 s |
 | Windows x86_64 | 144 of 144 | 1,596 s |
 
-The commit that adds the 15 rows has its own run, recorded separately.
+The run on the commit that adds the 15 rows (`d9a0d53`, Actions run 48741266156) was
+cancelled before it finished, because the branch was then brought up to date. The final
+commit `747217a` merges pull request #13's branch, which carried `main` through pull
+request #10, into this one. It ran the CI workflow by hand (Actions run 48741415586,
+first attempt), headless as above. All three systems passed. Pull request #14 then
+merged into `main` as `bb7d6f3` on 11 December 2026.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 145 of 145 | 1,085 s |
+| macOS arm64 | 145 of 145 | 1,430 s |
+| Windows x86_64 | 145 of 145 | 1,547 s |

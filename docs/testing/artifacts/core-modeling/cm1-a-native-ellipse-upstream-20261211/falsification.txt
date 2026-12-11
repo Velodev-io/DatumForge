@@ -1,0 +1,17 @@
+1. references do not follow upstream edits: src/geometry/occt/TopologyFollow.cpp: `bool sameStructure = false;
+    auto followed = follow(former, current` -> `return {};
+    bool sameStructure = fals`
+   build exit=0
+   cm1_model_edge_native exit=1
+     QWARN  : ModelEdgeNative::relationsToProjectedEdgeAndVertex() Upstream edit not accepted: "ReferenceMissing: Source topology is missing; choose a replacement explicitly"
+     FAIL!  : ModelEdgeNative::relationsToProjectedEdgeAndVertex() 'changeDimension(s, d, base->id, depth, "35 mm")' returned FALSE. ()
+   cm1_analytic_native exit=1
+     QWARN  : AnalyticNative::convertedHoleStaysCircular() Upstream edit not accepted: "ReferenceMissing: Source topology is missing; choose a replacement explicitly"
+     FAIL!  : AnalyticNative::convertedHoleStaysCircular() 'changeDimension(s, d, base->id, holeRadius, "6 mm")' returned FALSE. ()
+   cm1_spline_native exit=1
+     QWARN  : SplineNative::splineOperandsOfProjectedEdges() Upstream edit not accepted: "ReferenceMissing: Source topology is missing; choose a replacement explicitly"
+     FAIL!  : SplineNative::splineOperandsOfProjectedEdges() 'changeDimension(s, d, base->id, spread, "24 mm")' returned FALSE. ()
+2. line-ellipse tangency dropped by the solver: src/sketch/Solver.cpp: `system.addConstraintTangent(lines[a], ellipses[b], tag);` -> `;`
+   build exit=0
+   cm1_spline_native exit=1
+     FAIL!  : SplineNative::splineOperandsOfProjectedEdges() 'd.solve(false)' returned FALSE. ()

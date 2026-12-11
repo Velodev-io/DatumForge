@@ -17,7 +17,7 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | Milestone | State on the available Mac | Open |
 |---|---|---|
 | CM0 | CM0.a, b, d and e pass; the register was reconciled and, on the user's decision, 15 course options were added as rows (11 December 2026) | CM0.c Blocked |
-| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular, other circles and ellipses elliptical, and spline and ellipse operands of projected edges pass (10 December 2026); the spline operands also pass natively (10 December 2026) | Native upstream repair; viewport picking; per-variant acceptance |
+| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular, other circles and ellipses elliptical, and spline and ellipse operands of projected edges pass (10 December 2026); the spline operands also pass natively (10 December 2026); a drawn ellipse tangent to a projected edge and upstream edits that the conversion follows pass natively (11 December 2026) | Native repair after a topology change; viewport picking; per-variant acceptance |
 | CM2 | Straight-line trim/extend slice passes; other editing operations have a scoped engine repair | Broader native controls, course corpus, per-variant acceptance |
 | CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
 | CM4 | CM4.a–e pass | Full course/platform acceptance |
@@ -123,8 +123,17 @@ Also on 10 December 2026, the spline cases passed natively at five Cocoa scales 
 production change: a drawn spline Curve tangent to a projected straight edge, a line Curve
 tangent to a projected spline, points Horizontal and Vertical with its control points, and
 a refused drag of a projected control point. See the
-[verification](testing/core-modeling-cm1-spline-native.md). Still open: the upstream
-repair natively, viewport picking and per-variant acceptance.
+[verification](testing/core-modeling-cm1-spline-native.md).
+
+On 11 December 2026, again with no production change, a drawn ellipse Tangent to a
+projected straight edge passed natively, and so did upstream edits through the desktop:
+Edit Sketch, Modify on a source-sketch dimension and Finish. With references following
+upstream edits (pull request #10), a converted straight edge and vertex, a circular edge
+with its generated Diameter, and a spline with its control points follow the edit with no
+repair, and the drawn relations are solved again, at five Cocoa scales. See the
+[verification](testing/core-modeling-cm1-a-native-ellipse-upstream.md). Still open: the
+explicit repair after an edit that changes the source topology, natively; viewport
+picking; and per-variant acceptance.
 
 ### CM2 — Sketch editing
 

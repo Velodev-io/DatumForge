@@ -7,7 +7,10 @@
 //  3. Edit Sketch on that sketch. A circle is drawn with pointer clicks and made
 //     Concentric with the converted circle through the PropertyManager.
 //  4. The generated Diameter dimension is drawn on the canvas; a double-click on it is
-//     refused as read-only and opens no Modify dialog. The result is saved and reopened.
+//     refused as read-only and opens no Modify dialog.
+//  5. Upstream, the hole's radius becomes 6 mm through Edit Sketch and Modify on the base
+//     sketch. The converted circle and its Diameter follow, the drawn circle stays
+//     concentric with it, and the result is saved and reopened.
 #include "NativeCM5.hpp"
 #include <QUuid>
 
@@ -217,11 +220,38 @@ class AnalyticNative : public QObject {
         QVERIFY(s.idle());
         QTest::qWait(50);
         QVERIFY(!opened);
+        editor.reset();
         QCOMPARE(sketchOf(s, targetId).map(), solved.map());
         s.window->command("sketch.cancel")->trigger();
         QVERIFY(wait([&] { return !d.panel->active() && !s.client->outstanding(); }));
+        // 5. Upstream: the hole's radius becomes 6 mm through Edit Sketch and Modify on the
+        //    base sketch. The converted circle and its generated Diameter follow, and the
+        //    drawn circle stays concentric with it.
+        QString holeRadius;
+        for (auto &c : base->constraints)
+            if (c.kind == "Radius" && c.a == holeId)
+                holeRadius = c.id;
+        QVERIFY(!holeRadius.isEmpty());
+        QVERIFY(changeDimension(s, d, base->id, holeRadius, "6 mm"));
+        const double wider = (40 * 30 - std::numbers::pi * 36) * 10 * 1e-9;
+        checkNear(measuredVolume(s), wider, wider * 1e-9);
+        auto followed = sketchOf(s, targetId);
+        auto widened = sketchOf(s, base->id);
+        auto holeCentre = widened.entity(widened.entity(holeId).a).point;
+        QCOMPARE(followed.entities.size(), solved.entities.size());
+        QVERIFY(std::abs(followed.entity(circle).radius - .006) < 1e-12);
+        auto generated = std::find_if(followed.constraints.begin(), followed.constraints.end(),
+                                      [&](auto &c) { return c.id == diameter; });
+        QVERIFY(generated != followed.constraints.end());
+        QVERIFY(std::abs(generated->value - .012) < 1e-12);
+        auto followedCentre = followed.entity(followed.entity(circle).a).point;
+        QVERIFY(sketch::length(followedCentre, holeCentre) < 1e-12);
+        QVERIFY(sketch::length(followed.entity(followed.entity(ringId).a).point, followedCentre) <
+                1e-9);
+        QVERIFY(std::abs(followed.entity(ringId).radius - .008) < 1e-12);
+        QVERIFY(fullyDefined(s, followed));
         auto sketches = s.document().value("sketches").toArray();
-        saveReopen(s, "analytic-conversion", volume, volume * 1e-9);
+        saveReopen(s, "analytic-conversion", wider, wider * 1e-9);
         QCOMPARE(s.document().value("sketches").toArray(), sketches);
     }
 };

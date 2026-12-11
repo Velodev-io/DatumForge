@@ -86,6 +86,16 @@ The headless runs include `cm1.spline_native` on the offscreen platform.
 | macOS arm64 | 144 of 144 | 1,242 s |
 | Windows x86_64 | 144 of 144 | 1,400 s |
 
+After `main` (with pull request #10) was merged into the branch, the merge commit
+`993925e` ran again (Actions run 48739603348, first attempt), headless as above. Pull
+request #13 then merged into `main` as `5d55a23` on 11 December 2026.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 145 of 145 | 832 s |
+| macOS arm64 | 145 of 145 | 1,604 s |
+| Windows x86_64 | 145 of 145 | 1,437 s |
+
 ### Falsification
 
 Run on 10 December 2026 with the offscreen platform, on the final test source. Each

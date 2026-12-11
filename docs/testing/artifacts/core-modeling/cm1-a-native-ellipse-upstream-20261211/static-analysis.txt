@@ -1,0 +1,3 @@
+Analyzed tests/core_modeling/analytic_native.cpp
+Analyzed tests/core_modeling/spline_native.cpp
+Analyzed tests/core_modeling/model_edge_native.cpp
