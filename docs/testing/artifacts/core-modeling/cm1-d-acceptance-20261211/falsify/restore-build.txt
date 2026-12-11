@@ -1,0 +1,78 @@
+[1/88] Automatic MOC for target cad_desktop_ui
+[2/87] Building CXX object CMakeFiles/cad_desktop_ui.dir/apps/desktop/SketchPanel.cpp.o
+[3/87] Linking CXX static library libcad_desktop_ui.a
+[4/87] Automatic MOC for target module4_workspace
+[5/86] Automatic MOC for target cm1_model_edge_native
+[6/85] Automatic MOC for target cm1_relation_rows_native
+[7/84] Automatic MOC for target cm5_course_rows
+[8/83] Automatic MOC for target cm1_spline_native
+[9/82] Automatic MOC for target cm1_analytic_native
+[10/81] Automatic MOC for target cm4_workflow_contracts
+[11/80] Automatic MOC for target cm5_drawn_courses
+[12/79] Automatic MOC for target cm1_conic_native
+[13/78] Automatic MOC for target cm5_workflow_contracts
+[14/77] Automatic MOC for target cm6_workflow_contracts
+[15/76] Automatic MOC for target cm7_workflow_contracts
+[16/75] Automatic MOC for target cm8_workflow_contracts
+[17/74] Automatic MOC for target cm9_workflow_contracts
+[18/73] Automatic MOC for target cm3_dimension_contracts
+[19/72] Automatic MOC for target cm3_completion_contracts
+[20/71] Building CXX object CMakeFiles/module4_workspace.dir/tests/module4/workspace.cpp.o
+[21/71] Building CXX object CMakeFiles/cm4_workflow_contracts.dir/tests/core_modeling/workflow_contracts.cpp.o
+[22/71] Building CXX object CMakeFiles/cm1_conic_native.dir/tests/core_modeling/conic_native.cpp.o
+[23/71] Building CXX object CMakeFiles/cm5_drawn_courses.dir/tests/core_modeling/drawn_courses_cm5.cpp.o
+[24/71] Building CXX object CMakeFiles/cm1_analytic_native.dir/tests/core_modeling/analytic_native.cpp.o
+[25/71] Building CXX object CMakeFiles/cm1_model_edge_native.dir/tests/core_modeling/model_edge_native.cpp.o
+[26/71] Building CXX object CMakeFiles/cm1_spline_native.dir/tests/core_modeling/spline_native.cpp.o
+[27/71] Building CXX object CMakeFiles/cm5_course_rows.dir/tests/core_modeling/course_rows_cm5.cpp.o
+[28/71] Linking CXX executable module1_contracts
+[29/71] Building CXX object CMakeFiles/cm5_workflow_contracts.dir/tests/core_modeling/workflow_contracts_cm5.cpp.o
+[30/71] Linking CXX executable cad-desktop.app/Contents/MacOS/cad-desktop
+[31/71] Linking CXX executable module2_contracts
+[32/71] Linking CXX executable module3_input
+[33/71] Linking CXX executable module3_contracts
+[34/71] Linking CXX executable module4_contracts
+[35/71] Linking CXX executable module4_workspace
+[36/71] Linking CXX executable module5_contracts
+[37/71] Building CXX object CMakeFiles/cm1_relation_rows_native.dir/tests/core_modeling/relation_rows_native.cpp.o
+[38/71] Linking CXX executable module7_contracts
+[39/71] Linking CXX executable module8_contracts
+[40/71] Linking CXX executable module6_contracts
+[41/71] Linking CXX executable module9_interaction
+[42/71] Linking CXX executable cm1_contracts
+[43/71] Linking CXX executable cm4_datum_contracts
+[44/71] Linking CXX executable module11_contracts
+ld: warning: ignoring duplicate libraries: 'libcad_exchange.a'
+[45/71] Linking CXX executable cm9_features
+ld: warning: ignoring duplicate libraries: 'libcad_feature_model.a', 'libcad_part.a', 'libcad_support_geometry.a'
+[46/71] Linking CXX executable cm4_workflow_contracts
+[47/71] Linking CXX executable cm5_workflow_contracts
+[48/71] Linking CXX executable cm5_drawn_courses
+[49/71] Linking CXX executable cm5_course_rows
+[50/71] Linking CXX executable cm1_model_edge_native
+[51/71] Linking CXX executable cm1_analytic_native
+[52/71] Linking CXX executable cm1_conic_native
+[53/71] Linking CXX executable cm1_spline_native
+[54/71] Linking CXX executable cm1_picking_native
+[55/71] Linking CXX executable cm1_upstream_native
+[56/71] Linking CXX executable cm1_relation_rows_native
+[57/71] Linking CXX executable cm2_contracts
+[58/71] Linking CXX executable parity_workspace
+[59/71] Linking CXX executable module12_contracts
+ld: warning: ignoring duplicate libraries: 'libcad_support_geometry.a'
+[60/71] Building CXX object CMakeFiles/cm6_workflow_contracts.dir/tests/core_modeling/workflow_contracts_cm6.cpp.o
+[61/71] Building CXX object CMakeFiles/cm7_workflow_contracts.dir/tests/core_modeling/workflow_contracts_cm7.cpp.o
+[62/71] Linking CXX executable cm6_workflow_contracts
+ld: warning: ignoring duplicate libraries: 'libcad_support_geometry.a'
+[63/71] Linking CXX executable cm7_workflow_contracts
+ld: warning: ignoring duplicate libraries: 'libcad_support_geometry.a'
+[64/71] Building CXX object CMakeFiles/cm8_workflow_contracts.dir/tests/core_modeling/workflow_contracts_cm8.cpp.o
+[65/71] Linking CXX executable cm8_workflow_contracts
+ld: warning: ignoring duplicate libraries: 'libcad_support_geometry.a'
+[66/71] Building CXX object CMakeFiles/cm3_dimension_contracts.dir/tests/core_modeling/dimension_contracts.cpp.o
+[67/71] Building CXX object CMakeFiles/cm9_workflow_contracts.dir/tests/core_modeling/workflow_contracts_cm9.cpp.o
+[68/71] Linking CXX executable cm3_dimension_contracts
+[69/71] Linking CXX executable cm9_workflow_contracts
+ld: warning: ignoring duplicate libraries: 'libcad_support_geometry.a'
+[70/71] Building CXX object CMakeFiles/cm3_completion_contracts.dir/tests/core_modeling/completion_contracts.cpp.o
+[71/71] Linking CXX executable cm3_completion_contracts

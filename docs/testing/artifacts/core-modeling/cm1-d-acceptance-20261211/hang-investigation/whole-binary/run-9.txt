@@ -1,0 +1,41 @@
+********* Start testing of RelationRowsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : RelationRowsNative::initTestCase()
+QWARN  : RelationRowsNative::lineRelations() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::lineRelations() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::lineRelations() Wait result= true  projectOpen= true  activeDoc= "e357b50a-e08f-42f0-91bb-597f1ffb687a"  message= ""
+PASS   : RelationRowsNative::lineRelations()
+QWARN  : RelationRowsNative::projectedOperands() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::projectedOperands() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::projectedOperands() Wait result= true  projectOpen= true  activeDoc= "e5b48a0f-6352-4330-9da2-f3bf277c6b5f"  message= ""
+QINFO  : RelationRowsNative::projectedOperands() Modal readiness 0 1 "supportEditor" true true
+QINFO  : RelationRowsNative::projectedOperands() Modal action entered "supportEditor"
+QINFO  : RelationRowsNative::projectedOperands() Modal action returned "supportEditor" false
+QINFO  : RelationRowsNative::projectedOperands() Modal readiness 0 1 "supportEditor" true true
+QINFO  : RelationRowsNative::projectedOperands() Modal action entered "supportEditor"
+QINFO  : RelationRowsNative::projectedOperands() Modal action returned "supportEditor" false
+QINFO  : RelationRowsNative::projectedOperands() Modal readiness 0 1 "supportEditor" true true
+QINFO  : RelationRowsNative::projectedOperands() Modal action entered "supportEditor"
+QINFO  : RelationRowsNative::projectedOperands() Modal action returned "supportEditor" false
+PASS   : RelationRowsNative::projectedOperands()
+QWARN  : RelationRowsNative::relationManagement() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::relationManagement() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::relationManagement() Wait result= true  projectOpen= true  activeDoc= "f25864b7-a112-40bd-ab20-a993c424d4f8"  message= ""
+QINFO  : RelationRowsNative::relationManagement() Modal readiness 0 1 "displayRelationsDialog" true true
+QINFO  : RelationRowsNative::relationManagement() Modal action entered "displayRelationsDialog"
+QINFO  : RelationRowsNative::relationManagement() Modal action returned "displayRelationsDialog" false
+QINFO  : RelationRowsNative::relationManagement() Modal readiness 0 1 "displayRelationsDialog" true true
+QINFO  : RelationRowsNative::relationManagement() Modal action entered "displayRelationsDialog"
+QINFO  : RelationRowsNative::relationManagement() Modal action returned "displayRelationsDialog" false
+PASS   : RelationRowsNative::relationManagement()
+QWARN  : RelationRowsNative::popupToolbar() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::popupToolbar() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::popupToolbar() Wait result= true  projectOpen= true  activeDoc= "c831d382-dfe8-4662-ba52-8516dc332813"  message= ""
+PASS   : RelationRowsNative::popupToolbar()
+QWARN  : RelationRowsNative::perimeterCircle() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::perimeterCircle() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::perimeterCircle() Wait result= true  projectOpen= true  activeDoc= "dbb2296b-8891-4d61-947a-ecf2a1734fdf"  message= ""
+PASS   : RelationRowsNative::perimeterCircle()
+PASS   : RelationRowsNative::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 18079ms
+********* Finished testing of RelationRowsNative *********

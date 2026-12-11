@@ -195,6 +195,10 @@ CM6 is complete on available-Mac development build; no later module was started 
   axis traces, relation management, the pop-up relation toolbar and Perimeter Circle
   (11 December 2026): [decision](decisions/core-modeling-cm1-relation-rows.md),
   [verification](testing/core-modeling-cm1-c-relation-rows.md).
+- CM1-D per-variant acceptance of every CM1 row, native repair and upstream edits on
+  converted sketches, face sources and Convert Entities while sketching (11 December
+  2026): [decision](decisions/core-modeling-cm1-acceptance.md),
+  [verification](testing/core-modeling-cm1-d-acceptance.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

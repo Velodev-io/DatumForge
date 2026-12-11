@@ -1,0 +1,12 @@
+********* Start testing of PickingNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : PickingNative::initTestCase()
+QWARN  : PickingNative::viewportConversion() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::viewportConversion() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::viewportConversion() Wait result= true  projectOpen= true  activeDoc= "03ece82a-5427-43ad-a630-0474eeb96811"  message= ""
+QWARN  : PickingNative::viewportConversion() Conversion preview refused: "InvalidGeometry: Only a plane seen edge-on projects as a line"
+FAIL!  : PickingNative::viewportConversion() 'applied' returned FALSE. (Added 0 conversion source(s) picked in the graphics area. 1 pick(s) are no longer in the model. Choose the target sketch, then Preview. / )
+   Loc: [<repo>/tests/core_modeling/picking_native.cpp(727)]
+PASS   : PickingNative::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 18969ms
+********* Finished testing of PickingNative *********

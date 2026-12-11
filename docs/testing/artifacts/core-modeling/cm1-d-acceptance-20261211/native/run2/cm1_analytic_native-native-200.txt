@@ -1,0 +1,10 @@
+********* Start testing of AnalyticNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : AnalyticNative::initTestCase()
+QWARN  : AnalyticNative::convertedHoleStaysCircular() Before newProject: ready= true  outstanding= 0
+QWARN  : AnalyticNative::convertedHoleStaysCircular() After newProject: outstanding= 1  phase= 0
+QWARN  : AnalyticNative::convertedHoleStaysCircular() Wait result= true  projectOpen= true  activeDoc= "2f24331a-aa3c-4b54-b303-4cf963d1d331"  message= ""
+PASS   : AnalyticNative::convertedHoleStaysCircular()
+PASS   : AnalyticNative::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 7522ms
+********* Finished testing of AnalyticNative *********

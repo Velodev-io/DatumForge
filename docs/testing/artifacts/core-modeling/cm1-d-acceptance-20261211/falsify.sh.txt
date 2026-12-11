@@ -1,0 +1,21 @@
+#!/bin/zsh
+# Each mutation: patch a source, rebuild the test, expect a failure, restore with git.
+cd "<repo>"
+S=<scratch>/cm1d
+O=$S/falsify; rm -rf $O; mkdir -p $O
+run() { # name file perl-expr target args...
+  name=$1; file=$2; expr=$3; target=$4; shift 4
+  perl -0pi -e "$expr" $file
+  if git diff --quiet -- $file; then echo "$name: PATCH DID NOT APPLY" >> $O/summary.txt; return; fi
+  cmake --build build/macos-debug --target $target > $O/$name-build.txt 2>&1
+  "$@" > $O/$name.txt 2>&1; code=$?
+  git checkout -- $file
+  echo "$name: exit=$code (expected non-zero) $(grep -c '^FAIL' $O/$name.txt) FAIL lines" >> $O/summary.txt
+}
+NAT=(env -u QT_QPA_PLATFORM CAD_NATIVE_TEST=1 CAD_EXPECTED_DPR=1.5 QT_SCALE_FACTOR=.75)
+run repair-button apps/desktop/SketchPanel.cpp 's/\(\!committing \|\| refused\)/!committing/' cm1_upstream_native env QT_QPA_PLATFORM=offscreen ./build/macos-debug/cm1_upstream_native topologyRepair
+run face-pick apps/desktop/SupportEditor.cpp 's/if \(p\.kind == "Edge" \|\| p\.kind == "Face"\) \{\n            domain::GeometryReference e;/if (p.kind == "Edge") {\n            domain::GeometryReference e;/' cm1_picking_native $NAT ./build/macos-debug/cm1_picking_native viewportConversion
+run overlay-routing src/render/SketchView.cpp 's/    if \(overlay && editable && id\.isEmpty\(\)\)\n        emit modelClicked\(e->position\(\), e->modifiers\(\)\);\n//' cm1_picking_native $NAT ./build/macos-debug/cm1_picking_native sketchModeConversion
+run resume-edit apps/desktop/SketchPanel.cpp 's/        else\n            resumeEdit\(\);\n/        else\n            resumeEditing.clear();\n/' cm1_picking_native $NAT ./build/macos-debug/cm1_picking_native sketchModeConversion
+git status --short >> $O/summary.txt
+cmake --build build/macos-debug > $O/restore-build.txt 2>&1; echo "restore build exit=$?" >> $O/summary.txt

@@ -1,0 +1,11 @@
+repair-button: exit=1 (expected non-zero) 1 FAIL lines
+face-pick: exit=1 (expected non-zero) 1 FAIL lines
+overlay-routing: exit=1 (expected non-zero) 1 FAIL lines
+resume-edit: exit=1 (expected non-zero) 1 FAIL lines
+ M PROJECT_STATUS.md
+ M docs/CORE_MODELING.md
+ M docs/README.md
+ M docs/testing/core-modeling.md
+ M docs/testing/task-status.json
+?? docs/testing/core-modeling-cm1-d-acceptance.md
+restore build exit=0

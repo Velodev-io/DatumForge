@@ -1,0 +1,14 @@
+********* Start testing of UpstreamNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : UpstreamNative::initTestCase()
+QWARN  : UpstreamNative::topologyRepair() Before newProject: ready= true  outstanding= 0
+QWARN  : UpstreamNative::topologyRepair() After newProject: outstanding= 1  phase= 0
+QWARN  : UpstreamNative::topologyRepair() Wait result= true  projectOpen= true  activeDoc= "ce9a22cc-a51b-4d0b-9a66-d787bab2702c"  message= ""
+PASS   : UpstreamNative::topologyRepair()
+QWARN  : UpstreamNative::featureEdits() Before newProject: ready= true  outstanding= 0
+QWARN  : UpstreamNative::featureEdits() After newProject: outstanding= 1  phase= 0
+QWARN  : UpstreamNative::featureEdits() Wait result= true  projectOpen= true  activeDoc= "976601f4-c2c6-4c11-b83a-2c6882edbeb2"  message= ""
+PASS   : UpstreamNative::featureEdits()
+PASS   : UpstreamNative::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 13675ms
+********* Finished testing of UpstreamNative *********

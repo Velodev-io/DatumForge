@@ -1,0 +1,10 @@
+********* Start testing of ModelEdgeNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : ModelEdgeNative::initTestCase()
+QWARN  : ModelEdgeNative::relationsToProjectedEdgeAndVertex() Before newProject: ready= true  outstanding= 0
+QWARN  : ModelEdgeNative::relationsToProjectedEdgeAndVertex() After newProject: outstanding= 1  phase= 0
+QWARN  : ModelEdgeNative::relationsToProjectedEdgeAndVertex() Wait result= true  projectOpen= true  activeDoc= "952911f2-b452-430d-8b11-b4a3bdb44531"  message= ""
+PASS   : ModelEdgeNative::relationsToProjectedEdgeAndVertex()
+PASS   : ModelEdgeNative::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 9929ms
+********* Finished testing of ModelEdgeNative *********
