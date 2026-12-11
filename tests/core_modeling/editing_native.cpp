@@ -411,8 +411,11 @@ class EditingNative : public QObject {
         bool above = hasLine(*done, {0, 44}, {30, 44});
         QVERIFY(above || hasLine(*done, {0, 36}, {30, 36}));
         QVERIFY(above ? hasLine(*done, {0, 56}, {30, 56}) : hasLine(*done, {0, 64}, {30, 64}));
-        for (auto [p, q] : std::initializer_list<std::pair<sketch::Vec2, sketch::Vec2>>{
-                 {{0, 76}, {30, 76}}, {{0, 84}, {30, 84}}, {{0, 76}, {0, 84}}, {{30, 76}, {30, 84}}})
+        for (auto [p, q] :
+             std::initializer_list<std::pair<sketch::Vec2, sketch::Vec2>>{{{0, 76}, {30, 76}},
+                                                                          {{0, 84}, {30, 84}},
+                                                                          {{0, 76}, {0, 84}},
+                                                                          {{30, 76}, {30, 84}}})
             QVERIFY(hasLine(*done, p, q));
         // An open chain's offsets end square with its ends, joined by the arc caps.
         for (auto [p, q] :
