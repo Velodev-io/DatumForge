@@ -5,6 +5,13 @@ at `e6b0811`. Platform: the available Mac only (Apple Silicon, macOS 27.2.1, Qt 
 OCCT 7.9). Windows, Linux, the physical 8 GB baseline and the deferred gates 6.1b, 6.4c
 and 7.4c remain Blocked and were not run.
 
+> **Superseded in part on 9 December 2026.** Face, edge and vertex references now follow
+> an upstream edit that keeps the referenced result's topology
+> ([decision](../decisions/core-modeling-cm5-upstream-follow.md),
+> [verification](core-modeling-cm5-upstream-follow.md)). The refusals recorded below for
+> such edits were true of the source they were run on; `cm5.course_mutations` now
+> expects the edits to follow.
+
 ## Why this was redone
 
 Step e.3 was ticked on the strength of one case,

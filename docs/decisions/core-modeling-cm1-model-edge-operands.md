@@ -75,9 +75,11 @@ copies.
   therefore have no case yet. Making circular projections analytic changes the
   members of existing conversions and needs its own versioned step.
 - Spline and ellipse tangency to a projected edge (CM-033, CM-034) are not exercised.
-- A relation does not follow an upstream change without the explicit repair. That is
-  the same finding CM5.e recorded for face and vertex references, and it still needs a
-  decision.
+- A relation did not follow an upstream change without the explicit repair. Since
+  9 December 2026 the conversion's edge or vertex source follows an upstream edit that
+  keeps the source result's topology
+  ([decision](core-modeling-cm5-upstream-follow.md)); other edits still need the
+  explicit repair.
 - In the native workflow, members are picked from the PropertyManager's entity list,
   not on the canvas or in the viewport, and the repair is not driven natively.
 

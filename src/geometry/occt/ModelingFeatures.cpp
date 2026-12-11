@@ -164,7 +164,8 @@ TopoDS_Shape revolve(const ModelingProfile &profile, const QCborMap &m,
 } // namespace
 SupportResult evaluateModeling(const model::SupportDefinition &d, const QCborArray &definitions,
                                const SupportBuild &build, const exchange::Control &control,
-                               QString inspectOwner, QString inspectPath, int inspectSlot) {
+                               QString inspectOwner, QString inspectPath, int inspectSlot,
+                               std::shared_ptr<const FormerStages> former) {
     auto combined = d.features;
     for (auto value : definitions)
         combined.append(value);
@@ -431,7 +432,7 @@ SupportResult evaluateModeling(const model::SupportDefinition &d, const QCborArr
         return false;
     };
     auto result = evaluateSupports(d, build, control, inspectOwner, inspectSlot, inspectPath, order,
-                                   evaluateIntent);
+                                   evaluateIntent, std::move(former));
     if (inspectOwner.isEmpty())
         features::validateModelingRecords(sketch::fields(
             {{"version", 1}, {"intents", definitions}, {"provenance", result.modelingProvenance}}));

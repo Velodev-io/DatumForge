@@ -3,9 +3,23 @@
 #include "SketchCurve.hpp"
 #include "domain/GeometryReference.hpp"
 #include "sketch/SpatialSketch.hpp"
+#include <functional>
 #include <gp_Pnt.hxx>
 #include <gp_Vec.hxx>
+#include <memory>
 namespace cad::geometry {
+// The accepted model's result stages, loaded only when a reference's token is missing
+// from the current result. They let a face, edge or vertex reference follow an upstream
+// edit that keeps the referenced result's topology (see TopologyFollow.hpp).
+class FormerStages {
+    std::function<QMap<QString, TopoDS_Shape>()> load;
+    mutable std::optional<QMap<QString, TopoDS_Shape>> loaded;
+
+  public:
+    explicit FormerStages(std::function<QMap<QString, TopoDS_Shape>()> loader)
+        : load(std::move(loader)) {}
+    const QMap<QString, TopoDS_Shape> &stages() const;
+};
 struct SupportAxis {
     sketch::Vec3 origin{0, 0, 0}, direction{0, 0, 1};
 };
@@ -37,6 +51,7 @@ class SupportReferences {
     QCborArray history;
     QMap<QString, qsizetype> stageOrder;
     mutable QCborArray evolution;
+    std::shared_ptr<const FormerStages> former;
     QCborMap inspect(const domain::GeometryReference &reference, bool replacements = true) const;
     TopoDS_Shape topology(const domain::GeometryReference &reference) const;
     sketch::Frame plane(const domain::GeometryReference &reference) const;

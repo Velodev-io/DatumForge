@@ -44,7 +44,7 @@ The format follows the earlier DeskCore plan: **Module 0 → Module 1 → Module
 | Rigid assemblies, mates, loading and interference | Module 7 implemented; [available-Mac verification](testing/module-7.md) complete; 7.4c full resource acceptance remains Blocked; full resource/platform acceptance Blocked |
 | Drawings, unified interaction and recovery hardening | Modules 8–10 implemented; available-Mac verification complete; full platform/resource/assistive-technology acceptance Blocked |
 | Performance acceptance and packaging | Modules 11–12 implemented; available-Mac verification in [Module 11](testing/module-11.md) and [Module 12](testing/module-12.md) evidence; other platforms Blocked |
-| CM0–CM9 core-modeling expansion | Authorized; CM4, CM6, CM7 and CM8 tasks and CM5.a–d have production implementation and available-Mac verification; CM3 passes the same checks with its records filed as Blocked for full acceptance; CM1 and CM2 have verified slices (CM1 relations to projected model edges and vertices are on a review branch); CM5.e is closed for the available-Mac course scope and merged; CM9 works for a small bundled catalog, with its redistribution and broad-coverage gates open; no coverage row is closed for full acceptance; see the [roadmap status](CORE_MODELING.md#status-at-8-december-2026) and [execution evidence](testing/core-modeling.md) |
+| CM0–CM9 core-modeling expansion | Authorized; CM4, CM6, CM7 and CM8 tasks and CM5.a–d have production implementation and available-Mac verification; CM3 passes the same checks with its records filed as Blocked for full acceptance; CM1 and CM2 have verified slices (CM1 relations to projected model edges and vertices merged by pull request #9); CM5.e is closed for the available-Mac course scope and merged, and face, edge and vertex references now follow upstream edits that keep topology (review branch); CM9 works for a small bundled catalog, with its redistribution and broad-coverage gates open; no coverage row is closed for full acceptance; see the [roadmap status](CORE_MODELING.md#status-at-8-december-2026) and [execution evidence](testing/core-modeling.md) |
 | SolidWorks parity SP-A to SP-S | Implemented with native verification on this Mac; see [parity evidence](testing/sw-parity.md) |
 | Smart Dimension parity | Task A complete; Task B mode implemented, matrix rows not closed; Tasks C–G not started; see [evidence](testing/smart-dimension-parity.md) |
 | STEP/IGES File > Open and MCP server slice 1 | Implemented on review branches in December 2026; the [MCP server](decisions/mcp-server.md) is outside R1 acceptance |
@@ -174,6 +174,9 @@ CM6 is complete on available-Mac development build; no later module was started 
 - CM1 relations to projected model edges and vertices (9 December 2026):
   [decision](decisions/core-modeling-cm1-model-edge-operands.md),
   [verification](testing/core-modeling-cm1-model-edge-operands.md).
+- References follow upstream edits; the CM5.e findings decided (9 December 2026):
+  [decision](decisions/core-modeling-cm5-upstream-follow.md),
+  [verification](testing/core-modeling-cm5-upstream-follow.md).
 - CM1 converted circles and arcs stay circular (10 December 2026):
   [decision](decisions/core-modeling-cm1-analytic-conversion.md),
   [verification](testing/core-modeling-cm1-analytic-conversion.md).

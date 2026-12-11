@@ -1,5 +1,6 @@
 #include "SupportReferences.hpp"
 #include "SpatialCurve.hpp"
+#include "TopologyFollow.hpp"
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <BRepClass_FaceClassifier.hxx>
@@ -86,6 +87,17 @@ SupportCurve edgeCurve(const TopoDS_Edge &edge, QString key) {
     return {key, c, first, last, 1, true, {}};
 }
 } // namespace
+const QMap<QString, TopoDS_Shape> &FormerStages::stages() const {
+    if (!loaded) {
+        loaded.emplace();
+        try {
+            *loaded = load();
+        } catch (const domain::Error &) {
+            // An accepted model that no longer rebuilds has nothing to follow from.
+        }
+    }
+    return *loaded;
+}
 QString supportToken(const TopoDS_Shape &s) {
     if (s.ShapeType() != TopAbs_VERTEX)
         return kernel::topologyToken(s);
@@ -438,6 +450,18 @@ QCborMap SupportReferences::inspect(const domain::GeometryReference &r, bool rep
     }
     auto resolved = lineage(r.topology, sourceHistory, counts.keys());
     auto state = resolved.value("state").toString();
+    if (state == "Missing" && former && former->stages().contains(r.object)) {
+        // An upstream edit changed this result's geometry, so the token is gone. Follow the
+        // shape into the current result when the match is unique; otherwise stay Missing
+        // and let the user choose a replacement explicitly.
+        auto followed = followTopology(former->stages().value(r.object), stages.value(r.object),
+                                       kind, r.topology);
+        if (!followed.isEmpty() && counts.value(followed) == 1) {
+            resolved =
+                sketch::fields({{"state", "Followed"}, {"candidates", QCborArray{followed}}});
+            state = QStringLiteral("Followed");
+        }
+    }
     auto mapped = resolved.value("candidates").toArray();
     if ((state == "Direct" || state == "History") && mapped.size() == 1 &&
         counts.value(mapped[0].toString()) != 1)
@@ -491,7 +515,8 @@ TopoDS_Shape SupportReferences::topology(const domain::GeometryReference &r) con
     domain::check(state != "Split" && state != "Merged" && state != "Ambiguous",
                   "ReferenceAmbiguous",
                   "Topology lineage is not unique; choose a replacement explicitly");
-    domain::check(state == "Direct" || state == "History", "ReferenceMissing",
+    domain::check(state == "Direct" || state == "History" || state == "Followed",
+                  "ReferenceMissing",
                   "Source topology is missing; choose a replacement explicitly");
     auto token = resolution.value("candidates").toArray()[0].toString();
     TopTools_IndexedMapOfShape all;

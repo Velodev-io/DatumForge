@@ -865,17 +865,17 @@ class WorkflowContractsCM6 : public QObject {
             auto mutatedModel = base({mutatedRect, sHole});
             mutatedModel.document = document;
 
+            // The top face's token changes; the base keeps its topology, so the hole's
+            // placement face follows it. The explicit replacement names the same face.
             auto beforeRevision = store.revision();
-            support_fixture::error("ReferenceMissing", [&] {
-                store.execute(command("SetModelSupports", fields({{"model", mutatedModel.map()},
-                                                                  {"intents", intents}})));
-            });
-            QCOMPARE(store.revision(), beforeRevision);
             auto inspection = store.modelingReferenceCandidates(
                 document, mutatedModel.map(), intents, holeIntent.value("id").toString(),
                 "placement/face");
             auto mutatedBase = evaluateModeling(mutatedModel, {baseExt});
             auto replacement = findFace(mutatedBase.part.bodies[0].shape, baseId, 24, 26);
+            QCOMPARE(inspection.value("state").toString(), QString("Followed"));
+            QCOMPARE(inspection.value("candidates").toArray(), QCborArray{replacement.topology});
+            QCOMPARE(store.revision(), beforeRevision);
             store.execute(command("ResolveModelingReference",
                                   fields({{"model", mutatedModel.map()},
                                           {"intents", intents},
