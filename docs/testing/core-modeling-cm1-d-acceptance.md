@@ -160,7 +160,19 @@ file stayed changed.
 
 ## Hosted CI
 
-Pending: recorded after the pull request's hosted run.
+Pull request #18, run 48805641354 on 7691f7f: **success** on attempt 3.
+
+| Job | Result |
+| --- | --- |
+| Select systems | Pass |
+| Linux x86_64 (headless) | Pass, 21 min |
+| Windows x86_64 (headless) | Pass, 44 min |
+| macOS arm64 | Pass on attempt 3, 33 min |
+
+Attempts 1 and 2 of the macOS job never ran a step. GitHub reported "The job was not
+acquired by Runner of type hosted even after multiple attempts" (hosted macOS arm64
+capacity). Only that job was rerun. Hosted CI is headless; it does not stand in for the
+Windows or Linux native sessions listed below.
 
 ## Not run
 
