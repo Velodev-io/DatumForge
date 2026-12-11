@@ -29,6 +29,7 @@
 // free clicks, one through an existing point, and one tangent to three clicked lines.
 #include "NativeCM5.hpp"
 #include "render/SketchView.hpp"
+#include <QMenu>
 #include <QRegularExpression>
 #include <QStandardItemModel>
 #include <QToolButton>
@@ -742,7 +743,12 @@ class RelationRowsNative : public QObject {
         };
         // Three free clicks: the circle through them.
         int from = d.list->count();
+        // The tool shares the Circle flyout in the Sketch tab, as in SOLIDWORKS.
+        auto *perimeterTool = s.window->command("sketch.tool.Perimeter Circle");
+        auto *flyout = s.window->findChild<QToolButton *>("sketchCircleFlyout");
+        QVERIFY(flyout && flyout->menu() && flyout->menu()->actions().contains(perimeterTool));
         d.pick("Perimeter Circle");
+        QCOMPARE(flyout->defaultAction(), perimeterTool);
         QVERIFY(d.click({100, 10}) && d.click({130, 40}));
         QVERIFY(circles(from).empty());
         QVERIFY(d.canvas->accessibleDescription().contains("point 3 of 3"));

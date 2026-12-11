@@ -155,7 +155,6 @@ void MainWindow::buildCommandTabs() {
                     "sketch.tool.Spline",
                     "sketch.tool.Trim / extend",
                     "sketch.tool.Circle",
-                    "sketch.tool.Perimeter Circle",
                     "sketch.tool.Arc",
                     "sketch.tool.Polyline",
                     "sketch.tool.Point",
@@ -205,6 +204,25 @@ void MainWindow::buildCommandTabs() {
         if (name == "Arc" || name == "3 Point Arc" || name == "Tangent Arc")
             arcButton->setDefaultAction(commands.get("sketch.tool." + name));
     });
+    // Circle and Perimeter Circle share one flyout, as in SOLIDWORKS, so the Sketch tab keeps
+    // its width.
+    auto *circleButton =
+        qobject_cast<QToolButton *>(sketchBar->widgetForAction(commands.get("sketch.tool.Circle")));
+    auto *circleMenu = new QMenu(circleButton);
+    for (auto name : {"Circle", "Perimeter Circle"}) {
+        auto *action = commands.get("sketch.tool." + QString(name));
+        circleMenu->addAction(action);
+        connect(action, &QAction::triggered, circleButton,
+                [circleButton, action] { circleButton->setDefaultAction(action); });
+    }
+    connect(sketchPanel, &SketchPanel::toolChanged, circleButton,
+            [this, circleButton](QString name) {
+                if (name == "Circle" || name == "Perimeter Circle")
+                    circleButton->setDefaultAction(commands.get("sketch.tool." + name));
+            });
+    circleButton->setObjectName("sketchCircleFlyout");
+    circleButton->setMenu(circleMenu);
+    circleButton->setPopupMode(QToolButton::MenuButtonPopup);
     arcButton->setObjectName("sketchArcFlyout");
     arcButton->setMenu(arcMenu);
     arcButton->setPopupMode(QToolButton::MenuButtonPopup);
