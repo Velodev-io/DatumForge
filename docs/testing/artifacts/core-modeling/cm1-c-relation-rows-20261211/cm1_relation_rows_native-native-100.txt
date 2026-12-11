@@ -1,0 +1,26 @@
+********* Start testing of RelationRowsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : RelationRowsNative::initTestCase()
+QWARN  : RelationRowsNative::lineRelations() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::lineRelations() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::lineRelations() Wait result= true  projectOpen= true  activeDoc= "c71638bc-e6ef-4e3a-a4b7-fdf73704a7da"  message= ""
+PASS   : RelationRowsNative::lineRelations()
+QWARN  : RelationRowsNative::projectedOperands() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::projectedOperands() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::projectedOperands() Wait result= true  projectOpen= true  activeDoc= "b5270a58-d739-4d89-8268-40489444c590"  message= ""
+PASS   : RelationRowsNative::projectedOperands()
+QWARN  : RelationRowsNative::relationManagement() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::relationManagement() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::relationManagement() Wait result= true  projectOpen= true  activeDoc= "ff6b1949-c819-4ee0-bb32-8646a059252a"  message= ""
+PASS   : RelationRowsNative::relationManagement()
+QWARN  : RelationRowsNative::popupToolbar() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::popupToolbar() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::popupToolbar() Wait result= true  projectOpen= true  activeDoc= "4c6e1534-bbd3-4d17-9f10-a78ae37afa02"  message= ""
+PASS   : RelationRowsNative::popupToolbar()
+QWARN  : RelationRowsNative::perimeterCircle() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::perimeterCircle() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::perimeterCircle() Wait result= true  projectOpen= true  activeDoc= "cb76c025-35d4-4f9a-b211-569285565cd2"  message= ""
+PASS   : RelationRowsNative::perimeterCircle()
+PASS   : RelationRowsNative::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 18752ms
+********* Finished testing of RelationRowsNative *********

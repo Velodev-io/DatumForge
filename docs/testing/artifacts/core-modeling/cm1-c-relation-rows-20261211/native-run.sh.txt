@@ -1,0 +1,15 @@
+#!/bin/zsh
+cd "<repo>"
+S=<scratch>
+rm -rf $S/native; mkdir -p $S/native
+unset QT_QPA_PLATFORM
+export CAD_NATIVE_TEST=1
+for pair in "100 .5" "125 .625" "150 .75" "175 .875" "200 -"; do
+  percent=${pair% *}; factor=${pair#* }
+  mkdir -p $S/native/native-$percent
+  export CAD_ARTIFACT_DIR=$S/native/native-$percent
+  export CAD_EXPECTED_DPR=$(python3 -c "print($percent/100)")
+  if [ "$factor" = "-" ]; then unset QT_SCALE_FACTOR; else export QT_SCALE_FACTOR=$factor; fi
+  ./build/macos-debug/cm1_relation_rows_native > $S/native/cm1_relation_rows_native-native-$percent.txt 2>&1
+  echo "cm1_relation_rows_native native $percent exit=$?" >> $S/native/summary.txt
+done

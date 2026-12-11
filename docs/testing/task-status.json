@@ -1727,7 +1727,7 @@
   },
   "CM1.a": {
     "status": "In progress",
-    "scope": "Schema-4 exact curve, Slot group, multi-operand relation and typed Pierce interval contracts defined. General ModelEdit and projected model-edge/external-vertex association contracts remain in the broader roadmap; no whole CM1 gate closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); On 11 December 2026 a drawn ellipse tangent to a projected edge, and upstream edits that converted edges follow without a repair, passed natively at five Cocoa scales (CM1.a-native-ellipse-upstream); the explicit repair after a topology change natively, viewport picking and per-variant acceptance remain open.",
+    "scope": "Schema-4 exact curve, Slot group, multi-operand relation and typed Pierce interval contracts defined. General ModelEdit and projected model-edge/external-vertex association contracts remain in the broader roadmap; no whole CM1 gate closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); On 11 December 2026 a drawn ellipse tangent to a projected edge, and upstream edits that converted edges follow without a repair, passed natively at five Cocoa scales (CM1.a-native-ellipse-upstream); the explicit repair after a topology change natively, viewport picking and per-variant acceptance remain open. On 11 December 2026 the relation rows CM-258 to CM-263 passed natively at five Cocoa scales (CM1.c-relation-rows): Horizontal/Vertical on one or more lines and centerlines, projected edges, datum-plane and axis traces (version 5 conversions) and another sketch's line acting as lines, native Parallel/Perpendicular/Equal, Existing Relations with Delete and Delete All, Display/Delete Relations, the pop-up relation toolbar and Perimeter Circle; per-variant acceptance remains open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1745,7 +1745,9 @@
       "docs/decisions/core-modeling-cm1-conic-conversion.md",
       "docs/testing/core-modeling-cm1-conic-conversion.md",
       "docs/testing/core-modeling-cm1-spline-native.md",
-      "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+      "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+      "docs/decisions/core-modeling-cm1-relation-rows.md",
+      "docs/testing/core-modeling-cm1-c-relation-rows.md"
     ]
   },
   "CM1.b": {
@@ -1773,7 +1775,7 @@
   },
   "CM1.c": {
     "status": "In progress",
-    "scope": "Schema-4 persistence and sticky primitive manifest cover current/checkpoint/retained history, copy upgrades, undo/redo and reopen. Targeted Pierce interruption/cancellation/copy tests pass; full current-source available-Mac regression passes.",
+    "scope": "Schema-4 persistence and sticky primitive manifest cover current/checkpoint/retained history, copy upgrades, undo/redo and reopen. Targeted Pierce interruption/cancellation/copy tests pass; full current-source available-Mac regression passes. On 11 December 2026 the relation rows CM-258 to CM-263 passed natively at five Cocoa scales (CM1.c-relation-rows): Horizontal/Vertical on one or more lines and centerlines, projected edges, datum-plane and axis traces (version 5 conversions) and another sketch's line acting as lines, native Parallel/Perpendicular/Equal, Existing Relations with Delete and Delete All, Display/Delete Relations, the pop-up relation toolbar and Perimeter Circle; per-variant acceptance remains open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1783,12 +1785,14 @@
       "docs/testing/artifacts/core-modeling/20261024T045204.326018Z/verification/source-identity.json",
       "docs/decisions/core-modeling-cm1-primitives.md",
       "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json",
-      "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json"
+      "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
+      "docs/decisions/core-modeling-cm1-relation-rows.md",
+      "docs/testing/core-modeling-cm1-c-relation-rows.md"
     ]
   },
   "CM1.d": {
     "status": "In progress",
-    "scope": "Native staged primitive creation, control/parameter editors, multi-selection relations and explicit Pierce branch repair implemented. Expanded widget tests pass; native 100-200 percent verification passes. Projected model-edge selection remains CM4. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); On 11 December 2026 a drawn ellipse tangent to a projected edge, and upstream edits that converted edges follow without a repair, passed natively at five Cocoa scales (CM1.a-native-ellipse-upstream); On 11 December 2026 relation members picked on the sketch canvas (Ctrl/Cmd- or Shift-click, in click order, converted members included) and Convert Entities sources picked in the 3D viewport (edges and vertices, made exact by the worker) passed natively at five Cocoa scales (CM1.b-picking); the explicit repair after a topology change natively, picking a model edge while editing a sketch to convert it, and per-variant acceptance remain open.",
+    "scope": "Native staged primitive creation, control/parameter editors, multi-selection relations and explicit Pierce branch repair implemented. Expanded widget tests pass; native 100-200 percent verification passes. Projected model-edge selection remains CM4. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); On 11 December 2026 a drawn ellipse tangent to a projected edge, and upstream edits that converted edges follow without a repair, passed natively at five Cocoa scales (CM1.a-native-ellipse-upstream); On 11 December 2026 relation members picked on the sketch canvas (Ctrl/Cmd- or Shift-click, in click order, converted members included) and Convert Entities sources picked in the 3D viewport (edges and vertices, made exact by the worker) passed natively at five Cocoa scales (CM1.b-picking); On 11 December 2026 the relation rows CM-258 to CM-263 passed natively at five Cocoa scales (CM1.c-relation-rows): Horizontal/Vertical on one or more lines and centerlines, projected edges, datum-plane and axis traces (version 5 conversions) and another sketch's line acting as lines, native Parallel/Perpendicular/Equal, Existing Relations with Delete and Delete All, Display/Delete Relations, the pop-up relation toolbar and Perimeter Circle; the explicit repair after a topology change natively, picking a model edge while editing a sketch to convert it, and per-variant acceptance remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1808,12 +1812,14 @@
       "docs/testing/core-modeling-cm1-spline-native.md",
       "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
       "docs/decisions/core-modeling-cm1-picking.md",
-      "docs/testing/core-modeling-cm1-b-picking.md"
+      "docs/testing/core-modeling-cm1-b-picking.md",
+      "docs/decisions/core-modeling-cm1-relation-rows.md",
+      "docs/testing/core-modeling-cm1-c-relation-rows.md"
     ]
   },
   "CM1.e": {
     "status": "In progress",
-    "scope": "Implemented available-Mac slice passes the frozen 67-enabled-test suite, 98-unit Clang analysis and native DPR 1/1.25/1.5/1.75/2 matrix. Whole CM1 remains open: CM4-dependent external/projected operands, unrecorded per-variant acceptance and broader resource/platform/device gates are not closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); On 11 December 2026 a drawn ellipse tangent to a projected edge, and upstream edits that converted edges follow without a repair, passed natively at five Cocoa scales (CM1.a-native-ellipse-upstream); On 11 December 2026 relation members picked on the sketch canvas (Ctrl/Cmd- or Shift-click, in click order, converted members included) and Convert Entities sources picked in the 3D viewport (edges and vertices, made exact by the worker) passed natively at five Cocoa scales (CM1.b-picking); the explicit repair after a topology change natively, picking a model edge while editing a sketch to convert it, and per-variant acceptance remain open.",
+    "scope": "Implemented available-Mac slice passes the frozen 67-enabled-test suite, 98-unit Clang analysis and native DPR 1/1.25/1.5/1.75/2 matrix. Whole CM1 remains open: CM4-dependent external/projected operands, unrecorded per-variant acceptance and broader resource/platform/device gates are not closed. On 9 December 2026 relations to projected straight model edges and vertices passed on the available Mac (CM1.model-edge-operands); On 10 December 2026 converted circular edges and ellipses and spline/ellipse operands of projected edges passed (CM1.analytic-conversion, CM1.conic-conversion), and the spline operands natively at five Cocoa scales (CM1.spline-native); On 11 December 2026 a drawn ellipse tangent to a projected edge, and upstream edits that converted edges follow without a repair, passed natively at five Cocoa scales (CM1.a-native-ellipse-upstream); On 11 December 2026 relation members picked on the sketch canvas (Ctrl/Cmd- or Shift-click, in click order, converted members included) and Convert Entities sources picked in the 3D viewport (edges and vertices, made exact by the worker) passed natively at five Cocoa scales (CM1.b-picking); On 11 December 2026 the relation rows CM-258 to CM-263 passed natively at five Cocoa scales (CM1.c-relation-rows): Horizontal/Vertical on one or more lines and centerlines, projected edges, datum-plane and axis traces (version 5 conversions) and another sketch's line acting as lines, native Parallel/Perpendicular/Equal, Existing Relations with Delete and Delete All, Display/Delete Relations, the pop-up relation toolbar and Perimeter Circle; the explicit repair after a topology change natively, picking a model edge while editing a sketch to convert it, and per-variant acceptance remain open.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
@@ -1833,7 +1839,9 @@
       "docs/testing/core-modeling-cm1-spline-native.md",
       "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
       "docs/decisions/core-modeling-cm1-picking.md",
-      "docs/testing/core-modeling-cm1-b-picking.md"
+      "docs/testing/core-modeling-cm1-b-picking.md",
+      "docs/decisions/core-modeling-cm1-relation-rows.md",
+      "docs/testing/core-modeling-cm1-c-relation-rows.md"
     ]
   },
   "CM2.a": {

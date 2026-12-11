@@ -1,0 +1,18 @@
+********* Start testing of RelationRowsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : RelationRowsNative::initTestCase()
+QWARN  : RelationRowsNative::lineRelations() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::lineRelations() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::lineRelations() Wait result= true  projectOpen= true  activeDoc= "f72e1fd4-d334-4b2e-b233-e4a50d6763e1"  message= ""
+PASS   : RelationRowsNative::lineRelations()
+QWARN  : RelationRowsNative::projectedOperands() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::projectedOperands() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::projectedOperands() Wait result= true  projectOpen= true  activeDoc= "5058dced-abac-4460-a452-c97e326fd49e"  message= ""
+
+         projectedOperands function time: 300008ms, total time: 302623ms
+QFATAL : RelationRowsNative::projectedOperands() Test function timed out
+FAIL!  : RelationRowsNative::projectedOperands() Received a fatal error.
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 302628ms
+********* Finished testing of RelationRowsNative *********
+Received signal 6 (SIGABRT)
+         projectedOperands function time: 300014ms, total time: 302628ms

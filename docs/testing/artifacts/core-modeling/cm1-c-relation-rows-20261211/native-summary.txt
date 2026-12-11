@@ -1,0 +1,18 @@
+# First run (restored build)
+cm1_relation_rows_native native 100 exit=0
+cm1_relation_rows_native native 125 exit=0
+cm1_relation_rows_native native 150 exit=134
+cm1_relation_rows_native native 175 exit=0
+cm1_relation_rows_native native 200 exit=0
+
+# Reruns of projectedOperands at 150 %
+run 1: Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 11004ms
+run 2: Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 10724ms
+run 3: Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 10710ms
+
+# Second run (same build; the per-scale logs are from this run)
+cm1_relation_rows_native native 100 exit=0
+cm1_relation_rows_native native 125 exit=0
+cm1_relation_rows_native native 150 exit=0
+cm1_relation_rows_native native 175 exit=0
+cm1_relation_rows_native native 200 exit=0
