@@ -3,6 +3,7 @@
 #include "Slots.hpp"
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <tuple>
 namespace cad::sketch {
 using domain::check;
@@ -386,5 +387,133 @@ Sketch eraseConstruction(const Sketch &s, const ConstructionGroup &g) {
     std::erase_if(result.groups, [&](auto &other) { return other.id == g.id; });
     result.validate();
     return result;
+}
+namespace {
+struct PerimeterCircle {
+    Vec2 center;
+    double radius = 0;
+};
+std::optional<PerimeterCircle> throughPoints(Vec2 p, Vec2 q, Vec2 r) {
+    double d = 2 * (p.x * (q.y - r.y) + q.x * (r.y - p.y) + r.x * (p.y - q.y));
+    double span = std::max({length(p, q), length(q, r), length(r, p)});
+    if (span <= 1e-12 || std::abs(d) <= 1e-9 * span * span)
+        return std::nullopt;
+    auto sq = [](Vec2 v) { return v.x * v.x + v.y * v.y; };
+    Vec2 c{(sq(p) * (q.y - r.y) + sq(q) * (r.y - p.y) + sq(r) * (p.y - q.y)) / d,
+           (sq(p) * (r.x - q.x) + sq(q) * (p.x - r.x) + sq(r) * (q.x - p.x)) / d};
+    return PerimeterCircle{c, length(c, p)};
+}
+// The circle tangent to three lines whose contacts lie nearest the clicks. Each line is
+// n.x = d with unit normal n; a tangent circle satisfies n.c - d = s r for a side sign s.
+std::optional<PerimeterCircle> tangentToLines(const std::array<std::pair<Vec2, Vec2>, 3> &lines,
+                                              const std::array<Vec2, 3> &clicks) {
+    std::array<Vec2, 3> n;
+    std::array<double, 3> d;
+    for (int i = 0; i < 3; ++i) {
+        auto [a, b] = lines[i];
+        double l = length(a, b);
+        if (l <= 1e-12)
+            return std::nullopt;
+        n[i] = {-(b.y - a.y) / l, (b.x - a.x) / l};
+        d[i] = n[i].x * a.x + n[i].y * a.y;
+    }
+    std::optional<PerimeterCircle> best;
+    double bestCost = 0;
+    for (int signs = 0; signs < 8; ++signs) {
+        std::array<double, 3> s{signs & 1 ? -1. : 1., signs & 2 ? -1. : 1., signs & 4 ? -1. : 1.};
+        // Rows [n.x, n.y, -s] [c.x, c.y, r]^T = d, solved by Cramer's rule.
+        auto det = [&](std::array<std::array<double, 3>, 3> m) {
+            return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+                   m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+                   m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+        };
+        std::array<std::array<double, 3>, 3> m;
+        for (int i = 0; i < 3; ++i)
+            m[i] = {n[i].x, n[i].y, -s[i]};
+        double D = det(m);
+        if (std::abs(D) <= 1e-9)
+            continue;
+        std::array<double, 3> x;
+        for (int col = 0; col < 3; ++col) {
+            auto mc = m;
+            for (int i = 0; i < 3; ++i)
+                mc[i][col] = d[i];
+            x[col] = det(mc) / D;
+        }
+        if (!(x[2] > 1e-9) || !std::isfinite(x[0]) || !std::isfinite(x[1]))
+            continue;
+        Vec2 c{x[0], x[1]};
+        double cost = 0;
+        for (int i = 0; i < 3; ++i) {
+            Vec2 contact{c.x - s[i] * x[2] * n[i].x, c.y - s[i] * x[2] * n[i].y};
+            cost += length(contact, clicks[i]);
+        }
+        if (!best || cost < bestCost) {
+            best = PerimeterCircle{c, x[2]};
+            bestCost = cost;
+        }
+    }
+    return best;
+}
+} // namespace
+QString createPerimeterCircle(Sketch &sketch, const std::array<Vec2, 3> &clicks,
+                              const std::array<QString, 3> &picks, bool construction) {
+    for (auto q : clicks)
+        check(std::isfinite(q.x) && std::isfinite(q.y) && std::abs(q.x) <= 1e3 &&
+                  std::abs(q.y) <= 1e3,
+              "InvalidGeometry", "Perimeter points must be finite and within 1 km");
+    std::array<QString, 3> kinds;
+    for (int i = 0; i < 3; ++i)
+        if (!picks[i].isEmpty())
+            kinds[i] = sketch.entity(picks[i]).kind;
+    std::optional<PerimeterCircle> circle;
+    if (std::all_of(kinds.begin(), kinds.end(), [](auto &k) { return k == "Line"; })) {
+        std::array<std::pair<Vec2, Vec2>, 3> lines;
+        for (int i = 0; i < 3; ++i) {
+            const auto &e = sketch.entity(picks[i]);
+            lines[i] = {sketch.entity(e.a).point, sketch.entity(e.b).point};
+        }
+        circle = tangentToLines(lines, clicks);
+        check(circle.has_value(), "InvalidGeometry",
+              "No circle is tangent to the three selected lines");
+    } else {
+        circle = throughPoints(clicks[0], clicks[1], clicks[2]);
+        check(circle.has_value(), "InvalidGeometry",
+              "Perimeter points must be distinct and not collinear");
+    }
+    check(circle->radius > 1e-9 && circle->radius <= 1e3, "InvalidGeometry",
+          "Perimeter circle radius must be positive and within 1 km");
+    auto id =
+        sketch.circle(sketch.point(circle->center, construction), circle->radius, construction);
+    QSet<QString> related;
+    for (int i = 0; i < 3; ++i) {
+        if (picks[i].isEmpty() || related.contains(picks[i]))
+            continue;
+        related.insert(picks[i]);
+        Constraint c;
+        if (kinds[i] == "Point") {
+            c.kind = "Coincident";
+            c.a = picks[i];
+            c.b = id;
+        } else if (kinds[i] == "Line") {
+            c.kind = "Tangent";
+            c.a = picks[i];
+            c.b = id;
+        } else if (kinds[i] == "Circle" || kinds[i] == "Arc") {
+            c.kind = "Tangent";
+            c.a = id;
+            c.b = picks[i];
+            // Internal when one centre lies inside the other circle, as the relation list sets.
+            const auto &other = sketch.entity(picks[i]);
+            c.value = length(circle->center, sketch.entity(other.a).point) <
+                              std::max(circle->radius, other.radius)
+                          ? 1
+                          : 0;
+        } else {
+            continue;
+        }
+        sketch.constraints.push_back(c);
+    }
+    return id;
 }
 } // namespace cad::sketch
