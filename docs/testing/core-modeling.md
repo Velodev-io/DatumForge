@@ -877,3 +877,17 @@ the edit with no repair and the drawn relations are solved again. No production 
 changed. The [verification record](core-modeling-cm1-a-native-ellipse-upstream.md) gives
 the five Cocoa scales, falsification and the limits (the repair after a topology change
 is store-only; no viewport picking). The rows stay open; full acceptance stays Blocked.
+
+### 11 December — CM1 picking on the canvas and in the viewport
+
+Relation members are now picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in
+click order, converted members included. Model edges and vertices picked in the 3D
+viewport become Convert Entities sources: Edit supports opens with them, and the worker
+makes each one an exact reference. Tangent also accepts a curve picked before the line.
+The new `cm1.picking_native` makes Tangent, Coincident, Curve tangent, Horizontal and
+Vertical relations to converted members with canvas clicks only. It also converts two
+edges and a vertex picked in the viewport. It passes at five Cocoa scales; offscreen
+(ctest and CI), its viewport slot is skipped because the 3D view has no graphics there.
+See the [decision](../decisions/core-modeling-cm1-picking.md) and the
+[verification record](core-modeling-cm1-b-picking.md). Converting a model edge picked
+while editing a sketch stays open; the rows stay open and full acceptance stays Blocked.

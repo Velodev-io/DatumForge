@@ -188,6 +188,9 @@ CM6 is complete on available-Mac development build; no later module was started 
 - CM1 a drawn ellipse tangent to a projected edge, and upstream edits through the
   desktop (11 December 2026):
   [verification](testing/core-modeling-cm1-a-native-ellipse-upstream.md).
+- CM1 picking relation members on the sketch canvas and conversion sources in the 3D
+  viewport (11 December 2026): [decision](decisions/core-modeling-cm1-picking.md),
+  [verification](testing/core-modeling-cm1-b-picking.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

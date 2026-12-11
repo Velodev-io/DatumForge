@@ -1,0 +1,15 @@
+********* Start testing of PickingNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : PickingNative::initTestCase()
+PASS   : PickingNative::selectionLogic()
+QWARN  : PickingNative::canvasRelations() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::canvasRelations() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::canvasRelations() Wait result= true  projectOpen= true  activeDoc= "61fa9727-1adc-459b-97c8-92b4620b6994"  message= ""
+PASS   : PickingNative::canvasRelations()
+QWARN  : PickingNative::viewportConversion() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::viewportConversion() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::viewportConversion() Wait result= true  projectOpen= true  activeDoc= "df171e70-7047-4d33-957b-86a96df01682"  message= ""
+PASS   : PickingNative::viewportConversion()
+PASS   : PickingNative::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 8153ms
+********* Finished testing of PickingNative *********

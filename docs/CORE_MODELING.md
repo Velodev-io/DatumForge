@@ -17,7 +17,7 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | Milestone | State on the available Mac | Open |
 |---|---|---|
 | CM0 | CM0.a, b, d and e pass; the register was reconciled and, on the user's decision, 15 course options were added as rows (11 December 2026) | CM0.c Blocked |
-| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular, other circles and ellipses elliptical, and spline and ellipse operands of projected edges pass (10 December 2026); the spline operands also pass natively (10 December 2026); a drawn ellipse tangent to a projected edge and upstream edits that the conversion follows pass natively (11 December 2026) | Native repair after a topology change; viewport picking; per-variant acceptance |
+| CM1 | Rectangle, slot, conic/spline, relation and Pierce slices pass; relations to projected straight edges and vertices pass (9 December 2026); projected parallel circles and arcs stay circular, other circles and ellipses elliptical, and spline and ellipse operands of projected edges pass (10 December 2026); the spline operands also pass natively (10 December 2026); a drawn ellipse tangent to a projected edge and upstream edits that the conversion follows pass natively (11 December 2026); relation members picked on the canvas and conversion sources picked in the viewport pass natively (11 December 2026) | Native repair after a topology change; converting a model edge picked while editing a sketch; per-variant acceptance |
 | CM2 | Straight-line trim/extend slice passes; other editing operations have a scoped engine repair | Broader native controls, course corpus, per-variant acceptance |
 | CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
 | CM4 | CM4.a–e pass | Full course/platform acceptance |
@@ -131,9 +131,21 @@ Edit Sketch, Modify on a source-sketch dimension and Finish. With references fol
 upstream edits (pull request #10), a converted straight edge and vertex, a circular edge
 with its generated Diameter, and a spline with its control points follow the edit with no
 repair, and the drawn relations are solved again, at five Cocoa scales. See the
-[verification](testing/core-modeling-cm1-a-native-ellipse-upstream.md). Still open: the
-explicit repair after an edit that changes the source topology, natively; viewport
-picking; and per-variant acceptance.
+[verification](testing/core-modeling-cm1-a-native-ellipse-upstream.md).
+
+Also on 11 December 2026, relation members and conversion sources can be picked in the
+graphics area. On the sketch canvas, and in the 3D sketch overlay, Ctrl/Cmd- or
+Shift-click adds an entity to the selection in click order, converted members included,
+and a second such click removes it. The relation list then offers the same relations as
+for list picks, and the click order sets the Curve tangent operands. In the 3D viewport,
+Ctrl/Cmd- or Shift-click collects model edges (Edge filter) and vertices (new Vertex
+filter). Edit supports then opens Convert Entities with them as exact sources: the
+worker's `ModelingInputs` reply makes each pick an exact reference. Tangent now also
+accepts a curve picked before the line. `cm1.picking_native` passes at five Cocoa
+scales. See the [decision](decisions/core-modeling-cm1-picking.md) and the
+[verification](testing/core-modeling-cm1-b-picking.md). Still open: the explicit repair
+after an edit that changes the source topology, natively; converting a model edge picked
+while editing a sketch; and per-variant acceptance.
 
 ### CM2 — Sketch editing
 
