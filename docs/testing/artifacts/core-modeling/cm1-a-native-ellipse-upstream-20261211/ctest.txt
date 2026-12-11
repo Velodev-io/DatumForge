@@ -1,0 +1,49 @@
+Test project <repo>/build/macos-debug
+      Start 116: cm1.spline_native
+      Start 115: cm1.conic_native
+ 1/22 Test #115: cm1.conic_native .................   Passed    4.82 sec
+      Start 105: cm1.conic_conversion
+ 2/22 Test #116: cm1.spline_native ................   Passed    6.08 sec
+      Start 114: cm1.analytic_native
+ 3/22 Test #105: cm1.conic_conversion .............   Passed    2.16 sec
+      Start 113: cm1.model_edge_native
+ 4/22 Test #114: cm1.analytic_native ..............   Passed    4.46 sec
+      Start 104: cm1.analytic_conversion
+ 5/22 Test #104: cm1.analytic_conversion ..........   Passed    1.48 sec
+      Start 103: cm1.model_edge_operands
+ 6/22 Test #113: cm1.model_edge_native ............   Passed    5.19 sec
+      Start  61: cm1.contracts
+ 7/22 Test #103: cm1.model_edge_operands ..........   Passed    1.97 sec
+      Start 138: cm1.rectangle_contracts
+ 8/22 Test  #61: cm1.contracts ....................   Passed   14.62 sec
+      Start 102: cm5.topology_follow
+ 9/22 Test #102: cm5.topology_follow ..............   Passed    0.57 sec
+      Start 137: cm1.slot_contracts
+10/22 Test #138: cm1.rectangle_contracts ..........   Passed   13.48 sec
+      Start 136: cm1.curve_contracts
+11/22 Test #136: cm1.curve_contracts ..............   Passed    8.26 sec
+      Start 134: cm1.pointer_contracts
+12/22 Test #137: cm1.slot_contracts ...............   Passed   10.90 sec
+      Start 121: cm1.rectangles
+13/22 Test #121: cm1.rectangles ...................   Passed    4.43 sec
+      Start 124: cm1.pierce
+14/22 Test #134: cm1.pointer_contracts ............   Passed    7.77 sec
+      Start 122: cm1.slots
+15/22 Test #122: cm1.slots ........................   Passed    2.17 sec
+      Start 135: cm1.pierce_contracts
+16/22 Test #124: cm1.pierce .......................   Passed    4.10 sec
+      Start  60: cm1.relations
+17/22 Test #135: cm1.pierce_contracts .............   Passed    2.11 sec
+      Start 125: cm1.intent
+18/22 Test  #60: cm1.relations ....................   Passed    1.17 sec
+      Start 123: cm1.curves
+19/22 Test #125: cm1.intent .......................   Passed    0.73 sec
+      Start   7: cad.geometry_topology
+20/22 Test #123: cm1.curves .......................   Passed    0.60 sec
+      Start  62: cm0.coverage
+21/22 Test   #7: cad.geometry_topology ............   Passed    0.18 sec
+22/22 Test  #62: cm0.coverage .....................   Passed    0.13 sec
+
+100% tests passed, 0 tests failed out of 22
+
+Total Test time (real) =  48.71 sec

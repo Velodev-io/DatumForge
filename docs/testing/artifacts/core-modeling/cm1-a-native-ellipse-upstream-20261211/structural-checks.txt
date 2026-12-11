@@ -1,0 +1,12 @@
+== tools/format_sources.py
+Pass: whitespace/UTF-8 check for 369 sources
+Pass: pinned clang-format 21.1.8 check
+== tools/check_core_modeling.py
+Pass: 272 CM requirements with page/task/fixture mappings; source/evidence bounds, 15 decided CM0.a additions and preserved deferred gates
+== tools/check_isolation.py
+Pass: 97 research files unchanged; 6840 tracked/pending paths inspected; remote destinations checked
+== tools/check_source.py
+Pass: whitespace/UTF-8 check for 369 sources
+== docs/scripts/check_specs.py
+  "errors": []
+}

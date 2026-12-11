@@ -867,3 +867,13 @@ that had no row. On the same day the user decided to add all 15; they are CM-258
 CM-272 (246 In progress and 26 Blocked of 272 rows), each with its existing evidence or
 marked scheduled, and CM0.a passes for coverage and traceability. No row is implemented
 or accepted by that Pass.
+
+### 11 December — CM1 drawn ellipse tangent to a projected edge; upstream edits natively
+
+`cm1.spline_native` now draws an ellipse Tangent to the projected straight edge, and
+`cm1.model_edge_native`, `cm1.analytic_native` and `cm1.spline_native` each end with an
+upstream edit through the desktop (Edit Sketch, Modify, Finish). The conversion follows
+the edit with no repair and the drawn relations are solved again. No production source
+changed. The [verification record](core-modeling-cm1-a-native-ellipse-upstream.md) gives
+the five Cocoa scales, falsification and the limits (the repair after a topology change
+is store-only; no viewport picking). The rows stay open; full acceptance stays Blocked.
