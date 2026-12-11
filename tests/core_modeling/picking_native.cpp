@@ -16,10 +16,16 @@
 // selectionLogic (every session, no worker): the canvas's modifier-click signal and the
 // viewport's edge and vertex pick ids, on their own.
 //
+// canvasConicRelations (every session): a plate with a circular and an elliptical hole; their
+// top edges are converted. A drawn circle Concentric and a drawn arc Coradial with the converted
+// circle, and a drawn line Tangent to the converted ellipse, every member picked on the canvas.
+//
 // viewportConversion (native sessions only; offscreen the 3D view has no graphics): the same
 // plate; the top spline edge and top straight edge (Edge filter) and one top vertex (Vertex
 // filter) are Ctrl-clicked in the 3D viewport. Reference Geometry > Edit supports then opens
-// in Convert Entities with those three exact sources; preview and apply convert them.
+// in Convert Entities with those three exact sources; preview and apply convert them. Then the
+// top face is Ctrl-clicked (Face filter) and converted on its own: its outer edges, the spline
+// and the straight edge, as SOLIDWORKS converts a selected face.
 #include "NativeCM5.hpp"
 #include "render/SketchView.hpp"
 
@@ -197,6 +203,80 @@ QString convertTop(SessionCM5 &s, const QString &plate) {
             };
             if (!add() || !add() || !chooseAtTop(s, dialog, 0, "Curve", .01) ||
                 !chooseAtTop(s, dialog, 1, "Line", .01)) {
+                dialog->reject();
+                return;
+            }
+            applied = previewApply(dialog);
+            if (!applied)
+                dialog->reject();
+        },
+        "supportEditor");
+    s.window->command("supports.edit")->trigger();
+    if (!s.idle() || !applied)
+        return {};
+    auto supports = model::editableSupports(s.document());
+    return supports.conversions.size() == 1 ? supports.conversions[0].sketch : QString();
+}
+// The candidate of the selected source of `type` whose centre is nearest `centre` (metres),
+// within 1 mm: an ellipse's centre of mass is integrated only roughly.
+bool chooseNear(SessionCM5 &s, QDialog *d, int row, const QString &type, sketch::Vec3 centre) {
+    auto *sources = d->findChild<QListWidget *>("supportSources");
+    sources->setCurrentRow(row);
+    auto *inspect = d->findChild<QPushButton *>("supportInspect0");
+    wait([&] { return inspect->isEnabled(); });
+    QSignalSpy spy(s.client, &Client::supportReferenceResolution);
+    inspect->click();
+    if (!wait([&] { return !spy.empty() && !s.client->outstanding(); }))
+        return false;
+    QCborMap chosen;
+    double nearest = 1e-3;
+    for (auto value : spy[0][0].value<QCborMap>().value("descriptions").toArray()) {
+        auto m = value.toMap();
+        auto c = m.value("center_si").toArray();
+        double off = std::hypot(c[0].toDouble() - centre[0], c[1].toDouble() - centre[1],
+                                c[2].toDouble() - centre[2]);
+        if (m.value("geometry_type") != type || off >= nearest)
+            continue;
+        nearest = off;
+        chosen = m.value("reference").toMap();
+    }
+    auto *choices = d->findChild<QComboBox *>("supportReplacements");
+    int index = choices->findData(QVariant::fromValue(chosen));
+    if (chosen.empty() || index < 0) {
+        qWarning() << "No" << type << "candidate near" << centre[0] << centre[1] << centre[2];
+        return false;
+    }
+    choices->setCurrentIndex(index);
+    return true;
+}
+// Converts the top edges of the two holes of the conic plate: the circle, then the ellipse.
+QString convertHoles(SessionCM5 &s, const QString &plate) {
+    bool applied = false;
+    auto modal = test::whenModal(
+        s.window.get(),
+        [&](QDialog *dialog) {
+            dialog->findChild<QComboBox *>("supportKind")->setCurrentText("Convert Entities");
+            auto *target = dialog->findChild<QComboBox *>("supportTarget");
+            target->setCurrentIndex(target->findData(QString()));
+            auto *box0 = dialog->findChild<QComboBox *>("supportReference0");
+            auto add = [&] {
+                int row = -1;
+                for (int i = 0; i < box0->count(); ++i) {
+                    auto m = box0->itemData(i).value<QCborMap>();
+                    if (m.value("object") == plate && m.value("role") == "Edge")
+                        row = i;
+                }
+                if (row < 0)
+                    return false;
+                box0->setCurrentIndex(row);
+                auto *addSource = dialog->findChild<QPushButton *>("supportAddSource");
+                if (!wait([&] { return addSource->isEnabled(); }))
+                    return false;
+                addSource->click();
+                return true;
+            };
+            if (!add() || !add() || !chooseNear(s, dialog, 0, "Curve", {.015, .015, .01}) ||
+                !chooseNear(s, dialog, 1, "Curve", {.042, .015, .01})) {
                 dialog->reject();
                 return;
             }
@@ -411,6 +491,98 @@ class PickingNative : public QObject {
         QCOMPARE(s.document().value("sketches").toArray(), sketches);
     }
 
+    // A plate with a circular and an elliptical hole; their top edges are converted. A drawn
+    // circle is Concentric and a drawn arc Coradial with the converted circle, and a drawn line
+    // is Tangent to the converted ellipse, every member picked on the canvas.
+    void canvasConicRelations() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        Drawing d(s);
+        QVERIFY(d.begin("XY"));
+        QVERIFY(d.show({-5, -35}, {65, 35}));
+        QCOMPARE(d.lines({{0, 0}, {60, 0}, {60, 30}, {0, 30}, {0, 0}}).size(), size_t(4));
+        QVERIFY(d.circle({15, 15}, {20, 15}) >= 0);
+        int from = d.list->count();
+        d.pick("Ellipse");
+        QVERIFY(d.click({42, 15}) && d.click({50, 15}) && d.click({42, 19}));
+        QCOMPARE(d.rows(from, "Ellipse").size(), size_t(1));
+        QVERIFY(d.solve(false));
+        auto base = d.finish();
+        QVERIFY(base);
+        auto *panel = s.window->findChild<FeaturePanel *>();
+        panel->begin("Extrude");
+        QVERIFY(s.idle());
+        chooseProfile(s, base->id);
+        widget<QDoubleSpinBox>(s, "featureDepth")->setValue(10);
+        QVERIFY(previewAndAccept(s));
+        auto plateId = intents(s)[0].toMap().value("id").toString();
+        auto volume = measuredVolume(s);
+        auto targetId = convertHoles(s, plateId);
+        QVERIFY(!targetId.isEmpty());
+        auto converted = sketchOf(s, targetId);
+        QString circle, ellipse;
+        for (auto &e : converted.entities) {
+            if (e.kind == "Circle")
+                circle = e.id;
+            if (e.kind == "Ellipse")
+                ellipse = e.id;
+        }
+        QVERIFY(!circle.isEmpty() && !ellipse.isEmpty());
+        auto hole = converted.entity(converted.entity(circle).a).point;
+        double holeRadius = converted.entity(circle).radius;
+        auto &oval = converted.entity(ellipse);
+        auto ovalCentre = converted.entity(oval.a).point;
+        double minor = oval.radius,
+               major =
+                   std::hypot(sketch::length(ovalCentre, converted.entity(oval.b).point), minor);
+
+        QVERIFY(d.edit(targetId));
+        QVERIFY(d.show({-5, -35}, {65, 35}));
+        int ringRow = d.circle({15, -12}, {21, -12});
+        int arcRow = d.arc({5, -25}, {25, -25}, {15, -31});
+        QVERIFY(ringRow >= 0 && arcRow >= 0);
+        auto ringId = d.id(ringRow), arcId = d.id(arcRow);
+        auto caps = d.lines({{35, 24}, {50, 25}});
+        QCOMPARE(caps.size(), size_t(1));
+        auto capId = d.id(caps[0]);
+        sketch::Vec2 empty{55, -25};
+        auto rim = mm({hole.x, hole.y + holeRadius}), left = mm({hole.x - holeRadius, hole.y});
+        auto ovalLeft = mm({ovalCentre.x - major, ovalCentre.y});
+        QVERIFY(relatePicked(d, "Concentric", {{21, -12}, rim}, {ringId, circle}, empty));
+        QVERIFY(relatePicked(d, "Coradial", {{15, -31}, left}, {arcId, circle}, empty));
+        QVERIFY(relatePicked(d, "Tangent", {{42.5, 24.5}, ovalLeft}, {capId, ellipse}, empty));
+        QVERIFY(relatePicked(d, "Horizontal", {{42.5, 24.5}}, {capId}, empty));
+        QVERIFY(d.solve(false));
+        QVERIFY(d.finish());
+
+        auto solved = sketchOf(s, targetId);
+        auto &ring = solved.entity(ringId), &arc = solved.entity(arcId);
+        QVERIFY(sketch::length(solved.entity(ring.a).point, hole) < 1e-9);
+        QVERIFY(sketch::length(solved.entity(arc.a).point, hole) < 1e-9);
+        checkNear(arc.radius, holeRadius, 1e-9);
+        // In the ellipse's frame scaled to a unit circle, the line is at distance one.
+        auto f = solved.entity(oval.b).point;
+        double focal = sketch::length(ovalCentre, f), ax = (f.x - ovalCentre.x) / focal,
+               ay = (f.y - ovalCentre.y) / focal;
+        auto local = [&](sketch::Vec2 p) {
+            double x = (p.x - ovalCentre.x) * ax + (p.y - ovalCentre.y) * ay,
+                   y = -(p.x - ovalCentre.x) * ay + (p.y - ovalCentre.y) * ax;
+            return sketch::Vec2{x / major, y / minor};
+        };
+        auto &cap = solved.entity(capId);
+        auto p = local(solved.entity(cap.a).point), q = local(solved.entity(cap.b).point);
+        checkNear(std::abs(p.x * q.y - p.y * q.x) / sketch::length(p, q), 1, 1e-9);
+        // The projections did not move.
+        QVERIFY(sketch::length(solved.entity(solved.entity(circle).a).point, hole) < 1e-15);
+        QVERIFY(sketch::length(solved.entity(oval.a).point, ovalCentre) < 1e-15);
+        auto sketches = s.document().value("sketches").toArray();
+        saveReopen(s, "picking-conics", volume, volume * 1e-8);
+        QCOMPARE(s.document().value("sketches").toArray(), sketches);
+    }
+
     void viewportConversion() {
         if (!qEnvironmentVariableIsSet("CAD_NATIVE_TEST"))
             QSKIP("Viewport picking needs the 3D view's graphics: a native session");
@@ -518,6 +690,155 @@ class PickingNative : public QObject {
         QTest::mouseClick(v, Qt::LeftButton, Qt::NoModifier, v->project(chordPoint).toPoint());
         QTest::qWait(20);
         QCOMPARE(v->picked().size(), qsizetype(1));
+
+        // A face as the source, as in SOLIDWORKS: a plain click on the top face selects it for
+        // the workspace without a Convert pick; Ctrl-click adds it, and Convert Entities
+        // converts the face's outer edges: the spline and the straight edge.
+        filter->setCurrentText("Face");
+        auto inside = top({.080, .012});
+        QTest::mouseClick(v, Qt::LeftButton, Qt::NoModifier, v->project(inside).toPoint());
+        QTest::qWait(20);
+        QVERIFY(v->picked().empty());
+        ctrlClick(inside);
+        QCOMPARE(v->picked().size(), qsizetype(1));
+        QCOMPARE(v->picked().back().kind, QString("Face"));
+        entered = applied = false;
+        sourcesText.clear();
+        auto faceModal = test::whenModal(
+            s.window.get(),
+            [&](QDialog *dialog) {
+                entered = true;
+                auto *status = dialog->findChild<QLabel *>("supportStatus");
+                if (!wait([&] { return status->text().startsWith("Added"); })) {
+                    qWarning() << "Face pick not converted:" << status->text();
+                    dialog->reject();
+                    return;
+                }
+                sourcesText = status->text();
+                auto *target = dialog->findChild<QComboBox *>("supportTarget");
+                target->setCurrentIndex(target->findData(QString()));
+                applied = previewApply(dialog);
+                if (!applied)
+                    dialog->reject();
+            },
+            "supportEditor");
+        s.window->command("supports.edit")->trigger();
+        QVERIFY(entered && s.idle());
+        QVERIFY2(applied, qPrintable(sourcesText + " / " + s.client->state().message));
+        QVERIFY2(sourcesText.startsWith("Added 1 conversion source(s)"), qPrintable(sourcesText));
+        supports = model::editableSupports(s.document());
+        QCOMPARE(supports.conversions.size(), size_t(2));
+        auto &byFace = supports.conversions[1];
+        QCOMPARE(byFace.sources.size(), size_t(1));
+        QCOMPARE(byFace.sources[0].role, QString("Face"));
+        QCOMPARE(byFace.sources[0].object, plate->plate);
+        auto outline = sketchOf(s, byFace.sketch);
+        splines = lines = 0;
+        for (auto &e : outline.entities) {
+            splines += e.kind == "Spline";
+            lines += e.kind == "Line";
+        }
+        QCOMPARE(splines, 1);
+        QCOMPARE(lines, 1);
+        QVERIFY(v->picked().empty());
+    }
+    // Convert Entities while sketching: clicks on the sketch canvas that hit no sketch entity
+    // reach the model edges under it, and the sketch's Convert Entities converts them into
+    // the edited sketch, with what was drawn before. Editing then resumes.
+    void sketchModeConversion() {
+        if (!qEnvironmentVariableIsSet("CAD_NATIVE_TEST"))
+            QSKIP("Viewport picking needs the 3D view's graphics: a native session");
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        Drawing d(s);
+        auto plate = drawPlate(s, d);
+        QVERIFY(plate);
+        auto *v = s.window->sceneView();
+        auto &hump = plate->base.entity(plate->hump);
+        auto range = sketch::curveRange(hump);
+        auto onSpline = mm(sketch::curveValue(plate->base, hump, (range.first + range.second) / 2));
+        auto start = plate->base.entity(hump.poles.front()).point,
+             end = plate->base.entity(hump.poles.back()).point;
+        auto onChord = mm({(start.x * 3 + end.x) / 4, (start.y * 3 + end.y) / 4});
+
+        // A new sketch on the plate's bottom plane; a line is drawn first.
+        QVERIFY(d.begin("XY"));
+        QVERIFY(d.show({50, -30}, {110, 40}));
+        auto drawn = d.lines({{60, -20}, {100, -18}});
+        QCOMPARE(drawn.size(), size_t(1));
+        auto drawnId = d.id(drawn[0]);
+        widget<QComboBox>(s, "selectionFilter")->setCurrentText("Edge");
+        d.pick("Select / drag");
+        // A plain click picks the straight edge; Ctrl-click adds the spline edge, a second
+        // Ctrl-click removes it and a third adds it back. The sketch selection stays empty.
+        canvasClick(d, onChord, Qt::NoModifier);
+        QCOMPARE(v->picked().size(), qsizetype(1));
+        canvasClick(d, onSpline, Qt::ControlModifier);
+        QCOMPARE(v->picked().size(), qsizetype(2));
+        canvasClick(d, onSpline, Qt::ControlModifier);
+        QCOMPARE(v->picked().size(), qsizetype(1));
+        canvasClick(d, onSpline, Qt::ControlModifier);
+        QCOMPARE(v->picked().size(), qsizetype(2));
+        for (auto &p : v->picked())
+            QCOMPARE(p.kind, QString("Edge"));
+        QVERIFY(d.list->selectedItems().empty());
+
+        bool entered = false, applied = false;
+        QString sourcesText, target;
+        auto modal = test::whenModal(
+            s.window.get(),
+            [&](QDialog *dialog) {
+                entered = true;
+                auto *status = dialog->findChild<QLabel *>("supportStatus");
+                if (!wait([&] { return status->text().startsWith("Added"); })) {
+                    qWarning() << "Sketch picks not converted:" << status->text();
+                    dialog->reject();
+                    return;
+                }
+                sourcesText = status->text();
+                target = dialog->findChild<QComboBox *>("supportTarget")->currentData().toString();
+                applied = previewApply(dialog);
+                if (!applied)
+                    dialog->reject();
+            },
+            "supportEditor");
+        auto *convert = widget<QPushButton>(s, "sketchConvertEntities");
+        QVERIFY(convert->isVisible() && convert->isEnabled());
+        QTest::mouseClick(convert, Qt::LeftButton);
+        QVERIFY(entered && s.idle());
+        QVERIFY2(applied, qPrintable(sourcesText + " / " + s.client->state().message));
+        QVERIFY2(sourcesText.startsWith("Added 2 conversion source(s)"), qPrintable(sourcesText));
+        QVERIFY(v->picked().empty());
+        // Editing resumes on the same sketch, now with the converted members.
+        QVERIFY(wait([&] { return d.panel->active() && rowOf(d, drawnId) >= 0; }));
+        auto supports = model::editableSupports(s.document());
+        QCOMPARE(supports.conversions.size(), size_t(1));
+        QCOMPARE(supports.conversions[0].sketch, target);
+        auto converted = sketchOf(s, target);
+        int splines = 0, lines = 0;
+        QString edge;
+        for (auto &e : converted.entities) {
+            splines += e.kind == "Spline";
+            if (e.kind == "Line" && e.id != drawnId) {
+                ++lines;
+                edge = e.id;
+            }
+        }
+        QCOMPARE(splines, 1);
+        QCOMPARE(lines, 1);
+        // The drawn line becomes Parallel to the converted edge, then the sketch is finished.
+        QVERIFY(d.relate("Parallel", {rowOf(d, drawnId), rowOf(d, edge)}));
+        QVERIFY(d.solve(false));
+        QVERIFY(d.finish());
+        auto solved = sketchOf(s, target);
+        auto &a = solved.entity(drawnId), &b = solved.entity(edge);
+        auto a0 = solved.entity(a.a).point, a1 = solved.entity(a.b).point,
+             b0 = solved.entity(b.a).point, b1 = solved.entity(b.b).point;
+        double ux = a1.x - a0.x, uy = a1.y - a0.y, wx = b1.x - b0.x, wy = b1.y - b0.y;
+        checkNear((ux * wy - uy * wx) / (std::hypot(ux, uy) * std::hypot(wx, wy)), 0, 1e-9);
     }
 };
 
