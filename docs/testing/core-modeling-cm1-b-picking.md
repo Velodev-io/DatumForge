@@ -122,6 +122,20 @@ error, so the pick counts as no longer in the model. The rerun of the same break
 | Format, core-modeling, isolation, source, architecture and specification checks (`structural-checks.txt`) | Pass |
 | Falsification (seven deliberate source changes, `falsification.txt`) | Six caught; one (7) not caught. See below. |
 
+### Hosted CI
+
+Pull request #16 ran the CI workflow on commit `37ce7bf` (Actions run 48764807329),
+headless and without the hardware-only benchmark. All three systems passed on the first
+attempt. The headless runs include `cm1.picking_native`, with `viewportConversion`
+skipped because offscreen there are no 3D graphics. Viewport picking is therefore
+verified on the available Mac only.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 146 of 146 | 835 s |
+| macOS arm64 | 146 of 146 | 1,440 s |
+| Windows x86_64 | 146 of 146 | 1,229 s |
+
 ### Falsification
 
 Run on 11 December 2026. Each break was rebuilt and run once: offscreen for the canvas
