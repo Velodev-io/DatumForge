@@ -134,6 +134,12 @@ void SketchView::showSketch(sketch::Sketch s, QString selected, bool editing) {
     }
     update();
 }
+void SketchView::setSelectedIds(QStringList ids) {
+    if (ids == selectedIds)
+        return;
+    selectedIds = std::move(ids);
+    update();
+}
 void SketchView::showInferenceGuides(std::vector<sketch::Constraint> guides) {
     inferenceGuides = std::move(guides);
     if (present)
@@ -492,7 +498,8 @@ void SketchView::paintEvent(QPaintEvent *) {
 
     if (is3D) {
         for (const auto &e : spatialDrawing.entities) {
-            bool selected = e.id == selectedId || dimensionOperands.contains(e.id);
+            bool selected = e.id == selectedId || selectedIds.contains(e.id) ||
+                            dimensionOperands.contains(e.id);
             p.setPen(QPen(selected ? QColor(255, 197, 74) : ink, selected ? 3 : 2,
                           e.construction ? Qt::DashLine : Qt::SolidLine));
             if (e.kind == "Point") {
@@ -557,7 +564,8 @@ void SketchView::paintEvent(QPaintEvent *) {
     }
 
     for (auto &e : drawing.entities) {
-        bool selected = e.id == selectedId || dimensionOperands.contains(e.id);
+        bool selected =
+            e.id == selectedId || selectedIds.contains(e.id) || dimensionOperands.contains(e.id);
         p.setPen(QPen(selected ? QColor(255, 197, 74) : ink, selected ? 3 : 2,
                       e.construction ? Qt::DashLine : Qt::SolidLine));
         if (e.kind == "Point") {
@@ -1158,6 +1166,14 @@ void SketchView::mousePressEvent(QMouseEvent *e) {
         return;
     }
     auto id = pick(e->position());
+    // Ctrl/Cmd-click or Shift-click adds to the selection or removes from it, in pick order,
+    // as in SOLIDWORKS; it starts no drag. A modified click on empty space keeps the
+    // selection.
+    if (e->modifiers() & (Qt::ControlModifier | Qt::MetaModifier | Qt::ShiftModifier)) {
+        if (!id.isEmpty())
+            emit selectionToggled(id);
+        return;
+    }
     emit selected(id);
     if (editable && !id.isEmpty()) {
         dragging = id;

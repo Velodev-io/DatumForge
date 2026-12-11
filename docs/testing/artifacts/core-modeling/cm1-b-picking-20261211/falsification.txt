@@ -1,0 +1,56 @@
+1. canvas modifier click selects instead of toggling: src/render/SketchView.cpp: `emit selectionToggled(id);` -> `emit selected(id);` (offscreen)
+   build exit=0; cm1_picking_native exit=2
+   FAIL!  : PickingNative::selectionLogic() Compared values are not the same
+   FAIL!  : PickingNative::canvasRelations() Compared lists have different sizes.
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 2 passed, 2 failed, 1 skipped, 0 blacklisted, 1667ms
+2. Tangent keeps click order (no line-first swap): apps/desktop/SketchPanel.cpp: `if (kind == "Tangent" && !a.isEmpty()` -> `if (kind == "TangentOff" && !a.isEmpty()` (offscreen)
+   build exit=0; cm1_picking_native exit=1
+   PASS   : PickingNative::selectionLogic()
+   QWARN  : PickingNative::canvasRelations() Relation refused: "Tangent" "Tangent requires a line and circular/elliptical curve, or two circular curves"
+   FAIL!  : PickingNative::canvasRelations() 'relatePicked(d, "Tangent", {{80, -9}, edgeMid}, {ringId, edge}, empty)' returned FALSE. ()
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 3 passed, 1 failed, 1 skipped, 0 blacklisted, 1679ms
+3. canvas toggle never removes: apps/desktop/SketchPanel.cpp: `entities->item(i)->setSelected(!entities->item(i)->isSelected());` -> `entities->item(i)->setSelected(true);` (offscreen)
+   build exit=0; cm1_picking_native exit=1
+   PASS   : PickingNative::selectionLogic()
+   FAIL!  : PickingNative::canvasRelations() Compared lists have different sizes.
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 3 passed, 1 failed, 1 skipped, 0 blacklisted, 1674ms
+4. viewport modifier click selects instead of toggling: src/render/Viewport.cpp: `emit selectionToggled(hit);` -> `emit selected(hit);` (native)
+   build exit=0; cm1_picking_native exit=1
+   PASS   : PickingNative::selectionLogic()
+   PASS   : PickingNative::canvasRelations()
+   FAIL!  : PickingNative::viewportConversion() Compared values are not the same
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 4 passed, 1 failed, 0 skipped, 0 blacklisted, 8253ms
+5. no vertex picks in the viewport: src/render/Viewport.cpp: `if (filter == "Vertex") {` -> `if (filter == "VertexOff") {` (native)
+   build exit=0; cm1_picking_native exit=1
+   PASS   : PickingNative::selectionLogic()
+   PASS   : PickingNative::canvasRelations()
+   FAIL!  : PickingNative::viewportConversion() Compared values are not the same
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 4 passed, 1 failed, 0 skipped, 0 blacklisted, 7372ms
+6a. (first run, before the guard) edge pick keeps the body prefix in its topology: apps/desktop/SupportEditor.cpp: `e.topology = key.mid(body.size() + 1);` -> `e.topology = key;` (native)
+   build exit=0; cm1_picking_native exit=1
+   PASS   : PickingNative::selectionLogic()
+   PASS   : PickingNative::canvasRelations()
+   QWARN  : PickingNative::viewportConversion() Picks not converted: "Finding the exact edges and vertices picked in the graphics area…"
+   FAIL!  : PickingNative::viewportConversion() 'applied' returned FALSE. ( / Worker unavailable. Restart before issuing commands.)
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 4 passed, 1 failed, 0 skipped, 0 blacklisted, 22369ms
+6b. (after the guard in addPicks) edge pick keeps the body prefix in its topology: apps/desktop/SupportEditor.cpp: `e.topology = key.mid(body.size() + 1);` -> `e.topology = key;` (native)
+   build exit=0; cm1_picking_native exit=1
+   PASS   : PickingNative::selectionLogic()
+   PASS   : PickingNative::canvasRelations()
+   FAIL!  : PickingNative::viewportConversion() 'applied' returned FALSE. (Added 1 conversion source(s) picked in the graphics area. 2 pick(s) are no longer in the model. Choose the target sketch, then Preview. / )
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 4 passed, 1 failed, 0 skipped, 0 blacklisted, 8650ms
+7. applied picks are not cleared: apps/desktop/DatumUI.cpp: `viewport->setPicks({});` -> `;` (native)
+   build exit=0; cm1_picking_native exit=0
+   PASS   : PickingNative::selectionLogic()
+   PASS   : PickingNative::canvasRelations()
+   PASS   : PickingNative::viewportConversion()
+   PASS   : PickingNative::cleanupTestCase()
+   Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 8877ms
+Sources restored; rebuild exit=0

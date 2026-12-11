@@ -1,0 +1,33 @@
+== tools/format_sources.py 
+Pass: whitespace/UTF-8 check for 370 sources
+Pass: pinned clang-format 21.1.8 check
+exit=0
+== tools/check_core_modeling.py 
+Pass: 272 CM requirements with page/task/fixture mappings; source/evidence bounds, 15 decided CM0.a additions and preserved deferred gates
+exit=0
+== tools/check_isolation.py 
+Pass: 97 research files unchanged; 6883 tracked/pending paths inspected; remote destinations checked
+exit=0
+== tools/check_source.py 
+Pass: whitespace/UTF-8 check for 370 sources
+exit=0
+== tools/check_architecture.py build/macos-debug
+Pass: UI has no exact-kernel/database/test dependency; worker owns OCCT; packaged worker matches
+exit=0
+== docs/scripts/check_specs.py 
+{
+  "scope": "Documentation structure only; no product acceptance tests executed",
+  "checked_at_utc": "2026-12-11T10:33:07.766847+00:00",
+  "status": "pass",
+  "product_implementation": "Modules 1-12 scoped implementation on the available Mac; CM0-CM9 authorized and incomplete, with selected CM1 primitives/relations, CM2 straight-line editing and CM3 dimension slices; full acceptance remains Blocked",
+  "product_acceptance_tests": "Available-Mac subsets are recorded per task; full R1 requirements remain Not run or Blocked",
+  "requirements": 56,
+  "traceability_rows": 56,
+  "modules": 13,
+  "unchecked_engineering_tasks": 21,
+  "completed_engineering_tasks": 138,
+  "core_modeling_tasks": 50,
+  "completed_core_modeling_tasks": 29,
+  "errors": []
+}
+exit=0

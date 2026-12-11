@@ -56,10 +56,16 @@ class SupportEditor : public QDialog {
     void requestPreview();
     void commit();
     void stageChange();
+    // Viewport edges and vertices picked before the editor opened (CM1 picking).
+    QList<Selection> picks;
+    void addPicks(const QCborMap &inputs);
 
   public:
+    // Edges and vertices picked in the viewport open the editor in Convert Entities with
+    // them as sources, as selecting edges before Convert Entities does in SOLIDWORKS.
     SupportEditor(Client *client, QCborMap document, QWidget *parent = nullptr,
-                  QString selected = {}, std::optional<model::SupportDefinition> initialDraft = {});
+                  QString selected = {}, std::optional<model::SupportDefinition> initialDraft = {},
+                  QList<Selection> picks = {});
     void reject() override;
 };
 } // namespace cad

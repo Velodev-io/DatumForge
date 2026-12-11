@@ -416,6 +416,32 @@ void Viewport::paintGL() {
                 }
                 if (cosmeticThreadsVisible)
                     draw(threadEdges, GL_LINES, QVector4D(.95, .75, .3, 1), instance);
+                if (!picks.empty()) {
+                    // Convert Entities picks: whole edges, and a small cross at each vertex.
+                    QVector<QVector3D> picked;
+                    for (const auto &p : picks) {
+                        if (p.occurrence != instance.id)
+                            continue;
+                        if (p.kind == "Edge") {
+                            for (int e = firstEdge; e < firstEdge + edgeCount; ++e)
+                                if (edgeKey(mesh->edgeIds[e]) == edgeKey(p.entity)) {
+                                    picked.append(mesh->edges[e * 2]);
+                                    picked.append(mesh->edges[e * 2 + 1]);
+                                }
+                        } else if (p.kind == "Vertex") {
+                            if (auto at = vertexOf(p.entity)) {
+                                float r = float(span) * .012f;
+                                for (auto axis :
+                                     {QVector3D(r, 0, 0), QVector3D(0, r, 0), QVector3D(0, 0, r)}) {
+                                    picked.append(*at - axis);
+                                    picked.append(*at + axis);
+                                }
+                            }
+                        }
+                    }
+                    if (!picked.empty())
+                        draw(picked, GL_LINES, QVector4D(.2, .5, .95, 1), instance);
+                }
                 if (selection.occurrence != instance.id)
                     continue;
                 QVector<QVector3D> highlight;
@@ -559,6 +585,21 @@ void Viewport::setMesh(MeshPtr value) {
     normals.clear();
     if (mesh)
         computeNormals();
+    // Picks that the new result no longer displays are dropped.
+    picks.removeIf([&](const Selection &p) {
+        if (!mesh)
+            return true;
+        for (int e = 0; e < mesh->edgeIds.size(); ++e) {
+            if (p.kind == "Edge" && edgeKey(mesh->edgeIds[e]) == edgeKey(p.entity))
+                return false;
+            if (p.kind == "Vertex")
+                if (auto at = vertexOf(p.entity))
+                    for (auto end : {mesh->edges[e * 2], mesh->edges[e * 2 + 1]})
+                        if ((end - *at).length() < 1e-3f)
+                            return false;
+        }
+        return true;
+    });
     if (first && mesh)
         fit();
     update();
@@ -566,6 +607,50 @@ void Viewport::setMesh(MeshPtr value) {
 void Viewport::setSelection(Selection value) {
     selection = std::move(value);
     update();
+}
+void Viewport::setPicks(QList<Selection> value) {
+    picks = std::move(value);
+    update();
+}
+QString Viewport::vertexId(const QString &body, QVector3D at) {
+    return body + QStringLiteral("/vertex/%1,%2,%3")
+                      .arg(double(at.x()), 0, 'f', 4)
+                      .arg(double(at.y()), 0, 'f', 4)
+                      .arg(double(at.z()), 0, 'f', 4);
+}
+std::optional<QVector3D> Viewport::vertexOf(const QString &entity) {
+    auto parts = entity.section(QStringLiteral("/vertex/"), 1).split(',');
+    if (parts.size() != 3)
+        return {};
+    bool a, b, c;
+    QVector3D at(parts[0].toFloat(&a), parts[1].toFloat(&b), parts[2].toFloat(&c));
+    if (!a || !b || !c)
+        return {};
+    return at;
+}
+std::optional<QPointF> Viewport::pickPoint(const Selection &s) const {
+    if (!mesh)
+        return {};
+    for (const auto &instance : mesh->instances) {
+        if (instance.id != s.occurrence)
+            continue;
+        if (s.kind == "Vertex") {
+            if (auto at = vertexOf(s.entity))
+                return project(instance.map(*at));
+            return {};
+        }
+        int last = instance.edgeCount < 0 ? int(mesh->edgeIds.size())
+                                          : instance.firstEdge + instance.edgeCount;
+        QVector<int> segments;
+        for (int e = instance.firstEdge; e < last; ++e)
+            if (edgeKey(mesh->edgeIds[e]) == edgeKey(s.entity))
+                segments.append(e);
+        if (segments.empty())
+            return {};
+        int e = segments[segments.size() / 2];
+        return project(instance.map((mesh->edges[e * 2] + mesh->edges[e * 2 + 1]) / 2));
+    }
+    return {};
 }
 void Viewport::setStale(bool value) {
     stale = value;
@@ -858,6 +943,44 @@ Selection Viewport::pick(QPointF pos) const {
                     hit.occurrence};
         return {};
     }
+    if (filter == "Vertex") {
+        // Edge ends of the display mesh. The UI names the vertex by its displayed position;
+        // the worker's exact references decide which model vertex that is.
+        Selection vertexHit;
+        double best = 9;
+        float depth = std::numeric_limits<float>::max();
+        for (const auto &instance : mesh->instances) {
+            int last = instance.edgeCount < 0 ? int(mesh->edgeIds.size())
+                                              : instance.firstEdge + instance.edgeCount;
+            for (int e = instance.firstEdge; e < last; ++e) {
+                const auto &id = mesh->edgeIds[e];
+                if (id.startsWith("cosmetic/"))
+                    continue;
+                auto key = edgeKey(id);
+                QVector<QVector3D> ends;
+                if (e == instance.firstEdge || edgeKey(mesh->edgeIds[e - 1]) != key)
+                    ends.append(mesh->edges[e * 2]);
+                if (e + 1 >= last || edgeKey(mesh->edgeIds[e + 1]) != key)
+                    ends.append(mesh->edges[e * 2 + 1]);
+                for (auto end : ends) {
+                    auto world = instance.map(end);
+                    double pixels = QLineF(pos, project(world)).length();
+                    float d = QVector3D::dotProduct(world - near, direction);
+                    if (pixels > best || d < 0 ||
+                        (closest != std::numeric_limits<float>::max() &&
+                         d > closest + qMax(.1f, span * .015f)))
+                        continue;
+                    if (pixels < best - .2 || d < depth) {
+                        best = pixels;
+                        depth = d;
+                        vertexHit = {"Vertex", vertexId(key.left(key.indexOf("/edge/")), end),
+                                     instance.id};
+                    }
+                }
+            }
+        }
+        return vertexHit;
+    }
     if (filter != "Edge")
         return hit;
     Selection edgeHit;
@@ -1008,7 +1131,15 @@ void Viewport::mouseReleaseEvent(QMouseEvent *e) {
             emit sketchPicked(sketch);
             return;
         }
-        emit selected(pick(e->position()));
+        auto hit = pick(e->position());
+        // Ctrl/Cmd-click or Shift-click collects edges and vertices, as SOLIDWORKS does
+        // before Convert Entities; a plain click replaces the selection.
+        if ((e->modifiers() & (Qt::ControlModifier | Qt::MetaModifier | Qt::ShiftModifier)) &&
+            (hit.kind == "Edge" || hit.kind == "Vertex")) {
+            emit selectionToggled(hit);
+            return;
+        }
+        emit selected(hit);
     }
 }
 void Viewport::setExtrudeManipulator(QVector3D origin, QVector3D direction, double depthMM,

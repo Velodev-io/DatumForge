@@ -15,6 +15,8 @@ class SketchView : public QWidget {
     sketch::SpatialSketch spatialDrawing;
     QMap<QString, std::vector<sketch::Vec2>> curveDisplay;
     QString selectedId, dragging;
+    // Every selected entity, in pick order, drawn in the selection colour (CM1 picking).
+    QStringList selectedIds;
     QStringList dimensionOperands;
     QString dimensionPrompt;
     QMap<QString, QRectF> dimensionHits;
@@ -102,6 +104,11 @@ class SketchView : public QWidget {
   public:
     explicit SketchView(QWidget *parent = nullptr);
     void showSketch(sketch::Sketch sketch, QString selected, bool editing);
+    // The whole selection, in pick order, for the highlight. The first id stays selectedId.
+    void setSelectedIds(QStringList ids);
+    QStringList selection() const {
+        return selectedIds;
+    }
     void clearSketch();
     void showInferenceGuides(std::vector<sketch::Constraint> guides);
     void showDimensionInput(QStringList operands, QString prompt);
@@ -185,6 +192,8 @@ class SketchView : public QWidget {
     void clicked(double x, double y);
     void completePrimitive();
     void selected(QString id);
+    // Ctrl/Cmd-click or Shift-click on an entity: add it to the selection or remove it.
+    void selectionToggled(QString id);
     void dragged(QString point, double x, double y);
     void circleCreated(double x, double y, double radius);
     void arcCreated(double x, double y, double radius, double start, double sweep);

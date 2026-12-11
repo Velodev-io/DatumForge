@@ -824,7 +824,9 @@
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-spline-native.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Point/Point (explicit sketch points, including referenced curve centers/endpoints)",
@@ -842,7 +844,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md). Natively at five Cocoa scales, with every member picked on the canvas: a point Horizontal with a projected spline control point (cm1.picking_native; docs/testing/core-modeling-cm1-b-picking.md). Picking a model edge while editing a sketch to convert it stays open.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "External projected vertex (Horizontal to a converted body vertex)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
@@ -856,7 +858,7 @@
         ],
         "note": "The Horizontal relation of two or more points is described.",
         "operand_basis": "T4 p. 13 lists sketch points, centre points, endpoints, spline control points and external origin, vertex, axis or points of another sketch.",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -892,7 +894,9 @@
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-spline-native.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Point/Point (explicit sketch points, including referenced curve centers/endpoints)",
@@ -907,7 +911,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md). Natively at five Cocoa scales, with every member picked on the canvas: a point Vertical with a projected spline control point (cm1.picking_native; docs/testing/core-modeling-cm1-b-picking.md). Picking a model edge while editing a sketch to convert it stays open.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "External projected vertex (Vertical to a converted body vertex)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
@@ -921,7 +925,7 @@
         ],
         "note": "The Vertical relation of two or more points is described.",
         "operand_basis": "T4 p. 13 states two or more points without listing their kinds; the operand list follows CM-017.",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -954,7 +958,9 @@
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Point/Line (infinite support)",
@@ -968,7 +974,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md). Natively at five Cocoa scales, with every member picked on the canvas: a point Coincident with a projected straight edge (cm1.picking_native; docs/testing/core-modeling-cm1-b-picking.md). Picking a model edge while editing a sketch to convert it stays open.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "Point/ProjectedEdge": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex"
@@ -981,7 +987,7 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "operand_basis": "T4 p. 17 states a point on a line; ProjectedEdge is a roadmap extension.",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -1113,7 +1119,9 @@
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
         "docs/decisions/core-modeling-cm1-analytic-conversion.md",
         "docs/testing/core-modeling-cm1-analytic-conversion.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Circle/Circle",
@@ -1134,7 +1142,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a new conversion (version 3) keeps a circular edge whose axis is parallel to the target normal as a Circle or Arc with a Fixed centre and read-only generated dimensions (docs/decisions/core-modeling-cm1-analytic-conversion.md), so projected circular edges are Concentric and Coradial operands. 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a new conversion (version 3) keeps a circular edge whose axis is parallel to the target normal as a Circle or Arc with a Fixed centre and read-only generated dimensions (docs/decisions/core-modeling-cm1-analytic-conversion.md), so projected circular edges are Concentric and Coradial operands. 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md; docs/testing/core-modeling-cm1-b-picking.md). This relation was not picked natively on the canvas; its relation list path is unchanged.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "Circle/Vertex": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
@@ -1149,7 +1157,7 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (a native canvas-picked run of this relation, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -1183,7 +1191,9 @@
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
         "docs/decisions/core-modeling-cm1-analytic-conversion.md",
-        "docs/testing/core-modeling-cm1-analytic-conversion.md"
+        "docs/testing/core-modeling-cm1-analytic-conversion.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Circle/Circle",
@@ -1199,7 +1209,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a new conversion (version 3) keeps a circular edge whose axis is parallel to the target normal as a Circle or Arc with a Fixed centre and read-only generated dimensions (docs/decisions/core-modeling-cm1-analytic-conversion.md), so projected circular edges are Concentric and Coradial operands.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a new conversion (version 3) keeps a circular edge whose axis is parallel to the target normal as a Circle or Arc with a Fixed centre and read-only generated dimensions (docs/decisions/core-modeling-cm1-analytic-conversion.md), so projected circular edges are Concentric and Coradial operands. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md; docs/testing/core-modeling-cm1-b-picking.md). This relation was not picked natively on the canvas; its relation list path is unchanged.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "External projected circular geometry": "Pass on the available Mac for a parallel circular edge: tests/core_modeling/analytic_conversion.cpp (cm1.analytic_conversion) (a drawn arc and a drawn circle Coradial with a projected half-circle edge and a projected circular edge). A circle in a tilted plane projects to an ellipse and converts to a spline"
@@ -1211,7 +1221,7 @@
           14
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (a native canvas-picked run of this relation, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -1461,7 +1471,9 @@
         "docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/source-identity.json",
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Line/Arc",
@@ -1474,7 +1486,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md). Natively at five Cocoa scales, with every member picked on the canvas: a drawn circle Tangent to a projected straight edge, the circle picked first (cm1.picking_native; docs/testing/core-modeling-cm1-b-picking.md). Picking a model edge while editing a sketch to convert it stays open.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "ProjectedEdge/Arc": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands) only; not exercised natively",
@@ -1488,7 +1500,7 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "operand_basis": "T4 p. 16: an arc, circle, spline or ellipse becomes tangent to an arc, circle, spline, ellipse, line or edge; this row holds line and edge tangency to arcs and circles.",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -1647,7 +1659,9 @@
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-spline-native.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Spline/Line",
@@ -1662,7 +1676,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md). Natively at five Cocoa scales, with every member picked on the canvas: a drawn line Curve tangent to a projected spline, the pick order setting the operands and contact parameters (cm1.picking_native; docs/testing/core-modeling-cm1-b-picking.md). Picking a model edge while editing a sketch to convert it stays open.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "Spline/ProjectedEdge": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a drawn spline tangent to a projected straight edge; a line tangent to a projected spline edge); native tests/core_modeling/spline_native.cpp SplineNative::splineOperandsOfProjectedEdges"
@@ -1674,7 +1688,7 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {
@@ -1706,7 +1720,9 @@
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
         "docs/testing/core-modeling-cm1-conic-conversion.md",
-        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md"
+        "docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md",
+        "docs/decisions/core-modeling-cm1-picking.md",
+        "docs/testing/core-modeling-cm1-b-picking.md"
       ],
       "required_operand_cases": [
         "Ellipse/Line",
@@ -1721,7 +1737,7 @@
         "CM4.b",
         "CM4.c"
       ],
-      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only.",
+      "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays open: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md). 11 December 2026: with references following upstream edits (pull request #10), an upstream edit through the desktop (Edit Sketch, Modify on a source-sketch dimension, Finish) passes natively at five Cocoa scales for a converted straight edge and vertex, a circular edge with its generated Diameter, and a spline with its control points: the conversion follows without a repair and the drawn relations are solved again (cm1.model_edge_native, cm1.analytic_native, cm1.spline_native; docs/testing/core-modeling-cm1-a-native-ellipse-upstream.md). An edit that changes the source topology is refused with ReferenceMissing until the source is replaced explicitly; that repair is exercised through the store only. 11 December 2026 (CM1-B): relation members are picked on the sketch canvas with Ctrl/Cmd- or Shift-click, in click order, including read-only converted members, and Convert Entities sources (model edges and vertices) are picked in the 3D viewport and become exact references through the worker (docs/decisions/core-modeling-cm1-picking.md; docs/testing/core-modeling-cm1-b-picking.md). This relation was not picked natively on the canvas; its relation list path is unchanged.",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "Ellipse/ProjectedEdge": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a drawn ellipse tangent to a projected straight edge; a line Tangent to a projected ellipse edge); native tests/core_modeling/conic_native.cpp ConicNative::convertedHoleStaysElliptical (a line Tangent to a projected elliptical hole); native tests/core_modeling/spline_native.cpp SplineNative::splineOperandsOfProjectedEdges (a drawn ellipse Tangent to a projected straight edge, also after an upstream edit)"
@@ -1733,7 +1749,7 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (viewport picking, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
+        "status_basis": "In progress: available-Mac work remains (a native canvas-picked run of this relation, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
       }
     },
     {

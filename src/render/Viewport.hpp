@@ -19,6 +19,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     Q_OBJECT
     MeshPtr mesh;
     Selection selection;
+    // Edges and vertices picked with Ctrl/Cmd or Shift, for Convert Entities (CM1 picking).
+    QList<Selection> picks;
     QOpenGLShaderProgram shader;
     QOpenGLBuffer buffer{QOpenGLBuffer::VertexBuffer};
     QOpenGLBuffer normalBuffer{QOpenGLBuffer::VertexBuffer};
@@ -105,6 +107,21 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
         componentDrag = enabled;
     }
     void setSelection(Selection value);
+    void setPicks(QList<Selection> value);
+    const QList<Selection> &picked() const {
+        return picks;
+    }
+    // The edge an "Edge" selection belongs to: body/edge-token, without the display segment.
+    static QString edgeKey(const QString &entity) {
+        return entity.section(QStringLiteral("/segment/"), 0, 0);
+    }
+    // Screen position of a picked edge's display midpoint or a picked vertex, for tests and
+    // for callers that point at geometry; empty if it is not displayed.
+    std::optional<QPointF> pickPoint(const Selection &s) const;
+    // A "Vertex" selection names its body and displayed position (millimetres):
+    // <body>/vertex/x,y,z.
+    static QString vertexId(const QString &body, QVector3D at);
+    static std::optional<QVector3D> vertexOf(const QString &entity);
     void setStale(bool value);
     void setContext(QString value) {
         sceneLabel = std::move(value);
@@ -236,6 +253,8 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QVector4D resolveAppearance(const QString &faceId, const QVector4D &base) const;
   signals:
     void selected(cad::Selection selection);
+    // Ctrl/Cmd-click or Shift-click on an edge or vertex: add it to the picks or remove it.
+    void selectionToggled(cad::Selection selection);
     // A left click on displayed sketch curves selects that sketch.
     void sketchPicked(QString sketchId);
     void componentDragged(QString occurrence, QVector3D deltaMM);
