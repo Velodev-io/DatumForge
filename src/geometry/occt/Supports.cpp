@@ -24,7 +24,8 @@ sketch::Frame attachmentFrame(const model::Attachment &a, const SupportReference
 SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportBuild &build,
                                const exchange::Control &control, QString inspectOwner,
                                int inspectSlot, QString inspectPath, QStringList executionOrder,
-                               const IntentEvaluation &evaluateIntent) {
+                               const IntentEvaluation &evaluateIntent,
+                               std::shared_ptr<const FormerStages> former) {
     d.map();
     if (!evaluateIntent) {
         evaluation::Graph(d.nodes(), d.history, d.document);
@@ -35,6 +36,7 @@ SupportResult evaluateSupports(const model::SupportDefinition &d, const SupportB
     auto features = features::parse(d.features);
     SupportReferences scene;
     scene.document = d.document;
+    scene.former = std::move(former);
     QMap<QString, size_t> sketchIndex;
     QMap<QString, const features::Feature *> byFeature;
     QMap<QString, const model::Datum *> byDatum;

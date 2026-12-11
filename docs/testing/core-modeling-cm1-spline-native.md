@@ -114,8 +114,9 @@ place of "not exercised natively". All three stay Blocked.
 - The repair after an upstream change is still exercised through the store only
   (`cm1.conic_conversion`), not natively.
 - A drawn ellipse tangent to a projected straight edge (CM-034) is still store-only.
-- A conversion still needs an explicit source repair after an upstream change; pull
-  request #10, not merged here, lets references follow.
+- This test makes no upstream change. Pull request #10, merged into this branch from
+  `main` on 11 December 2026, lets references follow upstream edits; the native spline
+  case does not exercise it.
 
 ## Not run
 
