@@ -13,6 +13,10 @@ auth = json.loads((ROOT/'docs/decisions/implementation-scope.json').read_text())
 assert auth['core_modeling_authorization']['milestones'] == [f'CM{i}' for i in range(10)]
 assert (auth['stop_before_module'], auth['stop_before_task']) in [(11, '11.1a'), (12, '12.1a'), (13, '13.1a')]
 assert max(auth['authorized_modules']) in (10, 11, 12)
+BASES = {'Course text', 'Course figure', 'Course text on pages not previously cited',
+         'Course text in another tutorial', 'Roadmap extension', 'Course review questions only',
+         'Course mention only'}
+assert (ROOT/'docs/testing/core-modeling-cm0-a-reconciliation.md').is_file()
 seen = set()
 for row in coverage['entries']:
     assert row['id'] not in seen, row['id']
@@ -28,6 +32,24 @@ for row in coverage['entries']:
     for item in row['evidence']:
         target=(ROOT/item).resolve()
         assert target.is_relative_to(ROOT) and target.is_file(), item
+    # CM0.a reconciliation (2026-12-11): each row records its source basis, a
+    # source-stated restriction or an explicit none, and a status reason.
+    rec = row['reconciliation']
+    assert rec['date'] and rec['note'] and rec['status_basis'].startswith(row['status']), row['id']
+    assert rec['source_basis'] in BASES, row['id']
+    assert set(rec['found_pages']) <= set(row['pages']), row['id']
+    if rec['source_basis'] in {'Course text', 'Course figure', 'Course text on pages not previously cited'}:
+        assert rec['found_pages'], row['id']
+    for doc, pages in rec.get('other_source_pages', {}).items():
+        assert doc != row['source'] and pages, row['id']
+        assert all(1 <= n <= coverage['sources'][doc]['pages'] for n in pages), row['id']
+    assert row['restriction'], row['id']
+    assert not row['restriction'].startswith(('Supported subset', 'R1:', 'CM9/R2')), row['id']
+    if row['category'] in {'Relations', 'Spatial relations'}:
+        assert row.get('required_operand_cases'), row['id']
+    if row['status'] == 'Blocked':
+        assert row.get('blocker'), row['id']
+    assert not row.get('native_verification_status', '').startswith('Not run: native datum/support controls remain'), row['id']
 if a.sources:
     for row in coverage['sources'].values():
         path=a.sources/row['file']
