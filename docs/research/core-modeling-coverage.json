@@ -3141,7 +3141,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3151,7 +3154,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Trim / extend, Power trim, source picked on the canvas, the part to remove clicked; exact result; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner()"
     },
     {
       "id": "CM-042",
@@ -3179,7 +3184,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3189,7 +3197,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Corner, both lines picked on the canvas, two keep-side canvas picks; exact result; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner()"
     },
     {
       "id": "CM-043",
@@ -3437,7 +3447,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3448,7 +3461,8 @@
         ],
         "note": "Equal radii when Dimension each fillet is cleared.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Not covered natively: the Equal radius to an existing arc control exists but no native case exercises it"
     },
     {
       "id": "CM-049",
@@ -3474,7 +3488,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3484,7 +3501,9 @@
         ],
         "note": "Individual dimensions when Dimension each fillet is selected.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Sketch Fillet on a corner point, radius 5 mm; exact radius and trimmed lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
     },
     {
       "id": "CM-050",
@@ -3510,7 +3529,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3520,7 +3542,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: line/line fillet on a corner point; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
     },
     {
       "id": "CM-051",
@@ -3546,7 +3570,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3556,7 +3583,8 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Not covered natively: arc/arc fillet has the control but no native case"
     },
     {
       "id": "CM-052",
@@ -3582,7 +3610,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3592,7 +3623,8 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Not covered natively: line/arc fillet has the control but no native case"
     },
     {
       "id": "CM-053",
@@ -3618,7 +3650,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "required_operand_cases": [
         "Spline/Spline",
@@ -3633,7 +3668,8 @@
         ],
         "note": "Spline/spline, spline/line and spline/arc fillets are listed.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Not covered natively: spline fillet combinations have the control but no native case"
     },
     {
       "id": "CM-054",
@@ -3659,7 +3695,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3669,7 +3708,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Equal distance chamfer, 5 mm; exact chamfer line; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
     },
     {
       "id": "CM-055",
@@ -3695,7 +3736,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3705,7 +3749,9 @@
         ],
         "note": "Clearing Equal distance shows a second distance.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Unequal distance chamfer, 6 and 4 mm; exact chamfer line; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
     },
     {
       "id": "CM-056",
@@ -3731,7 +3777,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3742,7 +3791,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Angle distance chamfer, 6 mm at 45 degrees; exact chamfer line; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
     },
     {
       "id": "CM-057",
@@ -3772,7 +3823,10 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3783,7 +3837,8 @@
         ],
         "note": "A chamfer that loses a sketch constraint asks for confirmation.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Not newly covered: the disclosure and consent path is shared with Trim / extend, whose native evidence is the October slice; no CM2-A case produced a disclosure"
     },
     {
       "id": "CM-058",
@@ -3810,7 +3865,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3820,7 +3878,9 @@
         ],
         "note": "Clearing chain selection offsets only the selected entity.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: single line offset 4 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-059",
@@ -3847,7 +3907,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3857,7 +3920,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: three-line chain picked in click order; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-060",
@@ -3884,7 +3949,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3894,7 +3962,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Reverse direction puts the offset on the other side; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-061",
@@ -3921,7 +3991,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3931,7 +4004,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: bidirectional chain and single line; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-062",
@@ -3958,7 +4033,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3968,7 +4046,9 @@
         ],
         "note": "Cap ends option.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: line end caps; exact cap lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-063",
@@ -3995,7 +4075,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4005,7 +4088,9 @@
         ],
         "note": "Arc cap ends option.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: arc end caps of radius 4 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-064",
@@ -4032,7 +4117,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4042,7 +4130,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Make base construction; the base becomes construction; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
     },
     {
       "id": "CM-065",
@@ -4069,7 +4159,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4079,7 +4172,8 @@
         ],
         "note": "Offset of model edges and faces.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Not covered natively: offsetting projected edges or faces is not exercised"
     },
     {
       "id": "CM-066",
@@ -4108,7 +4202,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4118,7 +4215,9 @@
         ],
         "note": "First and second linear directions of a linear sketch pattern.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: 3 x 2 linear pattern at 10 and 12 mm; six circles; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
     },
     {
       "id": "CM-067",
@@ -4147,7 +4246,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4159,7 +4261,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: four instances over 360 degrees about (50, 0); exact lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
     },
     {
       "id": "CM-068",
@@ -4188,7 +4292,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4199,7 +4306,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: equal spacing, with the Angle between instances row hidden; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
     },
     {
       "id": "CM-069",
@@ -4228,7 +4337,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4238,7 +4350,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Partial: centre, count and spacing are set at creation; reopening an applied pattern to edit them is not offered; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
     },
     {
       "id": "CM-070",
@@ -4267,7 +4381,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4275,7 +4392,9 @@
         "found_pages": [],
         "note": "Copy Entities is not described in this tutorial.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Copy Entities, 10 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
     },
     {
       "id": "CM-071",
@@ -4304,7 +4423,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4312,7 +4434,9 @@
         "found_pages": [],
         "note": "Move Entities is not described in this tutorial; the earlier automatic match was a generic word.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Move Entities, 5 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
     },
     {
       "id": "CM-072",
@@ -4341,7 +4465,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4349,7 +4476,9 @@
         "found_pages": [],
         "note": "Rotate Entities is not described in this tutorial (T8 p. 44 mentions Rotate in a tip; see CM-119).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Rotate Entities, 90 degrees about the origin; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
     },
     {
       "id": "CM-073",
@@ -4378,7 +4507,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4386,7 +4518,9 @@
         "found_pages": [],
         "note": "Scale Entities is not described in this tutorial (T8 p. 44 mentions Scale in a tip; see CM-119).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Scale Entities, factor 2 about the origin, keeping the original; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
     },
     {
       "id": "CM-074",
@@ -4415,7 +4549,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4425,7 +4562,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Mirror Entities about a picked centerline; exact, Symmetric added; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::mirror()"
     },
     {
       "id": "CM-075",
@@ -4451,7 +4590,10 @@
       "evidence": [
         "docs/decisions/core-modeling-cm2-editing.md",
         "tests/core_modeling/editing.cpp",
-        "tests/core_modeling/editing_contracts.cpp"
+        "tests/core_modeling/editing_contracts.cpp",
+        "docs/decisions/core-modeling-cm2-native-controls.md",
+        "docs/testing/core-modeling-cm2-a-native-controls.md",
+        "tests/core_modeling/editing_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4461,7 +4603,9 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+      },
+      "native_verification_status": "Pass natively: Dynamic Mirror about the same centerline; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::mirror()"
     },
     {
       "id": "CM-076",

@@ -199,6 +199,9 @@ CM6 is complete on available-Mac development build; no later module was started 
   converted sketches, face sources and Convert Entities while sketching (11 December
   2026): [decision](decisions/core-modeling-cm1-acceptance.md),
   [verification](testing/core-modeling-cm1-d-acceptance.md).
+- CM2-A native controls for every sketch editing operation (11 December 2026):
+  [decision](decisions/core-modeling-cm2-native-controls.md),
+  [verification](testing/core-modeling-cm2-a-native-controls.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

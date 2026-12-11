@@ -1,0 +1,5 @@
+Analyzed apps/desktop/MenuBar.cpp
+Analyzed apps/desktop/WorkspaceChrome.cpp
+Analyzed apps/desktop/SketchEditingUI.cpp
+Analyzed tests/core_modeling/editing_native.cpp
+Analyzed apps/desktop/SketchPanel.cpp

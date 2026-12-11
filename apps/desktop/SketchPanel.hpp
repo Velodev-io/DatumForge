@@ -73,6 +73,18 @@ class SketchPanel : public QWidget {
     void clearLineEdit();
     void requestLineEdit();
     void refreshLineEdit();
+    // Sketch editing operations beyond Trim / extend (CM2): the family whose PropertyManager
+    // is open ("Fillet", "Offset", "Mirror", "Pattern", "Move"), or empty.
+    QString editOperation;
+    QLabel *lineEditHelp = nullptr;
+    QComboBox *editMethod = nullptr, *editCaps = nullptr, *editMirrorLine = nullptr;
+    QMap<QString, QLineEdit *> editNumbers;
+    QMap<QString, QCheckBox *> editChecks;
+    QLineEdit *editPick2X = nullptr, *editPick2Y = nullptr;
+    bool cornerFirstPick = false;
+    void layoutSketchEdit();
+    void takeEditSelection();
+    QCborMap sketchEditRequest() const;
     std::optional<sketch::Sketch> gestureBefore;
     QCborArray gestureAllBefore, gesturePreview;
     bool gestureIsWorker = false, gestureFinishing = false;
@@ -189,6 +201,13 @@ class SketchPanel : public QWidget {
     void addSpatialDimension(double val, bool driving = true);
     void dragSpatialEntity(QString id, sketch::Vec3 target);
     void discard();
+    // Opens the PropertyManager of a sketch editing operation family on the current draft and
+    // fills its entities from the canvas selection, in click order.
+    void beginEditOperation(const QString &family, const QString &mode = {});
+    QString editOperationFamily() const {
+        return editOperation;
+    }
+    static QStringList editOperationModes(const QString &family);
     void editSelected(QString entity = {});
     bool selectionEditable() const;
     // A member Convert Entities generated in the current sketch; it cannot be moved or
