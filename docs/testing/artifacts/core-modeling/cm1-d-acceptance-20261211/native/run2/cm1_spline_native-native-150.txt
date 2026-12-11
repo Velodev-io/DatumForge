@@ -1,0 +1,10 @@
+********* Start testing of SplineNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : SplineNative::initTestCase()
+QWARN  : SplineNative::splineOperandsOfProjectedEdges() Before newProject: ready= true  outstanding= 0
+QWARN  : SplineNative::splineOperandsOfProjectedEdges() After newProject: outstanding= 1  phase= 0
+QWARN  : SplineNative::splineOperandsOfProjectedEdges() Wait result= true  projectOpen= true  activeDoc= "720ee24a-d744-4c74-b974-89392521a4d3"  message= ""
+PASS   : SplineNative::splineOperandsOfProjectedEdges()
+PASS   : SplineNative::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 8684ms
+********* Finished testing of SplineNative *********

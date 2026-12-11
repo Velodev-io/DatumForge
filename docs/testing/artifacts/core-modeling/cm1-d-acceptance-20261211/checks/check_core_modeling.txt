@@ -1,0 +1,1 @@
+Pass: 272 CM requirements with page/task/fixture mappings; source/evidence bounds, 15 decided CM0.a additions and preserved deferred gates

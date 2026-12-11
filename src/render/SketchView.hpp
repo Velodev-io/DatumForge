@@ -199,6 +199,9 @@ class SketchView : public QWidget {
     void selected(QString id);
     // Ctrl/Cmd-click or Shift-click on an entity: add it to the selection or remove it.
     void selectionToggled(QString id);
+    // Over the 3D view, a selection click that hits no sketch entity: the model below may
+    // take it (model edges, vertices and faces picked for Convert Entities while sketching).
+    void modelClicked(QPointF position, Qt::KeyboardModifiers modifiers);
     void dragged(QString point, double x, double y);
     void circleCreated(double x, double y, double radius);
     void arcCreated(double x, double y, double radius, double start, double sweep);

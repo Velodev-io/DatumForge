@@ -1,0 +1,11 @@
+********* Start testing of PickingNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : PickingNative::initTestCase()
+QWARN  : PickingNative::sketchModeConversion() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::sketchModeConversion() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::sketchModeConversion() Wait result= true  projectOpen= true  activeDoc= "bd5b3858-2576-46c7-884b-ce327f1e7dd1"  message= ""
+FAIL!  : PickingNative::sketchModeConversion() 'wait([&] { return d.panel->active() && rowOf(d, drawnId) >= 0; })' returned FALSE. ()
+   Loc: [<repo>/tests/core_modeling/picking_native.cpp(816)]
+PASS   : PickingNative::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 17620ms
+********* Finished testing of PickingNative *********

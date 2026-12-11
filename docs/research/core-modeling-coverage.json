@@ -97,8 +97,23 @@
           34
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/rectangles.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeRectangles()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (Corner; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRectangles",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-002",
@@ -158,8 +173,23 @@
           34
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/rectangles.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeRectangles()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (Center; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRectangles",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-003",
@@ -219,8 +249,23 @@
           34
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/rectangles.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeRectangles()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (3 Point Corner; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRectangles",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-004",
@@ -280,8 +325,23 @@
           34
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/rectangles.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeRectangles()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (3 Point Center; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRectangles",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-005",
@@ -341,8 +401,23 @@
           34
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/rectangles.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeRectangles()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (Parallelogram; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRectangles",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-006",
@@ -382,8 +457,23 @@
           37
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Straight; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-007",
@@ -421,8 +511,23 @@
           36
         ],
         "note": "Slot flyout figure (Figure 2-28) names the tool; rendered page reviewed.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Centerpoint Straight; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-008",
@@ -460,8 +565,23 @@
           36
         ],
         "note": "Slot flyout figure (Figure 2-28) names the tool; rendered page reviewed.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (3 Point Arc; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-009",
@@ -499,8 +619,23 @@
           36
         ],
         "note": "Slot flyout figure (Figure 2-28) names the tool; rendered page reviewed.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Centerpoint Arc; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-010",
@@ -538,8 +673,23 @@
           37
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Center-to-center length; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-011",
@@ -577,8 +727,23 @@
           37
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Overall length; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-012",
@@ -616,8 +781,23 @@
           37
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/slots.cpp:main()",
+        "tests/core_modeling/contracts.cpp:nativeSlotTools()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Automatic dimensions; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeSlotTools",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-013",
@@ -657,8 +837,25 @@
           11
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/curves.cpp:values()",
+        "tests/core_modeling/curves.cpp:exact()",
+        "tests/core_modeling/contracts.cpp:nativeCurveTools()",
+        "tests/core_modeling/contracts.cpp:nativePointerPrimitives()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Ellipse; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-014",
@@ -699,8 +896,25 @@
           24
         ],
         "note": "The pages name ellipses as trim and fillet operands; an elliptical arc is not described.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/curves.cpp:values()",
+        "tests/core_modeling/curves.cpp:exact()",
+        "tests/core_modeling/contracts.cpp:nativeCurveTools()",
+        "tests/core_modeling/contracts.cpp:nativePointerPrimitives()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Elliptical arc; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-015",
@@ -740,8 +954,25 @@
           11
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/curves.cpp:values()",
+        "tests/core_modeling/curves.cpp:exact()",
+        "tests/core_modeling/contracts.cpp:nativeCurveTools()",
+        "tests/core_modeling/contracts.cpp:nativePointerPrimitives()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Parabola; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-016",
@@ -786,8 +1017,26 @@
           24
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/curves.cpp:values()",
+        "tests/core_modeling/curves.cpp:exact()",
+        "tests/core_modeling/contracts.cpp:nativeCurveTools()",
+        "tests/core_modeling/contracts.cpp:nativePointerPrimitives()",
+        "tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()"
+      ],
+      "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
+      "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Editable spline; exact geometry and freedom at scales 0.001/1/1000)",
+      "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives; cm1.spline_native SplineNative::splineOperandsOfProjectedEdges",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-017",
@@ -858,8 +1107,75 @@
         ],
         "note": "The Horizontal relation of two or more points is described.",
         "operand_basis": "T4 p. 13 lists sketch points, centre points, endpoints, spline control points and external origin, vertex, axis or points of another sketch.",
-        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 3 pass on the available Mac, 1 partial, 2 not covered; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point/Point (explicit sketch points, including referenced curve centers/endpoints)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks); cm1.contracts pointRelations (relation list, undo, redo, save and reopen)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS) (Horizontal point pairs, mm and in); cm1.relation_rows_native lineRelations (two points, canvas picks); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (line ends)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Multi-point selection": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.contracts pointRelations (relation list, undo, redo, save and reopen): HorizontalMultiple (three points, two relations)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): HorizontalMultiple",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "External projected points/vertices and spline controls": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.model_edge_operands (a converted body vertex)",
+          "native": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (converted vertex); cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (spline control point); cm1.picking_native canvasRelations (spline controls, canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Sketch origin": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "The sketch origin is not a selectable sketch entity here. The native tests relate a Fixed construction point at (0, 0) instead (Drawing::origin in cm1.model_edge_native, cm1.analytic_native, cm1.conic_native)."
+        },
+        "External axis": {
+          "outcome": "Partial",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store) (version 5 axis trace)",
+          "native": "cm1.relation_rows_native projectedOperands (a drawn line Horizontal with the converted axis trace)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)",
+          "note": "The axis acts as a line once converted; a point pair Horizontal with an axis is not exercised."
+        },
+        "Point of another sketch": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "Another sketch's line converts into a line operand (CM-258); Horizontal with one of its points, or with a point of another sketch picked without converting, is not exercised."
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/model_edge_operands.cpp:main()",
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:lineRelations()",
+        "tests/core_modeling/relation_rows_native.cpp:projectedOperands()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()",
+        "tests/core_modeling/picking_native.cpp:canvasRelations()",
+        "tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()",
+        "tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 3 pass on the available Mac, 1 partial, 2 not covered of 6 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Partial on the available Mac: 4 of 6 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Partial at five Cocoa scales on the available Mac, synthetic Qt input: 4 of 6 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (converted vertex); cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (spline control point); cm1.picking_native canvasRelations (spline controls, canvas picks); cm1.relation_rows_native projectedOperands (a drawn line Horizontal with the converted axis trace); cm1_contracts nativeRelations (CAD_NATIVE_TESTS) (Horizontal point pairs, mm and in); cm1.relation_rows_native lineRelations (two points, canvas picks); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (line ends); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): HorizontalMultiple",
+      "acceptance_outcome": "Open on the available Mac: 3 pass on the available Mac, 1 partial, 2 not covered",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-018",
@@ -925,8 +1241,50 @@
         ],
         "note": "The Vertical relation of two or more points is described.",
         "operand_basis": "T4 p. 13 states two or more points without listing their kinds; the operand list follows CM-017.",
-        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point/Point (explicit sketch points, including referenced curve centers/endpoints)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks); cm1.contracts pointRelations (relation list, undo, redo, save and reopen)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS) (Vertical point pairs, mm and in); cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (drawn points); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (bar ends and fillet centres)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Multi-point selection": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows_native lineRelations saves and reopens the three relations; the command path is the one HorizontalMultiple stores (cm1.contracts)",
+          "native": "cm1.relation_rows_native lineRelations (three points Vertical together, canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "External projected points/vertices and spline controls": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.model_edge_operands (a converted body vertex)",
+          "native": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (converted vertex); cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (spline control point); cm1.picking_native canvasRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/model_edge_operands.cpp:main()",
+        "tests/core_modeling/relation_rows_native.cpp:lineRelations()",
+        "tests/core_modeling/picking_native.cpp:canvasRelations()",
+        "tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()",
+        "tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 3 pass on the available Mac of 3 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 3 of 3 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 3 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (converted vertex); cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (spline control point); cm1.picking_native canvasRelations; cm1.relation_rows_native lineRelations (three points Vertical together, canvas picks); cm1_contracts nativeRelations (CAD_NATIVE_TESTS) (Vertical point pairs, mm and in); cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (drawn points); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (bar ends and fillet centres)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-019",
@@ -987,8 +1345,42 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "operand_basis": "T4 p. 17 states a point on a line; ProjectedEdge is a roadmap extension.",
-        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point/Line (infinite support)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Coincident); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CoincidentLine; cm1.relation_rows_native operandMatrix saves and reopens it",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CoincidentLine; cm1.relation_rows_native operandMatrix (a point Coincident with a line lands on its extension, beyond the end)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Point/ProjectedEdge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.model_edge_operands",
+          "native": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.picking_native canvasRelations (canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/model_edge_operands.cpp:main()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/picking_native.cpp:canvasRelations()",
+        "tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 2 pass on the available Mac of 2 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 2 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 2 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.picking_native canvasRelations (canvas picks); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CoincidentLine; cm1.relation_rows_native operandMatrix (a point Coincident with a line lands on its extension, beyond the end)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-020",
@@ -1036,8 +1428,48 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 2 pass on the available Mac, 1 partial; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point/Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Coincident with a circle); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CoincidentCircle",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CoincidentCircle",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Point/Arc (trimmed-domain behavior)": {
+          "outcome": "Partial",
+          "store": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 saves and reopens it",
+          "native": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (a line end Coincident with the R82 arc)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)",
+          "note": "The trimmed-domain diagnostic (a point beyond the arc ends) is not asserted."
+        },
+        "Point/Ellipse": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.curves values() (a point Coincident with an ellipse, scales 0.001/1/1000)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/curves.cpp:values()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 2 pass on the available Mac, 1 partial of 3 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 3 of 3 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 3 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix; cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CoincidentCircle; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (a line end Coincident with the R82 arc)",
+      "acceptance_outcome": "Open on the available Mac: 2 pass on the available Mac, 1 partial",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-021",
@@ -1084,8 +1516,39 @@
           14
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Line/Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Collinear); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Collinear",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Collinear; cm1.relation_rows_native projectedOperands (Collinear with a plane trace and with another sketch's line)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Multiple selected lines": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CollinearMultiple",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CollinearMultiple",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/relation_rows_native.cpp:projectedOperands()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 2 pass on the available Mac of 2 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 2 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 2 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Collinear; cm1.relation_rows_native projectedOperands (Collinear with a plane trace and with another sketch's line); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CollinearMultiple",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-022",
@@ -1157,8 +1620,91 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (a native canvas-picked run of this relation, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 7 pass on the available Mac, 1 store only, 1 not covered; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Circle/Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Circle/Circle)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Circle/Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Circle/Arc); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Concentric",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Concentric (circle and arc)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Arc/Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Arc/Arc)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Circle/Point": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations() (circle with a point, both operand orders)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Arc/Point": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations() (arc with a point, both operand orders)",
+          "native": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (arcs Concentric with the origin point and with line ends)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Circle/Vertex": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.model_edge_operands",
+          "native": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Arc/Vertex": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "A drawn arc Concentric with a converted body vertex is not exercised."
+        },
+        "Circle/CircularEdge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.analytic_conversion",
+          "native": "cm1.analytic_native AnalyticNative::convertedHoleStaysCircular; cm1.picking_native canvasConicRelations (canvas picks); cm1.upstream_native UpstreamNative::topologyRepair, featureEdits (followed and explicitly repaired)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Arc/CircularEdge": {
+          "outcome": "Store only",
+          "store": "cm1.analytic_conversion",
+          "native": "None",
+          "scales": "None",
+          "note": "Not exercised natively."
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/intent.cpp:relations()",
+        "tests/core_modeling/model_edge_operands.cpp:main()",
+        "tests/core_modeling/analytic_conversion.cpp:modelEdges()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/picking_native.cpp:canvasConicRelations()",
+        "tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()",
+        "tests/core_modeling/analytic_native.cpp:convertedHoleStaysCircular()",
+        "tests/core_modeling/upstream_native.cpp:topologyRepair()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 7 pass on the available Mac, 1 store only, 1 not covered of 9 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Partial on the available Mac: 8 of 9 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Partial at five Cocoa scales on the available Mac, synthetic Qt input: 7 of 9 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.analytic_native AnalyticNative::convertedHoleStaysCircular; cm1.picking_native canvasConicRelations (canvas picks); cm1.upstream_native UpstreamNative::topologyRepair, featureEdits (followed and explicitly repaired); cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.relation_rows_native operandMatrix; cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Concentric (circle and arc); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (arcs Concentric with the origin point and with line ends)",
+      "acceptance_outcome": "Open on the available Mac: 7 pass on the available Mac, 1 store only, 1 not covered",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-023",
@@ -1221,8 +1767,54 @@
           14
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (a native canvas-picked run of this relation, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Circle/Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Circle/Circle)",
+          "native": "cm1.relation_rows_native operandMatrix (Coradial)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Circle/Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Circle/Arc); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Coradial",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Coradial",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Arc/Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Arc/Arc)",
+          "native": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (the two hub arcs)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "External projected circular geometry": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.analytic_conversion (a parallel circular edge)",
+          "native": "cm1.picking_native canvasConicRelations (a drawn arc Coradial with a converted circle, canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/analytic_conversion.cpp:modelEdges()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/picking_native.cpp:canvasConicRelations()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 4 pass on the available Mac of 4 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 4 of 4 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 4 of 4 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.picking_native canvasConicRelations (a drawn arc Coradial with a converted circle, canvas picks); cm1.relation_rows_native operandMatrix (Coradial); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Coradial; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (the two hub arcs)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-024",
@@ -1268,8 +1860,33 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point/Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Midpoint, over-constraint refusal); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Midpoint",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Midpoint; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT6Tutorial2",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT6Tutorial2()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 1 pass on the available Mac of 1 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 1 of 1 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 1 of 1 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Midpoint; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT6Tutorial2",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-025",
@@ -1312,8 +1929,50 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point/Point + centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations() (mirror)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricPoint",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Line/Line + centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Line)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricLine",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Arc/Arc + centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Arc)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricArc",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Ellipse/Ellipse + centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Ellipse)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricEllipse",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/intent.cpp:relations()",
+        "tests/core_modeling/intent.cpp:symmetryAndTangency()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 4 pass on the available Mac of 4 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 4 of 4 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 4 of 4 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricArc; cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricEllipse; cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricLine; cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricPoint",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-026",
@@ -1354,8 +2013,39 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Point + Line/Line (unique intersection)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations()",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Intersection; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (virtual sharps)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Parallel or coincident lines (diagnostic)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations() (refused: \"unique intersection\")",
+          "native": "cm1.relation_rows_native operandMatrix (two parallel lines: the solve is refused with ReferenceAmbiguous, \"Intersection became ambiguous\", and nothing is accepted)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/intent.cpp:relations()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 2 pass on the available Mac of 2 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 2 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 2 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix (two parallel lines: the solve is refused with ReferenceAmbiguous, \"Intersection became ambiguous\", and nothing is accepted); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Intersection; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (virtual sharps)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-027",
@@ -1398,8 +2088,45 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "SketchPoint/SketchPoint": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations() (Merge)",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Merge; cm1.relation_rows_native popupToolbar (Merge Points offered for two points)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Endpoint/Endpoint": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows_native operandMatrix saves and reopens it",
+          "native": "cm1.relation_rows_native operandMatrix (two line ends merged)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Endpoint/SketchPoint": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows_native operandMatrix saves and reopens it",
+          "native": "cm1.relation_rows_native operandMatrix (a line end and a point merged)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/intent.cpp:relations()",
+        "tests/core_modeling/relation_rows_native.cpp:popupToolbar()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 3 pass on the available Mac of 3 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 3 of 3 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 3 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix (a line end and a point merged); cm1.relation_rows_native operandMatrix (two line ends merged); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Merge; cm1.relation_rows_native popupToolbar (Merge Points offered for two points)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-028",
@@ -1440,8 +2167,39 @@
           18
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 1 store only, 1 native only; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "SketchPoint/other-sketch curve": {
+          "outcome": "Store only",
+          "store": "cm1.pierce intersections() and persistence() (a free point; every curve kind, scales 0.001/1/1000, missing and ambiguous references)",
+          "native": "None",
+          "scales": "None",
+          "note": "The native Pierce workflow pierces a line endpoint, not a free point."
+        },
+        "Endpoint/other-sketch curve": {
+          "outcome": "Native only",
+          "store": "None",
+          "native": "cm1_contracts nativePierceTools (a line end pierced by another sketch's line and circle; explicit branch repair)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run",
+          "note": "The store test pierces a free point; the endpoint case is stored only through the native workflow's accept."
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/pierce.cpp:intersections()",
+        "tests/core_modeling/contracts.cpp:nativePierceTools()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 1 store only, 1 native only of 2 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Partial on the available Mac: 1 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Partial at five Cocoa scales on the available Mac, synthetic Qt input: 1 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativePierceTools (a line end pierced by another sketch's line and circle; explicit branch repair)",
+      "acceptance_outcome": "Open on the available Mac: 1 store only, 1 native only",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-029",
@@ -1500,8 +2258,56 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "operand_basis": "T4 p. 16: an arc, circle, spline or ellipse becomes tangent to an arc, circle, spline, ellipse, line or edge; this row holds line and edge tangency to arcs and circles.",
-        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 3 pass on the available Mac, 1 store only; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Line/Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Line/Arc)",
+          "native": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (Tangent Arc tool: tangent at endpoints from the inclined lines)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "ProjectedEdge/Arc": {
+          "outcome": "Store only",
+          "store": "cm1.model_edge_operands",
+          "native": "None",
+          "scales": "None",
+          "note": "Not exercised natively."
+        },
+        "Line/Circle (T4 Figure 4-14)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store) (perimeter circle tangent to three lines)",
+          "native": "cm1.relation_rows_native perimeterCircle (tangent to three clicked lines)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "ProjectedEdge/Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.model_edge_operands",
+          "native": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.picking_native canvasRelations (canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/intent.cpp:symmetryAndTangency()",
+        "tests/core_modeling/model_edge_operands.cpp:main()",
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()",
+        "tests/core_modeling/picking_native.cpp:canvasRelations()",
+        "tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 3 pass on the available Mac, 1 store only of 4 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 4 of 4 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Partial at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 4 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.picking_native canvasRelations (canvas picks); cm1.relation_rows_native perimeterCircle (tangent to three clicked lines); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (Tangent Arc tool: tangent at endpoints from the inclined lines)",
+      "acceptance_outcome": "Open on the available Mac: 3 pass on the available Mac, 1 store only",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-030",
@@ -1542,8 +2348,37 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Arc/Arc (external tangent)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Arc/Arc, external)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Arc/Arc (internal tangent)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Arc/Arc, internal)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/intent.cpp:symmetryAndTangency()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 2 pass on the available Mac of 2 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 2 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 2 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-031",
@@ -1584,8 +2419,37 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Circle/Arc (external tangent)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Circle/Arc, external)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Circle/Arc (internal tangent)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Circle/Arc, internal)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/intent.cpp:symmetryAndTangency()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 2 pass on the available Mac of 2 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 2 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 2 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-032",
@@ -1626,8 +2490,37 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Circle/Circle (external tangent)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Circle/Circle, external)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Circle/Circle (internal tangent)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent symmetryAndTangency() (Circle/Circle, internal)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/intent.cpp:symmetryAndTangency()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 2 pass on the available Mac of 2 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 2 of 2 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 2 of 2 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-033",
@@ -1688,8 +2581,68 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 5 pass on the available Mac, 1 store only; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Spline/Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Line/Spline)",
+          "native": "cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (a drawn line Curve tangent to a drawn spline); cm1.picking_native canvasRelations (a drawn line Curve tangent to a converted spline, canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Spline/Arc": {
+          "outcome": "Store only",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Arc/Spline)",
+          "native": "None",
+          "scales": "None",
+          "note": "A native Curve tangent on a drawn 3 Point Arc was refused in CM1-D trials with \"Contact parameter lies outside its selected curve range\" at the arc's lowest point (3\u03c0/2 and -\u03c0/2); not resolved."
+        },
+        "Spline/Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Circle/Spline)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Spline/Spline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Spline/Spline); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CurveTangent",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CurveTangent",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        },
+        "Spline/Ellipse": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Ellipse/Spline)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Spline/ProjectedEdge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.conic_conversion splineTangency",
+          "native": "cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (a drawn spline Curve tangent to a converted straight edge)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()",
+        "tests/core_modeling/intent.cpp:contacts()",
+        "tests/core_modeling/conic_conversion.cpp:modelEdges()",
+        "tests/core_modeling/conic_conversion.cpp:splineTangency()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/picking_native.cpp:canvasRelations()",
+        "tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 5 pass on the available Mac, 1 store only of 6 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 6 of 6 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Partial at five Cocoa scales on the available Mac, synthetic Qt input: 5 of 6 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native operandMatrix; cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (a drawn line Curve tangent to a drawn spline); cm1.picking_native canvasRelations (a drawn line Curve tangent to a converted spline, canvas picks); cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (a drawn spline Curve tangent to a converted straight edge); cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CurveTangent",
+      "acceptance_outcome": "Open on the available Mac: 5 pass on the available Mac, 1 store only",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-034",
@@ -1749,8 +2702,66 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work remains (a native canvas-picked run of this relation, the listed operand cases, per-variant acceptance); was Blocked until 11 December 2026."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 5 pass on the available Mac, 1 store only; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Ellipse/Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Line/Ellipse); cm1.conic_conversion",
+          "native": "cm1.conic_native ConicNative::convertedHoleStaysElliptical (a drawn line Tangent to a converted ellipse); cm1.picking_native canvasConicRelations (canvas picks)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Ellipse/Arc": {
+          "outcome": "Store only",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Arc/Ellipse)",
+          "native": "None",
+          "scales": "None",
+          "note": "A native Curve tangent on a drawn 3 Point Arc was refused in CM1-D trials with \"Contact parameter lies outside its selected curve range\" at the arc's lowest point (3\u03c0/2 and -\u03c0/2); not resolved."
+        },
+        "Ellipse/Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Circle/Ellipse)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Ellipse/Ellipse": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Ellipse/Ellipse)",
+          "native": "cm1.relation_rows_native operandMatrix",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Ellipse/Spline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Ellipse/Spline)",
+          "native": "cm1.relation_rows_native operandMatrix (the spline/ellipse pair)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Ellipse/ProjectedEdge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.conic_conversion (a drawn ellipse tangent to a converted straight edge)",
+          "native": "cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (a drawn ellipse Tangent to the converted straight edge)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/intent.cpp:contacts()",
+        "tests/core_modeling/conic_conversion.cpp:modelEdges()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/picking_native.cpp:canvasConicRelations()",
+        "tests/core_modeling/spline_native.cpp:splineOperandsOfProjectedEdges()",
+        "tests/core_modeling/conic_native.cpp:convertedHoleStaysElliptical()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 5 pass on the available Mac, 1 store only of 6 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 6 of 6 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Partial at five Cocoa scales on the available Mac, synthetic Qt input: 5 of 6 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.conic_native ConicNative::convertedHoleStaysElliptical (a drawn line Tangent to a converted ellipse); cm1.picking_native canvasConicRelations (canvas picks); cm1.relation_rows_native operandMatrix; cm1.relation_rows_native operandMatrix (the spline/ellipse pair); cm1.spline_native SplineNative::splineOperandsOfProjectedEdges (a drawn ellipse Tangent to the converted straight edge)",
+      "acceptance_outcome": "Open on the available Mac: 5 pass on the available Mac, 1 store only",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-035",
@@ -1796,8 +2807,31 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Arc/Arc (radii only, independent sweeps)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Equal Arc/Arc)",
+          "native": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (four fillet arcs Equal)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/drawn_courses_cm5.cpp:drawnCourseT5Tutorial1()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 1 pass on the available Mac of 1 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 1 of 1 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 1 of 1 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (four fillet arcs Equal)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-036",
@@ -1843,8 +2877,32 @@
           17
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "Circle/Arc (radii only, independent sweep)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Equal Circle/Arc); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Equal",
+          "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Equal",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/contracts.cpp:pointRelations()",
+        "tests/core_modeling/contracts.cpp:nativeRelations()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 1 pass on the available Mac of 1 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 1 of 1 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 1 of 1 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Equal",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Selected explicit planar operands implemented through worker solving, independent residuals, versioned persistence and native relation UI. Whole-row closure remains open for all required operand cases and upstream/edit/failure gates.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-037",
@@ -1886,8 +2944,47 @@
           17
         ],
         "note": "The Fix relation is described.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
+      },
+      "variant_evidence": {
+        "SketchPoint": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Fixed points throughout)",
+          "native": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.analytic_native AnalyticNative::convertedHoleStaysCircular; cm1.conic_native ConicNative::convertedHoleStaysElliptical (Fixed from the relation list)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line (course location-vs-size behavior)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.intent relations() (a Fixed line keeps its location; Horizontal and Length then size it)",
+          "native": "cm1.relation_rows_native operandMatrix (Fixed, then Length 30 mm: the location is kept)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Arc (course location-vs-size behavior)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows_native operandMatrix saves and reopens it",
+          "native": "cm1.relation_rows_native operandMatrix (Fixed, then Radius 12 mm: the location is kept)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relations.cpp:solverCorpus()",
+        "tests/core_modeling/intent.cpp:relations()",
+        "tests/core_modeling/relation_rows_native.cpp:operandMatrix()",
+        "tests/core_modeling/model_edge_native.cpp:relationsToProjectedEdgeAndVertex()",
+        "tests/core_modeling/analytic_native.cpp:convertedHoleStaysCircular()",
+        "tests/core_modeling/conic_native.cpp:convertedHoleStaysElliptical()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 3 pass on the available Mac of 3 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 3 of 3 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 3 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex; cm1.analytic_native AnalyticNative::convertedHoleStaysCircular; cm1.conic_native ConicNative::convertedHoleStaysElliptical (Fixed from the relation list); cm1.relation_rows_native operandMatrix (Fixed, then Length 30 mm: the location is kept); cm1.relation_rows_native operandMatrix (Fixed, then Radius 12 mm: the location is kept)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-038",
@@ -12825,10 +13922,72 @@
           13
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). The option was implemented as a baseline relation before the register existed; this row traces it.",
-        "status_basis": "In progress: implemented and verified on the available Mac on 11 December 2026 (docs/testing/core-modeling-cm1-c-relation-rows.md); the open cases in implementation_status and per-variant acceptance remain, and Windows, Linux, device and installed-release checks are Blocked.",
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); Open on the available Mac: 6 pass on the available Mac, 1 partial; full acceptance Blocked.",
         "operand_basis": "T4 p. 13: one or more lines or centerlines; an external edge, plane, axis or sketch curve of another sketch may act as the line. Point-pair cases are CM-017 and CM-018."
       },
-      "implemented_native_workflow": "cm1.relation_rows_native lineRelations and projectedOperands, Cocoa at 100-200 % on the available Mac"
+      "implemented_native_workflow": "cm1.relation_rows_native lineRelations and projectedOperands, Cocoa at 100-200 % on the available Mac",
+      "variant_evidence": {
+        "Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store); module3.solver",
+          "native": "cm1.relation_rows_native lineRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native lineRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Several lines at once": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store) (two lines no longer refused)",
+          "native": "cm1.relation_rows_native lineRelations (two lines Horizontal together)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Projected model edge acting as a line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native projectedOperands (refused for a slanted converted edge, as documented: a converted member cannot move)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Plane acting as a line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store) (version 5 plane trace)",
+          "native": "cm1.relation_rows_native projectedOperands (Vertical with the plane trace)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Axis acting as a line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store) (version 5 axis trace)",
+          "native": "cm1.relation_rows_native projectedOperands (Horizontal with the axis trace)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line of an external sketch": {
+          "outcome": "Partial",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native projectedOperands (another sketch's line, converted, Collinear)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)",
+          "note": "Only after Convert Entities; a line of another sketch picked without converting it is open."
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:lineRelations()",
+        "tests/core_modeling/relation_rows_native.cpp:projectedOperands()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Partial for the exact solver: 6 pass on the available Mac, 1 partial of 7 cases have store or engine evidence or are recorded open (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 7 of 7 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 7 of 7 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native lineRelations; cm1.relation_rows_native lineRelations (two lines Horizontal together); cm1.relation_rows_native projectedOperands (Horizontal with the axis trace); cm1.relation_rows_native projectedOperands (Vertical with the plane trace); cm1.relation_rows_native projectedOperands (another sketch's line, converted, Collinear); cm1.relation_rows_native projectedOperands (refused for a slanted converted edge, as documented: a converted member cannot move)",
+      "acceptance_outcome": "Open on the available Mac: 6 pass on the available Mac, 1 partial",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-259",
@@ -12873,10 +14032,53 @@
           14
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). Baseline relations with no earlier CM row.",
-        "status_basis": "In progress: implemented and verified on the available Mac on 11 December 2026 (docs/testing/core-modeling-cm1-c-relation-rows.md); the open cases in implementation_status and per-variant acceptance remain, and Windows, Linux, device and installed-release checks are Blocked.",
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked.",
         "operand_basis": "T4 p. 14: two selected lines (Figures 4-12 and 4-13)."
       },
-      "implemented_native_workflow": "cm1.relation_rows_native lineRelations and projectedOperands, Cocoa at 100-200 % on the available Mac"
+      "implemented_native_workflow": "cm1.relation_rows_native lineRelations and projectedOperands, Cocoa at 100-200 % on the available Mac",
+      "variant_evidence": {
+        "Line/Line (Parallel)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store); module3.solver",
+          "native": "cm1.relation_rows_native lineRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line/Line (Perpendicular)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store); module3.solver",
+          "native": "cm1.relation_rows_native lineRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line/Centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native lineRelations (Parallel and Perpendicular with the centerline)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line/Projected model edge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native projectedOperands (Parallel and Perpendicular to the converted edge)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:lineRelations()",
+        "tests/core_modeling/relation_rows_native.cpp:projectedOperands()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 4 pass on the available Mac of 4 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 4 of 4 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 4 of 4 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native lineRelations; cm1.relation_rows_native lineRelations (Parallel and Perpendicular with the centerline); cm1.relation_rows_native projectedOperands (Parallel and Perpendicular to the converted edge)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-260",
@@ -12919,10 +14121,47 @@
           17
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). CM-035 and CM-036 cover radii only.",
-        "status_basis": "In progress: implemented and verified on the available Mac on 11 December 2026 (docs/testing/core-modeling-cm1-c-relation-rows.md); the open cases in implementation_status and per-variant acceptance remain, and Windows, Linux, device and installed-release checks are Blocked.",
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked.",
         "operand_basis": "T4 p. 17: selected lines get equal length; arc and circle radii are CM-035 and CM-036."
       },
-      "implemented_native_workflow": "cm1.relation_rows_native lineRelations and projectedOperands, Cocoa at 100-200 % on the available Mac"
+      "implemented_native_workflow": "cm1.relation_rows_native lineRelations and projectedOperands, Cocoa at 100-200 % on the available Mac",
+      "variant_evidence": {
+        "Line/Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store); module3.solver",
+          "native": "cm1.relation_rows_native lineRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line/Centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native lineRelations",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Line/Projected model edge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native projectedOperands",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:lineRelations()",
+        "tests/core_modeling/relation_rows_native.cpp:projectedOperands()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 3 pass on the available Mac of 3 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 3 of 3 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 3 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native lineRelations; cm1.relation_rows_native projectedOperands",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-261",
@@ -12970,9 +14209,51 @@
           18
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). T4 p. 36 names Display/Delete Relations in a review question only.",
-        "status_basis": "In progress: implemented and verified on the available Mac on 11 December 2026 (docs/testing/core-modeling-cm1-c-relation-rows.md); the open cases in implementation_status and per-variant acceptance remain, and Windows, Linux, device and installed-release checks are Blocked."
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
       },
-      "implemented_native_workflow": "cm1.relation_rows_native relationManagement, Cocoa at 100-200 % on the available Mac"
+      "implemented_native_workflow": "cm1.relation_rows_native relationManagement, Cocoa at 100-200 % on the available Mac",
+      "variant_evidence": {
+        "Existing Relations list of the selected entities": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native relationManagement",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Delete one relation": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native relationManagement (with undo and redo)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Delete All relations of the selection": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native relationManagement",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Display/Delete Relations command": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native relationManagement",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:relationManagement()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 4 pass on the available Mac of 4 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 4 of 4 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 4 of 4 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native relationManagement; cm1.relation_rows_native relationManagement (with undo and redo)",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-262",
@@ -13018,9 +14299,45 @@
           32
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). Placed in CM1 because the toolbar applies CM1 relations.",
-        "status_basis": "In progress: implemented and verified on the available Mac on 11 December 2026 (docs/testing/core-modeling-cm1-c-relation-rows.md); the open cases in implementation_status and per-variant acceptance remain, and Windows, Linux, device and installed-release checks are Blocked."
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); All variants pass on the available Mac; full acceptance Blocked."
       },
-      "implemented_native_workflow": "cm1.relation_rows_native popupToolbar, Cocoa at 100-200 % on the available Mac"
+      "implemented_native_workflow": "cm1.relation_rows_native popupToolbar, Cocoa at 100-200 % on the available Mac",
+      "variant_evidence": {
+        "Make Horizontal for two points (T4 p. 31)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native popupToolbar",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Make Collinear for lines (T4 p. 32)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native popupToolbar",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        },
+        "Relations offered for the current selection (T4 p. 18)": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm1.relation_rows (contract, datumGeometry, perimeterCircle, store)",
+          "native": "cm1.relation_rows_native popupToolbar",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+        }
+      },
+      "exact_test_functions": [
+        "tests/core_modeling/relation_rows.cpp:contract()",
+        "tests/core_modeling/relation_rows.cpp:datumGeometry()",
+        "tests/core_modeling/relation_rows_native.cpp:popupToolbar()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()"
+      ],
+      "contract_status": "Pass on the available Mac: versioned relation contract (schema-4 sketch relations; conversion versions 2-5 for projected operands)",
+      "engine_verification_status": "Pass for the exact solver: 3 pass on the available Mac of 3 cases have store or engine evidence (variant_evidence).",
+      "storage_verification_status": "Pass on the available Mac: 3 of 3 cases are saved and reopened, undone or redone, or persisted by a store test (variant_evidence).",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: 3 of 3 cases (variant_evidence). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native popupToolbar",
+      "acceptance_outcome": "All variants pass on the available Mac",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact solve with the stated relation or primitive, undo and redo, save and reopen unchanged; see the evidence of each case",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1); projected operands need Convert Entities (CM4.b-c)"
     },
     {
       "id": "CM-263",
@@ -13058,10 +14375,24 @@
           6
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). T3 p. 6 describes the Perimeter Circle method in the Circle Type rollout.",
-        "status_basis": "In progress: implemented and verified on the available Mac on 11 December 2026 (docs/testing/core-modeling-cm1-c-relation-rows.md); the open cases in implementation_status and per-variant acceptance remain, and Windows, Linux, device and installed-release checks are Blocked."
+        "status_basis": "In progress: per-variant acceptance recorded on 11 December 2026 (CM1-D); The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open; full acceptance Blocked."
       },
       "implemented_native_workflow": "cm1.relation_rows_native perimeterCircle, Cocoa at 100-200 % on the available Mac",
-      "implemented_fixture": "tests/core_modeling/relation_rows.cpp:perimeterCircle"
+      "implemented_fixture": "tests/core_modeling/relation_rows.cpp:perimeterCircle",
+      "exact_test_functions": [
+        "tests/core_modeling/relation_rows.cpp:perimeterCircle()",
+        "tests/core_modeling/relation_rows_native.cpp:perimeterCircle()"
+      ],
+      "contract_status": "Pass on the available Mac: the circle is stored as an ordinary Circle with Coincident or Tangent relations",
+      "engine_verification_status": "Pass: cm1.relation_rows perimeterCircle (three free points, an existing point, three tangent lines)",
+      "storage_verification_status": "Pass on the available Mac: cm1.relation_rows store",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1.relation_rows_native perimeterCircle (11 December 2026). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "cm1.relation_rows_native perimeterCircle",
+      "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "expected_result": "Exact geometry, freedom and group identity; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly, natively from the sketch draft (cm1.upstream_native); drawn-only operands have no upstream source",
+      "prerequisites": "Planar sketch (CM1)"
     },
     {
       "id": "CM-264",

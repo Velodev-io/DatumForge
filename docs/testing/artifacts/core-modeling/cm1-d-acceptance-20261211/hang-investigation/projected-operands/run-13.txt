@@ -1,0 +1,19 @@
+********* Start testing of RelationRowsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : RelationRowsNative::initTestCase()
+QWARN  : RelationRowsNative::projectedOperands() Before newProject: ready= true  outstanding= 0
+QWARN  : RelationRowsNative::projectedOperands() After newProject: outstanding= 1  phase= 0
+QWARN  : RelationRowsNative::projectedOperands() Wait result= true  projectOpen= true  activeDoc= "59e7dbe3-ea5e-435d-a5d5-c4631f418456"  message= ""
+QINFO  : RelationRowsNative::projectedOperands() Modal readiness 0 1 "supportEditor" true true
+QINFO  : RelationRowsNative::projectedOperands() Modal action entered "supportEditor"
+QINFO  : RelationRowsNative::projectedOperands() Modal action returned "supportEditor" false
+QINFO  : RelationRowsNative::projectedOperands() Modal readiness 0 1 "supportEditor" true true
+QINFO  : RelationRowsNative::projectedOperands() Modal action entered "supportEditor"
+QINFO  : RelationRowsNative::projectedOperands() Modal action returned "supportEditor" false
+QINFO  : RelationRowsNative::projectedOperands() Modal readiness 0 1 "supportEditor" true true
+QINFO  : RelationRowsNative::projectedOperands() Modal action entered "supportEditor"
+QINFO  : RelationRowsNative::projectedOperands() Modal action returned "supportEditor" false
+PASS   : RelationRowsNative::projectedOperands()
+PASS   : RelationRowsNative::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 10192ms
+********* Finished testing of RelationRowsNative *********

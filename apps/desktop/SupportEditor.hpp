@@ -67,5 +67,7 @@ class SupportEditor : public QDialog {
                   QString selected = {}, std::optional<model::SupportDefinition> initialDraft = {},
                   QList<Selection> picks = {});
     void reject() override;
+    // Convert Entities into an existing sketch (the one being edited) instead of a new one.
+    void convertInto(const QString &sketch);
 };
 } // namespace cad

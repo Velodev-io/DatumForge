@@ -1,0 +1,22 @@
+#!/bin/zsh
+# Second pass: the rebuilt relation-rows test and every other CM1 native test at five scales.
+cd "<repo>"
+S=<scratch>/cm1d
+rm -rf $S/native2; mkdir -p $S/native2
+unset QT_QPA_PLATFORM CAD_MODAL_TRACE
+export CAD_NATIVE_TEST=1 CAD_NATIVE_TESTS=1
+for pair in "100 .5" "125 .625" "150 .75" "175 .875" "200 -"; do
+  percent=${pair% *}; factor=${pair#* }
+  mkdir -p $S/native2/native-$percent
+  export CAD_ARTIFACT_DIR=$S/native2/native-$percent
+  export CAD_EXPECTED_DPR=$(python3 -c "print($percent/100)")
+  if [ "$factor" = "-" ]; then unset QT_SCALE_FACTOR; else export QT_SCALE_FACTOR=$factor; fi
+  for t in cm1_relation_rows_native cm1_model_edge_native cm1_analytic_native cm1_conic_native cm1_spline_native cm5_drawn_courses; do
+    ./build/macos-debug/$t > $S/native2/$t-native-$percent.txt 2>&1
+    echo "$t native $percent exit=$?" >> $S/native2/summary.txt
+  done
+  for f in nativeRelations nativeRectangles nativeSlotTools nativeCurveTools nativePointerPrimitives nativePierceTools; do
+    ./build/macos-debug/cm1_contracts $f > $S/native2/cm1_contracts-$f-native-$percent.txt 2>&1
+    echo "cm1_contracts $f native $percent exit=$?" >> $S/native2/summary.txt
+  done
+done

@@ -1,0 +1,7 @@
+[1/9] Automatic MOC for target cad_desktop_ui
+[2/8] Building CXX object CMakeFiles/cad_desktop_ui.dir/apps/desktop/SupportEditor.cpp.o
+[3/8] Building CXX object CMakeFiles/cad_desktop_ui.dir/apps/desktop/SketchPanel.cpp.o
+[4/8] Linking CXX static library libcad_desktop_ui.a
+[5/8] Automatic MOC for target cm1_picking_native
+[6/7] Building CXX object CMakeFiles/cm1_picking_native.dir/tests/core_modeling/picking_native.cpp.o
+[7/7] Linking CXX executable cm1_picking_native

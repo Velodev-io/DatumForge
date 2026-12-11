@@ -1,0 +1,23 @@
+********* Start testing of PickingNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+PASS   : PickingNative::initTestCase()
+PASS   : PickingNative::selectionLogic()
+QWARN  : PickingNative::canvasRelations() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::canvasRelations() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::canvasRelations() Wait result= true  projectOpen= true  activeDoc= "bb3f5224-3c04-4bd1-84fd-03cb9e766812"  message= ""
+PASS   : PickingNative::canvasRelations()
+QWARN  : PickingNative::canvasConicRelations() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::canvasConicRelations() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::canvasConicRelations() Wait result= true  projectOpen= true  activeDoc= "5dede772-2ad4-4888-ac2b-3448fc2849d1"  message= ""
+PASS   : PickingNative::canvasConicRelations()
+QWARN  : PickingNative::viewportConversion() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::viewportConversion() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::viewportConversion() Wait result= true  projectOpen= true  activeDoc= "a1e47715-6323-4ddd-b17d-dfa8afcb913a"  message= ""
+PASS   : PickingNative::viewportConversion()
+QWARN  : PickingNative::sketchModeConversion() Before newProject: ready= true  outstanding= 0
+QWARN  : PickingNative::sketchModeConversion() After newProject: outstanding= 1  phase= 0
+QWARN  : PickingNative::sketchModeConversion() Wait result= true  projectOpen= true  activeDoc= "a0412947-6a1a-4685-af53-0665c9ddc9bb"  message= ""
+PASS   : PickingNative::sketchModeConversion()
+PASS   : PickingNative::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 20319ms
+********* Finished testing of PickingNative *********

@@ -915,3 +915,13 @@ and passes at five Cocoa scales. See the
 [decision](../decisions/core-modeling-cm1-relation-rows.md) and the
 [verification record](core-modeling-cm1-c-relation-rows.md). The rows stay open and full
 acceptance stays Blocked.
+
+### CM1-D per-variant acceptance (11 December 2026)
+
+Every CM1 register row records its contract, implementation, engine, storage, native and
+full-acceptance outcome, and each relation case its store test, native test and scales;
+`tools/check_core_modeling.py` enforces this. 77 of 89 cases pass on the available Mac.
+New native evidence at five Cocoa scales: `cm1.upstream_native`, `cm1.picking_native`
+(`sketchModeConversion`, the face pick) and `cm1.relation_rows_native` (`operandMatrix`).
+See the [decision](../decisions/core-modeling-cm1-acceptance.md) and the
+[verification record](core-modeling-cm1-d-acceptance.md). Full acceptance stays Blocked.

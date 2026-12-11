@@ -84,11 +84,11 @@ still have verified slices; the text under each milestone says which.
 
 - [ ] **CM1.a:** Define versioned curve/group/reference and relation contracts, with stable IDs and unchanged admission limits.
 - [ ] **CM1.b:** Implement all rectangle/slot methods; ellipse/elliptical arc/parabola/spline geometry; broader planar relation adaptation and independent residual/rank checks.
-- [ ] **CM1.c:** Persist semantic groups and curve definitions; verify compatibility, identity checks, undo/reopen and failure-safe commits.
+- [x] **CM1.c:** Persist semantic groups and curve definitions; verify compatibility, identity checks, undo/reopen and failure-safe commits. Pass on the available Mac (11 December 2026, CM1-D): [decision](decisions/core-modeling-cm1-acceptance.md), [verification](testing/core-modeling-cm1-d-acceptance.md). Full acceptance remains Blocked.
 - [ ] **CM1.d:** Add familiar native creation methods, live previews, dimension controls and relation selection; preserve all arc gestures.
 - [ ] **CM1.e:** Verify each covered primitive/relation through exact solving, interaction, save/reopen and upstream edits; whole milestone stays open until all variants pass.
 
-CM1.a–e remain **In progress**. Production slices have available-Mac verification:
+CM1.a, b, d and e remain **In progress**; CM1.c passes on the available Mac (CM1-D). Production slices have available-Mac verification:
 five rectangle methods, four slot methods, exact ellipse/elliptical arc/parabola and
 rational spline curves, broader planar relations and cross-sketch Pierce. See the
 [execution record](testing/core-modeling.md) and the
@@ -174,6 +174,18 @@ CM-258 to CM-263, were implemented:
 scales. See the [decision](decisions/core-modeling-cm1-relation-rows.md) and the
 [verification](testing/core-modeling-cm1-c-relation-rows.md). The rows stay open for
 per-variant acceptance and the cases the decision lists.
+
+On 11 December 2026 (CM1-D) every CM1 register row recorded per-variant acceptance, and
+`tools/check_core_modeling.py` enforces it. Of the 89 required operand and option cases,
+77 pass on the available Mac with store and native evidence, 3 are partial, 5 store only,
+1 native only and 3 not covered; 18 relation rows pass every case on the Mac. Full
+acceptance stays Blocked on every row. Natively at five Cocoa scales: the explicit repair
+after a topology change from the sketch draft (which found and fixed a disabled repair
+button), depth, Suppress and Delete of a converted source, faces as conversion sources,
+and Convert Entities while sketching. CM1.c is marked Pass on the available Mac; CM1.a, b,
+d and e stay open because 12 cases do not pass. Silhouette edges stay open. See the
+[decision](decisions/core-modeling-cm1-acceptance.md) and the
+[verification](testing/core-modeling-cm1-d-acceptance.md).
 
 ### CM2 — Sketch editing
 

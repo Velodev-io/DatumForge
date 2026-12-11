@@ -1,0 +1,78 @@
+Analyzed tests/core_modeling/upstream_native.cpp
+Analyzed src/render/Viewport.cpp
+Analyzed apps/desktop/MainWindow.cpp
+In file included from <repo>/src/render/SketchView.cpp:1:
+In file included from <repo>/src/render/SketchView.hpp:2:
+In file included from <repo>/src/sketch/ArcGeometry.hpp:2:
+In file included from <repo>/src/sketch/Sketch.hpp:2:
+In file included from <repo>/src/domain/Documents.hpp:2:
+In file included from <repo>/src/protocol/Envelope.hpp:2:
+In file included from <repo>/src/protocol/Framing.hpp:4:
+In file included from <repo>/.deps/install/include/QtCore/QCborArray:1:
+In file included from <repo>/.deps/install/include/QtCore/qcborarray.h:8:
+In file included from <repo>/.deps/install/include/QtCore/qcborvalue.h:9:
+In file included from <repo>/.deps/install/include/QtCore/qcborcommon.h:8:
+<repo>/.deps/install/include/QtCore/qobjectdefs.h:646:9: warning: Potential leak of memory pointed to by 'callable' [cplusplus.NewDeleteLeaks]
+  646 |         return invokeMethodImpl(object, callable, type, h.parameterCount(), h.parameters.data(),
+      |         ^
+<repo>/src/render/SketchView.cpp:436:9: note: Assuming the condition is true
+  436 |     if (e->type() == QEvent::Show)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~
+<repo>/src/render/SketchView.cpp:436:5: note: Taking true branch
+  436 |     if (e->type() == QEvent::Show)
+      |     ^
+<repo>/src/render/SketchView.cpp:438:5: note: Taking false branch
+  438 |     if (e->type() == QEvent::Resize) {
+      |     ^
+<repo>/src/render/SketchView.cpp:443:9: note: Left side of '||' is false
+  443 |     if (e->type() == QEvent::FocusOut || e->type() == QEvent::WindowDeactivate) {
+      |         ^
+<repo>/src/render/SketchView.cpp:443:5: note: Taking false branch
+  443 |     if (e->type() == QEvent::FocusOut || e->type() == QEvent::WindowDeactivate) {
+      |     ^
+<repo>/src/render/SketchView.cpp:450:39: note: Left side of '&&' is false
+  450 |     if (e->type() == QEvent::FocusOut && editable && (!isVisible() || !isEnabled()))
+      |                                       ^
+<repo>/src/render/SketchView.cpp:452:5: note: Taking false branch
+  452 |     if (e->type() == QEvent::FocusIn)
+      |     ^
+<repo>/src/render/SketchView.cpp:454:9: note: Assuming field 'refocus' is true
+  454 |     if (refocus && (e->type() == QEvent::Show || e->type() == QEvent::EnabledChange)) {
+      |         ^~~~~~~
+<repo>/src/render/SketchView.cpp:454:9: note: Left side of '&&' is true
+<repo>/src/render/SketchView.cpp:454:47: note: Left side of '||' is true
+  454 |     if (refocus && (e->type() == QEvent::Show || e->type() == QEvent::EnabledChange)) {
+      |                                               ^
+<repo>/src/render/SketchView.cpp:457:13: note: Field 'refocus' is true
+  457 |         if (refocus)
+      |             ^
+<repo>/src/render/SketchView.cpp:457:9: note: Taking true branch
+  457 |         if (refocus)
+      |         ^
+<repo>/src/render/SketchView.cpp:458:13: note: Calling 'QMetaObject::invokeMethod'
+  458 |             QMetaObject::invokeMethod(this, [this] { restoreFocus(); }, Qt::QueuedConnection);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<repo>/.deps/install/include/QtCore/qobjectdefs.h:505:16: note: Calling 'QMetaObject::invokeMethod'
+  505 |         return invokeMethod(object, std::forward<Func>(function), type, r,
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  506 |                             std::forward<Args>(args)...);
+      |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<repo>/.deps/install/include/QtCore/qobjectdefs.h:491:16: note: Calling 'QMetaObject::invokeMethodCallableHelper'
+  491 |         return invokeMethodCallableHelper(object, std::forward<Func>(function), type, ret,
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  492 |                                           std::forward<Args>(args)...);
+      |                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<repo>/.deps/install/include/QtCore/qobjectdefs.h:644:25: note: Memory is allocated
+  644 |         auto callable = new QtPrivate::QCallableObject<std::decay_t<Func>, ActualArguments,
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  645 |                 typename Callable::ReturnType>(std::forward<Func>(function));
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<repo>/.deps/install/include/QtCore/qobjectdefs.h:646:9: note: Potential leak of memory pointed to by 'callable'
+  646 |         return invokeMethodImpl(object, callable, type, h.parameterCount(), h.parameters.data(),
+      |         ^
+1 warning generated.
+Analyzed tests/core_modeling/picking_native.cpp
+Analyzed apps/desktop/SupportEditor.cpp
+Analyzed tests/core_modeling/relation_rows_native.cpp
+Analyzed apps/desktop/SketchPanel.cpp
+Fail: analyzer reported an error or warning in src/render/SketchView.cpp

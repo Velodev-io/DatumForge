@@ -3,8 +3,8 @@
 //
 // lineRelations (CM-258, CM-259, CM-260): on a plain sketch, two lines made Horizontal
 // together and one Vertical (T4 p13 "one or more lines"), a centerline Vertical, two points
-// Horizontal, two lines Parallel, two Perpendicular, two Equal (T4 p14, p17), and a line
-// Parallel and Equal to the centerline.
+// Horizontal, three points Vertical together, two lines Parallel, two Perpendicular, two Equal
+// (T4 p14, p17), and a line Parallel, Equal and Perpendicular to the centerline.
 //
 // projectedOperands (CM-258, CM-259, CM-260): a plate is drawn and extruded; a datum plane
 // and a datum axis are made in Reference Geometry. Convert Entities projects the plate's
@@ -325,22 +325,31 @@ class RelationRowsNative : public QObject {
         auto first = line({80, 0}, {110, 10}), second = line({80, 25}, {105, 40});
         auto across = line({80, 55}, {100, 75}), short1 = line({0, 50}, {20, 58}),
              long1 = line({0, 70}, {40, 80}), beside = line({50, 45}, {56, 70});
-        for (auto id : {low, high, upright, center, first, second, across, short1, long1, beside})
+        auto normal = line({100, 82}, {120, 86});
+        for (auto id :
+             {low, high, upright, center, first, second, across, short1, long1, beside, normal})
             QVERIFY(!id.isEmpty());
         int p = d.guidePoint({120, 5}), q = d.guidePoint({125, 20});
         QVERIFY(p >= 0 && q >= 0);
         auto pId = d.id(p), qId = d.id(q);
+        // Three points made Vertical together (CM-018 multi-point selection).
+        int r1 = d.guidePoint({124, 40}), r2 = d.guidePoint({128, 55}),
+            r3 = d.guidePoint({122, 68});
+        QVERIFY(r1 >= 0 && r2 >= 0 && r3 >= 0);
+        auto column = QStringList{d.id(r1), d.id(r2), d.id(r3)};
         sketch::Vec2 empty{70, 85};
         QVERIFY(relatePicked(d, "Horizontal", {{15, 4}, {15, 25.5}}, {low, high}, empty));
         QVERIFY(relatePicked(d, "Vertical", {{47.5, 15}}, {upright}, empty));
         QVERIFY(relatePicked(d, "Vertical", {{63, 15}}, {center}, empty));
         QVERIFY(relatePicked(d, "Horizontal", {{120, 5}, {125, 20}}, {pId, qId}, empty));
+        QVERIFY(relatePicked(d, "Vertical", {{124, 40}, {128, 55}, {122, 68}}, column, empty));
         QVERIFY(relatePicked(d, "Parallel", {{95, 5}, {92.5, 32.5}}, {first, second}, empty));
         QVERIFY(relatePicked(d, "Perpendicular", {{95, 5}, {90, 65}}, {first, across}, empty));
         QVERIFY(relatePicked(d, "Equal", {{10, 54}, {20, 75}}, {short1, long1}, empty));
-        // A line with the centerline: Parallel and Equal.
+        // A line with the centerline: Parallel, Equal and Perpendicular.
         QVERIFY(relatePicked(d, "Parallel", {{53, 57.5}, {63, 15}}, {beside, center}, empty));
         QVERIFY(relatePicked(d, "Equal", {{53, 57.5}, {63, 15}}, {beside, center}, empty));
+        QVERIFY(relatePicked(d, "Perpendicular", {{110, 84}, {63, 15}}, {normal, center}, empty));
         QVERIFY(d.solve(false));
         auto done = d.finish();
         QVERIFY(done);
@@ -354,11 +363,14 @@ class RelationRowsNative : public QObject {
             checkNear(direction(sk, id).x, 0, 1e-9);
         QVERIFY(sk.entity(center).construction);
         checkNear(sk.entity(pId).point.y, sk.entity(qId).point.y, 1e-12);
+        for (auto &id : column)
+            checkNear(sk.entity(id).point.x, sk.entity(column[0]).point.x, 1e-12);
         checkNear(cross(direction(sk, first), direction(sk, second)), 0, 1e-9);
         checkNear(dot(direction(sk, first), direction(sk, across)), 0, 1e-9);
         checkNear(lineLength(sk, short1), lineLength(sk, long1), 1e-9);
         checkNear(cross(direction(sk, beside), direction(sk, center)), 0, 1e-9);
         checkNear(lineLength(sk, beside), lineLength(sk, center), 1e-9);
+        checkNear(dot(direction(sk, normal), direction(sk, center)), 0, 1e-9);
         saveReopen(s, "relation-rows-lines", measuredVolume(s),
                    1e-12); // No solid: the same answer.
         QCOMPARE(sketchOf(s, sk.id).constraints.size(), sk.constraints.size());
@@ -804,6 +816,233 @@ class RelationRowsNative : public QObject {
         saveReopen(s, "relation-rows-perimeter", measuredVolume(s),
                    1e-12); // No solid: the same answer.
         QCOMPARE(sketchOf(s, sk.id).entities.size(), sk.entities.size());
+    }
+
+    // CM1-D operand cases that had store evidence only. Every entity is drawn with tool clicks;
+    // relations come from the PropertyManager list, then Finish, save and reopen.
+    //  - Concentric Circle/Circle, Arc/Arc and Circle/Point; Coradial Circle/Circle (CM-022,
+    //    CM-023);
+    //  - Tangent Circle/Circle, Circle/Arc and Arc/Arc, each external and internal (CM-030 to
+    //    CM-032); the side follows the drawn geometry;
+    //  - Coincident Point/Ellipse, and Point/Line beyond the segment's end (CM-019, CM-020);
+    //  - Merge Points Endpoint/Endpoint and Endpoint/SketchPoint (CM-027);
+    //  - Fix on a line and on an arc keeps the location while Length or Radius sizes it
+    //    (CM-037);
+    //  - Curve tangent Spline/Circle, Spline/Ellipse, Ellipse/Circle and Ellipse/Ellipse (CM-033,
+    //    CM-034), in a second sketch;
+    //  - Intersection of a point with two parallel lines is refused (CM-026, ReferenceAmbiguous).
+    void operandMatrix() {
+        SessionCM5 s;
+        if (!s.start("mm") || !s.client) {
+            QFAIL("Disposable worker session failed to start");
+            return;
+        }
+        Drawing d(s);
+        QVERIFY(d.begin("XY"));
+        QVERIFY(d.show({-10, -15}, {160, 85}));
+        auto circle = [&](sketch::Vec2 c, sketch::Vec2 rim) {
+            int row = d.circle(c, rim);
+            return row >= 0 ? d.id(row) : QString();
+        };
+        auto arc = [&](sketch::Vec2 a, sketch::Vec2 b, sketch::Vec2 through) {
+            int row = d.arc(a, b, through);
+            return row >= 0 ? d.id(row) : QString();
+        };
+        auto line = [&](sketch::Vec2 a, sketch::Vec2 b) {
+            auto rows = d.lines({a, b});
+            return rows.size() == 1 ? d.id(rows[0]) : QString();
+        };
+        auto point = [&](sketch::Vec2 at) {
+            int row = d.guidePoint(at);
+            return row >= 0 ? d.id(row) : QString();
+        };
+        // Concentric and Coradial.
+        auto c1 = circle({0, 0}, {6, 0}), c2 = circle({16, 3}, {19, 3});
+        auto c3 = circle({35, 0}, {40, 0}), p1 = point({47, 4});
+        auto a1 = arc({55, 0}, {65, 0}, {60, 5}), a2 = arc({70, 2}, {78, 2}, {74, 6});
+        auto c4 = circle({95, 0}, {100, 0}), c5 = circle({110, 3}, {113, 3});
+        // Tangent: external, then internal, for each pair of kinds.
+        auto t1 = circle({0, 35}, {5, 35}), t2 = circle({12, 35}, {17, 35});
+        auto t3 = circle({30, 35}, {38, 35}), t4 = circle({33, 36}, {36, 36});
+        auto t5 = circle({50, 35}, {55, 35}), t6 = arc({61, 30}, {61, 40}, {56, 35});
+        auto t7 = circle({80, 35}, {88, 35}), t8 = arc({82, 37}, {86, 37}, {84, 39});
+        auto t9 = arc({95, 30}, {95, 40}, {100, 35}), t10 = arc({107, 30}, {107, 40}, {102, 35});
+        auto t11 = arc({135, 25}, {135, 45}, {125, 35}), t12 = arc({129, 37}, {129, 41}, {127, 39});
+        // Coincident, Merge Points and Fix.
+        int from = d.list->count();
+        d.pick("Ellipse");
+        QVERIFY(d.click({10, 65}) && d.click({18, 65}) && d.click({10, 69}));
+        auto ovals = d.rows(from, "Ellipse");
+        QCOMPARE(ovals.size(), size_t(1));
+        auto oval = d.id(ovals[0]), p2 = point({20, 72});
+        auto l1 = line({35, 55}, {45, 57}), l2 = line({49, 60}, {55, 68});
+        auto l3 = line({62, 55}, {70, 57}), p3 = point({74, 61});
+        auto l4 = line({85, 55}, {95, 55}), p4 = point({103, 59});
+        auto l5 = line({115, 55}, {125, 59}), a5 = arc({135, 55}, {150, 55}, {142.5, 62});
+        for (auto id : {c1, c2, c3,  p1,  a1,  a2,   c4, c5, t1, t2, t3, t4, t5, t6, t7,
+                        t8, t9, t10, t11, t12, oval, p2, l1, l2, l3, p3, l4, p4, l5, a5})
+            QVERIFY(!id.isEmpty());
+        auto row = [&](const QString &id) {
+            for (int i = 0; i < d.list->count(); ++i)
+                if (d.id(i) == id)
+                    return i;
+            return -1;
+        };
+        auto relate = [&](const QString &kind, const QStringList &ids,
+                          const QString &expression = {}) {
+            std::vector<int> rows;
+            for (auto &id : ids)
+                rows.push_back(row(id));
+            return d.relate(kind, rows, expression);
+        };
+        QVERIFY(relate("Concentric", {c1, c2}));
+        QVERIFY(relate("Concentric", {c3, p1}));
+        QVERIFY(relate("Concentric", {a1, a2}));
+        QVERIFY(relate("Coradial", {c4, c5}));
+        for (auto pair : std::vector<QStringList>{
+                 {t1, t2}, {t3, t4}, {t5, t6}, {t7, t8}, {t9, t10}, {t11, t12}})
+            QVERIFY(relate("Tangent", pair));
+        QVERIFY(relate("Coincident", {p2, oval}));
+        QVERIFY(relate("Coincident", {p4, l4}));
+        QVERIFY(relate("Fixed", {l5}));
+        QVERIFY(relate("Fixed", {a5}));
+        QVERIFY(d.solve(false));
+        auto first = d.finish();
+        QVERIFY(first);
+        auto fixedLine = sketch::location(*first, first->entity(l5)),
+             fixedArc = sketch::location(*first, first->entity(a5));
+        auto ends = [&](const sketch::Sketch &sk, const QString &id) {
+            return std::pair{sk.entity(id).a, sk.entity(id).b};
+        };
+
+        // Merge Points and sizing the fixed line and arc, in a second edit.
+        QVERIFY(d.edit(first->id));
+        QVERIFY(relate("Merge Points", {ends(*first, l1).second, ends(*first, l2).first}));
+        QVERIFY(relate("Merge Points", {ends(*first, l3).second, p3}));
+        QVERIFY(relate("Length", {l5}, "30 mm"));
+        QVERIFY(relate("Radius", {a5}, "12 mm"));
+        QVERIFY(d.solve(false));
+        auto done = d.finish();
+        QVERIFY(done);
+        auto &sk = *done;
+        auto centre = [&](const QString &id) { return sk.entity(sk.entity(id).a).point; };
+        auto radius = [&](const QString &id) { return sk.entity(id).radius; };
+        QVERIFY(sketch::length(centre(c1), centre(c2)) < 1e-9);
+        QVERIFY(sketch::length(centre(c3), sk.entity(p1).point) < 1e-9);
+        QVERIFY(sketch::length(centre(a1), centre(a2)) < 1e-9);
+        QVERIFY(sketch::length(centre(c4), centre(c5)) < 1e-9);
+        checkNear(radius(c4), radius(c5), 1e-9);
+        auto apart = [&](const QString &a, const QString &b) {
+            return sketch::length(centre(a), centre(b));
+        };
+        checkNear(apart(t1, t2), radius(t1) + radius(t2), 1e-9);
+        checkNear(apart(t3, t4), std::abs(radius(t3) - radius(t4)), 1e-9);
+        checkNear(apart(t5, t6), radius(t5) + radius(t6), 1e-9);
+        checkNear(apart(t7, t8), std::abs(radius(t7) - radius(t8)), 1e-9);
+        checkNear(apart(t9, t10), radius(t9) + radius(t10), 1e-9);
+        checkNear(apart(t11, t12), std::abs(radius(t11) - radius(t12)), 1e-9);
+        // The point lies on the ellipse: in its frame scaled to a unit circle, at distance one.
+        auto &e = sk.entity(oval);
+        auto o = sk.entity(e.a).point, f = sk.entity(e.b).point;
+        double focal = sketch::length(o, f), minor = e.radius, major = std::hypot(focal, minor),
+               ax = (f.x - o.x) / focal, ay = (f.y - o.y) / focal;
+        auto q = sk.entity(p2).point;
+        double x = ((q.x - o.x) * ax + (q.y - o.y) * ay) / major,
+               y = (-(q.x - o.x) * ay + (q.y - o.y) * ax) / minor;
+        checkNear(std::hypot(x, y), 1, 1e-9);
+        // The point is on the line's extension, beyond its second end.
+        checkNear(offLine(sk, sk.entity(p4).point, l4), 0, 1e-9);
+        QVERIFY(sk.entity(p4).point.x > sk.entity(sk.entity(l4).b).point.x);
+        // Merged: one point each.
+        QVERIFY(sketch::length(sk.entity(ends(sk, l1).second).point,
+                               sk.entity(ends(sk, l2).first).point) < 1e-9);
+        QVERIFY(sketch::length(sk.entity(ends(sk, l3).second).point, sk.entity(p3).point) < 1e-9);
+        // Fixed keeps the location; Length and Radius size them.
+        checkNear(lineLength(sk, l5), .03, 1e-9);
+        checkNear(radius(a5), .012, 1e-9);
+        QVERIFY(sketch::length(sketch::location(sk, sk.entity(l5)), fixedLine) < 1e-9);
+        QVERIFY(sketch::length(sketch::location(sk, sk.entity(a5)), fixedArc) < 1e-9);
+        saveReopen(s, "relation-rows-operands", measuredVolume(s), 1e-12);
+        QCOMPARE(sketchOf(s, sk.id).constraints.size(), sk.constraints.size());
+
+        // Curve tangent between splines, ellipses and circles (CM-033, CM-034), each pair
+        // with its contact parameters: the top of a spline hump (0.5) and the bottom (3π/2)
+        // or top (π/2) of a circle or ellipse.
+        QVERIFY(d.begin("XY"));
+        QVERIFY(d.show({-10, -10}, {190, 45}));
+        auto spline = [&](double x) {
+            int at = d.list->count();
+            d.pick("Spline");
+            for (sketch::Vec2 p : {sketch::Vec2{x, 0}, {x + 10, 15}, {x + 30, 15}, {x + 40, 0}})
+                if (!d.click(p))
+                    return QString();
+            widget<QPushButton>(s, "completeSketchSpline")->click();
+            if (!s.idle())
+                return QString();
+            auto rows = d.rows(at, "Spline");
+            return rows.size() == 1 ? d.id(rows[0]) : QString();
+        };
+        auto ellipse = [&](sketch::Vec2 c, double major, double minor) {
+            int at = d.list->count();
+            d.pick("Ellipse");
+            if (!d.click(c) || !d.click({c.x + major, c.y}) || !d.click({c.x, c.y + minor}))
+                return QString();
+            auto rows = d.rows(at, "Ellipse");
+            return rows.size() == 1 ? d.id(rows[0]) : QString();
+        };
+        // Each pair starts about a millimetre apart, near its contact.
+        auto sA = spline(0), ring = circle({20, 17}, {25, 17});
+        auto sB = spline(50), cap = ellipse({70, 16}, 7, 4);
+        auto low = ellipse({110, 5}, 8, 4), over = circle({110, 14}, {114, 14});
+        auto e1 = ellipse({140, 5}, 8, 4), e2 = ellipse({140, 13}, 8, 3);
+        for (auto id : {sA, ring, sB, cap, low, over, e1, e2})
+            QVERIFY(!id.isEmpty());
+        const double bottom = 3 * std::numbers::pi / 2, top = std::numbers::pi / 2;
+        auto contact = [&](const QString &a, double u, const QString &b, double v) {
+            widget<QLineEdit>(s, "tangentContactA")->setText(QString::number(u, 'g', 17));
+            widget<QLineEdit>(s, "tangentContactB")->setText(QString::number(v, 'g', 17));
+            return relate("Curve tangent", {a, b});
+        };
+        QVERIFY(contact(sA, .5, ring, bottom));
+        QVERIFY(contact(sB, .5, cap, bottom));
+        QVERIFY(contact(low, top, over, bottom));
+        QVERIFY(contact(e1, top, e2, bottom));
+        QVERIFY(d.solve(false));
+        auto curves = d.finish();
+        QVERIFY(curves);
+        int touching = 0;
+        for (auto &c : curves->constraints) {
+            if (c.kind != "CurveTangent")
+                continue;
+            auto &a = curves->entity(c.a), &b = curves->entity(c.b);
+            auto p = sketch::curveValue(*curves, a, c.value),
+                 q = sketch::curveValue(*curves, b, c.second);
+            auto u = sketch::curveDerivative(*curves, a, c.value),
+                 w = sketch::curveDerivative(*curves, b, c.second);
+            checkNear(sketch::length(p, q), 0, 1e-9);
+            checkNear((u.x * w.y - u.y * w.x) / (std::hypot(u.x, u.y) * std::hypot(w.x, w.y)), 0,
+                      1e-8);
+            ++touching;
+        }
+        QCOMPARE(touching, 4);
+        saveReopen(s, "relation-rows-curve-tangents", measuredVolume(s), 1e-12);
+        QCOMPARE(sketchOf(s, curves->id).constraints.size(), curves->constraints.size());
+
+        // Intersection needs one crossing: with two parallel lines the solve is refused
+        // (ReferenceAmbiguous) and the sketch is not accepted.
+        QVERIFY(d.begin("XY"));
+        QVERIFY(d.show({-10, -10}, {60, 40}));
+        auto m1 = line({0, 0}, {40, 0}), m2 = line({0, 20}, {40, 21}), at = point({20, 30});
+        QVERIFY(!m1.isEmpty() && !m2.isEmpty() && !at.isEmpty());
+        QVERIFY(relate("Parallel", {m1, m2}));
+        QVERIFY(relate("Intersection", {at, m1, m2}));
+        widget<QPushButton>(s, "previewSketchButton")->click();
+        QVERIFY(s.idle());
+        auto refusal = s.client->state().message + " " + widget<QLabel>(s, "sketchContext")->text();
+        QVERIFY2(refusal.contains("ReferenceAmbiguous: Intersection became ambiguous"),
+                 qPrintable(refusal));
+        s.window->command("sketch.cancel")->trigger();
+        QVERIFY(wait([&] { return !d.panel->active(); }));
     }
 };
 

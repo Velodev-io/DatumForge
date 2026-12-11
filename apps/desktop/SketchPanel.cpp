@@ -848,8 +848,33 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     connect(client, &Client::changed, this, [this, repairSupports] {
         repairSupports->setVisible(editing &&
                                    supportDocument.contains(QStringLiteral("model_supports")));
-        repairSupports->setEnabled(editing && !client->outstanding() && !committing);
+        // A refused Finish Sketch (the worker idle in Failed) ends the commit and leaves the
+        // draft open: that is when the repair is needed. The handler that clears `committing`
+        // may run after this one, so the refusal is read here too.
+        bool refused = !client->outstanding() && client->state().phase == Phase::Failed;
+        repairSupports->setEnabled(editing && !client->outstanding() && (!committing || refused));
     });
+    // CM1-D: Convert Entities while sketching. Model edges, vertices and faces are picked
+    // through the overlay (MainWindow routes the clicks it does not use to the 3D view); this
+    // converts them into the edited sketch.
+    auto *convertPicks = new QPushButton("Convert Entities");
+    convertPicks->setObjectName("sketchConvertEntities");
+    convertPicks->setToolTip("Convert the model edges, vertices and faces picked in the graphics "
+                             "area (Ctrl/Cmd-click adds) into this sketch");
+    rootForm->addRow(convertPicks);
+    convertPicks->hide();
+    auto updateConvert = [this, convertPicks] {
+        convertPicks->setVisible(editing && !is3D);
+        convertPicks->setEnabled(editing && !is3D && !client->outstanding() && !committing);
+    };
+    connect(client, &Client::changed, this, updateConvert);
+    // A Convert Entities applied while sketching committed the draft; edit it again.
+    connect(client, &Client::changed, this, [this] {
+        if (!resumeEditing.isEmpty())
+            QTimer::singleShot(0, this, &SketchPanel::resumeEdit);
+    });
+    connect(this, &SketchPanel::editingChanged, this, updateConvert);
+    connect(convertPicks, &QPushButton::clicked, this, &SketchPanel::convertEntitiesRequested);
     connect(repairSupports, &QPushButton::clicked, this, [this] {
         guard([&] {
             auto model = model::editSupportedSketches(supportDocument, sketch::encode(draft));
@@ -2008,6 +2033,42 @@ void SketchPanel::chooseSketch(QString id) {
 void SketchPanel::choosePlane(QString name) {
     if (!editing)
         plane->setCurrentText(name);
+}
+bool SketchPanel::convertEntities(const QList<Selection> &picks) {
+    if (!editing || is3D || committing || client->outstanding())
+        return false;
+    if (picks.empty()) {
+        context->setText("Pick model edges, vertices or faces in the graphics area first "
+                         "(Ctrl/Cmd-click adds), then Convert Entities");
+        return false;
+    }
+    bool converted = false;
+    guard([&] {
+        auto id = current().id;
+        // The draft goes with the conversion, as for Repair supports: the accepted revision
+        // ends this edit, and editing resumes on the same sketch with the converted members.
+        auto model = model::editSupportedSketches(supportDocument, sketch::encode(draft));
+        SupportEditor dialog(client, supportDocument, this, {}, model, picks);
+        dialog.convertInto(id);
+        resumeEditing = id;
+        converted = dialog.exec() == QDialog::Accepted;
+        if (!converted)
+            resumeEditing.clear();
+        else
+            resumeEdit();
+    });
+    return converted;
+}
+// Waits for the accepted revision to end the committed edit and for the worker to be idle;
+// Client::changed calls it again until then.
+void SketchPanel::resumeEdit() {
+    if (resumeEditing.isEmpty() || editing || !client->ready() || client->outstanding() ||
+        committing)
+        return;
+    auto id = std::exchange(resumeEditing, QString());
+    chooseSketch(id);
+    if (sketches->currentData().toString() == id)
+        editSelected();
 }
 void SketchPanel::editSelected(QString entity) {
     if (!client->ready() || client->outstanding() || committing)

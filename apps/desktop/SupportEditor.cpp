@@ -388,7 +388,7 @@ SupportEditor::SupportEditor(Client *c, QCborMap d, QWidget *parent, QString sel
         }
     records(selected);
     for (auto &p : picked)
-        if (p.kind == "Edge" || p.kind == "Vertex")
+        if (p.kind == "Edge" || p.kind == "Vertex" || p.kind == "Face")
             picks.append(p);
     if (!picks.empty() && selected.isEmpty()) {
         // The worker names the exact reference behind each displayed edge and vertex.
@@ -398,7 +398,7 @@ SupportEditor::SupportEditor(Client *c, QCborMap d, QWidget *parent, QString sel
                 addPicks(inputs);
         });
         pending = "picks";
-        status->setText("Finding the exact edges and vertices picked in the graphics area…");
+        status->setText("Finding the exact edges, vertices and faces picked in the graphics area…");
         client->projectCommand(
             "ModelingInputs",
             fields({{"model", model::editableSupports(document).map()},
@@ -423,14 +423,18 @@ void SupportEditor::addPicks(const QCborMap &inputs) {
     int added = 0;
     QStringList missing;
     for (auto &p : picks) {
-        auto key = p.kind == "Edge" ? p.entity.section(QStringLiteral("/segment/"), 0, 0)
-                                    : p.entity.section(QStringLiteral("/vertex/"), 0, 0);
-        auto body = p.kind == "Edge" ? key.left(key.indexOf(QStringLiteral("/edge/"))) : key;
+        // A face's display id is "<body>/<token>"; an edge's "<body>/edge/<token>/segment/…".
+        auto key = p.kind == "Edge"   ? p.entity.section(QStringLiteral("/segment/"), 0, 0)
+                   : p.kind == "Face" ? p.entity
+                                      : p.entity.section(QStringLiteral("/vertex/"), 0, 0);
+        auto body = p.kind == "Edge"   ? key.left(key.indexOf(QStringLiteral("/edge/")))
+                    : p.kind == "Face" ? key.section('/', 0, 0)
+                                       : key;
         std::optional<domain::GeometryReference> r;
-        if (p.kind == "Edge") {
+        if (p.kind == "Edge" || p.kind == "Face") {
             domain::GeometryReference e;
             e.object = source.value(body);
-            e.role = "Edge";
+            e.role = p.kind;
             e.topology = key.mid(body.size() + 1);
             // A malformed display id is not a reference: it counts as no longer in the model.
             try {
@@ -944,6 +948,13 @@ void SupportEditor::commit() {
         submitting = false;
         status->setText(e.what());
     }
+}
+void SupportEditor::convertInto(const QString &sketch) {
+    if (kind->currentIndex() != 3)
+        kind->setCurrentIndex(3);
+    int index = target->findData(sketch);
+    domain::check(index >= 0, "ReferenceMissing", "The edited sketch is not a conversion target");
+    target->setCurrentIndex(index);
 }
 void SupportEditor::reject() {
     if (submitting)
