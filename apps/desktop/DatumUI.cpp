@@ -99,8 +99,11 @@ void MainWindow::buildDatumUI() {
         for (auto value : state().documentRecords)
             if (value.toMap().value("id").toString() == state().activeDocument) {
                 try {
-                    SupportEditor dialog(client, value.toMap(), this, selectedDatum);
-                    dialog.exec();
+                    SupportEditor dialog(client, value.toMap(), this, selectedDatum, {},
+                                         viewport->picked());
+                    // Applied picks are used up, as a finished command clears the selection.
+                    if (dialog.exec() == QDialog::Accepted)
+                        viewport->setPicks({});
                     this->refresh();
                 } catch (const std::exception &e) {
                     notice->setText(e.what());

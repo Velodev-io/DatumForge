@@ -53,6 +53,11 @@ void relationOperands(const sketch::Sketch &s, const QString &kind, QString &a, 
     if ((kind == "Coincident" || kind == "Midpoint") && !a.isEmpty() && !b.isEmpty() &&
         s.entity(a).kind != "Point" && s.entity(b).kind == "Point")
         std::swap(a, b);
+    // Canvas picks arrive in click order. Tangent stores a line first, so a curve clicked
+    // before the line is not refused, as in SolidWorks, where the order does not matter.
+    if (kind == "Tangent" && !a.isEmpty() && !b.isEmpty() && s.entity(a).kind != "Line" &&
+        s.entity(b).kind == "Line")
+        std::swap(a, b);
 }
 // An arc end placed on an existing point is joined to it, as a snapped click is in
 // SolidWorks. A later solve keeps the arc ending there.
@@ -692,6 +697,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                     });
             });
     connect(view, &SketchView::selected, this, &SketchPanel::selectEntity);
+    connect(view, &SketchView::selectionToggled, this, &SketchPanel::toggleEntity);
     connect(view, &SketchView::dragStarted, this, [this](QString, double x, double y) {
         if (editing) {
             dragFeedback.clear();
@@ -773,6 +779,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             view->setSpatialDrawing(currentSpatial());
         else
             view->showSketch(current(), selectedId, editing);
+        view->setSelectedIds(relationSelectionOrder);
         updateSelection();
         emit selectionChanged();
     });
@@ -2015,6 +2022,7 @@ void SketchPanel::selectEntity(QString id) {
     QSignalBlocker block(entities);
     for (int i = 0; i < entities->count(); ++i)
         entities->item(i)->setSelected(entities->item(i)->data(Qt::UserRole).toString() == id);
+    view->setSelectedIds(relationSelectionOrder);
     if (is3D) {
         view->setSpatialDrawing(currentSpatial());
         updateRelations();
@@ -2027,6 +2035,15 @@ void SketchPanel::selectEntity(QString id) {
     updateRelations();
     updateSelection();
     emit selectionChanged();
+}
+void SketchPanel::toggleEntity(QString id) {
+    // The entity list keeps the selection; its change handler appends a newly selected id
+    // to relationSelectionOrder, so canvas picks keep their click order, as list picks do.
+    for (int i = 0; i < entities->count(); ++i)
+        if (entities->item(i)->data(Qt::UserRole).toString() == id) {
+            entities->item(i)->setSelected(!entities->item(i)->isSelected());
+            return;
+        }
 }
 void SketchPanel::updateSelection() {
     if (is3D) {

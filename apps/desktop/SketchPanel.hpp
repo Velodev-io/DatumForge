@@ -127,6 +127,8 @@ class SketchPanel : public QWidget {
     void updateToolFields();
     void updateSelection();
     void selectEntity(QString id);
+    // Adds an entity picked with Ctrl/Cmd or Shift to the selection, or removes it.
+    void toggleEntity(QString id);
     void applySelected();
     void deleteSelected();
     void remember(sketch::Sketch before);

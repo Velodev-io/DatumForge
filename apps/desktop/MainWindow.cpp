@@ -198,6 +198,24 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     connect(client, &Client::measured, this, [this](QString text) { notice->setText(text); });
     connect(client, &Client::changed, this, &MainWindow::reportIntentChange);
     connect(viewport, &Viewport::selected, this, &MainWindow::choose);
+    // Ctrl/Cmd or Shift adds an edge or vertex to the picks for Convert Entities, or
+    // removes it; a second click on the same edge or vertex removes it.
+    connect(viewport, &Viewport::selectionToggled, this, [this](Selection hit) {
+        auto picks = viewport->picked();
+        auto same = [&](const Selection &p) {
+            return p.kind == hit.kind && p.occurrence == hit.occurrence &&
+                   (hit.kind == "Edge"
+                        ? Viewport::edgeKey(p.entity) == Viewport::edgeKey(hit.entity)
+                        : p.entity == hit.entity);
+        };
+        auto found = std::find_if(picks.begin(), picks.end(), same);
+        if (found != picks.end())
+            picks.erase(found);
+        else if (picks.size() < 32)
+            picks.append(hit);
+        viewport->setPicks(picks);
+        notice->setText(QString("%1 edge/vertex pick(s) for Convert Entities").arg(picks.size()));
+    });
     // Clicking sketch curves in 3D selects the sketch's FeatureManager row.
     connect(viewport, &Viewport::sketchPicked, this, [this](QString sketch) {
         if (auto *row = sketchTreeItem(sketch)) {
@@ -508,7 +526,7 @@ void MainWindow::buildFrame() {
     viewport->setHeadsUpBar(controls);
     filter = new QComboBox;
     filter->setObjectName("selectionFilter");
-    filter->addItems({"Face", "Edge", "Body", "Component", "Datum"});
+    filter->addItems({"Face", "Edge", "Vertex", "Body", "Component", "Datum"});
     controls->addWidget(new QLabel(" Selection: "));
     controls->addWidget(filter);
     connect(filter, &QComboBox::currentTextChanged, viewport, &Viewport::setFilter);
@@ -641,12 +659,16 @@ void MainWindow::rebuildTree() {
     syncing = false;
 }
 void MainWindow::choose(const Selection &selection) {
+    viewport->setPicks(selection.kind == "Edge" || selection.kind == "Vertex"
+                           ? QList<Selection>{selection}
+                           : QList<Selection>{});
     if (selection.kind == "DatumPlane" || selection.kind == "DatumAxis") {
         selectDatum(selection.entity);
         return;
     }
     selectedDatum.clear();
-    client->select(selection);
+    // A vertex lives only in the picks: the workspace selection has faces, edges and bodies.
+    client->select(selection.kind == "Vertex" ? Selection{} : selection);
 }
 void MainWindow::saveLayout() {
     settings->setValue("window/geometry", saveGeometry());

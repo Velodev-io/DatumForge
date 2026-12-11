@@ -35,7 +35,8 @@ bool SupportEditor::current() const {
            s.activeDocument == documentId && s.revision == revision;
 }
 SupportEditor::SupportEditor(Client *c, QCborMap d, QWidget *parent, QString selected,
-                             std::optional<model::SupportDefinition> initialDraft)
+                             std::optional<model::SupportDefinition> initialDraft,
+                             QList<Selection> picked)
     : QDialog(parent), client(c), document(d), draft(model::editableSupports(d)),
       epoch(c->state().epoch), project(c->state().context.project),
       documentId(c->state().activeDocument), revision(c->state().revision) {
@@ -386,6 +387,99 @@ SupportEditor::SupportEditor(Client *c, QCborMap d, QWidget *parent, QString sel
             break;
         }
     records(selected);
+    for (auto &p : picked)
+        if (p.kind == "Edge" || p.kind == "Vertex")
+            picks.append(p);
+    if (!picks.empty() && selected.isEmpty()) {
+        // The worker names the exact reference behind each displayed edge and vertex.
+        kind->setCurrentIndex(3);
+        connect(client, &Client::modelingInputs, this, [this](QCborMap inputs) {
+            if (pending == "picks")
+                addPicks(inputs);
+        });
+        pending = "picks";
+        status->setText("Finding the exact edges and vertices picked in the graphics area…");
+        client->projectCommand(
+            "ModelingInputs",
+            fields({{"model", model::editableSupports(document).map()},
+                    {"intents", document.value("modeling").toMap().value("intents").toArray()}}));
+        refreshState();
+    }
+}
+void SupportEditor::addPicks(const QCborMap &inputs) {
+    pending.clear();
+    QMap<QString, QString> source;
+    for (auto value : inputs.value("bodies").toArray()) {
+        auto b = value.toMap();
+        source.insert(b.value("body").toString(),
+                      b.value("source").toMap().value("object").toString());
+    }
+    QSet<QByteArray> known;
+    auto canonical = [](const domain::GeometryReference &r) {
+        return QCborValue(r.map()).toCbor(QCborValue::SortKeysInMaps);
+    };
+    for (auto value : inputs.value("references").toArray())
+        known.insert(canonical(domain::GeometryReference::parse(value.toMap())));
+    int added = 0;
+    QStringList missing;
+    for (auto &p : picks) {
+        auto key = p.kind == "Edge" ? p.entity.section(QStringLiteral("/segment/"), 0, 0)
+                                    : p.entity.section(QStringLiteral("/vertex/"), 0, 0);
+        auto body = p.kind == "Edge" ? key.left(key.indexOf(QStringLiteral("/edge/"))) : key;
+        std::optional<domain::GeometryReference> r;
+        if (p.kind == "Edge") {
+            domain::GeometryReference e;
+            e.object = source.value(body);
+            e.role = "Edge";
+            e.topology = key.mid(body.size() + 1);
+            // A malformed display id is not a reference: it counts as no longer in the model.
+            try {
+                if (!e.object.isEmpty() && known.contains(canonical(e)))
+                    r = e;
+            } catch (const domain::Error &) {
+            }
+        } else {
+            // The displayed vertex is the model vertex whose exact position is within 0.01 mm.
+            auto at = p.entity.section(QStringLiteral("/vertex/"), 1).split(',');
+            sketch::Vec3 shown{at.value(0).toDouble() / 1000, at.value(1).toDouble() / 1000,
+                               at.value(2).toDouble() / 1000};
+            int matches = 0;
+            for (auto value : inputs.value("geometry").toArray()) {
+                auto g = value.toMap();
+                auto v = domain::GeometryReference::parse(g.value("reference").toMap());
+                auto o = g.value("origin").toArray();
+                if (v.role != "Vertex" || v.object != source.value(body) || o.size() != 3)
+                    continue;
+                double d = std::hypot(o[0].toDouble() - shown[0], o[1].toDouble() - shown[1],
+                                      o[2].toDouble() - shown[2]);
+                if (d <= 1e-5) {
+                    ++matches;
+                    r = v;
+                }
+            }
+            if (matches != 1)
+                r.reset();
+        }
+        if (!r || sources->count() >= 32) {
+            missing.append(p.kind);
+            continue;
+        }
+        bool duplicate = false;
+        for (int i = 0; i < sources->count(); ++i)
+            duplicate |= sources->item(i)->data(Qt::UserRole).value<QCborMap>() == r->map();
+        if (duplicate)
+            continue;
+        auto *entry = new QListWidgetItem(label(*r), sources);
+        entry->setData(Qt::UserRole, refData(*r));
+        ++added;
+    }
+    invalidate();
+    status->setText(
+        QString("Added %1 conversion source(s) picked in the graphics area.").arg(added) +
+        (missing.empty() ? QString()
+                         : QString(" %1 pick(s) are no longer in the model.").arg(missing.size())) +
+        " Choose the target sketch, then Preview.");
+    refreshState();
 }
 void SupportEditor::invalidate() {
     if (loading)
