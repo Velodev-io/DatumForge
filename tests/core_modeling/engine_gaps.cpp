@@ -342,6 +342,52 @@ void keepConstrainedCorners() {
     });
 }
 
+void sharedRadiusCorners() {
+    sketch::Sketch s;
+    auto ids = s.polyline({{0, 0}, {.04, 0}, {.04, .03}, {0, .03}}, true);
+    QStringList corners;
+    for (auto &e : s.entities)
+        if (e.kind == "Point")
+            corners.append(e.id);
+    CHECK(corners.size() == 4);
+    auto out = preview(s, fields({{"mode", "Fillet"},
+                                  {"source", corners[1]},
+                                  {"boundaries", QCborArray{corners[2], corners[3]}},
+                                  {"radius", .004}}));
+    int arcs = 0;
+    QStringList arcIds;
+    for (auto &e : out.sketch.entities)
+        if (e.kind == "Arc") {
+            ++arcs;
+            arcIds.append(e.id);
+            near(e.radius, .004, 1e-12);
+        }
+    CHECK(arcs == 3);
+    CHECK(out.sketch.edits.size() == 3);
+    int equal = 0;
+    for (auto &c : out.sketch.constraints)
+        equal += c.kind == "Equal" && arcIds.contains(c.a) && arcIds.contains(c.b);
+    CHECK(equal == 2);
+    // One radius drives them all: a Radius on the first arc moves every fillet.
+    auto driven = out.sketch;
+    sketch::Constraint radius;
+    radius.kind = "Radius";
+    radius.a = driven.edits.at(0).toMap().value("descendants").toArray()[2].toString();
+    radius.value = .005;
+    driven.constraints.push_back(radius);
+    auto solved = sketch::solve(driven);
+    CHECK(solved.valid);
+    for (auto id : arcIds)
+        near(solved.sketch.entity(id).radius, .005, 1e-7);
+    rejects([&] {
+        sketch::previewLineEdit(s, fields({{"mode", "Fillet"},
+                                           {"source", corners[1]},
+                                           {"boundaries", QCborArray{corners[1]}},
+                                           {"radius", .004}}));
+    });
+    CHECK(ids.size() == 4);
+}
+
 void mark(QString path) {
     QFile f(path + "/.cad-test-root");
     CHECK(f.open(QIODevice::WriteOnly));
@@ -442,6 +488,7 @@ int main(int argc, char **argv) {
         editPattern();
         definitionValidation();
         keepConstrainedCorners();
+        sharedRadiusCorners();
         storeContract();
     });
 }

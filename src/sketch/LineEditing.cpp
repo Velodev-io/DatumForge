@@ -1048,6 +1048,56 @@ QCborMap previewFillet(const Sketch &source, const QCborMap &request) {
     return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
 }
 
+// Several corner points with one radius (T3 p. 24): each corner is filleted in turn and
+// every later fillet arc is related Equal to the first, so one radius drives them all.
+QCborMap previewFilletCorners(const Sketch &source, const QCborMap &request) {
+    auto first = wire::text(request, "source");
+    auto boundaries = request.value("boundaries").toArray();
+    bool corners =
+        request.value("boundaries").isArray() && !boundaries.isEmpty() &&
+        source.entity(first).kind == "Point" &&
+        std::all_of(boundaries.begin(), boundaries.end(), [&](const QCborValue &v) {
+            return v.isString() &&
+                   std::any_of(source.entities.begin(), source.entities.end(),
+                               [&](auto &e) { return e.id == v.toString() && e.kind == "Point"; });
+        });
+    if (!corners)
+        return previewFillet(source, request);
+    check(boundaries.size() < 64, "ResourceLimit", "At most 64 fillet corners");
+    QStringList points{first};
+    for (auto v : boundaries) {
+        check(!points.contains(v.toString()), "InvalidInput", "Distinct fillet corners required");
+        points.append(v.toString());
+    }
+    auto candidate = source;
+    QCborArray disclosure;
+    QString firstArc;
+    for (auto corner : points) {
+        auto single = request;
+        single.insert(QStringLiteral("source"), corner);
+        single.remove(QStringLiteral("boundaries"));
+        if (!firstArc.isEmpty())
+            single.remove(QStringLiteral("shared_radius"));
+        auto result = previewFillet(candidate, single);
+        auto next = Sketch::parse(result.value("candidate").toMap());
+        for (auto d : result.value("affected_constraints").toArray())
+            disclosure.append(d);
+        auto arc = next.edits.last().toMap().value("descendants").toArray()[2].toString();
+        if (firstArc.isEmpty()) {
+            firstArc = arc;
+        } else {
+            Constraint equal;
+            equal.kind = "Equal";
+            equal.a = arc;
+            equal.b = firstArc;
+            next.constraints.push_back(equal);
+        }
+        candidate = std::move(next);
+    }
+    candidate.validate();
+    return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
+}
+
 QCborMap previewChamfer(const Sketch &source, const QCborMap &request) {
     QSet<QString> allowed{"mode", "source"};
     if (request.contains(QStringLiteral("boundaries")))
@@ -2193,7 +2243,7 @@ QCborMap previewLineEdit(const Sketch &source, const QCborMap &request) {
     if (mode == "Corner")
         return previewCorner(source, request);
     if (mode == "Fillet")
-        return previewFillet(source, request);
+        return previewFilletCorners(source, request);
     if (mode == "Chamfer")
         return previewChamfer(source, request);
     if (mode == "Offset entities")
