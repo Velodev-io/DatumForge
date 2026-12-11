@@ -35,9 +35,26 @@ DC1 = 'cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1'
 DC2 = 'cm5.drawn_courses DrawnCoursesCM5::drawnCourseT6Tutorial2'
 
 
+OCTOBER = ('Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for '
+           'cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/'
+           '20261025T065352.783818Z/verification/verification.json); not rerun natively in '
+           'CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current '
+           'evidence is the offscreen cm1.contracts run')
+
+
+def scales_of(native):
+    parts = [p.strip() for p in native.split(';')]
+    old = [p for p in parts if p.startswith('cm1_contracts')]
+    if not old:
+        return SCALES
+    if len(old) == len(parts):
+        return OCTOBER
+    return SCALES + ' for the other tests; ' + OCTOBER
+
+
 def case(outcome, store='', native='', note=''):
     entry = {'outcome': outcome, 'store': store or 'None', 'native': native or 'None',
-             'scales': SCALES if native else 'None'}
+             'scales': scales_of(native) if native else 'None'}
     if note:
         entry['note'] = note
     return entry
@@ -469,9 +486,12 @@ for rid, row in rows.items():
                 'reopen, restart, copies and manifest refusal)')
             row['native_verification_status'] = (
                 f'Pass at five Cocoa scales on the available Mac, synthetic Qt input: '
-                f'cm1_contracts {native_fn} (' + DATE + ', CAD_NATIVE_TESTS). Not run: '
-                'Windows, Linux, input devices and assistive technology, a person at the '
-                'mouse.')
+                f'cm1_contracts {native_fn} in the 25 October 2026 CM1 run (docs/testing/'
+                'artifacts/core-modeling/20261025T065352.783818Z/verification/'
+                'verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive '
+                'failed for cm1_contracts in that session); the offscreen cm1 contract tests '
+                'pass in the current suite. Not run: Windows, Linux, input devices and '
+                'assistive technology, a person at the mouse.')
             row['native_case'] = f'cm1_contracts {native_fn}'
             if rid == 'CM-016':
                 row['native_case'] += '; ' + SN

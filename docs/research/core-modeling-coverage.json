@@ -106,7 +106,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (Corner; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeRectangles",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -182,7 +182,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (Center; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeRectangles",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -258,7 +258,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (3 Point Corner; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeRectangles",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -334,7 +334,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (3 Point Center; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeRectangles",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -410,7 +410,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.rectangles (Parallelogram; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.rectangles and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeRectangles in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeRectangles",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -466,7 +466,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Straight; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -520,7 +520,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Centerpoint Straight; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -574,7 +574,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (3 Point Arc; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -628,7 +628,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Centerpoint Arc; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -682,7 +682,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Center-to-center length; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -736,7 +736,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Overall length; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -790,7 +790,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.slots (Automatic dimensions; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.slots and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeSlotTools in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeSlotTools",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -848,7 +848,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Ellipse; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -907,7 +907,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Elliptical arc; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -965,7 +965,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Parabola; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -1029,7 +1029,7 @@
       "contract_status": "Pass on the available Mac: schema-4 curve, group and primitive contract (docs/decisions/core-modeling-cm1-primitives.md)",
       "engine_verification_status": "Pass for scoped fixtures: cm1.curves (Editable spline; exact geometry and freedom at scales 0.001/1/1000)",
       "storage_verification_status": "Pass on the available Mac: cm1.curves and cm1_contracts (undo, redo, save, reopen, restart, copies and manifest refusal)",
-      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives (11 December 2026, CAD_NATIVE_TESTS). Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_verification_status": "Pass at five Cocoa scales on the available Mac, synthetic Qt input: cm1_contracts nativeCurveTools, nativePointerPrimitives in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json). Not rerun natively in CM1-D (QTest::qWaitForWindowActive failed for cm1_contracts in that session); the offscreen cm1 contract tests pass in the current suite. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
       "native_case": "cm1_contracts nativeCurveTools, nativePointerPrimitives; cm1.spline_native SplineNative::splineOperandsOfProjectedEdges",
       "acceptance_outcome": "The row's creation workflow passes on the available Mac; its remaining gates (remaining_gates, where recorded) stay open",
       "implementation_status": "Production (CM1.a-d): Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
@@ -1114,13 +1114,13 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks); cm1.contracts pointRelations (relation list, undo, redo, save and reopen)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS) (Horizontal point pairs, mm and in); cm1.relation_rows_native lineRelations (two points, canvas picks); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (line ends)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Multi-point selection": {
           "outcome": "Pass on the available Mac",
           "store": "cm1.contracts pointRelations (relation list, undo, redo, save and reopen): HorizontalMultiple (three points, two relations)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): HorizontalMultiple",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "External projected points/vertices and spline controls": {
           "outcome": "Pass on the available Mac",
@@ -1248,7 +1248,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks); cm1.contracts pointRelations (relation list, undo, redo, save and reopen)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS) (Vertical point pairs, mm and in); cm1.model_edge_native ModelEdgeNative::relationsToProjectedEdgeAndVertex (drawn points); cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (bar ends and fillet centres)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Multi-point selection": {
           "outcome": "Pass on the available Mac",
@@ -1352,7 +1352,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Coincident); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CoincidentLine; cm1.relation_rows_native operandMatrix saves and reopens it",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CoincidentLine; cm1.relation_rows_native operandMatrix (a point Coincident with a line lands on its extension, beyond the end)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Point/ProjectedEdge": {
           "outcome": "Pass on the available Mac",
@@ -1435,7 +1435,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Coincident with a circle); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CoincidentCircle",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CoincidentCircle",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Point/Arc (trimmed-domain behavior)": {
           "outcome": "Partial",
@@ -1523,13 +1523,13 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Collinear); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Collinear",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Collinear; cm1.relation_rows_native projectedOperands (Collinear with a plane trace and with another sketch's line)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Multiple selected lines": {
           "outcome": "Pass on the available Mac",
           "store": "cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CollinearMultiple",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CollinearMultiple",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         }
       },
       "exact_test_functions": [
@@ -1633,7 +1633,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Circle/Arc); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Concentric",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Concentric (circle and arc)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Arc/Arc": {
           "outcome": "Pass on the available Mac",
@@ -1780,7 +1780,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Circle/Arc); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Coradial",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Coradial",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Arc/Arc": {
           "outcome": "Pass on the available Mac",
@@ -1867,7 +1867,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Midpoint, over-constraint refusal); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Midpoint",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Midpoint; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT6Tutorial2",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         }
       },
       "exact_test_functions": [
@@ -1936,25 +1936,25 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent relations() (mirror)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricPoint",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Line/Line + centerline": {
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent symmetryAndTangency() (Line)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricLine",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Arc/Arc + centerline": {
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent symmetryAndTangency() (Arc)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricArc",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Ellipse/Ellipse + centerline": {
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent symmetryAndTangency() (Ellipse)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): SymmetricEllipse",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         }
       },
       "exact_test_functions": [
@@ -2020,7 +2020,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent relations()",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Intersection; cm5.drawn_courses DrawnCoursesCM5::drawnCourseT5Tutorial1 (virtual sharps)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Parallel or coincident lines (diagnostic)": {
           "outcome": "Pass on the available Mac",
@@ -2095,7 +2095,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent relations() (Merge)",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Merge; cm1.relation_rows_native popupToolbar (Merge Points offered for two points)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Endpoint/Endpoint": {
           "outcome": "Pass on the available Mac",
@@ -2181,7 +2181,7 @@
           "outcome": "Native only",
           "store": "None",
           "native": "cm1_contracts nativePierceTools (a line end pierced by another sketch's line and circle; explicit branch repair)",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D) for the other tests; Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run",
           "note": "The store test pierces a free point; the endpoint case is stored only through the native workflow's accept."
         }
       },
@@ -2607,7 +2607,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.intent contacts() (CurveTangent, scales 0.001/1/1000) (Spline/Spline); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): CurveTangent",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): CurveTangent",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         },
         "Spline/Ellipse": {
           "outcome": "Pass on the available Mac",
@@ -2884,7 +2884,7 @@
           "outcome": "Pass on the available Mac",
           "store": "cm1.relations solverCorpus (scales 0.001/1/1000, freedom checks) (Equal Circle/Arc); cm1.contracts pointRelations (relation list, undo, redo, save and reopen): Equal",
           "native": "cm1_contracts nativeRelations (CAD_NATIVE_TESTS): Equal",
-          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 11 December 2026 (CM1-D)"
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % (DPR 1-2) on the available Mac for cm1_contracts in the 25 October 2026 CM1 run (docs/testing/artifacts/core-modeling/20261025T065352.783818Z/verification/verification.json); not rerun natively in CM1-D, where QTest::qWaitForWindowActive failed for cm1_contracts, so its current evidence is the offscreen cm1.contracts run"
         }
       },
       "exact_test_functions": [
