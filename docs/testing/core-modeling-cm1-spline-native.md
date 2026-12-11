@@ -74,6 +74,18 @@ branch does not change the behaviour.
 The full suite was not rerun: no production source changed, and the one new test runs
 in the CM1 set above.
 
+### Hosted CI
+
+Pull request #13 ran the CI workflow on commit `865b9fc` (Actions run 48720360496), headless
+and without the hardware-only benchmark. All three systems passed on the first attempt.
+The headless runs include `cm1.spline_native` on the offscreen platform.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 144 of 144 | 1,194 s |
+| macOS arm64 | 144 of 144 | 1,242 s |
+| Windows x86_64 | 144 of 144 | 1,400 s |
+
 ### Falsification
 
 Run on 10 December 2026 with the offscreen platform, on the final test source. Each
@@ -111,4 +123,3 @@ place of "not exercised natively". All three stay Blocked.
   devices and assistive technology, and the deferred gates 6.1b, 6.4c and 7.4c. All
   remain Blocked.
 - A person at the mouse. All input is synthetic Qt widget input.
-- Hosted CI on this branch.
