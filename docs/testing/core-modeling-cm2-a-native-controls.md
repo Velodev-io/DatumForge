@@ -61,6 +61,20 @@ before the handler is connected. During the offscreen runs the Preview button wa
 zero-height until the PropertyManager laid out its new rows. The test waits for the layout,
 as a user's next click would.
 
+## Hosted CI
+
+Pull request #19, run 48833273850 on 758d8ad: **success** on the first attempt.
+
+| Job | Result |
+| --- | --- |
+| Select systems | Pass |
+| Linux x86_64 (headless) | Pass, 20 min |
+| Windows x86_64 (headless) | Pass, 30 min |
+| macOS arm64 | Pass, 32 min |
+
+Hosted CI runs headless. It does not stand in for the Windows or Linux native sessions,
+which were not run.
+
 ## Register
 
 The 30 CM2 rows CM-041, CM-042 and CM-048 to CM-075 now record `native_verification_status`.
