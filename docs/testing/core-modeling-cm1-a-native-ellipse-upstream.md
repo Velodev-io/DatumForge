@@ -93,6 +93,18 @@ was involved.
 
 The full suite was not rerun: no production source changed.
 
+### Hosted CI
+
+Pull request #15 ran the CI workflow on commit `de0cf5f` (Actions run 48750882230),
+headless and without the hardware-only benchmark. All three systems passed on the first
+attempt. The headless runs include the four native tests above on the offscreen platform.
+
+| System | Result | Test time |
+|---|---|---|
+| Linux x86_64 | 145 of 145 | 1,070 s |
+| macOS arm64 | 145 of 145 | 1,632 s |
+| Windows x86_64 | 145 of 145 | 1,134 s |
+
 ### Falsification
 
 Run on 11 December 2026 with the offscreen platform. Each break was rebuilt and the
