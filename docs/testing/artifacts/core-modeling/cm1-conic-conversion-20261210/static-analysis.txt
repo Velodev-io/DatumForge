@@ -1,0 +1,14 @@
+Clang static analyzer (AppleClang --analyze), run with each file's
+compile command from build/macos-debug/compile_commands.json, 10 December 2026.
+src/sketch/CurveConstraint.hpp is analysed through src/sketch/Solver.cpp.
+
+Analyzed src/geometry/occt/Convert.cpp
+Analyzed src/model/Supports.cpp
+Analyzed src/model/SupportEditing.cpp
+Analyzed src/persistence/ProjectStore.cpp
+Analyzed src/sketch/Solver.cpp
+Analyzed apps/desktop/DimensionUI.cpp
+Analyzed apps/desktop/SupportEditor.cpp
+Analyzed tests/core_modeling/conic_conversion.cpp
+Analyzed tests/core_modeling/conic_native.cpp
+exit=0

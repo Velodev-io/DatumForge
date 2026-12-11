@@ -177,5 +177,11 @@ CM6 is complete on available-Mac development build; no later module was started 
 - References follow upstream edits; the CM5.e findings decided (9 December 2026):
   [decision](decisions/core-modeling-cm5-upstream-follow.md),
   [verification](testing/core-modeling-cm5-upstream-follow.md).
+- CM1 converted circles and arcs stay circular (10 December 2026):
+  [decision](decisions/core-modeling-cm1-analytic-conversion.md),
+  [verification](testing/core-modeling-cm1-analytic-conversion.md).
+- CM1 converted ellipses, and spline and ellipse operands of projected edges
+  (10 December 2026): [decision](decisions/core-modeling-cm1-conic-conversion.md),
+  [verification](testing/core-modeling-cm1-conic-conversion.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.
   Pull request #2 merged the stack on 8 December 2026.

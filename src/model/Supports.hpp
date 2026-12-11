@@ -35,6 +35,18 @@ struct Conversion {
     // source is repaired. `copies`: the target sketch keeps a copy of each declared member
     // so that drawn geometry can be related to it; the rebuild replaces the copies.
     bool slotIdentity = false, copies = false;
+    // Version 3. `analytic`: a circular source whose axis is parallel to the target normal
+    // becomes a Circle or Arc, with a Fixed centre and generated Diameter (circle) or
+    // Radius, StartAngle and Sweep (arc) dimensions, instead of a spline.
+    bool analytic = false;
+    // Version 4. `conics` (with `analytic`): also a circle in any other plane, and an
+    // ellipse, become an Ellipse or EllipticalArc with a Fixed centre and focus and
+    // generated MinorRadius (and StartAngle and Sweep) dimensions, unless the projection is
+    // edge-on or a circle.
+    bool conics = false;
+    int version() const {
+        return conics ? 4 : analytic ? 3 : slotIdentity || copies ? 2 : 1;
+    }
     QCborMap map() const;
     static Conversion parse(const QCborMap &map);
 };

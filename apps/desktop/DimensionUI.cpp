@@ -1,5 +1,6 @@
 #include "SketchPanel.hpp"
 #include "domain/Expressions.hpp"
+#include "model/SupportEditing.hpp"
 #include "sketch/Curves.hpp"
 #include "sketch/Dimensions.hpp"
 #include <QDialog>
@@ -447,6 +448,10 @@ bool SketchPanel::openDimensionEditor(QString constraintId, QStringList pathMemb
                     break;
                 }
         }
+        // Convert Entities sizes and places a converted circle, arc or ellipse itself.
+        domain::check(!model::generatedConstraint(
+                          initial, model::convertedMembers(supportDocument, sketchId())),
+                      "UnsupportedOperation", convertedReadOnly);
         QDialog dialog(view);
         dialog.setObjectName("sketchDimensionEditor");
         dialog.setWindowTitle("Sketch dimension");

@@ -726,9 +726,13 @@ model::SupportDefinition SupportEditor::candidate() const {
             result.attachments.push_back(a);
         } else {
             // A new conversion names its members by source slot, so relations to them
-            // survive a source repair; an existing one keeps its identities.
+            // survive a source repair, and keeps parallel circles and arcs circular and
+            // other circles and ellipses elliptical, so Concentric, Coradial and ellipse
+            // relations can use them; an existing one keeps its identities and curve kinds.
             model::Conversion c;
             c.slotIdentity = true;
+            c.analytic = true;
+            c.conics = true;
             for (auto &old : result.conversions)
                 if (old.id == recordId)
                     c = old;

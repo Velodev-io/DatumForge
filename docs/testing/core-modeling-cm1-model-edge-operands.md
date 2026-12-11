@@ -130,3 +130,7 @@ Blocked.
   devices and assistive technology, and the deferred gates 6.1b, 6.4c and 7.4c. All
   remain Blocked.
 - A person at the mouse. All input is synthetic Qt widget input.
+
+Superseded in part on 10 December 2026: a new conversion keeps a parallel circular edge
+as a Circle or Arc, so Concentric and Coradial with it have cases. See
+[core-modeling-cm1-analytic-conversion.md](core-modeling-cm1-analytic-conversion.md).

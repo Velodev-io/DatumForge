@@ -1,0 +1,57 @@
+Test project <repo>/build/macos-debug
+      Start  60: cm1.relations
+ 1/26 Test  #60: cm1.relations ....................   Passed    0.90 sec
+      Start  61: cm1.contracts
+ 2/26 Test  #61: cm1.contracts ....................   Passed   16.35 sec
+      Start  62: cm0.coverage
+ 3/26 Test  #62: cm0.coverage .....................   Passed    0.42 sec
+      Start  96: cm4.support_model
+ 4/26 Test  #96: cm4.support_model ................   Passed    0.06 sec
+      Start  97: cm4.support_geometry
+ 5/26 Test  #97: cm4.support_geometry .............   Passed    0.22 sec
+      Start  98: cm4.support_convert
+ 6/26 Test  #98: cm4.support_convert ..............   Passed    0.20 sec
+      Start  99: cm4.support_engine
+ 7/26 Test  #99: cm4.support_engine ...............   Passed    0.34 sec
+      Start 100: cm4.support_store
+ 8/26 Test #100: cm4.support_store ................   Passed    3.30 sec
+      Start 101: cm4.support_evolution
+ 9/26 Test #101: cm4.support_evolution ............   Passed    0.17 sec
+      Start 102: cm1.model_edge_operands
+10/26 Test #102: cm1.model_edge_operands ..........   Passed    1.40 sec
+      Start 103: cm1.analytic_conversion
+11/26 Test #103: cm1.analytic_conversion ..........   Passed    0.92 sec
+      Start 104: cm4.support_worker
+12/26 Test #104: cm4.support_worker ...............   Passed    0.40 sec
+      Start 105: cm4.support_transport
+13/26 Test #105: cm4.support_transport ............   Passed    1.29 sec
+      Start 107: cm4.workflow_contracts
+14/26 Test #107: cm4.workflow_contracts ...........   Passed   34.59 sec
+      Start 111: cm1.model_edge_native
+15/26 Test #111: cm1.model_edge_native ............   Passed    3.96 sec
+      Start 112: cm1.analytic_native
+16/26 Test #112: cm1.analytic_native ..............   Passed    3.39 sec
+      Start 117: cm1.rectangles
+17/26 Test #117: cm1.rectangles ...................   Passed    3.79 sec
+      Start 118: cm1.slots
+18/26 Test #118: cm1.slots ........................   Passed    1.61 sec
+      Start 119: cm1.curves
+19/26 Test #119: cm1.curves .......................   Passed    0.26 sec
+      Start 120: cm1.pierce
+20/26 Test #120: cm1.pierce .......................   Passed    3.85 sec
+      Start 121: cm1.intent
+21/26 Test #121: cm1.intent .......................   Passed    0.41 sec
+      Start 130: cm1.pointer_contracts
+22/26 Test #130: cm1.pointer_contracts ............   Passed    8.79 sec
+      Start 131: cm1.pierce_contracts
+23/26 Test #131: cm1.pierce_contracts .............   Passed    2.08 sec
+      Start 132: cm1.curve_contracts
+24/26 Test #132: cm1.curve_contracts ..............   Passed    7.98 sec
+      Start 133: cm1.slot_contracts
+25/26 Test #133: cm1.slot_contracts ...............   Passed   10.50 sec
+      Start 134: cm1.rectangle_contracts
+26/26 Test #134: cm1.rectangle_contracts ..........   Passed   12.91 sec
+
+100% tests passed, 0 tests failed out of 26
+
+Total Test time (real) = 120.12 sec

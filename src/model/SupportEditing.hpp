@@ -11,4 +11,7 @@ bool convertedSketch(const QCborMap &document, QString sketch);
 // The read-only members Convert Entities generates in a sketch: those its conversions
 // declare, and those the accepted sketch has beyond the stored definition.
 QSet<QString> convertedMembers(const QCborMap &document, QString sketch);
+// A Fixed relation or circle, arc or ellipse dimension Convert Entities generated for one of the
+// `generated` members; it is read-only with its member.
+bool generatedConstraint(const sketch::Constraint &c, const QSet<QString> &generated);
 } // namespace cad::model
