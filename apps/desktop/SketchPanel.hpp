@@ -85,6 +85,8 @@ class SketchPanel : public QWidget {
         *setDimension, *setName;
     std::vector<sketch::Sketch> accepted, draft;
     QString document, selectedId, workerEpoch;
+    // The sketch to edit again after Convert Entities committed its draft.
+    QString resumeEditing;
     QStringList relationSelectionOrder;
     QString resumeLineTool;
     // Curve end the transitioned arc started from; valid while resumeLineTool is set.
@@ -121,6 +123,7 @@ class SketchPanel : public QWidget {
     QStringList perimeterPicks; // Entity under each Perimeter Circle click.
     sketch::Sketch &current();
     void rebuild();
+    void resumeEdit();
     void addAt(sketch::Vec2 p, bool snapInput = false);
     void previewDraft();
     void finishSplineInput();
@@ -227,6 +230,9 @@ class SketchPanel : public QWidget {
         return sketches->currentText();
     }
     void chooseSketch(QString id);
+    // Convert Entities while sketching: the picked model edges, vertices and faces become
+    // members of the edited sketch (SupportEditor, then editing resumes). True if applied.
+    bool convertEntities(const QList<Selection> &picks);
     void choosePlane(QString name);
     void dimensionSelection();
     void startSmartDimension(QString mode = {});
@@ -248,6 +254,7 @@ class SketchPanel : public QWidget {
     }
   signals:
     void editingChanged();
+    void convertEntitiesRequested();
     void toolChanged(QString tool);
     void selectionChanged();
 };

@@ -253,7 +253,7 @@ class Viewport : public QOpenGLWidget, protected QOpenGLFunctions {
     QVector4D resolveAppearance(const QString &faceId, const QVector4D &base) const;
   signals:
     void selected(cad::Selection selection);
-    // Ctrl/Cmd-click or Shift-click on an edge or vertex: add it to the picks or remove it.
+    // Ctrl/Cmd-click or Shift-click on an edge, vertex or face: add it to the picks or remove it.
     void selectionToggled(cad::Selection selection);
     // A left click on displayed sketch curves selects that sketch.
     void sketchPicked(QString sketchId);

@@ -1195,9 +1195,13 @@ void SketchView::mousePressEvent(QMouseEvent *e) {
     if (e->modifiers() & (Qt::ControlModifier | Qt::MetaModifier | Qt::ShiftModifier)) {
         if (!id.isEmpty())
             emit selectionToggled(id);
+        else if (overlay && editable)
+            emit modelClicked(e->position(), e->modifiers());
         return;
     }
     emit selected(id);
+    if (overlay && editable && id.isEmpty())
+        emit modelClicked(e->position(), e->modifiers());
     if (editable && !id.isEmpty()) {
         dragging = id;
         lastDragGlobal = e->globalPosition().toPoint();

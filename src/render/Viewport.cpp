@@ -441,6 +441,19 @@ void Viewport::paintGL() {
                     }
                     if (!picked.empty())
                         draw(picked, GL_LINES, QVector4D(.2, .5, .95, 1), instance);
+                    // Picked faces are shaded like a selected face.
+                    QVector<QVector3D> faces;
+                    for (const auto &p : picks) {
+                        if (p.occurrence != instance.id || p.kind != "Face")
+                            continue;
+                        int role = mesh->faceIds.indexOf(p.entity);
+                        for (int t = first; role >= 0 && t < first + count; ++t)
+                            if (mesh->triangleRoles[t] == quint32(role))
+                                for (int j = 0; j < 3; ++j)
+                                    faces.append(mesh->vertices[mesh->indices[t * 3 + j]]);
+                    }
+                    if (!faces.empty())
+                        draw(faces, GL_TRIANGLES, QVector4D(.2, .5, .95, 1), instance);
                 }
                 if (selection.occurrence != instance.id)
                     continue;
@@ -589,6 +602,8 @@ void Viewport::setMesh(MeshPtr value) {
     picks.removeIf([&](const Selection &p) {
         if (!mesh)
             return true;
+        if (p.kind == "Face")
+            return !mesh->faceIds.contains(p.entity);
         for (int e = 0; e < mesh->edgeIds.size(); ++e) {
             if (p.kind == "Edge" && edgeKey(mesh->edgeIds[e]) == edgeKey(p.entity))
                 return false;
@@ -1132,10 +1147,10 @@ void Viewport::mouseReleaseEvent(QMouseEvent *e) {
             return;
         }
         auto hit = pick(e->position());
-        // Ctrl/Cmd-click or Shift-click collects edges and vertices, as SOLIDWORKS does
-        // before Convert Entities; a plain click replaces the selection.
+        // Ctrl/Cmd-click or Shift-click collects edges, vertices and faces, as SOLIDWORKS
+        // does before Convert Entities; a plain click replaces the selection.
         if ((e->modifiers() & (Qt::ControlModifier | Qt::MetaModifier | Qt::ShiftModifier)) &&
-            (hit.kind == "Edge" || hit.kind == "Vertex")) {
+            (hit.kind == "Edge" || hit.kind == "Vertex" || hit.kind == "Face")) {
             emit selectionToggled(hit);
             return;
         }

@@ -46,6 +46,25 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     sketchPanel->canvas()->setOverlay(true);
     viewport->setSketchOverlay(sketchPanel);
     connect(sketchPanel->canvas(), &SketchView::cameraChanged, this, &MainWindow::syncSketchCamera);
+    // CM1-D: while a sketch is edited, a selection click that the overlay does not use reaches
+    // the model under it, so model edges, vertices and faces are picked for Convert Entities
+    // as in SOLIDWORKS. Ctrl/Cmd or Shift adds or removes; a plain click replaces the picks.
+    connect(sketchPanel->canvas(), &SketchView::modelClicked, this,
+            [this](QPointF at, Qt::KeyboardModifiers modifiers) {
+                auto hit = viewport->pick(sketchPanel->canvas()->mapTo(viewport, at));
+                bool model = hit.kind == "Edge" || hit.kind == "Vertex" || hit.kind == "Face";
+                if (modifiers & (Qt::ControlModifier | Qt::MetaModifier | Qt::ShiftModifier)) {
+                    if (model)
+                        emit viewport->selectionToggled(hit);
+                    return;
+                }
+                viewport->setPicks(model ? QList<Selection>{hit} : QList<Selection>{});
+            });
+    connect(sketchPanel, &SketchPanel::convertEntitiesRequested, this, [this] {
+        // Applied picks are used up, as a finished command clears the selection.
+        if (sketchPanel->convertEntities(viewport->picked()))
+            viewport->setPicks({});
+    });
     connect(commands.get("sketch"), &QAction::triggered, this, [this] {
         sketchPanel->begin();
         refresh();
@@ -198,8 +217,8 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
     connect(client, &Client::measured, this, [this](QString text) { notice->setText(text); });
     connect(client, &Client::changed, this, &MainWindow::reportIntentChange);
     connect(viewport, &Viewport::selected, this, &MainWindow::choose);
-    // Ctrl/Cmd or Shift adds an edge or vertex to the picks for Convert Entities, or
-    // removes it; a second click on the same edge or vertex removes it.
+    // Ctrl/Cmd or Shift adds an edge, vertex or face to the picks for Convert Entities;
+    // a second click on the same one removes it.
     connect(viewport, &Viewport::selectionToggled, this, [this](Selection hit) {
         auto picks = viewport->picked();
         auto same = [&](const Selection &p) {
@@ -214,7 +233,8 @@ MainWindow::MainWindow(QString settingsFile, QWidget *parent, QString recoveryRo
         else if (picks.size() < 32)
             picks.append(hit);
         viewport->setPicks(picks);
-        notice->setText(QString("%1 edge/vertex pick(s) for Convert Entities").arg(picks.size()));
+        notice->setText(
+            QString("%1 edge/vertex/face pick(s) for Convert Entities").arg(picks.size()));
     });
     // Clicking sketch curves in 3D selects the sketch's FeatureManager row.
     connect(viewport, &Viewport::sketchPicked, this, [this](QString sketch) {
