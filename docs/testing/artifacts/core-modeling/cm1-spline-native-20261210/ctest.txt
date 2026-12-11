@@ -1,0 +1,45 @@
+Test project <repo>/build/macos-debug
+      Start 114: cm1.conic_native
+      Start 104: cm1.conic_conversion
+ 1/20 Test #104: cm1.conic_conversion .............   Passed    3.46 sec
+      Start 113: cm1.analytic_native
+ 2/20 Test #114: cm1.conic_native .................   Passed    5.64 sec
+      Start 112: cm1.model_edge_native
+ 3/20 Test #113: cm1.analytic_native ..............   Passed    5.82 sec
+      Start 103: cm1.analytic_conversion
+ 4/20 Test #103: cm1.analytic_conversion ..........   Passed    1.58 sec
+      Start 102: cm1.model_edge_operands
+ 5/20 Test #112: cm1.model_edge_native ............   Passed    6.15 sec
+      Start  61: cm1.contracts
+ 6/20 Test #102: cm1.model_edge_operands ..........   Passed    2.06 sec
+      Start 137: cm1.rectangle_contracts
+ 7/20 Test #137: cm1.rectangle_contracts ..........   Passed   14.80 sec
+      Start 136: cm1.slot_contracts
+ 8/20 Test  #61: cm1.contracts ....................   Passed   16.51 sec
+      Start 133: cm1.pointer_contracts
+ 9/20 Test #133: cm1.pointer_contracts ............   Passed    7.94 sec
+      Start 135: cm1.curve_contracts
+10/20 Test #136: cm1.slot_contracts ...............   Passed   11.30 sec
+      Start 120: cm1.rectangles
+11/20 Test #120: cm1.rectangles ...................   Passed    4.60 sec
+      Start 123: cm1.pierce
+12/20 Test #135: cm1.curve_contracts ..............   Passed    8.24 sec
+      Start 121: cm1.slots
+13/20 Test #121: cm1.slots ........................   Passed    2.38 sec
+      Start 134: cm1.pierce_contracts
+14/20 Test #123: cm1.pierce .......................   Passed    4.34 sec
+      Start  60: cm1.relations
+15/20 Test #134: cm1.pierce_contracts .............   Passed    2.10 sec
+      Start 124: cm1.intent
+16/20 Test  #60: cm1.relations ....................   Passed    1.10 sec
+      Start 122: cm1.curves
+17/20 Test #122: cm1.curves .......................   Passed    0.55 sec
+      Start  62: cm0.coverage
+18/20 Test #124: cm1.intent .......................   Passed    0.65 sec
+      Start 115: cm1.spline_native
+19/20 Test  #62: cm0.coverage .....................   Passed    0.13 sec
+20/20 Test #115: cm1.spline_native ................   Passed    3.68 sec
+
+100% tests passed, 0 tests failed out of 20
+
+Total Test time (real) =  53.31 sec

@@ -842,3 +842,14 @@ geometry. The [decision](../decisions/core-modeling-cm1-conic-conversion.md) and
 [verification record](core-modeling-cm1-conic-conversion.md) give the store, solver and
 native cases, the full-suite run, five Cocoa scales, falsification and the limits. Rows
 CM-017, 018, 033 and 034 stay Blocked; full acceptance stays Blocked.
+
+### 10 December — CM1 spline operands of projected edges, natively
+
+A new native test, `cm1.spline_native`, draws a spline-bounded plate, converts its top
+spline and straight edges, and through the PropertyManager makes a drawn spline Curve
+tangent to the projected edge, a line Curve tangent to the projected spline, and points
+Horizontal and Vertical with its control points. A drag of a projected control point is
+refused. No production source changed. The [verification record](core-modeling-cm1-spline-native.md)
+gives the five Cocoa scales, falsification and the limits (upstream repair store-only,
+no viewport picking). Rows CM-017, 018 and 033 stay Blocked; full acceptance stays
+Blocked.

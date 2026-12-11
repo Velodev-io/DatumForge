@@ -670,7 +670,8 @@
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
-        "docs/testing/core-modeling-cm1-conic-conversion.md"
+        "docs/testing/core-modeling-cm1-conic-conversion.md",
+        "docs/testing/core-modeling-cm1-spline-native.md"
       ],
       "required_operand_cases": [
         "Point/Point (explicit sketch points, including referenced curve centers/endpoints)",
@@ -689,7 +690,7 @@
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "External projected vertex (Horizontal to a converted body vertex)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
-        "Spline control points of a projected curve": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a point Horizontal with a control point of a projected spline edge); not exercised natively"
+        "Spline control points of a projected curve": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a point Horizontal with a control point of a projected spline edge); native tests/core_modeling/spline_native.cpp SplineNative::splineOperandsOfProjectedEdges"
       }
     },
     {
@@ -723,7 +724,8 @@
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
-        "docs/testing/core-modeling-cm1-conic-conversion.md"
+        "docs/testing/core-modeling-cm1-conic-conversion.md",
+        "docs/testing/core-modeling-cm1-spline-native.md"
       ],
       "required_operand_cases": [
         "Point/Point (explicit sketch points, including referenced curve centers/endpoints)",
@@ -742,7 +744,7 @@
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
         "External projected vertex (Vertical to a converted body vertex)": "Pass on the available Mac: tests/core_modeling/model_edge_operands.cpp (cm1.model_edge_operands); native tests/core_modeling/model_edge_native.cpp ModelEdgeNative::relationsToProjectedEdgeAndVertex",
-        "Spline control points of a projected curve": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a point Vertical with a control point of a projected spline edge); not exercised natively"
+        "Spline control points of a projected curve": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a point Vertical with a control point of a projected spline edge); native tests/core_modeling/spline_native.cpp SplineNative::splineOperandsOfProjectedEdges"
       }
     },
     {
@@ -1333,7 +1335,8 @@
         "docs/decisions/core-modeling-cm1-model-edge-operands.md",
         "docs/testing/core-modeling-cm1-model-edge-operands.md",
         "docs/decisions/core-modeling-cm1-conic-conversion.md",
-        "docs/testing/core-modeling-cm1-conic-conversion.md"
+        "docs/testing/core-modeling-cm1-conic-conversion.md",
+        "docs/testing/core-modeling-cm1-spline-native.md"
       ],
       "required_operand_cases": [
         "Spline/Line",
@@ -1351,7 +1354,7 @@
       "dependency_note": "9 December 2026: projected model-edge and body-vertex operands are implemented. A sketch that Convert Entities writes into accepts drawn geometry, and its read-only converted members are relation operands; slot identities keep them through an explicit source repair (docs/decisions/core-modeling-cm1-model-edge-operands.md). The cases listed in projected_operand_results have the stated evidence. The row stays Blocked: other operand cases, upstream following without an explicit repair, viewport picking and full acceptance are open. 10 December 2026: a version 4 conversion keeps a non-parallel circle or an ellipse elliptical, and the solver's spline has derivatives so a spline can be tangent to fixed geometry (docs/decisions/core-modeling-cm1-conic-conversion.md).",
       "acceptance_scope": "Implemented internal-sketch available-Mac slice verified; this row is not blanket completion of all operand/upstream/failure/resource/platform cases.",
       "projected_operand_results": {
-        "Spline/ProjectedEdge": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a drawn spline tangent to a projected straight edge; a line tangent to a projected spline edge); not exercised natively"
+        "Spline/ProjectedEdge": "Pass on the available Mac: tests/core_modeling/conic_conversion.cpp (cm1.conic_conversion) (a drawn spline tangent to a projected straight edge; a line tangent to a projected spline edge); native tests/core_modeling/spline_native.cpp SplineNative::splineOperandsOfProjectedEdges"
       }
     },
     {

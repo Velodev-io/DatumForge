@@ -1,0 +1,12 @@
+1. solver uses the pinned spline again: src/sketch/Solver.cpp: `QMap<QString, ExactSpline> splines;` -> `QMap<QString, GCS::BSpline> splines;`; src/sketch/Solver.cpp: `ExactSpline curve;` -> `GCS::BSpline curve;`
+   build exit=0; cm1_spline_native exit=1
+   QWARN  : SplineNative::splineOperandsOfProjectedEdges() Sketch solve: 5 "ConstraintConflict: Conflicting constraints: 91d19b72-822a-500d-8624-3837914f9df1, fbf0b997-70cb-5231-8683-70825e5bea39, e54e06a8-8ba9-4292-8042-cd5b72f859dc" "ConstraintConflict: Conflicting constraints: 91d19b72-822a-500d-8624-3837914f9df1, fbf0b997-70cb-5231-8683-70825e5bea39, e54e06a8-8ba9-4292-8042-cd5b72f859dc"
+   FAIL!  : SplineNative::splineOperandsOfProjectedEdges() 'd.solve(false)' returned FALSE. ()
+2. drag of a converted member not refused: apps/desktop/SketchPanel.cpp: `if (convertedMember(id)) {
+            context->setText(conv` -> ``
+   build exit=0; cm1_spline_native exit=1
+   FAIL!  : SplineNative::splineOperandsOfProjectedEdges() 'widget<QLabel>(s, "sketchContext") ->text() .endsWith(QString(SketchPanel::convertedReadOnly))' returned FALSE. (Supported sketch 7e310625 · Editing)
+3. curve tangent direction never reversed: apps/desktop/SketchPanel.cpp: `c.reversed = u.x * v.x + u.y * v.y < 0;` -> `c.reversed = false;`
+   build exit=0; cm1_spline_native exit=1
+   QWARN  : SplineNative::splineOperandsOfProjectedEdges() Sketch solve: 5 "SolveFailure: SolveFailure: PlaneGCS failed to converge" "SolveFailure: SolveFailure: PlaneGCS failed to converge"
+   FAIL!  : SplineNative::splineOperandsOfProjectedEdges() 'd.solve(false)' returned FALSE. ()
