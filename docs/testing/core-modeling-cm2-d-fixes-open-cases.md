@@ -121,4 +121,9 @@ with full acceptance Blocked.
 
 ## Hosted CI
 
-@@CI@@
+[PR #22](https://github.com/Velodev-io/DatumForge/pull/22), run
+[48962358474](https://github.com/Velodev-io/DatumForge/actions/runs/48962358474) on
+`43d8b78`: **success**. Select systems, macOS arm64, Linux x86_64 and Windows x86_64 all
+passed. The earlier run 48959994775 on `18bc672` was cancelled when `43d8b78` superseded it.
+These are the hosted headless jobs only. They do not stand in for the Windows, Linux, device
+or 8 GB checks above, which stay Blocked.
