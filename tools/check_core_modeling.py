@@ -50,12 +50,12 @@ for row in coverage['entries']:
     if row['status'] == 'Blocked':
         assert row.get('blocker'), row['id']
     assert not row.get('native_verification_status', '').startswith('Not run: native datum/support controls remain'), row['id']
-    # CM5.e.5 and CM1-D (2026-12-11): each CM1 and CM5 row records its outcome per layer,
-    # names test functions that exist, and is never fully accepted: full acceptance stays
-    # Blocked on the platform, device and resource gates. CM5 rows added by the CM0.a
-    # decision are not implemented yet and are exempt until they are.
-    if row['milestone'] == 'CM1' or (row['milestone'] == 'CM5' and
-                                     'user\'s decision' not in rec['note']):
+    # CM5.e.5, CM1-D (2026-12-11) and CM2-C (2026-12-12): each CM1, CM2 and CM5 row records
+    # its outcome per layer, names test functions that exist, and is never fully accepted:
+    # full acceptance stays Blocked on the platform, device and resource gates. CM5 rows added
+    # by the CM0.a decision are not implemented yet and are exempt until they are.
+    if row['milestone'] in {'CM1', 'CM2'} or (row['milestone'] == 'CM5' and
+                                              'user\'s decision' not in rec['note']):
         for field in ['contract_status', 'implementation_status', 'engine_verification_status',
                       'storage_verification_status', 'native_verification_status',
                       'full_acceptance_status', 'exact_test_functions', 'native_case',
@@ -67,8 +67,11 @@ for row in coverage['entries']:
             path, function = name.split(':', 1)
             text = (ROOT/path).read_text()
             assert function.split('::')[-1].rstrip('()') + '(' in text, (row['id'], name)
-    if row['milestone'] == 'CM1':
+    if row['milestone'] in {'CM1', 'CM2'}:
         assert row.get('acceptance_outcome'), row['id']
+        # CM2-C: every CM2 row names the course cases it requires.
+        if row['milestone'] == 'CM2':
+            assert row.get('required_operand_cases') or row.get('required_option_cases'), row['id']
         cases = (row.get('required_operand_cases') or []) + (row.get('required_option_cases') or [])
         variants = row.get('variant_evidence') or {}
         assert sorted(variants) == sorted(cases), row['id']
