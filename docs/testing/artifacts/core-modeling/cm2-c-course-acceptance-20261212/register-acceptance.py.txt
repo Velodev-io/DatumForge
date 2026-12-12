@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""CM2-C: per-row and per-variant acceptance outcomes for the 35 CM2 register rows.
+
+Run from the repository root. Adds the CM1-D outcome fields to every CM2 row, names the
+course cases each row requires (required_option_cases, or the existing
+required_operand_cases) and records a `variant_evidence` entry for each. Full acceptance
+stays Blocked on every row."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('.')
+PATH = ROOT / 'docs/research/core-modeling-coverage.json'
+data = json.loads(PATH.read_text())
+rows = {r['id']: r for r in data['entries']}
+
+DATE = '12 December 2026'
+SCALES = 'Cocoa 100, 125, 150, 175 and 200 % on the available Mac, ' + DATE + ' (CM2-C)'
+BLOCKED = ('Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input '
+           'devices and assistive technology, a person at the mouse, installed builds and '
+           'deferred gates 6.1b/6.4c/7.4c')
+PASS, STORE, NATIVE, PARTIAL, NONE = ('Pass on the available Mac', 'Store only', 'Native only',
+                                      'Partial', 'Not covered')
+
+E = 'tests/core_modeling/editing.cpp'
+G = 'tests/core_modeling/engine_gaps.cpp'
+EN = 'tests/core_modeling/editing_native.cpp'
+GN = 'tests/core_modeling/engine_gaps_native.cpp'
+CN = 'tests/core_modeling/course_t3_native.cpp'
+
+# Native tests, each run at the five scales in CM2-C.
+N_TRIM = 'cm2.editing_native EditingNative::powerTrimAndCorner'
+N_FC = 'cm2.editing_native EditingNative::filletAndChamfer'
+N_OFF = 'cm2.editing_native EditingNative::offsetChain'
+N_MIR = 'cm2.editing_native EditingNative::mirror'
+N_PAT = 'cm2.editing_native EditingNative::patterns'
+N_TR = 'cm2.editing_native EditingNative::transforms'
+N_SKIP = 'cm2.engine_gaps_native EngineGapsNative::linearSkipAndEdit'
+N_CSKIP = 'cm2.engine_gaps_native EngineGapsNative::circularSkip'
+N_DISC = 'cm2.engine_gaps_native EngineGapsNative::chamferDisclosure'
+N_KEEP = 'cm2.engine_gaps_native EngineGapsNative::keepConstrainedCorner'
+N_FCASES = 'cm2.engine_gaps_native EngineGapsNative::filletCases'
+N_CONV = 'cm2.engine_gaps_native EngineGapsNative::offsetConverted'
+T1 = 'cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1)'
+T2 = 'cm2.course_t3_native CourseT3Native::tutorial2 (T3 Tutorial 2)'
+T3 = 'cm2.course_t3_native CourseT3Native::tutorial3 (T3 Tutorial 3)'
+TM = 'cm2.course_t3_native CourseT3Native::trimMethods'
+SF = 'cm2.course_t3_native CourseT3Native::splineFillets'
+OC = 'cm2.course_t3_native CourseT3Native::otherCases'
+
+# Store evidence: the engine fixture, then draft undo/redo in the native case and save/reopen.
+UNDO = 'draft undo and redo in each native case; save and reopen unchanged'
+
+
+def store(*fixtures):
+    return '; '.join(fixtures) + '; ' + UNDO
+
+
+def case(outcome, store_='', native='', note=''):
+    entry = {'outcome': outcome, 'store': store_ or 'None', 'native': native or 'None',
+             'scales': SCALES if native else 'None'}
+    if note:
+        entry['note'] = note
+    return entry
+
+
+S_PT = 'cm2.editing powerTrimAndCorner()'
+S_LINE = 'cm2.editing analytical(), extensionAndBoundaries(), constraints()'
+S_FC = 'cm2.editing filletsAndChamfers()'
+S_OFF = 'cm2.editing offsetEntities()'
+S_TP = 'cm2.editing transformsAndPatterns()'
+S_SKIP = 'cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()'
+S_KEEP = 'cm2.engine_gaps keepConstrainedCorners()'
+S_SHARED = 'cm2.engine_gaps sharedRadiusCorners()'
+S_ORDER = 'cm2.engine_gaps offsetChainOrder()'
+
+# Each row: (option cases, implementation, engine, native case paths, exact test functions,
+# expected result, prerequisites, upstream note)
+TRIM_IMPL = 'Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks'
+FC_IMPL = 'Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager'
+OFF_IMPL = 'Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager'
+TP_IMPL = 'Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers'
+
+VARIANTS = {
+    'CM-041': {
+        'Click the part of a line to remove': case(PASS, store(S_PT), N_TRIM),
+        'Circle or arc part': case(PARTIAL, store(S_PT), T1 + ' (the same removal through Trim to closest)',
+                                   'Power trim removes a circle or arc part in the engine (cm2.editing); natively the course trims circles and arcs with Trim to closest, which uses the same removal; Power trim mode itself is not run on a circle natively'),
+        'Drag a trace across entities': case(NONE, note='Power trim here removes the clicked part; the course drags a trace line across several entities (T3 p. 11). No drag trace.'),
+        'Extend or shorten by click and move': case(NONE, note='Not offered in Power trim; Dynamic extend (CM-046) extends a line to its next boundary.'),
+    },
+    'CM-042': {
+        'Lines that do not meet: extend to their corner': case(PASS, store(S_PT), N_TRIM),
+        'Crossing lines: trim to the corner': case(PASS, store(S_PT + ' (3. intersecting lines)'), OC),
+        'Line and arc or two arcs': case(STORE, store(S_PT + ' (3b line/arc, 3c arc/arc)'), note='No native case.'),
+    },
+    'CM-043': {'Line between two bounding entities': case(PASS, store(S_LINE), TM)},
+    'CM-044': {'Line beyond two bounding entities': case(PASS, store(S_LINE), TM)},
+    'CM-045': {
+        'Line': case(PASS, store(S_LINE), TM + '; ' + T1 + ' (line ends inside the radius 40 circle)'),
+        'Circle': case(PASS, store(S_PT + ' (2c)'), T1 + ' (radius 40 and radius 10 circles, Figure 3-8)'),
+        'Arc': case(PASS, store(S_PT + ' (2c)'), T1 + ' (radius 40 arcs at five lobes, step 27)'),
+        'Extend by dragging to an entity': case(NONE, note='T3 pp. 12-13: Trim to closest also extends an entity dragged to another; here extension is Dynamic extend (CM-046) and Extend to apparent intersection (CM-047).'),
+    },
+    'CM-046': {
+        'Extend a line to its next boundary': case(PASS, store(S_LINE), TM),
+        'Boundary out of reach: message or apparent intersection': case(PARTIAL, store(S_LINE), OC + ' (refused with ReferenceMissing, nothing applied)', 'With nothing beyond the clicked end the extension is refused with a message, natively; the course extends to the apparent intersection when the boundary cannot be reached, which Dynamic extend does not (Extend to apparent intersection, CM-047, does).'),
+    },
+    'CM-047': {'Boundary short of the line path': case(PASS, store(S_LINE), TM)},
+    'CM-048': {
+        'Several corners, one radius, Equal relations': case(PASS, store(S_SHARED, S_FC + ' (1)'), N_FCASES + '; ' + T2 + ' (four corners, radius 10, three Equal relations)'),
+    },
+    'CM-049': {
+        'Each fillet its own radius': case(PASS, store(S_FC), N_FC + '; ' + N_FCASES + ' (radius 4 and radius 2 fillets in one sketch)'),
+    },
+    'CM-050': {
+        'Corner vertex selected': case(PASS, store(S_FC + ' (1b)'), N_FC + '; ' + T2),
+        'Kept constrained corner': case(PASS, store(S_KEEP), N_KEEP),
+    },
+    'CM-051': {'Two arcs selected': case(PASS, store(S_FC + ' (1d, 1g)'), N_FCASES)},
+    'CM-052': {'Line and arc selected': case(PASS, store(S_FC + ' (1c, 1e, 1h, 1i)'), N_FCASES)},
+    'CM-053': {
+        'Spline/Spline': case(PASS, store(S_FC), SF + ' (corner point two splines share)'),
+        'Spline/Line': case(PASS, store(S_FC), N_FCASES),
+        'Spline/Arc': case(PASS, store(S_FC), SF + ' (corner point a spline shares with a 3 point arc)'),
+    },
+    'CM-054': {
+        'Two intersecting lines': case(PASS, store(S_FC + ' (2, 2b)'), N_FC + '; ' + T2 + ' (10 x 10 at both top corners)'),
+        'Two lines that do not intersect': case(NONE, note='T3 p. 26 allows a chamfer between nonparallel lines that do not intersect; no test covers it.'),
+    },
+    'CM-055': {'Two intersecting lines': case(PASS, store(S_FC + ' (3)'), N_FC)},
+    'CM-056': {'Two intersecting lines': case(PASS, store(S_FC + ' (4)'), N_FC)},
+    'CM-057': {
+        'Chamfer that loses a relation asks first': case(PASS, store(S_FC, 'cm2.editing constraints()'), N_DISC + '; ' + T2 + ' (the first chamfer discloses the Symmetric relation of its corner)'),
+    },
+    'CM-058': {
+        'Line': case(PASS, store(S_OFF + ' (1)'), N_OFF),
+        'Circle': case(PASS, store(S_OFF + ' (2)'), OC),
+    },
+    'CM-059': {
+        'Select chain from one entity': case(PASS, store(S_OFF + ' (3d, 3e)'), T3 + ' (one line picked, nine offset)'),
+        'Chain picked entity by entity': case(PASS, store(S_OFF + ' (3c)', S_ORDER), N_OFF + '; ' + N_CONV),
+    },
+    'CM-060': {'Reverse': case(PASS, store(S_OFF), N_OFF + '; ' + N_CONV)},
+    'CM-061': {'Bi-directional': case(PASS, store(S_OFF + ' (3, 3b)'), N_OFF + '; ' + T3)},
+    'CM-062': {'Line caps': case(PASS, store(S_OFF + ' (3)'), N_OFF + '; ' + T3)},
+    'CM-063': {'Arc caps': case(PASS, store(S_OFF + ' (3b)'), N_OFF)},
+    'CM-064': {'Base geometry made construction': case(PASS, store(S_OFF + ' (4)'), N_OFF + '; ' + T3)},
+    'CM-065': {
+        'Converted face loop': case(PASS, store(S_ORDER), N_CONV),
+        'Converted edge': case(PASS, store(S_ORDER), N_CONV),
+        'Face or edge picked in Offset Entities': case(NONE, note='A face or edge is converted first (Convert Entities, then Offset Entities); Offset Entities does not take a model face or edge directly. Offset on Surface is a 3D tool outside T3 p. 32.'),
+    },
+    'CM-066': {
+        'Two directions': case(PASS, store(S_TP + ' (1)'), N_PAT),
+        'Instances to Skip': case(PASS, store(S_SKIP), N_SKIP),
+    },
+    'CM-067': {
+        'Lines and an arc about the origin, six instances': case(PASS, store(S_TP + ' (2)'), T1 + ' (the lobe, steps 23-26)'),
+        'Circle': case(PASS, store(S_TP), N_PAT + '; ' + T1 + ' (radius 5 circle, six instances)'),
+        'Instances to Skip': case(PASS, store(S_SKIP), N_CSKIP),
+        'Display instance count': case(NONE, note='T3 p. 15 step 26: the course shows the instance count on the canvas; not offered.'),
+    },
+    'CM-068': {'Equal spacing': case(PASS, store(S_TP + ' (2)'), N_PAT + '; ' + T1)},
+    'CM-069': {
+        'Center, count and spacing entered': case(PASS, store(S_TP), N_PAT + '; ' + T1),
+        'Edit Sketch Pattern': case(PASS, store(S_SKIP), N_SKIP),
+    },
+    'CM-070': {'Copy': case(PASS, store(S_TP + ' (4)'), N_TR)},
+    'CM-071': {'Move': case(PASS, store(S_TP + ' (4)'), N_TR)},
+    'CM-072': {'Rotate': case(PASS, store(S_TP + ' (4)'), N_TR)},
+    'CM-073': {'Scale': case(PASS, store(S_TP + ' (4, 4b-4e)'), N_TR)},
+    'CM-074': {'Mirror about a centerline': case(PASS, store(S_TP + ' (3)'), N_MIR)},
+    'CM-075': {
+        'Selected entities mirrored with Symmetric relations': case(PASS, store(S_TP + ' (3, 3b-3d, 3c2)'), N_MIR + '; ' + T2 + ' (the section half and its circle, ends on the centerline shared)'),
+        'Mirror while drawing': case(NONE, note='The course turns Dynamic Mirror on before drawing, and each entity is mirrored as it is made (T3 Tutorial 2, T5 pp. 6-7). Here Dynamic Mirror runs on entities already drawn.'),
+        'A line ending on the mirror line merges with its mirror': case(NONE, note='The mirror shares the end on the mirror line but stays a second line (T3 Tutorial 2 draws the bottom and top as one line each).'),
+    },
+}
+
+FAMILY = {}
+for rid in ['CM-041', 'CM-042', 'CM-043', 'CM-044', 'CM-045', 'CM-046', 'CM-047']:
+    FAMILY[rid] = 'trim'
+for rid in ['CM-048', 'CM-049', 'CM-050', 'CM-051', 'CM-052', 'CM-053', 'CM-054', 'CM-055',
+            'CM-056', 'CM-057']:
+    FAMILY[rid] = 'treatment'
+for rid in ['CM-058', 'CM-059', 'CM-060', 'CM-061', 'CM-062', 'CM-063', 'CM-064', 'CM-065']:
+    FAMILY[rid] = 'offset'
+for n in range(66, 76):
+    FAMILY['CM-0%d' % n] = 'transform'
+
+ENGINE = {
+    'trim': ('Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), '
+             'constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed '
+             'constraint loss)'),
+    'treatment': ('Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps '
+                  'keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and '
+                  'chamfer lengths)'),
+    'offset': ('Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps '
+               'offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines '
+               'refused)'),
+    'transform': ('Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps '
+                  'instancesToSkip(), editPattern(), definitionValidation()'),
+}
+IMPL = {'trim': TRIM_IMPL, 'treatment': FC_IMPL, 'offset': OFF_IMPL, 'transform': TP_IMPL}
+EXPECTED = {
+    'trim': 'Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged',
+    'treatment': 'Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged',
+    'offset': 'Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged',
+    'transform': 'Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged',
+}
+UPSTREAM = ('Drawn operands have no upstream source; an edit whose references became ambiguous is '
+            'refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild '
+            'leaves the accepted sketch unchanged (cm2.editing upstreamFailure())')
+UPSTREAM_CONVERTED = ('Converted operands follow an upstream edit that keeps topology and are '
+                      'refused with ReferenceMissing otherwise until repaired explicitly (CM1-D, '
+                      'cm1.upstream_native); the offset of converted geometry is a drawn sketch edit '
+                      'on top (cm2.engine_gaps_native offsetConverted)')
+
+ENGINE_FUNCS = {
+    'trim': [E + ':analytical()', E + ':extensionAndBoundaries()', E + ':powerTrimAndCorner()',
+             E + ':upstreamFailure()'],
+    'treatment': [E + ':filletsAndChamfers()', G + ':keepConstrainedCorners()',
+                  G + ':sharedRadiusCorners()'],
+    'offset': [E + ':offsetEntities()', G + ':offsetChainOrder()'],
+    'transform': [E + ':transformsAndPatterns()', G + ':instancesToSkip()', G + ':editPattern()'],
+}
+
+NATIVE_FUNC = {
+    'cm2.editing_native EditingNative::': EN + ':EditingNative::',
+    'cm2.engine_gaps_native EngineGapsNative::': GN + ':EngineGapsNative::',
+    'cm2.course_t3_native CourseT3Native::': CN + ':CourseT3Native::',
+}
+
+
+def native_functions(variants):
+    found = []
+    for v in variants.values():
+        for part in v['native'].split(';'):
+            part = part.strip().split(' (')[0]
+            for prefix, path in NATIVE_FUNC.items():
+                if part.startswith(prefix):
+                    name = path + part[len(prefix):] + '()'
+                    if name not in found:
+                        found.append(name)
+    return found
+
+
+COURSE = ('T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, '
+          'edits them with the course commands and matches a kernel-free oracle '
+          '(tests/core_modeling/CourseT3.hpp)')
+
+for rid, variants in VARIANTS.items():
+    row = rows[rid]
+    family = FAMILY[rid]
+    if row.get('required_operand_cases'):
+        assert sorted(row['required_operand_cases']) == sorted(variants), rid
+    else:
+        row['required_option_cases'] = list(variants)
+    row['variant_evidence'] = variants
+    natives = native_functions(variants)
+    row['contract_status'] = ('Pass on the available Mac: edit records with source, descendants and '
+                              'removed constraints; affected constraints disclosed before Apply '
+                              '(docs/decisions/core-modeling-cm2-editing.md, '
+                              'core-modeling-cm2-native-controls.md)')
+    row['implementation_status'] = IMPL[family]
+    row['engine_verification_status'] = ENGINE[family]
+    row['storage_verification_status'] = ('Pass on the available Mac: schema-5 edit history and '
+                                          'pattern definitions (cm2.editing persistence(), '
+                                          'cm2.engine_gaps storeContract()); draft undo and redo in '
+                                          'every native case; save and reopen unchanged '
+                                          '(EditingNative::saveReopen, '
+                                          'EngineGapsNative::saveReopenAndEditAgain, '
+                                          'CourseT3Native::saveReopen)')
+    passing = [n for n, v in variants.items() if v['outcome'] == PASS]
+    others = [n for n, v in variants.items() if v['outcome'] != PASS]
+    native = 'Pass natively at ' + SCALES + ': ' + '; '.join(passing) if passing else 'Not run natively'
+    if others:
+        native += '. Not native: ' + '; '.join(others)
+    native += '. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.'
+    row['native_verification_status'] = native
+    row['native_case'] = '; '.join(natives) if natives else 'None'
+    row['exact_test_functions'] = ENGINE_FUNCS[family] + natives
+    row['expected_result'] = EXPECTED[family]
+    row['upstream_repair_scenario'] = UPSTREAM_CONVERTED if rid == 'CM-065' else UPSTREAM
+    row['prerequisites'] = ('Planar sketch (CM1); Convert Entities (CM4)' if rid == 'CM-065'
+                            else 'Planar sketch (CM1)')
+    row['full_acceptance_status'] = BLOCKED
+    counts = {}
+    for v in variants.values():
+        counts[v['outcome']] = counts.get(v['outcome'], 0) + 1
+    if not others:
+        row['acceptance_outcome'] = ('All variants pass on the available Mac (%d of %d); full '
+                                     'acceptance Blocked' % (len(passing), len(variants)))
+    else:
+        parts = ['%d %s' % (n, k[0].lower() + k[1:]) for k, n in counts.items()]
+        row['acceptance_outcome'] = 'Open on the available Mac: ' + ', '.join(parts)
+    if rid in ('CM-041', 'CM-042', 'CM-043', 'CM-044', 'CM-045', 'CM-046', 'CM-047', 'CM-048',
+               'CM-050', 'CM-053', 'CM-054', 'CM-057', 'CM-059', 'CM-061', 'CM-062', 'CM-064',
+               'CM-067', 'CM-068', 'CM-069', 'CM-075'):
+        row['course_corpus'] = COURSE
+    for path in ['tests/core_modeling/course_t3_native.cpp', 'tests/core_modeling/CourseT3.hpp',
+                 'docs/testing/core-modeling-cm2-c-course-acceptance.md',
+                 'docs/decisions/core-modeling-cm2-course-acceptance.md']:
+        if path not in row['evidence']:
+            row['evidence'].append(path)
+    rec = row['reconciliation']
+    rec['status_basis'] = ('In progress: per-variant acceptance recorded on ' + DATE +
+                           ' (CM2-C); ' + row['acceptance_outcome'] + '; full acceptance Blocked.')
+
+assert len(VARIANTS) == 35 and all(rows[r]['milestone'] == 'CM2' for r in VARIANTS)
+PATH.write_text(json.dumps(data, indent=2, ensure_ascii=True) + '\n')
+total = sum(len(v) for v in VARIANTS.values())
+passed = sum(1 for v in VARIANTS.values() for c in v.values() if c['outcome'] == PASS)
+rows_all = sum(1 for v in VARIANTS.values() if all(c['outcome'] == PASS for c in v.values()))
+print(f'{len(VARIANTS)} rows, {total} variants, {passed} pass, {rows_all} rows with all variants passing')

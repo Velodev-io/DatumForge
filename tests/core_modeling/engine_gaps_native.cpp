@@ -611,13 +611,15 @@ class EngineGapsNative : public QObject {
         int before = d.list->count();
         QVERIFY(previewApply(s, d, "Offset entities") > before);
         artifact("cm2b-offset-converted-face");
-        // One converted edge on its own, offset the other way.
+        // One converted edge on its own, offset the other way: Select chain cleared.
         QVERIFY(select(d, {mids.front()}, {20, 15}, 1));
         QVERIFY(launch(s, "sketch.op.Offset"));
         setNumber(s, "distance", "3");
+        setCheck(s, "select_chain", false);
         setCheck(s, "reverse", true);
         QVERIFY(previewApply(s, d, "Offset entities") > 0);
         setCheck(s, "reverse", false);
+        setCheck(s, "select_chain", true);
         auto done = d.finish();
         QVERIFY(done);
         auto out = sketchOf(s, converted);

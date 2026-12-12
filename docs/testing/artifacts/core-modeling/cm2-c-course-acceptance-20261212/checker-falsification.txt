@@ -1,0 +1,7 @@
+CM-053 variant_evidence removed: exit=1: AssertionError: CM-053
+CM-041 full acceptance not Blocked: exit=1: AssertionError: CM-041
+CM-045 Pass case without native evidence: exit=1: AssertionError: ('CM-045', 'Line')
+CM-075 claims all variants pass: exit=1: AssertionError: CM-075
+CM-070 required cases removed: exit=1: AssertionError: CM-070
+CM-059 names a test function that does not exist: exit=1: AssertionError: ('CM-059', 'tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial9()')
+Register restored unchanged

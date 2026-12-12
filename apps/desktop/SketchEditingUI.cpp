@@ -36,7 +36,7 @@ QStringList parameters(const QString &mode, const QString &chamferMethod, bool e
         return {"distance"};
     }
     if (mode == "Offset entities")
-        return {"distance", "reverse", "bidirectional", "make_construction"};
+        return {"distance", "select_chain", "reverse", "bidirectional", "make_construction"};
     if (mode == "Linear pattern")
         return {"count1", "spacing1", "angle1", "count2", "spacing2", "angle2"};
     if (mode == "Circular pattern") {
@@ -260,7 +260,9 @@ void SketchPanel::refreshLineEdit() {
                 editMirrorLine->addItem(label, e.id);
             if (e.kind == "Point" && !points)
                 continue;
-            if (!lineOnly(mode) || e.kind == "Line")
+            bool closestCurve =
+                mode == "Trim to closest" && (e.kind == "Circle" || e.kind == "Arc");
+            if (!lineOnly(mode) || e.kind == "Line" || closestCurve)
                 lineEditSource->addItem(label, e.id);
             if (e.kind == "Point" && lineOnly(mode))
                 continue;
@@ -335,6 +337,9 @@ QCborMap SketchPanel::sketchEditRequest() const {
                     if (value.toString() != source)
                         chain.append(value);
                 request.insert(QStringLiteral("chain"), chain);
+            } else if (editChecks["select_chain"]->isChecked()) {
+                // Select chain: one entity picked offsets every curve joined to it end to end.
+                request.insert(QStringLiteral("chain"), true);
             }
         } else if (mode == "Fillet" || mode == "Chamfer") {
             if (!more.isEmpty())
@@ -366,6 +371,9 @@ QCborMap SketchPanel::sketchEditRequest() const {
         request.insert(QStringLiteral("cap_ends"), editCaps->currentText());
     for (auto key :
          parameters(mode, editMethod->currentText(), editChecks["equal_spacing"]->isChecked())) {
+        // Select chain is sent above as the chain itself.
+        if (key == "select_chain")
+            continue;
         if (auto *check = editChecks.value(key)) {
             request.insert(key, check->isChecked());
             continue;

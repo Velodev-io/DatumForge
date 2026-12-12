@@ -950,3 +950,26 @@ commands and Edit Sketch Pattern have their own icons. `cm2.engine_gaps` passes,
 on the available Mac. See the [decision](../decisions/core-modeling-cm2-engine-gaps.md) and
 the [verification record](core-modeling-cm2-b-engine-gaps.md). The course corpus and
 per-variant acceptance stay open for CM2-C; Windows, Linux and device checks were not run.
+
+### CM2-C T3 course corpus and per-variant acceptance (12 December 2026)
+
+`cm2.course_t3_native` builds T3 Tutorials 1–3 natively with nothing seeded. Each tutorial
+is drawn on the canvas with Grid snap and edited with the course's CM2 commands: Trim to
+closest, Circular Sketch Pattern, Dynamic Mirror, fillets with equal radii, equal-distance
+chamfers with the constraint-loss confirmation, and a bidirectional chain offset with line
+caps and a construction base. Each result matches the kernel-free oracle in
+`tests/core_modeling/CourseT3.hpp` exactly, and a 10 mm extrusion matches the oracle's area.
+The test also covers Trim away inside/outside, Trim to closest on a line, Dynamic extend,
+Extend to apparent intersection, Corner on crossing lines, a circle offset, an extension
+refused out of reach, and spline/spline and spline/arc fillets. It passes 9 of 9 offscreen
+and at Cocoa 100, 125, 150, 175 and 200 % on the available Mac.
+
+Four production changes were needed: Trim to closest takes circles and arcs; a trimmed circle
+or arc loses only the picked part; Offset Entities has Select chain; and mirrors share ends on
+the mirror line. Every CM2 register row now records per-variant acceptance, and
+`tools/check_core_modeling.py` enforces it: 48 of 59 cases pass on the available Mac, and 27
+of 35 rows pass every case. CM2.a and CM2.c pass on the available Mac; CM2.b, d and e stay
+In progress. See the [decision](../decisions/core-modeling-cm2-course-acceptance.md), with
+the deviations from the course, and the
+[verification record](core-modeling-cm2-c-course-acceptance.md). Windows, Linux and device
+checks were not run.

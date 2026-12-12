@@ -3144,7 +3144,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3153,10 +3157,63 @@
           11
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 1 pass on the available Mac, 1 partial, 2 not covered; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Trim / extend, Power trim, source picked on the canvas, the part to remove clicked; exact result; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Click the part of a line to remove. Not native: Circle or arc part; Drag a trace across entities; Extend or shorten by click and move. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()",
+      "required_option_cases": [
+        "Click the part of a line to remove",
+        "Circle or arc part",
+        "Drag a trace across entities",
+        "Extend or shorten by click and move"
+      ],
+      "variant_evidence": {
+        "Click the part of a line to remove": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing powerTrimAndCorner(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::powerTrimAndCorner",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Circle or arc part": {
+          "outcome": "Partial",
+          "store": "cm2.editing powerTrimAndCorner(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1) (the same removal through Trim to closest)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)",
+          "note": "Power trim removes a circle or arc part in the engine (cm2.editing); natively the course trims circles and arcs with Trim to closest, which uses the same removal; Power trim mode itself is not run on a circle natively"
+        },
+        "Drag a trace across entities": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "Power trim here removes the clicked part; the course drags a trace line across several entities (T3 p. 11). No drag trace."
+        },
+        "Extend or shorten by click and move": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "Not offered in Power trim; Dynamic extend (CM-046) extends a line to its next boundary."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 1 pass on the available Mac, 1 partial, 2 not covered",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-042",
@@ -3187,7 +3244,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3196,10 +3257,54 @@
           12
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 2 pass on the available Mac, 1 store only; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Corner, both lines picked on the canvas, two keep-side canvas picks; exact result; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Lines that do not meet: extend to their corner; Crossing lines: trim to the corner. Not native: Line and arc or two arcs. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::otherCases()",
+      "required_option_cases": [
+        "Lines that do not meet: extend to their corner",
+        "Crossing lines: trim to the corner",
+        "Line and arc or two arcs"
+      ],
+      "variant_evidence": {
+        "Lines that do not meet: extend to their corner": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing powerTrimAndCorner(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::powerTrimAndCorner",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Crossing lines: trim to the corner": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing powerTrimAndCorner() (3. intersecting lines); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::otherCases",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Line and arc or two arcs": {
+          "outcome": "Store only",
+          "store": "cm2.editing powerTrimAndCorner() (3b line/arc, 3c arc/arc); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "None",
+          "scales": "None",
+          "note": "No native case."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::powerTrimAndCorner()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::otherCases()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 2 pass on the available Mac, 1 store only",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-043",
@@ -3232,7 +3337,11 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3242,8 +3351,38 @@
           12
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
+      },
+      "required_option_cases": [
+        "Line between two bounding entities"
+      ],
+      "variant_evidence": {
+        "Line between two bounding entities": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing analytical(), extensionAndBoundaries(), constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::trimMethods",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Line between two bounding entities. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-044",
@@ -3276,7 +3415,11 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3286,8 +3429,38 @@
           12
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
+      },
+      "required_option_cases": [
+        "Line beyond two bounding entities"
+      ],
+      "variant_evidence": {
+        "Line beyond two bounding entities": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing analytical(), extensionAndBoundaries(), constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::trimMethods",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Line beyond two bounding entities. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-045",
@@ -3320,7 +3493,11 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3331,8 +3508,61 @@
           13
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 3 pass on the available Mac, 1 not covered; full acceptance Blocked."
+      },
+      "required_option_cases": [
+        "Line",
+        "Circle",
+        "Arc",
+        "Extend by dragging to an entity"
+      ],
+      "variant_evidence": {
+        "Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing analytical(), extensionAndBoundaries(), constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::trimMethods; cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1) (line ends inside the radius 40 circle)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing powerTrimAndCorner() (2c); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1) (radius 40 and radius 10 circles, Figure 3-8)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing powerTrimAndCorner() (2c); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1) (radius 40 arcs at five lobes, step 27)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Extend by dragging to an entity": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "T3 pp. 12-13: Trim to closest also extends an entity dragged to another; here extension is Dynamic extend (CM-046) and Extend to apparent intersection (CM-047)."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Line; Circle; Arc. Not native: Extend by dragging to an entity. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 3 pass on the available Mac, 1 not covered",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-046",
@@ -3365,7 +3595,11 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3375,8 +3609,47 @@
           11
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 1 pass on the available Mac, 1 partial; full acceptance Blocked."
+      },
+      "required_option_cases": [
+        "Extend a line to its next boundary",
+        "Boundary out of reach: message or apparent intersection"
+      ],
+      "variant_evidence": {
+        "Extend a line to its next boundary": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing analytical(), extensionAndBoundaries(), constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::trimMethods",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Boundary out of reach: message or apparent intersection": {
+          "outcome": "Partial",
+          "store": "cm2.editing analytical(), extensionAndBoundaries(), constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::otherCases (refused with ReferenceMissing, nothing applied)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)",
+          "note": "With nothing beyond the clicked end the extension is refused with a message, natively; the course extends to the apparent intersection when the boundary cannot be reached, which Dynamic extend does not (Extend to apparent intersection, CM-047, does)."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Extend a line to its next boundary. Not native: Boundary out of reach: message or apparent intersection. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::otherCases()",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::otherCases()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 1 pass on the available Mac, 1 partial",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-047",
@@ -3409,7 +3682,11 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/verification.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/source-identity.json",
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/visual-review.json",
-        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json"
+        "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3420,8 +3697,38 @@
           12
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
-      }
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
+      },
+      "required_option_cases": [
+        "Boundary short of the line path"
+      ],
+      "variant_evidence": {
+        "Boundary short of the line path": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing analytical(), extensionAndBoundaries(), constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::trimMethods",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewLineEdit, desktop Trim / extend PropertyManager with canvas picks",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing analytical(), extensionAndBoundaries(), constraints(), powerTrimAndCorner() (exact intersections; descendants; disclosed constraint loss)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Boundary short of the line path. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:analytical()",
+        "tests/core_modeling/editing.cpp:extensionAndBoundaries()",
+        "tests/core_modeling/editing.cpp:powerTrimAndCorner()",
+        "tests/core_modeling/editing.cpp:upstreamFailure()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::trimMethods()"
+      ],
+      "expected_result": "Exact trimmed or extended curves with recorded descendants; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-048",
@@ -3454,7 +3761,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3464,10 +3775,38 @@
           25
         ],
         "note": "Equal radii when Dimension each fillet is cleared.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: two corner points of a drawn rectangle filleted with one radius (R4); the second arc is related Equal to the first, so one radius drives both; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Several corners, one radius, Equal relations. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()",
+      "required_option_cases": [
+        "Several corners, one radius, Equal relations"
+      ],
+      "variant_evidence": {
+        "Several corners, one radius, Equal relations": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps sharedRadiusCorners(); cm2.editing filletsAndChamfers() (1); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::filletCases; cm2.course_t3_native CourseT3Native::tutorial2 (T3 Tutorial 2) (four corners, radius 10, three Equal relations)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-049",
@@ -3496,7 +3835,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3505,10 +3848,37 @@
           25
         ],
         "note": "Individual dimensions when Dimension each fillet is selected.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Sketch Fillet on a corner point, radius 5 mm; exact radius and trimmed lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Each fillet its own radius. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()",
+      "required_option_cases": [
+        "Each fillet its own radius"
+      ],
+      "variant_evidence": {
+        "Each fillet its own radius": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::filletAndChamfer; cm2.engine_gaps_native EngineGapsNative::filletCases (radius 4 and radius 2 fillets in one sketch)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-050",
@@ -3541,7 +3911,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3550,10 +3924,46 @@
           24
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (2 of 2); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: line/line fillet on a corner point; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A). Keep constrained corners (CM2-B): a Fixed corner survives a line/line fillet as a construction virtual sharp held by an Intersection relation; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::keepConstrainedCorner()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Corner vertex selected; Kept constrained corner. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::keepConstrainedCorner()",
+      "required_option_cases": [
+        "Corner vertex selected",
+        "Kept constrained corner"
+      ],
+      "variant_evidence": {
+        "Corner vertex selected": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers() (1b); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::filletAndChamfer; cm2.course_t3_native CourseT3Native::tutorial2 (T3 Tutorial 2)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Kept constrained corner": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps keepConstrainedCorners(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::keepConstrainedCorner",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::keepConstrainedCorner()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (2 of 2); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-051",
@@ -3586,7 +3996,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3595,10 +4009,36 @@
           24
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: arc/arc fillet (R2) of two 3 point arcs picked on the canvas; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Two arcs selected. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()",
+      "required_option_cases": [
+        "Two arcs selected"
+      ],
+      "variant_evidence": {
+        "Two arcs selected": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers() (1d, 1g); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::filletCases",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-052",
@@ -3631,7 +4071,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3640,10 +4084,36 @@
           24
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: line/arc fillet (R2) of a line and the 3 point arc that starts at its end, both picked on the canvas; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Line and arc selected. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()",
+      "required_option_cases": [
+        "Line and arc selected"
+      ],
+      "variant_evidence": {
+        "Line and arc selected": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers() (1c, 1e, 1h, 1i); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::filletCases",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-053",
@@ -3676,7 +4146,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "required_operand_cases": [
         "Spline/Spline",
@@ -3690,10 +4164,47 @@
           24
         ],
         "note": "Spline/spline, spline/line and spline/arc fillets are listed.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (3 of 3); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Partial: spline/line fillet (R2) on the corner a spline shares with a line passes natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B); spline/spline and spline/arc have engine support but no native case",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Spline/Spline; Spline/Line; Spline/Arc. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::splineFillets(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()",
+      "variant_evidence": {
+        "Spline/Spline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::splineFillets (corner point two splines share)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Spline/Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::filletCases",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Spline/Arc": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::splineFillets (corner point a spline shares with a 3 point arc)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::splineFillets()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (3 of 3); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-054",
@@ -3722,7 +4233,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3731,10 +4246,46 @@
           26
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 1 pass on the available Mac, 1 not covered; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Equal distance chamfer, 5 mm; exact chamfer line; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Two intersecting lines. Not native: Two lines that do not intersect. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()",
+      "required_option_cases": [
+        "Two intersecting lines",
+        "Two lines that do not intersect"
+      ],
+      "variant_evidence": {
+        "Two intersecting lines": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers() (2, 2b); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::filletAndChamfer; cm2.course_t3_native CourseT3Native::tutorial2 (T3 Tutorial 2) (10 x 10 at both top corners)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Two lines that do not intersect": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "T3 p. 26 allows a chamfer between nonparallel lines that do not intersect; no test covers it."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 1 pass on the available Mac, 1 not covered",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-055",
@@ -3763,7 +4314,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3772,10 +4327,36 @@
           26
         ],
         "note": "Clearing Equal distance shows a second distance.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Unequal distance chamfer, 6 and 4 mm; exact chamfer line; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Two intersecting lines. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()",
+      "required_option_cases": [
+        "Two intersecting lines"
+      ],
+      "variant_evidence": {
+        "Two intersecting lines": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers() (3); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::filletAndChamfer",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-056",
@@ -3804,7 +4385,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3814,10 +4399,36 @@
           27
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Angle distance chamfer, 6 mm at 45 degrees; exact chamfer line; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Two intersecting lines. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()",
+      "required_option_cases": [
+        "Two intersecting lines"
+      ],
+      "variant_evidence": {
+        "Two intersecting lines": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers() (4); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::filletAndChamfer",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-057",
@@ -3854,7 +4465,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3864,10 +4479,38 @@
           27
         ],
         "note": "A chamfer that loses a sketch constraint asks for confirmation.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: a Sketch Chamfer that removes a Horizontal relation lists it (\"Horizontal \u00b7 Line n\") in the PropertyManager; Apply stays disabled until the user checks Remove the listed constraints; the relation is gone after Apply; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::chamferDisclosure()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Chamfer that loses a relation asks first. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::chamferDisclosure(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()",
+      "required_option_cases": [
+        "Chamfer that loses a relation asks first"
+      ],
+      "variant_evidence": {
+        "Chamfer that loses a relation asks first": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing filletsAndChamfers(); cm2.editing constraints(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::chamferDisclosure; cm2.course_t3_native CourseT3Native::tutorial2 (T3 Tutorial 2) (the first chamfer discloses the Symmetric relation of its corner)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewFilletCorners/previewChamfer, Sketch Fillet / Chamfer PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing filletsAndChamfers() and cm2.engine_gaps keepConstrainedCorners(), sharedRadiusCorners() (exact tangency, radii and chamfer lengths)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:filletsAndChamfers()",
+        "tests/core_modeling/engine_gaps.cpp:keepConstrainedCorners()",
+        "tests/core_modeling/engine_gaps.cpp:sharedRadiusCorners()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::chamferDisclosure()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()"
+      ],
+      "expected_result": "Exact tangent fillet arcs or chamfer lines with trimmed neighbours; Equal relations for one radius; constraint loss disclosed and confirmed; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-058",
@@ -3897,7 +4540,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3906,10 +4553,43 @@
           33
         ],
         "note": "Clearing chain selection offsets only the selected entity.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (2 of 2); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: single line offset 4 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Line; Circle. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::otherCases()",
+      "required_option_cases": [
+        "Line",
+        "Circle"
+      ],
+      "variant_evidence": {
+        "Line": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (1); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (2); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::otherCases",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::otherCases()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (2 of 2); full acceptance Blocked"
     },
     {
       "id": "CM-059",
@@ -3939,7 +4619,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3948,10 +4632,45 @@
           33
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (2 of 2); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: three-line chain picked in click order; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Select chain from one entity; Chain picked entity by entity. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3(); tests/core_modeling/editing_native.cpp:EditingNative::offsetChain(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()",
+      "required_option_cases": [
+        "Select chain from one entity",
+        "Chain picked entity by entity"
+      ],
+      "variant_evidence": {
+        "Select chain from one entity": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (3d, 3e); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::tutorial3 (T3 Tutorial 3) (one line picked, nine offset)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Chain picked entity by entity": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (3c); cm2.engine_gaps offsetChainOrder(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain; cm2.engine_gaps_native EngineGapsNative::offsetConverted",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (2 of 2); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-060",
@@ -3981,7 +4700,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3990,10 +4713,36 @@
           33
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Reverse direction puts the offset on the other side; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Reverse. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()",
+      "required_option_cases": [
+        "Reverse"
+      ],
+      "variant_evidence": {
+        "Reverse": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain; cm2.engine_gaps_native EngineGapsNative::offsetConverted",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-061",
@@ -4023,7 +4772,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4032,10 +4785,37 @@
           33
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: bidirectional chain and single line; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Bi-directional. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()",
+      "required_option_cases": [
+        "Bi-directional"
+      ],
+      "variant_evidence": {
+        "Bi-directional": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (3, 3b); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain; cm2.course_t3_native CourseT3Native::tutorial3 (T3 Tutorial 3)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-062",
@@ -4065,7 +4845,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4074,10 +4858,37 @@
           33
         ],
         "note": "Cap ends option.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: line end caps; exact cap lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Line caps. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()",
+      "required_option_cases": [
+        "Line caps"
+      ],
+      "variant_evidence": {
+        "Line caps": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (3); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain; cm2.course_t3_native CourseT3Native::tutorial3 (T3 Tutorial 3)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-063",
@@ -4107,7 +4918,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4116,10 +4931,35 @@
           33
         ],
         "note": "Arc cap ends option.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: arc end caps of radius 4 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Arc caps. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+      "required_option_cases": [
+        "Arc caps"
+      ],
+      "variant_evidence": {
+        "Arc caps": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (3b); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-064",
@@ -4149,7 +4989,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4158,10 +5002,37 @@
           34
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Make base construction; the base becomes construction; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Base geometry made construction. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()",
+      "required_option_cases": [
+        "Base geometry made construction"
+      ],
+      "variant_evidence": {
+        "Base geometry made construction": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing offsetEntities() (4); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::offsetChain; cm2.course_t3_native CourseT3Native::tutorial3 (T3 Tutorial 3)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::offsetChain()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial3()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-065",
@@ -4195,7 +5066,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4204,10 +5079,50 @@
           32
         ],
         "note": "Offset of model edges and faces.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 2 pass on the available Mac, 1 not covered; full acceptance Blocked."
       },
-      "native_verification_status": "Partial: Offset Entities on the converted outer loop of a model face (four converted lines picked on the canvas, offset 5 mm as one chain) and on one converted edge (3 mm, reversed) pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B); a face is converted first (Convert Entities, then Offset Entities) instead of being picked in Offset Entities; Offset on Surface is a 3D tool outside T3 p. 32",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Converted face loop; Converted edge. Not native: Face or edge picked in Offset Entities. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()",
+      "required_option_cases": [
+        "Converted face loop",
+        "Converted edge",
+        "Face or edge picked in Offset Entities"
+      ],
+      "variant_evidence": {
+        "Converted face loop": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps offsetChainOrder(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::offsetConverted",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Converted edge": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps offsetChainOrder(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::offsetConverted",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Face or edge picked in Offset Entities": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "A face or edge is converted first (Convert Entities, then Offset Entities); Offset Entities does not take a model face or edge directly. Offset on Surface is a 3D tool outside T3 p. 32."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewOffset, Offset Entities PropertyManager",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing offsetEntities() and cm2.engine_gaps offsetChainOrder() (exact offsets, mitred corners, caps; fit and offset splines refused)",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:offsetEntities()",
+        "tests/core_modeling/engine_gaps.cpp:offsetChainOrder()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()"
+      ],
+      "expected_result": "Exact offset curves with mitred corners and the chosen caps; base geometry construction when asked; undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Converted operands follow an upstream edit that keeps topology and are refused with ReferenceMissing otherwise until repaired explicitly (CM1-D, cm1.upstream_native); the offset of converted geometry is a drawn sketch edit on top (cm2.engine_gaps_native offsetConverted)",
+      "prerequisites": "Planar sketch (CM1); Convert Entities (CM4)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 2 pass on the available Mac, 1 not covered"
     },
     {
       "id": "CM-066",
@@ -4243,7 +5158,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4252,10 +5171,44 @@
           14
         ],
         "note": "First and second linear directions of a linear sketch pattern.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (2 of 2); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: 3 x 2 linear pattern at 10 and 12 mm; six circles; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A). Instances to Skip (CM2-B): a previewed instance clicked on the canvas is skipped and previewed again, and the list skips and restores another; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Two directions; Instances to Skip. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()",
+      "required_option_cases": [
+        "Two directions",
+        "Instances to Skip"
+      ],
+      "variant_evidence": {
+        "Two directions": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (1); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::patterns",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Instances to Skip": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::linearSkipAndEdit",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::patterns()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (2 of 2); full acceptance Blocked"
     },
     {
       "id": "CM-067",
@@ -4291,7 +5244,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4302,10 +5259,61 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 3 pass on the available Mac, 1 not covered; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: four instances over 360 degrees about (50, 0); exact lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A). Instances to Skip (CM2-B): one instance unchecked in the list is not created; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Lines and an arc about the origin, six instances; Circle; Instances to Skip. Not native: Display instance count. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1(); tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip()",
+      "required_option_cases": [
+        "Lines and an arc about the origin, six instances",
+        "Circle",
+        "Instances to Skip",
+        "Display instance count"
+      ],
+      "variant_evidence": {
+        "Lines and an arc about the origin, six instances": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (2); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1) (the lobe, steps 23-26)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Circle": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::patterns; cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1) (radius 5 circle, six instances)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Instances to Skip": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::circularSkip",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Display instance count": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "T3 p. 15 step 26: the course shows the instance count on the canvas; not offered."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::patterns()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 3 pass on the available Mac, 1 not covered",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-068",
@@ -4337,7 +5345,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4347,10 +5359,38 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: equal spacing, with the Angle between instances row hidden; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Equal spacing. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()",
+      "required_option_cases": [
+        "Equal spacing"
+      ],
+      "variant_evidence": {
+        "Equal spacing": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (2); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::patterns; cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::patterns()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-069",
@@ -4386,7 +5426,11 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4395,10 +5439,46 @@
           16
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (2 of 2); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Edit Sketch Pattern reopens an applied linear pattern from an instance with its stored count, spacing and skipped instances; count 4 to 5 and spacing 10 to 12 mm; instances keep their identities; again after save and reopen (count 5 to 3); Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Center, count and spacing entered; Edit Sketch Pattern. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()",
+      "required_option_cases": [
+        "Center, count and spacing entered",
+        "Edit Sketch Pattern"
+      ],
+      "variant_evidence": {
+        "Center, count and spacing entered": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::patterns; cm2.course_t3_native CourseT3Native::tutorial1 (T3 Tutorial 1)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Edit Sketch Pattern": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation(); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.engine_gaps_native EngineGapsNative::linearSkipAndEdit",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::patterns()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial1()",
+        "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (2 of 2); full acceptance Blocked",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-070",
@@ -4430,17 +5510,47 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Roadmap extension",
         "found_pages": [],
         "note": "Copy Entities is not described in this tutorial.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Copy Entities, 10 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Copy. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()",
+      "required_option_cases": [
+        "Copy"
+      ],
+      "variant_evidence": {
+        "Copy": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (4); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::transforms",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-071",
@@ -4472,17 +5582,47 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Roadmap extension",
         "found_pages": [],
         "note": "Move Entities is not described in this tutorial; the earlier automatic match was a generic word.",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Move Entities, 5 mm; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Move. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()",
+      "required_option_cases": [
+        "Move"
+      ],
+      "variant_evidence": {
+        "Move": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (4); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::transforms",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-072",
@@ -4514,17 +5654,47 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Roadmap extension",
         "found_pages": [],
         "note": "Rotate Entities is not described in this tutorial (T8 p. 44 mentions Rotate in a tip; see CM-119).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Rotate Entities, 90 degrees about the origin; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Rotate. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()",
+      "required_option_cases": [
+        "Rotate"
+      ],
+      "variant_evidence": {
+        "Rotate": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (4); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::transforms",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-073",
@@ -4556,17 +5726,47 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Roadmap extension",
         "found_pages": [],
         "note": "Scale Entities is not described in this tutorial (T8 p. 44 mentions Scale in a tip; see CM-119).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Scale Entities, factor 2 about the origin, keeping the original; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Scale. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::transforms()",
+      "required_option_cases": [
+        "Scale"
+      ],
+      "variant_evidence": {
+        "Scale": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (4, 4b-4e); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::transforms",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::transforms()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-074",
@@ -4598,7 +5798,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4607,10 +5811,36 @@
           20
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); All variants pass on the available Mac (1 of 1); full acceptance Blocked; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Mirror Entities about a picked centerline; exact, Symmetric added; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::mirror()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Mirror about a centerline. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::mirror()",
+      "required_option_cases": [
+        "Mirror about a centerline"
+      ],
+      "variant_evidence": {
+        "Mirror about a centerline": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (3); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::mirror",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::mirror()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "All variants pass on the available Mac (1 of 1); full acceptance Blocked"
     },
     {
       "id": "CM-075",
@@ -4639,7 +5869,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "tests/core_modeling/course_t3_native.cpp",
+        "tests/core_modeling/CourseT3.hpp",
+        "docs/testing/core-modeling-cm2-c-course-acceptance.md",
+        "docs/decisions/core-modeling-cm2-course-acceptance.md"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4648,10 +5882,54 @@
           7
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+        "status_basis": "In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C); Open on the available Mac: 1 pass on the available Mac, 2 not covered; full acceptance Blocked."
       },
-      "native_verification_status": "Pass natively: Dynamic Mirror about the same centerline; exact; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::mirror()"
+      "native_verification_status": "Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C): Selected entities mirrored with Symmetric relations. Not native: Mirror while drawing; A line ending on the mirror line merges with its mirror. Synthetic Qt input. Not run: Windows, Linux, input devices and assistive technology, a person at the mouse.",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::mirror(); tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()",
+      "required_option_cases": [
+        "Selected entities mirrored with Symmetric relations",
+        "Mirror while drawing",
+        "A line ending on the mirror line merges with its mirror"
+      ],
+      "variant_evidence": {
+        "Selected entities mirrored with Symmetric relations": {
+          "outcome": "Pass on the available Mac",
+          "store": "cm2.editing transformsAndPatterns() (3, 3b-3d, 3c2); draft undo and redo in each native case; save and reopen unchanged",
+          "native": "cm2.editing_native EditingNative::mirror; cm2.course_t3_native CourseT3Native::tutorial2 (T3 Tutorial 2) (the section half and its circle, ends on the centerline shared)",
+          "scales": "Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-C)"
+        },
+        "Mirror while drawing": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "The course turns Dynamic Mirror on before drawing, and each entity is mirrored as it is made (T3 Tutorial 2, T5 pp. 6-7). Here Dynamic Mirror runs on entities already drawn."
+        },
+        "A line ending on the mirror line merges with its mirror": {
+          "outcome": "Not covered",
+          "store": "None",
+          "native": "None",
+          "scales": "None",
+          "note": "The mirror shares the end on the mirror line but stays a second line (T3 Tutorial 2 draws the bottom and top as one line each)."
+        }
+      },
+      "contract_status": "Pass on the available Mac: edit records with source, descendants and removed constraints; affected constraints disclosed before Apply (docs/decisions/core-modeling-cm2-editing.md, core-modeling-cm2-native-controls.md)",
+      "implementation_status": "Production (CM2.b): src/sketch/LineEditing.cpp previewPattern/previewMirror/previewTransform, Sketch Pattern, Mirror Entities and Move Entities PropertyManagers",
+      "engine_verification_status": "Pass for scoped fixtures: cm2.editing transformsAndPatterns() and cm2.engine_gaps instancesToSkip(), editPattern(), definitionValidation()",
+      "storage_verification_status": "Pass on the available Mac: schema-5 edit history and pattern definitions (cm2.editing persistence(), cm2.engine_gaps storeContract()); draft undo and redo in every native case; save and reopen unchanged (EditingNative::saveReopen, EngineGapsNative::saveReopenAndEditAgain, CourseT3Native::saveReopen)",
+      "exact_test_functions": [
+        "tests/core_modeling/editing.cpp:transformsAndPatterns()",
+        "tests/core_modeling/engine_gaps.cpp:instancesToSkip()",
+        "tests/core_modeling/engine_gaps.cpp:editPattern()",
+        "tests/core_modeling/editing_native.cpp:EditingNative::mirror()",
+        "tests/core_modeling/course_t3_native.cpp:CourseT3Native::tutorial2()"
+      ],
+      "expected_result": "Exact instances or transformed curves with recorded definitions (patterns editable, mirrors Symmetric when dynamic); undo, redo, save and reopen unchanged",
+      "upstream_repair_scenario": "Drawn operands have no upstream source; an edit whose references became ambiguous is refused (ReferenceAmbiguous) until repaired explicitly and a failed upstream rebuild leaves the accepted sketch unchanged (cm2.editing upstreamFailure())",
+      "prerequisites": "Planar sketch (CM1)",
+      "full_acceptance_status": "Blocked: Windows and Linux native sessions, the physical 8 GB baseline, input devices and assistive technology, a person at the mouse, installed builds and deferred gates 6.1b/6.4c/7.4c",
+      "acceptance_outcome": "Open on the available Mac: 1 pass on the available Mac, 2 not covered",
+      "course_corpus": "T3 course corpus (CM2-C): cm2.course_t3_native draws T3 Tutorials 1-3 natively, edits them with the course commands and matches a kernel-free oracle (tests/core_modeling/CourseT3.hpp)"
     },
     {
       "id": "CM-076",

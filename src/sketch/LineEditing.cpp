@@ -290,6 +290,9 @@ QCborMap previewStraightLine(const Sketch &source, const QCborMap &request) {
 
 QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
     wire::keys(request, {"mode", "source", "boundaries", "pick_x", "pick_y"});
+    // Trim to closest on a circle or an arc removes the picked portion between its closest
+    // intersections, as Power trim does; the edit record keeps the method the user chose.
+    auto method = wire::text(request, "mode");
     auto id = wire::text(request, "source");
     auto e = source.entity(id);
     check(
@@ -366,7 +369,7 @@ QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
             descendants.append(child.id);
         }
         candidate.edits.append(fields({{"id", newId()},
-                                       {"mode", "Power trim"},
+                                       {"mode", method},
                                        {"source", id},
                                        {"descendants", descendants},
                                        {"removed_constraints", removed}}));
@@ -414,25 +417,13 @@ QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
                 }
                 if (trimIdx < 0)
                     trimIdx = 0;
-                if (n == 2) {
-                    double a0 = (trimIdx == 0) ? hitAngles[1] : hitAngles[0];
-                    double a1 = (trimIdx == 0) ? (hitAngles[0] + tau) : hitAngles[1];
-                    double sw = a1 - a0;
-                    auto arcId =
-                        candidate.arc(e.a, radius, std::remainder(a0, tau), sw, e.construction);
-                    descendants.append(arcId);
-                } else {
-                    for (int i = 0; i < n; ++i) {
-                        if (i == trimIdx)
-                            continue;
-                        double a0 = hitAngles[i];
-                        double a1 = (i + 1 < n) ? hitAngles[i + 1] : (hitAngles[0] + tau);
-                        double sw = a1 - a0;
-                        auto arcId =
-                            candidate.arc(e.a, radius, std::remainder(a0, tau), sw, e.construction);
-                        descendants.append(arcId);
-                    }
-                }
+                // The rest of the circle stays one arc, from the removed part's end back
+                // round to its start, as Trim to closest leaves it.
+                double a0 = hitAngles[trimIdx];
+                double a1 = (trimIdx + 1 < n) ? hitAngles[trimIdx + 1] : (hitAngles[0] + tau);
+                auto arcId = candidate.arc(e.a, radius, std::remainder(a1, tau), tau - (a1 - a0),
+                                           e.construction);
+                descendants.append(arcId);
             }
         } else {
             std::vector<double> interiorAngles;
@@ -456,10 +447,10 @@ QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
                     break;
                 }
             }
-            for (size_t i = 0; i + 1 < arcBounds.size(); ++i) {
-                if (int(i) == trimIdx)
-                    continue;
-                double a0 = arcBounds[i], a1 = arcBounds[i + 1];
+            // Only the picked part between its closest intersections goes; the arc on either
+            // side of it stays whole.
+            for (auto [a0, a1] : {std::pair{arcBounds.front(), arcBounds[trimIdx]},
+                                  std::pair{arcBounds[trimIdx + 1], arcBounds.back()}}) {
                 double sw = a1 - a0;
                 if (sw > 1e-8) {
                     auto arcId =
@@ -469,7 +460,7 @@ QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
             }
         }
         candidate.edits.append(fields({{"id", newId()},
-                                       {"mode", "Power trim"},
+                                       {"mode", method},
                                        {"source", id},
                                        {"descendants", descendants},
                                        {"removed_constraints", removed}}));
@@ -1877,6 +1868,9 @@ QCborMap previewMirror(const Sketch &source, const QCborMap &request) {
         source.entity(id);
         selected.insert(id);
     }
+    // The mirror line, selected with the entities, is its own mirror: it is not copied.
+    entities.removeAll(mirrorLineId);
+    check(!entities.empty(), "InvalidInput", "Select entities besides the mirror line");
     bool copy = !request.contains(QStringLiteral("copy")) || request.value("copy").toBool();
     check(mode != "Dynamic mirror" || copy, "InvalidInput",
           "Dynamic mirror requires copy mode to maintain symmetric relations");
@@ -1914,27 +1908,36 @@ QCborMap previewMirror(const Sketch &source, const QCborMap &request) {
     }
     PointCopies copies{candidate, source, {}};
     QCborArray descendants;
+    QSet<QString> symmetricPoints;
     for (auto eid : entities) {
         auto e = source.entity(eid);
         check(e.kind == "Line" || e.kind == "Circle" || e.kind == "Arc", "UnsupportedOperation",
               "Mirror supports lines, circles, and arcs");
         if (e.kind == "Line") {
-            auto p1 = reflectPoint(source.entity(e.a).point, lp, ld);
-            auto p2 = reflectPoint(source.entity(e.b).point, lp, ld);
-            auto pt1 = copies.point(e.a, p1), pt2 = copies.point(e.b, p2);
+            // An end on the mirror line is its own mirror: the copy shares it (T3 Tutorial 2,
+            // where the section's lines start and end on the centerline).
+            auto image = [&](const QString &id) {
+                auto p = source.entity(id).point, q = reflectPoint(p, lp, ld);
+                return length(p, q) <= 1e-12 ? id : copies.point(id, q);
+            };
+            auto pt1 = image(e.a), pt2 = image(e.b);
+            // A line along the mirror line is its own mirror.
+            if (pt1 == e.a && pt2 == e.b)
+                continue;
             descendants.append(candidate.line(pt1, pt2, e.construction));
-            if (mode == "Dynamic mirror") {
-                Constraint sym1, sym2;
-                sym1.kind = sym2.kind = "Symmetric";
-                sym1.a = e.a;
-                sym1.b = pt1;
-                sym1.third = mirrorLineId;
-                sym2.a = e.b;
-                sym2.b = pt2;
-                sym2.third = mirrorLineId;
-                candidate.constraints.push_back(sym1);
-                candidate.constraints.push_back(sym2);
-            }
+            // One Symmetric relation per mirrored point, also where two lines share it.
+            if (mode == "Dynamic mirror")
+                for (auto [from, to] : {std::pair{e.a, pt1}, std::pair{e.b, pt2}}) {
+                    if (from == to || symmetricPoints.contains(from))
+                        continue;
+                    symmetricPoints.insert(from);
+                    Constraint sym;
+                    sym.kind = "Symmetric";
+                    sym.a = from;
+                    sym.b = to;
+                    sym.third = mirrorLineId;
+                    candidate.constraints.push_back(sym);
+                }
         } else if (e.kind == "Circle") {
             auto cPt = reflectPoint(source.entity(e.a).point, lp, ld);
             auto newPtId = copies.point(e.a, cPt);
@@ -2278,6 +2281,13 @@ QCborMap previewLineEdit(const Sketch &source, const QCborMap &request) {
         return previewEditPattern(source, request);
     check(sketchEditModes().contains(mode), "UnsupportedOperation", "Unsupported sketch edit mode");
 
+    // Trim to closest also takes a circle or an arc (T3 pages 12-13, Tutorial 1 steps 21 and
+    // 27); the other straight-line methods stay line-only.
+    if (mode == "Trim to closest" && request.value("source").isString()) {
+        auto &picked = source.entity(request.value("source").toString());
+        if (picked.kind == "Circle" || picked.kind == "Arc")
+            return previewPowerTrim(source, request);
+    }
     if (lineEditModes().contains(mode))
         return previewStraightLine(source, request);
     if (mode == "Power trim")

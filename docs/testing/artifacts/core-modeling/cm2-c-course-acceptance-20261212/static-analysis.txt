@@ -1,0 +1,8 @@
+Analyzed tests/core_modeling/editing.cpp
+Analyzed apps/desktop/SketchEditingUI.cpp
+Analyzed src/sketch/LineEditing.cpp
+Analyzed tests/core_modeling/editing_native.cpp
+Analyzed tests/core_modeling/course_t3_native.cpp
+Analyzed tests/core_modeling/engine_gaps_native.cpp
+Analyzed apps/desktop/SketchPanel.cpp
+exit=0

@@ -1,0 +1,29 @@
+Trim to closest stays line-only (no circle/arc routing) (src/sketch/LineEditing.cpp):
+  cm2.editing exit=1
+  cm2_course_t3_native exit=1
+    FAIL!  : CourseT3Native::tutorial1() 'trim(s, d, "Trim to closest", {0, 40}, {40, 0}, empty)' returned FALSE. ()
+
+Arcs of the same circle are boundaries again (src/sketch/LineEditing.cpp):
+  cm2.editing exit=0
+  cm2_course_t3_native exit=0
+
+Select chain never sent (apps/desktop/SketchEditingUI.cpp):
+  cm2.editing exit=0
+  cm2_course_t3_native exit=1
+    FAIL!  : CourseT3Native::tutorial3() 'matches(*done, t, tol)' returned FALSE. ()
+
+Ends on the mirror line copied, not shared (src/sketch/LineEditing.cpp):
+  cm2.editing exit=1
+  cm2_course_t3_native exit=1
+    FAIL!  : CourseT3Native::tutorial2() 'previewApply(s, d, "Dynamic mirror")' returned FALSE. ()
+
+One Symmetric relation per line end again (src/sketch/LineEditing.cpp):
+  cm2.editing exit=1
+  cm2_course_t3_native exit=0
+
+A trimmed arc splits at every intersection again (rest not kept whole) (src/sketch/LineEditing.cpp):
+  cm2.editing exit=0
+  cm2_course_t3_native exit=1
+    FAIL!  : CourseT3Native::tutorial1() 'trim(s, d, "Trim to closest", {40 * std::cos(past), 40 * std::sin(past)}, {40 * std::cos(neck), 40 * std::sin(neck)}, empty)' returned FALSE. (lobe 2)
+
+Production diff after restore: none

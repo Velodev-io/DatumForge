@@ -1,0 +1,34 @@
+Run 1 (cm2.editing_native and cm2.engine_gaps_native; the course test's run-1 results are superseded by run 2):
+cm2_editing_native native 100 exit=0
+cm2_editing_native native 125 exit=0
+cm2_editing_native native 150 exit=0
+cm2_editing_native native 175 exit=0
+cm2_editing_native native 200 exit=0
+cm2_engine_gaps_native native 100 exit=0
+cm2_engine_gaps_native native 125 exit=0
+cm2_engine_gaps_native native 150 exit=0
+cm2_engine_gaps_native native 175 exit=0
+cm2_engine_gaps_native native 200 exit=0
+
+Run 1 cm2_course_t3_native (before the trim picks moved away from line ends):
+cm2_course_t3_native native 100 exit=0
+cm2_course_t3_native native 125 exit=0
+cm2_course_t3_native native 150 exit=0
+cm2_course_t3_native native 175 exit=0
+cm2_course_t3_native native 200 exit=1
+
+Run 2 (cm2_course_t3_native, before the falsification change):
+cm2_course_t3_native native 100 exit=0
+cm2_course_t3_native native 125 exit=0
+cm2_course_t3_native native 150 exit=0
+cm2_course_t3_native native 175 exit=0
+cm2_course_t3_native native 200 exit=0
+done
+
+Run 3 (cm2_course_t3_native, after the same-circle boundary skip was removed; final, and the logs in this folder):
+cm2_course_t3_native native 100 exit=0
+cm2_course_t3_native native 125 exit=0
+cm2_course_t3_native native 150 exit=0
+cm2_course_t3_native native 175 exit=0
+cm2_course_t3_native native 200 exit=0
+done
