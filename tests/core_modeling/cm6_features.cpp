@@ -165,7 +165,7 @@ void testTreatments() {
     double expectedEqLoss = (eqD * eqD / 2.0) * edgeLength;
     near(initialVol - volEq, expectedEqLoss, 1e-10);
 
-    // 4. Face Fillet Blocked per R1
+    // 4. A face in both face fillet sets is refused
     auto faceFilletIntent =
         fields({{"version", 1},
                 {"id", newId()},

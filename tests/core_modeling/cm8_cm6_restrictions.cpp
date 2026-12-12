@@ -464,6 +464,181 @@ void sweepGuides() {
     puts("sweep guides verified");
 }
 
+// Reference to the planar face of `shape` through `point` (metres) with normal `normal`.
+QCborMap faceRef(const TopoDS_Shape &shape, QString stage, gp_Pnt point, gp_Dir normal) {
+    for (TopExp_Explorer f(shape, TopAbs_FACE); f.More(); f.Next()) {
+        BRepAdaptor_Surface s(TopoDS::Face(f.Current()));
+        if (s.GetType() == GeomAbs_Plane && s.Plane().Axis().Direction().IsParallel(normal, 1e-9) &&
+            s.Plane().Distance(gp_Pnt(point.XYZ() * 1000.0)) < 1e-6) {
+            auto r = ref(stage, "Face");
+            r.topology = supportToken(f.Current());
+            return r.map();
+        }
+    }
+    throw std::runtime_error("face not found");
+}
+
+QCborMap fillet(QString stage, QString method, QString bodyId = {}) {
+    return fields({{"version", 1},
+                   {"id", newId()},
+                   {"kind", "Fillet"},
+                   {"target", body(stage, bodyId)},
+                   {"method", method},
+                   {"propagate_tangent", true}});
+}
+
+// Plate 80 x 60 x 10 mm and a rib along x of trapezoid cross-section (bottom b, top w, height
+// h) drawn on the x = 0 plane and extruded 80 mm, so its ends are square to its edges.
+struct Rib {
+    model::SupportDefinition definition;
+    QCborArray intents;
+    QString stage, body;
+    TopoDS_Shape shape;
+};
+
+Rib rib(double b, double w, double h) {
+    sketch::Sketch plate;
+    plate.name = "Plate";
+    plate.frame.origin = {0, 0, -0.010};
+    plate.rectangle({0, -0.030}, {0.080, 0.030});
+    sketch::Sketch section;
+    section.name = "RibSection";
+    section.frame.u = {0, 1, 0};
+    section.frame.v = {0, 0, 1};
+    section.polyline({{-b / 2, -0.001}, {b / 2, -0.001}, {w / 2, h}, {-w / 2, h}}, true);
+    Rib result;
+    result.definition = base({plate, section});
+    auto first = extrude(plate.id);
+    first.insert(QStringLiteral("direction1"), blind(0.010));
+    auto stage = first.value("id").toString();
+    auto second = extrude(section.id, "Add", body(stage));
+    second.insert(QStringLiteral("direction1"), blind(0.080));
+    result.intents = {first, second};
+    result.stage = second.value("id").toString();
+    result.body = stage;
+    auto evaluated = evaluateModeling(result.definition, result.intents);
+    CHECK(evaluated.part.bodies.size() == 1);
+    result.shape = evaluated.part.bodies[0].shape;
+    return result;
+}
+
+double cornerArea(double phi, double r) {
+    return r * r * (1 / std::tan(phi / 2) - (pi - phi) / 2);
+}
+
+void fullRound() {
+    // Parallel rib 10 mm wide, 20 mm above the plate: R = 5 mm and the round removes
+    // 2 * 80 * 25 * (1 - pi/4) mm^3.
+    for (auto [b, label] : {std::pair{0.010, "parallel"}, std::pair{0.0135, "drafted"}}) {
+        const double w = 0.010, h = 0.020;
+        auto r = rib(b, w, h);
+        const double draft = std::atan((b - w) / 2 / (h + 0.001));
+        const gp_Pnt topLeft(0.040, -w / 2, h), topRight(0.040, w / 2, h);
+        auto intent = fillet(r.stage, "FullRound", r.body);
+        intent.insert(QStringLiteral("side_faces1"),
+                      QCborArray{faceRef(r.shape, r.stage, topLeft,
+                                         gp_Dir(0, -std::cos(draft), std::sin(draft)))});
+        intent.insert(QStringLiteral("center_faces"),
+                      QCborArray{faceRef(r.shape, r.stage, topLeft, gp::DZ())});
+        intent.insert(QStringLiteral("side_faces2"),
+                      QCborArray{faceRef(r.shape, r.stage, topRight,
+                                         gp_Dir(0, std::cos(draft), std::sin(draft)))});
+        features::ModelingIntent::parse(intent);
+        auto intents = r.intents;
+        intents.append(intent);
+        auto result = evaluateModeling(r.definition, intents);
+        const auto &shape = result.part.bodies[0].shape;
+        CHECK(BRepCheck_Analyzer(shape, true).IsValid());
+        const double phi = pi / 2 + draft;
+        const double radius = w / 2 * std::tan(phi / 2);
+        const double expected = volume(r.shape) - 2 * 0.080 * cornerArea(phi, radius);
+        near(volume(shape), expected, 1e-12);
+        // The center face is consumed; the round touches the rib's mid-plane at the top.
+        bool top = false;
+        for (TopExp_Explorer f(shape, TopAbs_FACE); f.More(); f.Next()) {
+            BRepAdaptor_Surface s(TopoDS::Face(f.Current()));
+            top = top || (s.GetType() == GeomAbs_Plane &&
+                          s.Plane().Axis().Direction().IsParallel(gp::DZ(), 1e-9) &&
+                          std::abs(s.Plane().Location().Z() - h * 1000) < 1e-6);
+        }
+        CHECK(!top);
+        CHECK(distance(shape, gp_Pnt(0.040, 0, h)) < 1e-9);
+        std::printf("full round %s: R = %.6f mm\n", label, radius * 1000);
+    }
+
+    // A rib extruded with drafted ends: the corner material would survive at the ends.
+    sketch::Sketch plate;
+    plate.name = "Plate";
+    plate.rectangle({0, 0}, {0.080, 0.060});
+    sketch::Sketch ribPlan;
+    ribPlan.name = "RibPlan";
+    ribPlan.frame.origin = {0, 0, 0.010};
+    ribPlan.rectangle({0.010, 0.025}, {0.070, 0.035});
+    auto d = base({plate, ribPlan});
+    auto p = extrude(plate.id);
+    auto stage = p.value("id").toString();
+    auto drafted = extrude(ribPlan.id, "Add", body(stage));
+    drafted.insert(QStringLiteral("direction1"), blind(0.020, 5 * pi / 180));
+    auto evaluated = evaluateModeling(d, {p, drafted});
+    const auto &shape = evaluated.part.bodies[0].shape;
+    const auto ribStage = drafted.value("id").toString();
+    QCborMap side1, center, side2;
+    for (TopExp_Explorer f(shape, TopAbs_FACE); f.More(); f.Next()) {
+        BRepAdaptor_Surface s(TopoDS::Face(f.Current()));
+        if (s.GetType() != GeomAbs_Plane)
+            continue;
+        auto n = s.Plane().Axis().Direction();
+        auto r = ref(ribStage, "Face");
+        r.topology = supportToken(f.Current());
+        if (n.IsParallel(gp::DZ(), 1e-9) && s.Plane().Location().Z() > 29)
+            center = r.map();
+        else if (std::abs(n.X()) < 1e-9 && std::abs(n.Y()) > 0.9 && s.Plane().Location().Z() >= 0)
+            (gp_Vec(n).Dot(gp_Vec(0, 1, 0)) *
+                         (f.Current().Orientation() == TopAbs_REVERSED ? -1 : 1) <
+                     0
+                 ? side1
+                 : side2) = r.map();
+    }
+    auto endless = fillet(ribStage, "FullRound", stage);
+    endless.insert(QStringLiteral("side_faces1"), QCborArray{side1});
+    endless.insert(QStringLiteral("center_faces"), QCborArray{center});
+    endless.insert(QStringLiteral("side_faces2"), QCborArray{side2});
+    support_fixture::error("UnsupportedOperation",
+                           [&] { evaluateModeling(d, {p, drafted, endless}); });
+    puts("full round verified");
+}
+
+void faceFillet() {
+    // Top and side faces of a 40 x 30 x 20 mm block share one edge: the face fillet is the
+    // edge fillet of that edge, removing 40 * 16 * (1 - pi/4) mm^3 at r = 4 mm.
+    sketch::Sketch block;
+    block.rectangle({0, 0}, {0.040, 0.030});
+    auto d = base({block});
+    auto e = extrude(block.id);
+    e.insert(QStringLiteral("direction1"), blind(0.020));
+    auto stage = e.value("id").toString();
+    auto shape = evaluateModeling(d, {e}).part.bodies[0].shape;
+    auto intent = fillet(stage, "Face");
+    intent.insert(QStringLiteral("radius"), 0.004);
+    intent.insert(QStringLiteral("faces1"),
+                  QCborArray{faceRef(shape, stage, gp_Pnt(0, 0, 0.020), gp::DZ())});
+    intent.insert(QStringLiteral("faces2"),
+                  QCborArray{faceRef(shape, stage, gp_Pnt(0, 0, 0), gp::DY())});
+    features::ModelingIntent::parse(intent);
+    auto filleted = evaluateModeling(d, {e, intent}).part.bodies[0].shape;
+    near(volume(filleted), (40.0 * 30 * 20 - 40 * 16 * (1 - pi / 4)) * 1e-9, 1e-12);
+
+    // Top and bottom share no edge: refused with the R1 reason.
+    auto gap = fillet(stage, "Face");
+    gap.insert(QStringLiteral("radius"), 0.004);
+    gap.insert(QStringLiteral("faces1"),
+               QCborArray{faceRef(shape, stage, gp_Pnt(0, 0, 0.020), gp::DZ())});
+    gap.insert(QStringLiteral("faces2"),
+               QCborArray{faceRef(shape, stage, gp_Pnt(0, 0, 0), gp::DZ())});
+    support_fixture::error("UnsupportedOperation", [&] { evaluateModeling(d, {e, gap}); });
+    puts("face fillet verified");
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -474,6 +649,8 @@ int main(int argc, char **argv) {
         loftHoles();
         loftGuides();
         sweepGuides();
+        fullRound();
+        faceFillet();
         puts("PASS: cm8 cm6 restrictions");
         return 0;
     } catch (const std::exception &e) {
