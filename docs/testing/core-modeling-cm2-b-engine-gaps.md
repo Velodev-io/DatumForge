@@ -117,4 +117,14 @@ status changes; every CM2 row stays In progress.
 
 ## Hosted CI
 
-Pending: recorded after the pull request's run.
+Pull request #20, run 48943947152 on 26d029e: **success** on the first attempt.
+
+| Job | Result |
+| --- | --- |
+| Select systems | Pass |
+| Linux x86_64 (headless) | Pass, 22 min |
+| Windows x86_64 (headless) | Pass, 45 min |
+| macOS arm64 | Pass, 32 min |
+
+Hosted CI runs headless. It does not stand in for the Windows or Linux native sessions,
+which were not run.
