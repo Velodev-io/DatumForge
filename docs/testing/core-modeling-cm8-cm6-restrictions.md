@@ -52,7 +52,7 @@ are unchanged (the instance annotation on the topology is display-only).
 | Production falsification | 12 mutations, each restored from git; all 12 caught; the production diff after restore is empty ([falsification.txt](artifacts/core-modeling/cm8-cm6-restrictions-20261212/falsification.txt), [script](artifacts/core-modeling/cm8-cm6-restrictions-20261212/falsify.py.txt)). Engine: tangent length ignored, loft guides ignored, sweep stations not refined, full-round radius off by 0.1 %, disjoint face sets admitted, skip ignored, no rank 26, no instance on the topology. PropertyManager: no skip stored, face set 1 filled from set 2, a graphics pick naming no loft direction, a graphics pick ignoring empty face sets |
 | Clang static analyzer | No findings on the 17 changed `.cpp` files ([static-analysis.txt](artifacts/core-modeling/cm8-cm6-restrictions-20261212/static-analysis.txt)) |
 | Checks | `format_sources` (pinned clang-format 21.1.8), `check_source`, `check_isolation`, `check_architecture`, `check_core_modeling` and `check_specs` pass ([checks.txt](artifacts/core-modeling/cm8-cm6-restrictions-20261212/checks.txt)) |
-| Hosted CI | CI_RESULT |
+| Hosted CI | Pull request #24, run 48983155350 on `2b897f5`: success. Select systems, Windows x86_64 (29 min), macOS arm64 (33 min) and Linux x86_64 (35 min) all pass. The first run (48982183174, on `1425c8d`) failed on Windows only: MSVC refused a `Sweep.cpp` parameter named `near`, a Windows macro; it was renamed. Hosted runners are not the physical Windows, Linux or 8 GB gates |
 
 ## Native verification
 
