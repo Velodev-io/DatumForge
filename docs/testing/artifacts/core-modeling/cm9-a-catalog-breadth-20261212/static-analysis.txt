@@ -1,0 +1,7 @@
+Analyzed src/features/ModelingIntent.cpp
+Analyzed tests/core_modeling/cm9_catalog_breadth.cpp
+Analyzed tests/core_modeling/catalog_native.cpp
+Analyzed src/features/Catalogs.cpp
+Analyzed src/persistence/ProjectStore.cpp
+Analyzed apps/desktop/FeaturePanel.cpp
+exit=0

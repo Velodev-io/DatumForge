@@ -2,7 +2,7 @@
 Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
 QWARN  : CatalogNative::initTestCase() Before newProject: ready= true  outstanding= 0
 QWARN  : CatalogNative::initTestCase() After newProject: outstanding= 1  phase= 0
-QWARN  : CatalogNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "d7ce20a7-b966-46c0-8092-34b2d5aea7ef"  message= ""
+QWARN  : CatalogNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "d9b3f9e4-1f85-4021-8346-727a32e82e4b"  message= ""
 PASS   : CatalogNative::initTestCase()
 PASS   : CatalogNative::holes(ISO 4762 M3 Fine SocketHeadCapScrew)
 PASS   : CatalogNative::holes(ISO 4762 M16 Medium SocketHeadCapScrew)
@@ -27,5 +27,5 @@ PASS   : CatalogNative::holes(InchTapped #4-40 Normal TappedHole)
 PASS   : CatalogNative::editAndReopen()
 PASS   : CatalogNative::threadTable()
 PASS   : CatalogNative::cleanupTestCase()
-Totals: 24 passed, 0 failed, 0 skipped, 0 blacklisted, 28394ms
+Totals: 24 passed, 0 failed, 0 skipped, 0 blacklisted, 25676ms
 ********* Finished testing of CatalogNative *********

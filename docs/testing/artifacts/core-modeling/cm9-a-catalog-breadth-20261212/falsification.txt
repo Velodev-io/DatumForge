@@ -1,0 +1,83 @@
+== falsify.py run 2 (after the size search test was strengthened; run 1 left that mutation passing and stopped on a stale search string)
+ISO 273 M8 medium below fine -> caught
+Tap drill at the major diameter (M10) -> caught
+Metric tap drill far from D - P (M6 4.6) -> caught
+UNC tap drill below the basic minor (1/4-20 0.19) -> caught
+Counterbore not clearing the ISO 4762 head (M12 17) -> caught
+Countersink narrower than the loosest clearance (DIN 7991 M8 9) -> caught
+Clearance sizes out of order (M14 before M12) -> caught
+Unknown source cited -> caught
+Fit names not matching the clearance columns -> caught
+Head row missing from its clearance table -> caught
+stale -> FAIL
+Fit ignored: always the first clearance column -> caught
+Counterbore depth from the counterbore diameter -> caught
+Any catalog version accepted -> caught
+Nominal aliases dropped -> caught
+Size search: contains order instead of exact first -> caught
+Stored version overwritten with builtin-1 -> caught
+Hole intents resolve builtin-N labels against builtin-1 -> caught
+No rank 25 requirement for builtin-2 holes -> caught
+Edit restore with signals blocked (pre-CM9-A) -> NOT CAUGHT
+Thread table pick leaves the minor diameter -> caught
+Hole Wizard writes builtin-1 for new holes -> caught
+caught 21 of 22
+production diff after restore: empty
+
+Targeted rerun after strengthening editAndReopen (the one mutation run 2 did not catch):
+mutation: Edit restore with signals blocked (pre-CM9-A), apps/desktop/FeaturePanel.cpp
+cm9_catalog_native editAndReopen -> FAIL: holeStandard was "B18.3", expected "DIN 7991" (caught); file restored with git checkout
+
+== per-mutation results (run 2)
+- ISO 273 M8 medium below fine | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: iso273 M8: clearance fits not close < normal < loose
+- Tap drill at the major diameter (M10) | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: metric_coarse M10: tap drill not below major diameter
+- Metric tap drill far from D - P (M6 4.6) | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: metric_coarse M6: tap drill below the basic minor diameter
+- UNC tap drill below the basic minor (1/4-20 0.19) | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: unc 1/4-20: tap drill below the basic minor diameter
+- Counterbore not clearing the ISO 4762 head (M12 17) | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: iso4762: counterbores not ascending
+- Countersink narrower than the loosest clearance (DIN 7991 M8 9) | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: din7991: head diameters not ascending
+- Clearance sizes out of order (M14 before M12) | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: iso273 M12: clearance progression not monotonic
+- Unknown source cited | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: thread table npt cites unknown source Vendor catalog
+- Fit names not matching the clearance columns | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: B18.3: fit names do not match the clearance columns
+- Head row missing from its clearance table | hole-catalog-builtin-2.json (copy) | caught
+    tables FAIL :: Fail: asme_b18_3 1-1/4-7 not in inch
+- Generated table edited by hand (stale) | src/features/HoleCatalogData.inc | caught
+    tables FAIL :: Fail: HoleCatalogData.inc is stale; run tools/hole_catalog.py --write
+- Fit ignored: always the first clearance column | src/features/Catalogs.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: <repo>/tests/core_modeling/cm9_catalog_breadth.cpp:106: diameters[i - 1] < diameters[i]
+    cm9_contracts pass :: 
+- Counterbore depth from the counterbore diameter | src/features/Catalogs.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: Expected 0.012000, got 0.020000
+    cm9_contracts pass :: 
+- Any catalog version accepted | src/features/Catalogs.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: Expected UnsupportedOperation, got : 
+    cm9_contracts pass :: 
+- Nominal aliases dropped | src/features/Catalogs.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: Unsupported hole specification in builtin-2: dataset=ansi_inch standard=B18.3 type=SocketHeadCapScrew size=1/4 fit=Normal
+    cm9_contracts pass :: 
+- Size search: contains order instead of exact first | src/features/Catalogs.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: <repo>/tests/core_modeling/cm9_catalog_breadth.cpp:277: features::matchHoleSizes({"M20", "M12", "M2"}, "m2") == (QStringList{"M2", "M20"})
+    cm9_contracts pass :: 
+- Stored version overwritten with builtin-1 | src/features/ModelingIntent.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: <repo>/tests/core_modeling/cm9_catalog_breadth.cpp:320: parsed.value("version") == v2
+    cm9_contracts pass :: 
+- Hole intents resolve builtin-N labels against builtin-1 | src/features/ModelingIntent.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: Unsupported hole specification: dataset=iso standard=ISO 4762 type=SocketHeadCapScrew size=M12 fit=Medium
+    cm9_contracts pass :: 
+- No rank 25 requirement for builtin-2 holes | src/persistence/ProjectStore.cpp | caught
+    cm9_catalog_breadth FAIL :: FAIL: <repo>/tests/core_modeling/cm9_catalog_breadth.cpp:430: manifest().endsWith(";sketch-pattern-definitions=1;hole-catalog-v2=1")
+    cm9_contracts pass :: 
+- Edit restore with signals blocked (pre-CM9-A) | apps/desktop/FeaturePanel.cpp | NOT CAUGHT
+    cm9_catalog_native pass :: PASS   : CatalogNative::cleanupTestCase() | Totals: 24 passed, 0 failed, 0 skipped, 0 blacklisted, 15908ms | ********* Finished testing of CatalogNative *********
+- Thread table pick leaves the minor diameter | apps/desktop/FeaturePanel.cpp | caught
+    cm9_catalog_native FAIL :: PASS   : CatalogNative::cleanupTestCase() | Totals: 23 passed, 1 failed, 0 skipped, 0 blacklisted, 16205ms | ********* Finished testing of CatalogNative *********
+- Hole Wizard writes builtin-1 for new holes | apps/desktop/FeaturePanel.cpp | caught
+    cm9_catalog_native FAIL :: PASS   : CatalogNative::cleanupTestCase() | Totals: 3 passed, 21 failed, 0 skipped, 0 blacklisted, 2179ms | ********* Finished testing of CatalogNative *********

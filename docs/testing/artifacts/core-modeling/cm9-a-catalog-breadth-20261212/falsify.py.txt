@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""CM9-A falsification: each mutation must make at least one test fail; sources restored from git."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path.cwd()
+BUILD = ROOT / 'build/macos-debug'
+OUT = Path(sys.argv[1])
+log = []
+
+
+def run(cmd, env=None, timeout=900):
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env, timeout=timeout)
+    return p.returncode, (p.stdout + p.stderr)
+
+
+def test(names):
+    results = {}
+    for name in names:
+        if name == 'tables':
+            code, out = run([sys.executable, 'tools/hole_catalog.py'])
+        elif name.endswith('_native'):
+            env = dict(os.environ, QT_QPA_PLATFORM='offscreen')
+            code, out = run([str(BUILD / name)], env=env)
+        else:
+            code, out = run([str(BUILD / name)])
+        last = [line for line in out.splitlines() if line.strip()][-3:]
+        results[name] = ('pass' if code == 0 else 'FAIL', ' | '.join(last)[:300])
+    return results
+
+
+def mutate(title, path, old, new, targets, tests):
+    file = ROOT / path
+    text = file.read_text()
+    assert text.count(old) == 1, (title, text.count(old))
+    file.write_text(text.replace(old, new))
+    try:
+        code, out = run(['cmake', '--build', str(BUILD), '--target', *targets])
+        results = test(tests) if code == 0 else {'build': ('FAIL', out[-300:])}
+    finally:
+        subprocess.run(['git', 'checkout', '--', path], cwd=ROOT, check=True)
+    caught = any(r[0] == 'FAIL' for r in results.values())
+    log.append({'mutation': title, 'file': path, 'results': results, 'caught': caught})
+    print(title, '->', 'caught' if caught else 'NOT CAUGHT', flush=True)
+
+
+def data_mutation(title, change):
+    data = json.loads((ROOT / 'src/features/hole-catalog-builtin-2.json').read_text())
+    change(data)
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+        json.dump(data, f)
+    code, out = run([sys.executable, 'tools/hole_catalog.py', '--data', f.name])
+    os.unlink(f.name)
+    caught = code != 0
+    log.append({'mutation': title, 'file': 'hole-catalog-builtin-2.json (copy)',
+                'results': {'tables': ('FAIL' if caught else 'pass', out.strip()[-300:])},
+                'caught': caught})
+    print(title, '->', 'caught' if caught else 'NOT CAUGHT', flush=True)
+
+
+def rows(data, kind, name):
+    return data[kind][name]['rows']
+
+
+# Validator (data) mutations, on a temporary copy.
+data_mutation('ISO 273 M8 medium below fine', lambda d: rows(d, 'clearance', 'iso273')[7].__setitem__(3, 8.2))
+data_mutation('Tap drill at the major diameter (M10)', lambda d: rows(d, 'threads', 'metric_coarse')[8].__setitem__(3, 10.0))
+data_mutation('Metric tap drill far from D - P (M6 4.6)', lambda d: rows(d, 'threads', 'metric_coarse')[6].__setitem__(3, 4.6))
+data_mutation('UNC tap drill below the basic minor (1/4-20 0.19)', lambda d: rows(d, 'threads', 'unc')[9].__setitem__(3, 0.19))
+data_mutation('Counterbore not clearing the ISO 4762 head (M12 17)', lambda d: rows(d, 'heads', 'iso4762')[6].__setitem__(3, 17.0))
+data_mutation('Countersink narrower than the loosest clearance (DIN 7991 M8 9)', lambda d: rows(d, 'heads', 'din7991')[4].__setitem__(1, 9.0))
+data_mutation('Clearance sizes out of order (M14 before M12)', lambda d: rows(d, 'clearance', 'iso273').insert(9, rows(d, 'clearance', 'iso273').pop(10)))
+data_mutation('Unknown source cited', lambda d: d['threads']['npt']['sources'].append('Vendor catalog'))
+data_mutation('Fit names not matching the clearance columns', lambda d: d['standards'][4]['fits'].append('Loose'))
+data_mutation('Head row missing from its clearance table', lambda d: rows(d, 'heads', 'asme_b18_3').append(['1-1/4-7', 1.875, 1.25, 2.0]))
+
+# Stale generated table.
+inc = ROOT / 'src/features/HoleCatalogData.inc'
+saved = inc.read_text()
+inc.write_text(saved.replace('0.0068}', '0.0069}', 1))
+r = test(['tables'])
+inc.write_text(saved)
+log.append({'mutation': 'Generated table edited by hand (stale)', 'file': 'src/features/HoleCatalogData.inc',
+            'results': r, 'caught': r['tables'][0] == 'FAIL'})
+print('stale ->', r['tables'][0], flush=True)
+
+# Production mutations.
+unit = ['cm9_catalog_breadth', 'cm9_contracts']
+mutate('Fit ignored: always the first clearance column', 'src/features/Catalogs.cpp',
+       'res.diameter = row.fits[fit];', 'res.diameter = row.fits[0];', unit, unit)
+mutate('Counterbore depth from the counterbore diameter', 'src/features/Catalogs.cpp',
+       'res.counterbore_depth = headRow->headHeight;', 'res.counterbore_depth = headRow->counterbore;', unit, unit)
+mutate('Any catalog version accepted', 'src/features/Catalogs.cpp',
+       '    check(supportedHoleCatalogs().contains(catalog), "UnsupportedOperation",',
+       '    check(true || supportedHoleCatalogs().contains(catalog), "UnsupportedOperation",', unit, unit)
+mutate('Nominal aliases dropped', 'src/features/Catalogs.cpp',
+       'return query == QLatin1String(size) || (alias && *alias && query == QLatin1String(alias));',
+       'return query == QLatin1String(size);', unit, unit)
+mutate('Size search: contains order instead of exact first', 'src/features/Catalogs.cpp',
+       '    return exact + prefix + other;', '    return QStringList(sizes).filter(wanted, Qt::CaseInsensitive);', unit, unit)
+mutate('Stored version overwritten with builtin-1', 'src/features/ModelingIntent.cpp',
+       '                if (!sizing.contains(QStringLiteral("version")))\n                    sizing.insert(QStringLiteral("version"), q.catalog);',
+       '                sizing.insert(QStringLiteral("version"), QStringLiteral("builtin-1"));', unit, unit)
+mutate('Hole intents resolve builtin-N labels against builtin-1', 'src/features/ModelingIntent.cpp',
+       '                    q.catalog = version;', '                    q.catalog = features::legacyHoleCatalog();', unit, unit)
+mutate('No rank 25 requirement for builtin-2 holes', 'src/persistence/ProjectStore.cpp',
+       '                result = std::max(result, 25);', '                result = std::max(result, 24);', unit, unit)
+native = ['cm9_catalog_native']
+mutate('Edit restore with signals blocked (pre-CM9-A)', 'apps/desktop/FeaturePanel.cpp',
+       '''                    for (auto [box, key] :\n''',
+       '''                    QSignalBlocker b1(holeDataset), b2(holeStandard), b3(holeType), b4(holeSize), b5(holeFit);
+                    for (auto [box, key] :\n''', native, native)
+mutate('Thread table pick leaves the minor diameter', 'apps/desktop/FeaturePanel.cpp',
+       '        threadMinorDia->setValue(spec->minor_diameter / u);\n', '', native, native)
+mutate('Hole Wizard writes builtin-1 for new holes', 'apps/desktop/FeaturePanel.cpp',
+       '                sizing.insert(QStringLiteral("version"), q.catalog);',
+       '                sizing.insert(QStringLiteral("version"), QStringLiteral("builtin-1"));', native, native)
+
+OUT.write_text(json.dumps(log, indent=2) + '\n')
+print('caught', sum(m['caught'] for m in log), 'of', len(log))
+diff = subprocess.run(['git', 'diff', '--stat', '--', 'src', 'apps', 'tools', 'tests'], cwd=ROOT,
+                      capture_output=True, text=True).stdout
+print('production diff after restore:', diff.strip() or 'empty')
