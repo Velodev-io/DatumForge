@@ -203,19 +203,27 @@ class CatalogNative : public QObject {
 
     // Edit restores the stored selection level by level, then save and reopen.
     void editAndReopen() {
-        const Case c{"ansi_inch", "B18.3", "SocketHeadCapScrew", "5/16-18", "Normal", nullptr};
+        const Case c{"din", "DIN 7991", "CountersunkHeadScrew", "M8", "Coarse", nullptr};
         QVERIFY(openHole(c));
         QVERIFY(previewAndAccept(s));
         auto id = intents(s).last().toMap().value("id").toString();
         auto volume = measuredVolume(s);
         auto *panel = s.window->findChild<FeaturePanel *>();
-        // Leave other lists on their first entries so the restore must refill them.
+        // Move every catalog list to another dataset first, so the restore must refill each
+        // level before it can show the stored selection.
+        panel->begin("Hole");
+        QVERIFY(s.idle() && panel->active());
+        QVERIFY(choose(widget<QComboBox>(s, "holeDataset"), "ansi_inch"));
+        QCOMPARE(widget<QComboBox>(s, "holeStandard")->findText("DIN 7991"), -1);
+        panel->discard();
+        QVERIFY(s.idle());
         panel->begin("Hole", id);
         QVERIFY(s.idle() && panel->active());
-        QCOMPARE(widget<QComboBox>(s, "holeDataset")->currentText(), QString("ansi_inch"));
-        QCOMPARE(widget<QComboBox>(s, "holeStandard")->currentText(), QString("B18.3"));
-        QCOMPARE(widget<QComboBox>(s, "holeSize")->currentText(), QString("5/16-18"));
-        QCOMPARE(widget<QComboBox>(s, "holeFit")->currentText(), QString("Normal"));
+        QCOMPARE(widget<QComboBox>(s, "holeDataset")->currentText(), QString("din"));
+        QCOMPARE(widget<QComboBox>(s, "holeStandard")->currentText(), QString("DIN 7991"));
+        QCOMPARE(widget<QComboBox>(s, "holeType")->currentText(), QString("CountersunkHeadScrew"));
+        QCOMPARE(widget<QComboBox>(s, "holeSize")->currentText(), QString("M8"));
+        QCOMPARE(widget<QComboBox>(s, "holeFit")->currentText(), QString("Coarse"));
         panel->discard();
         QVERIFY(s.idle());
         saveReopen(s, "catalog-builtin-2", volume, 1e-11);
