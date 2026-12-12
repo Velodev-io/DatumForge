@@ -156,14 +156,14 @@ struct Stations {
 };
 
 gp_Pnt nearestOnPlane(const Handle(Geom_BSplineCurve) & guide, const gp_Pln &plane,
-                      const gp_Pnt &near) {
+                      const gp_Pnt &around) {
     Handle(Geom_Plane) surface = new Geom_Plane(plane);
     GeomAPI_IntCS intersection(guide, surface);
     check(intersection.IsDone() && intersection.NbPoints() > 0, "InvalidGeometry",
           "A sweep guide does not cross the profile plane along the path");
     gp_Pnt best = intersection.Point(1);
     for (int i = 2; i <= intersection.NbPoints(); ++i)
-        if (intersection.Point(i).Distance(near) < best.Distance(near))
+        if (intersection.Point(i).Distance(around) < best.Distance(around))
             best = intersection.Point(i);
     return best;
 }
