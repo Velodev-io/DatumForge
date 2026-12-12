@@ -1,0 +1,66 @@
+# CM2-D production falsification: each mutation is applied, the named tests are built and
+# run offscreen, and the file is restored from git before the next.
+import os, subprocess, pathlib
+root = pathlib.Path('<repo>')
+os.chdir(root)
+env = dict(os.environ, QT_QPA_PLATFORM='offscreen')
+mutations = [
+ ('A refused preview keeps its before-state (bug 1 fix removed)', 'apps/desktop/SketchPanel.cpp',
+  'if (!lineEditBefore.empty() && lineEditCandidate.empty()) {', 'if (false) {',
+  [('cm2_open_cases_native', ['refusedExtendThenFinish'])]),
+ ('The relation value waits for the solve (bug 2 fix removed)', 'apps/desktop/SketchPanel.cpp',
+  '                c.value = q.value;\n        } catch', '                (void)q;\n        } catch',
+  [('cm2_open_cases_native', ['radiusLabelBeforeSolve'])]),
+ ('A trace trims only the first curve it crosses', 'src/sketch/LineEditing.cpp',
+  '        ++trimmed;\n    }', '        ++trimmed;\n        break;\n    }',
+  [('cm2_open_cases', []), ('cm2_open_cases_native', ['powerTrimTrace'])]),
+ ('Click and move uses the pointer, not its projection on the line', 'src/sketch/LineEditing.cpp',
+  '    auto target = add(a, mul(d, t));', '    auto target = to;',
+  [('cm2_open_cases', []), ('cm2_open_cases_native', ['powerTrimMove'])]),
+ ('Drag to extend always extends the end', 'src/sketch/LineEditing.cpp',
+  'auto pick = add(a, mul(d, t > .5 ? .75 : .25));', 'auto pick = add(a, mul(d, .75));',
+  [('cm2_open_cases', []), ('cm2_open_cases_native', ['dragToExtend'])]),
+ ('No apparent-intersection fallback in Dynamic extend', 'src/sketch/LineEditing.cpp',
+  'if (!reach && chosen && mode == "Dynamic extend") {', 'if (false) {',
+  [('cm2_open_cases', []), ('cm2_editing', []), ('cm2_open_cases_native', ['extendApparent'])]),
+ ('A line square to the mirror line is not merged', 'src/sketch/LineEditing.cpp',
+  'if ((pt1 == e.a) != (pt2 == e.b) && std::abs(dot(direction, unit(ld))) <= 1e-12) {', 'if (false) {',
+  [('cm2_open_cases', []), ('cm2_editing', []), ('cm2_open_cases_native', ['mirrorWhileDrawing']),
+   ('cm2_course_t3_native', ['tutorial2'])]),
+ ('Display instance count is not stored', 'src/sketch/LineEditing.cpp',
+  'params.insert(QStringLiteral("display_count"), request.value("display_count").toBool());',
+  '(void)0;',
+  [('cm2_open_cases', []), ('cm2_open_cases_native', ['displayInstanceCount'])]),
+ ('Drawn curves are not mirrored (Dynamic Mirror while drawing off)', 'apps/desktop/SketchPanel.cpp',
+  'if (!dynamicMirrorLine.isEmpty() && !dynamicMirrorApplying && drawingTool) {', 'if (false) {',
+  [('cm2_open_cases_native', ['mirrorWhileDrawing'])]),
+ ('The method list is not refreshed when the method changes', 'apps/desktop/SketchPanel.cpp',
+  '                if (combo == lineEditMode)\n                    refreshLineEdit();', '',
+  [('cm2_open_cases_native', ['powerTrimCircle'])]),
+]
+out = []
+for title, path, old, new, runs in mutations:
+    text = (root/path).read_text()
+    assert text.count(old) == 1, (title, text.count(old))
+    (root/path).write_text(text.replace(old, new, 1))
+    try:
+        targets = sorted({t for t, _ in runs})
+        b = subprocess.run(['cmake', '--build', 'build/macos-debug', '--target', *targets],
+                           capture_output=True, text=True)
+        out.append(f'{title} ({path}):')
+        if b.returncode:
+            out.append('  build failed'); out.append(b.stdout[-2000:]); continue
+        for target, functions in runs:
+            r = subprocess.run([f'./build/macos-debug/{target}', *functions], capture_output=True,
+                               text=True, env=env, timeout=600)
+            out.append(f'  {target} {" ".join(functions)} exit={r.returncode}'.rstrip())
+            for line in (r.stdout + r.stderr).splitlines():
+                if line.startswith('FAIL'):
+                    out.append('    ' + line.replace(str(root), '<repo>'))
+    finally:
+        subprocess.run(['git', 'checkout', '--', path], check=True)
+    out.append('')
+diff = subprocess.run(['git', 'diff', '--stat', '--', 'src', 'apps'], capture_output=True, text=True).stdout
+out.append('Production diff after restore: ' + (diff.strip() or 'none'))
+pathlib.Path('<scratch>/falsification.txt').write_text('\n'.join(out) + '\n')
+print('\n'.join(out))

@@ -1,0 +1,30 @@
+********* Start testing of EngineGapsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : EngineGapsNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : EngineGapsNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : EngineGapsNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "aeafa91d-03a5-493a-980b-697fcb527f89"  message= ""
+PASS   : EngineGapsNative::initTestCase()
+PASS   : EngineGapsNative::iconsAndOptions()
+PASS   : EngineGapsNative::linearSkipAndEdit()
+PASS   : EngineGapsNative::circularSkip()
+PASS   : EngineGapsNative::chamferDisclosure()
+PASS   : EngineGapsNative::keepConstrainedCorner()
+PASS   : EngineGapsNative::filletCases()
+QWARN  : EngineGapsNative::offsetConverted() No line -5 -5 - 45 -5
+PASS   : EngineGapsNative::offsetConverted()
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::begin: Paint device returned engine == 0, type: 2
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setRenderHint: Painter must be active to set rendering hints
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setRenderHint: Painter must be active to set rendering hints
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::translate: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setPen: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setBrush: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::drawRoundedRect: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setBrush: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setPen: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::drawRoundedRect: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::setPen: Painter not active
+QWARN  : EngineGapsNative::saveReopenAndEditAgain() QPainter::drawRoundedRect: Painter not active
+PASS   : EngineGapsNative::saveReopenAndEditAgain()
+PASS   : EngineGapsNative::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 24284ms
+********* Finished testing of EngineGapsNative *********

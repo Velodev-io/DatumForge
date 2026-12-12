@@ -1,4 +1,8 @@
 ********* Start testing of OpenCasesNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : OpenCasesNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : OpenCasesNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : OpenCasesNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "55a9b290-9815-473d-8753-edde00d2cd9a"  message= ""
 PASS   : OpenCasesNative::initTestCase()
 PASS   : OpenCasesNative::refusedExtendThenFinish()
 PASS   : OpenCasesNative::radiusLabelBeforeSolve()
@@ -13,5 +17,5 @@ PASS   : OpenCasesNative::displayInstanceCount()
 PASS   : OpenCasesNative::mirrorWhileDrawing()
 PASS   : OpenCasesNative::saveReopen()
 PASS   : OpenCasesNative::cleanupTestCase()
-Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 9045ms
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 8569ms
 ********* Finished testing of OpenCasesNative *********

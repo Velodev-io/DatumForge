@@ -74,15 +74,24 @@ worker; the desktop sends picks, traces and options and shows what comes back.
 
 | Check | Result |
 | --- | --- |
-@@NATIVE@@
+| `cm2_open_cases_native`, Cocoa 100, 125, 150, 175 and 200 % | 14 of 14 at every scale (run 3, after the falsification change below; [logs](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/), `cm2_open_cases_native-native-*.txt`). Run 1 failed `radiusLabelBeforeSolve` at 125–200 %: `repaint()` did not paint before the labels were read, so the test now paints the canvas synchronously with `grab()`. Run 2 passed 14 of 14 at every scale |
+| `cm2_course_t3_native`, the same five scales | 9 of 9 at every scale |
+| `cm2_editing_native`, the same five scales | 10 of 10 at every scale |
+| `cm2_engine_gaps_native`, the same five scales | 10 of 10 at every scale ([summary](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/native-summary.txt), [script](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/native-run.sh.txt)) |
 | Screenshots | 100 and 200 %, twelve each ([screenshots](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/screenshots/)) |
-@@CTEST@@
-@@FALSIFY@@
-@@STATIC@@
-@@CHECKS@@
+| Full `ctest --preset macos-debug -j2` | 156 of 156 enabled tests pass in 774 s; `harness.deliberate_failure` is disabled by design ([ctest-full.txt](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/ctest-full.txt)). No test timed out. This ran before the `powerTrimCircle` change below, which touches only that test |
+| Production falsification | Ten mutations, each restored from git ([falsification.txt](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/falsification.txt), [script](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/falsify.py.txt)); the production diff after restore is empty. Each fails at least one test. Two left a native case passing: drag to extend always extending the end fails the store case (`dragExtend`) but not `dragToExtend`, whose drag is past the end anyway; and the method list not refreshed on a method change failed nothing, because `powerTrimCircle` run alone starts in Power trim. That test now starts from a line-only method and checks the circle is not offered, and the mutation fails it (run 2). After the restores, `build/macos-debug` was rebuilt and the 58 offscreen `cm1`, `cm2`, `cm5`, `module3` and sketch tests pass ([ctest-after-falsification.txt](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/ctest-after-falsification.txt)); `cm2_open_cases_native` was rerun natively at all five scales (run 3) |
+| Clang static analyzer | No findings on eight of the nine changed `.cpp` files. `src/render/SketchView.cpp` reports `cplusplus.NewDeleteLeaks` inside Qt's `invokeMethod`, reached from `SketchView::event` (line 436). That is the same pre-existing report CM1-B, CM1-C and CM1-D recorded; the code there is unchanged since `d2599ab`, and none of this change's edits are on the path ([static-analysis.txt](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/static-analysis.txt)) |
+| Checks | `format_sources`, `check_source`, `check_isolation`, `check_architecture`, `check_core_modeling` (with and without `--sources`) and `check_specs` pass ([checks.txt](artifacts/core-modeling/cm2-d-fixes-open-cases-20261212/checks.txt)) |
 | Not run | Windows, Linux, device and 8 GB resource checks. They stay Blocked, as do 6.1b/6.4c/7.4c |
 
-@@OBSERVATIONS@@
+Observations:
+
+- An earlier copy of the CM2-C run 1 logs (a `trimMethods` pick failure at 200 %, fixed in
+  CM2-C) was briefly placed in this folder by mistake. It was removed, and the four native
+  tests were run again on this branch (above).
+- `CourseT3Native::otherCases` still dismisses its refused extend before Finish Sketch, as
+  CM2-C wrote it. `refusedExtendThenFinish` covers finishing without dismissing.
 
 ## Register
 

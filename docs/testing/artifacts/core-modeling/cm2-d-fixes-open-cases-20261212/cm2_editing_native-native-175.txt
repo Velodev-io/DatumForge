@@ -1,0 +1,17 @@
+********* Start testing of EditingNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : EditingNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : EditingNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : EditingNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "1852e357-5fbc-45db-a055-1a1ed460cbd5"  message= ""
+PASS   : EditingNative::initTestCase()
+PASS   : EditingNative::controls()
+PASS   : EditingNative::filletAndChamfer()
+PASS   : EditingNative::offsetChain()
+PASS   : EditingNative::mirror()
+PASS   : EditingNative::patterns()
+PASS   : EditingNative::transforms()
+PASS   : EditingNative::powerTrimAndCorner()
+PASS   : EditingNative::saveReopen()
+PASS   : EditingNative::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 8629ms
+********* Finished testing of EditingNative *********
