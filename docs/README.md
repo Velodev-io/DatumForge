@@ -202,6 +202,10 @@ CM6 is complete on available-Mac development build; no later module was started 
 - CM2-A native controls for every sketch editing operation (11 December 2026):
   [decision](decisions/core-modeling-cm2-native-controls.md),
   [verification](testing/core-modeling-cm2-a-native-controls.md).
+- CM2-B engine gaps: Instances to Skip, editable sketch patterns (manifest rank 24), Keep
+  constrained corners, shared-radius fillets, offsets of converted geometry and command
+  icons (11 December 2026): [decision](decisions/core-modeling-cm2-engine-gaps.md),
+  [verification](testing/core-modeling-cm2-b-engine-gaps.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

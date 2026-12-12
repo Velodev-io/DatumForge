@@ -3450,7 +3450,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3462,7 +3466,8 @@
         "note": "Equal radii when Dimension each fillet is cleared.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Not covered natively: the Equal radius to an existing arc control exists but no native case exercises it"
+      "native_verification_status": "Pass natively: two corner points of a drawn rectangle filleted with one radius (R4); the second arc is related Equal to the first, so one radius drives both; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
     },
     {
       "id": "CM-049",
@@ -3532,7 +3537,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3543,8 +3552,8 @@
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Pass natively: line/line fillet on a corner point; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer()"
+      "native_verification_status": "Pass natively: line/line fillet on a corner point; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A). Keep constrained corners (CM2-B): a Fixed corner survives a line/line fillet as a construction virtual sharp held by an Intersection relation; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::filletAndChamfer(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::keepConstrainedCorner()"
     },
     {
       "id": "CM-051",
@@ -3573,7 +3582,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3584,7 +3597,8 @@
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Not covered natively: arc/arc fillet has the control but no native case"
+      "native_verification_status": "Pass natively: arc/arc fillet (R2) of two 3 point arcs picked on the canvas; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
     },
     {
       "id": "CM-052",
@@ -3613,7 +3627,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -3624,7 +3642,8 @@
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Not covered natively: line/arc fillet has the control but no native case"
+      "native_verification_status": "Pass natively: line/arc fillet (R2) of a line and the 3 point arc that starts at its end, both picked on the canvas; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
     },
     {
       "id": "CM-053",
@@ -3653,7 +3672,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "required_operand_cases": [
         "Spline/Spline",
@@ -3669,7 +3692,8 @@
         "note": "Spline/spline, spline/line and spline/arc fillets are listed.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Not covered natively: spline fillet combinations have the control but no native case"
+      "native_verification_status": "Partial: spline/line fillet (R2) on the corner a spline shares with a line passes natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B); spline/spline and spline/arc have engine support but no native case",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::filletCases()"
     },
     {
       "id": "CM-054",
@@ -3826,7 +3850,11 @@
         "docs/testing/artifacts/core-modeling/20261025T080645.353363Z/verification/preservation.json",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "implementation_scope": "Available-Mac straight-line trim/extend slice verified: five methods and explicit constraint-loss decision; finite line/circle/arc boundaries and one apparent-line support. Whole per-row course gate remains open for other curve operands, complete failure/native/resource/platform coverage and broader workflows.",
       "reconciliation": {
@@ -3838,7 +3866,8 @@
         "note": "A chamfer that loses a sketch constraint asks for confirmation.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Not newly covered: the disclosure and consent path is shared with Trim / extend, whose native evidence is the October slice; no CM2-A case produced a disclosure"
+      "native_verification_status": "Pass natively: a Sketch Chamfer that removes a Horizontal relation lists it (\"Horizontal \u00b7 Line n\") in the PropertyManager; Apply stays disabled until the user checks Remove the listed constraints; the relation is gone after Apply; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::chamferDisclosure()"
     },
     {
       "id": "CM-058",
@@ -4162,7 +4191,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4173,7 +4206,8 @@
         "note": "Offset of model edges and faces.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Not covered natively: offsetting projected edges or faces is not exercised"
+      "native_verification_status": "Partial: Offset Entities on the converted outer loop of a model face (four converted lines picked on the canvas, offset 5 mm as one chain) and on one converted edge (3 mm, reversed) pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B); a face is converted first (Convert Entities, then Offset Entities) instead of being picked in Offset Entities; Offset on Surface is a 3D tool outside T3 p. 32",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::offsetConverted()"
     },
     {
       "id": "CM-066",
@@ -4205,7 +4239,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4216,8 +4254,8 @@
         "note": "First and second linear directions of a linear sketch pattern.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Pass natively: 3 x 2 linear pattern at 10 and 12 mm; six circles; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
+      "native_verification_status": "Pass natively: 3 x 2 linear pattern at 10 and 12 mm; six circles; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A). Instances to Skip (CM2-B): a previewed instance clicked on the canvas is skipped and previewed again, and the list skips and restores another; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()"
     },
     {
       "id": "CM-067",
@@ -4249,7 +4287,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4262,8 +4304,8 @@
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Pass natively: four instances over 360 degrees about (50, 0); exact lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
+      "native_verification_status": "Pass natively: four instances over 360 degrees about (50, 0); exact lines; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A). Instances to Skip (CM2-B): one instance unchecked in the list is not created; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip()"
     },
     {
       "id": "CM-068",
@@ -4340,7 +4382,11 @@
         "tests/core_modeling/editing_contracts.cpp",
         "docs/decisions/core-modeling-cm2-native-controls.md",
         "docs/testing/core-modeling-cm2-a-native-controls.md",
-        "tests/core_modeling/editing_native.cpp"
+        "tests/core_modeling/editing_native.cpp",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "reconciliation": {
         "date": "2026-12-11",
@@ -4351,8 +4397,8 @@
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
       },
-      "native_verification_status": "Partial: centre, count and spacing are set at creation; reopening an applied pattern to edit them is not offered; Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-A)",
-      "native_case": "tests/core_modeling/editing_native.cpp:EditingNative::patterns()"
+      "native_verification_status": "Pass natively: Edit Sketch Pattern reopens an applied linear pattern from an instance with its stored count, spacing and skipped instances; count 4 to 5 and spacing 10 to 12 mm; instances keep their identities; again after save and reopen (count 5 to 3); Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B)",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit()"
     },
     {
       "id": "CM-070",
@@ -14614,14 +14660,18 @@
       "native_workflow": "cm-265-native",
       "status": "In progress",
       "evidence": [
-        "docs/testing/core-modeling-cm0-a-reconciliation.md"
+        "docs/testing/core-modeling-cm0-a-reconciliation.md",
+        "docs/decisions/core-modeling-cm2-engine-gaps.md",
+        "docs/testing/core-modeling-cm2-b-engine-gaps.md",
+        "tests/core_modeling/engine_gaps.cpp",
+        "tests/core_modeling/engine_gaps_native.cpp"
       ],
       "required_option_cases": [
         "Skip feature pattern instances (T7 p. 19)",
         "Resume a skipped instance (T7 p. 19)",
         "Skip sketch pattern instances (T3 Figure 3-10, p. 14)"
       ],
-      "implementation_status": "Scheduled; not implemented. No production code or test covers this option. Feature and sketch patterns create every instance.",
+      "implementation_status": "Sketch-pattern case implemented (CM2-B, 11 December 2026): linear and circular sketch patterns take skipped instance indices, store them in the pattern definition (manifest ;sketch-pattern-definitions=1, reader rank 24) and restore them when edited; skipped from the PropertyManager list or by clicking a previewed instance; passes in cm2.engine_gaps and natively at Cocoa 100-200 % on the available Mac. Feature-pattern cases (T7 p. 19) are not implemented: feature patterns create every instance.",
       "dependency_note": "The sketch-pattern case belongs to the CM2 sketch patterns (CM-066, CM-067); it is held here so that one row traces the option.",
       "acceptance_scope": "No per-variant acceptance; Windows, Linux, device and installed-release checks are Blocked.",
       "reconciliation": {
@@ -14637,7 +14687,9 @@
             14
           ]
         }
-      }
+      },
+      "native_verification_status": "Partial: Skip sketch pattern instances passes natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B); resuming from the list passes natively; feature-pattern cases are not implemented",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip()"
     },
     {
       "id": "CM-266",
