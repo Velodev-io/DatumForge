@@ -1,0 +1,42 @@
+import json, sys, pathlib
+root = pathlib.Path(sys.argv[1])
+p = root / "docs/research/core-modeling-coverage.json"
+d = json.loads(p.read_text())
+doc = "docs/testing/core-modeling-cm8-cm6-restrictions.md"
+dec = "docs/decisions/core-modeling-cm8-cm6-restrictions.md"
+tests = ["tests/core_modeling/cm8_cm6_restrictions.cpp", "tests/core_modeling/cm8_cm6_store.cpp",
+         "tests/core_modeling/cm8_cm6_native.cpp"]
+native = "Pass at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM8-6-A)"
+rows = {
+ "CM-215": ("Two or more sweep guide curves (CM8-6-A): station sections mapped onto the guide pierce points (similarity for two guides, affine for three, least-squares affine with a residual check for more), refined until every guide lies on the result within 1e-3 mm; non-affine guide sets are refused.", tests[:1], None),
+ "CM-216": ("Loft start/end constraints (CM8-6-A): Normal to profile and Direction vector with Reverse and a tangent length (0.01-100); Tangent to face stays UnsupportedOperation.", tests, "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::loftDirection()"),
+ "CM-219": ("Loft guide curves (CM8-6-A): several guides replace the corner pole rows of the interpolated skin; guides lie on the result within 1e-8 m.", tests[:1], None),
+ "CM-222": ("Loft sections with inner loops (CM8-6-A): outer and hole loops are lofted separately, outer lofts fused and hole lofts cut; unequal hole counts are refused.", tests[:1], None),
+ "CM-225": ("Several loft connectors (CM8-6-A): sections are split at every connector fraction and subdivided so every span matches.", tests[:1], None),
+ "CM-183": ("Face fillet of adjacent face sets promoted (CM8-6-A): the exact constant fillet of the sets' common edges, with face sets picked in the graphics area. Sets with no common edge (general rolling-ball face blend) stay R1.", tests + ["tests/core_modeling/cm6_blend_experiment.cpp"], "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::faceFillet()"),
+ "CM-184": ("Exact full round promoted for prismatic ribs (CM8-6-A): planar side and center faces, one face per set, parallel straight center edges and planar ends square to them; the round is the circle tangent to the three planes, cut with history. Curved centers, varying width, face chains and drafted ends stay R1.", tests + ["tests/core_modeling/cm6_blend_experiment.cpp"], "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::fullRound()"),
+ "CM-268": ("Hold lines remain Blocked (CM8-6-A experiment): no exact OCCT construction for a hold-line boundary was found; recorded in cm6.blend_experiment.", ["tests/core_modeling/cm6_blend_experiment.cpp"], None),
+ "CM-265": ("Feature-pattern Instances to Skip implemented (CM8-6-A): linear and circular feature patterns take skip indices i/j (manifest ;cm8-cm6-options=1, reader rank 26), skipped from the PropertyManager list or by clicking a face of a copied instance in the graphics area, resumed from the list; T7 Tutorial 1 hole pattern 8 -> 6 -> 7 holes.", tests, "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::patternSkip()"),
+}
+for e in d["entries"]:
+    if e["id"] not in rows: continue
+    text, ev, case = rows[e["id"]]
+    for x in [doc, dec] + ev:
+        if x not in e["evidence"]: e["evidence"].append(x)
+    e["cm8_6a"] = {"date": "2026-12-12", "change": text}
+    if case:
+        e["cm8_6a"]["native_case"] = case
+        e["cm8_6a"]["native"] = native
+    if e["id"] in ("CM-183", "CM-184"):
+        e["status"] = "In progress"
+        e["blocker"] = None
+        e.pop("blocker")
+        e["implementation_restriction"] = ("Supported subset only: adjacent face sets (face fillet)." if e["id"] == "CM-183" else
+            "Supported subset only: prismatic ribs with planar faces and square planar ends.") + " Other face-set blends remain R1."
+        e["reconciliation"]["status_basis"] = "In progress: the supported subset is implemented and verified on the available Mac (CM8-6-A); the general case remains R1."
+    if e["id"] == "CM-265":
+        e["implementation_status"] = e["implementation_status"].replace(" Feature-pattern cases (T7 p. 19) are not implemented: feature patterns create every instance.", " Feature-pattern cases implemented in CM8-6-A (12 December 2026): skip and resume, natively at Cocoa 100-200 % on the available Mac.")
+        e["native_verification_status"] = "Partial: sketch-pattern skip (CM2-B) and feature-pattern skip (CM8-6-A) pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac; Windows, Linux and device checks are Blocked"
+        e["native_case"] += "; tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::patternSkip()"
+        e["reconciliation"]["status_basis"] = "In progress: implemented on the available Mac; per-variant acceptance remains."
+p.write_text(json.dumps(d, indent=2) + "\n")

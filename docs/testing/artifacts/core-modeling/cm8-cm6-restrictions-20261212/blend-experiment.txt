@@ -1,0 +1,12 @@
+{"probe": "full_round_edge_fillet_sensitivity", "result": "fail", "detail": "Not exact: R*(1-0e+00) refused; R*(1-1e-12) refused; R*(1-1e-09) built; R*(1-1e-07) built (a built result keeps a sliver of the center face)"}
+{"probe": "full_round_box", "result": "pass", "detail": "R = 5.000000 mm, volume 1785.398163 mm3, analytical 1785.398163 mm3"}
+{"probe": "full_round_parallel_rib", "result": "pass", "detail": "R = 5.000000 mm, volume 63141.592654 mm3, analytical 63141.592654 mm3, error 1.46e-11 mm3, center face consumed yes"}
+{"probe": "full_round_drafted_rib", "result": "pass", "detail": "R = 5.456543 mm, volume 65968.035606 mm3, analytical 65968.035606 mm3, error 1.46e-11 mm3, center face consumed yes"}
+{"probe": "full_round_asymmetric_rib", "result": "pass", "detail": "R = 5.349634 mm, volume 65405.427180 mm3, analytical 65405.427180 mm3, error 0.00e+00 mm3, center face consumed yes"}
+{"probe": "full_round_rib_into_wall", "result": "pass", "detail": "R = 5.000000 mm, volume 87141.592654 mm3, analytical 87141.592654 mm3, error 0.00e+00 mm3, center face consumed yes"}
+{"probe": "face_fillet_adjacent", "result": "pass", "detail": "common edges 1, volume 23862.654825 mm3 (expected 23862.654825)"}
+{"probe": "full_round_tapered_in_plan", "result": "fail", "detail": "Blocked as expected: boundary edges must be parallel lines (a prismatic rib); needs a face-set rolling-ball blend"}
+{"probe": "full_round_curved_center", "result": "fail", "detail": "Blocked as expected: refused (non-planar face); a curved center face needs a face-set rolling-ball blend"}
+{"probe": "face_fillet_non_adjacent", "result": "fail", "detail": "Blocked: BRepFilletAPI_MakeFillet::Add and ChFi3d_FilBuilder accept only edges of the shape; faces without a common edge have no entry point in OCCT 7.9"}
+{"probe": "face_fillet_hold_line", "result": "fail", "detail": "Blocked: a hold line bounds the blend by a curve on a face; OCCT 7.9 edge fillets have no such constraint"}
+PASS: 0 failing probe(s) of the promotable set

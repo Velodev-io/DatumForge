@@ -1,0 +1,339 @@
+Test project <repo>/build/macos-debug
+        Start 123: cm8.cm6_native
+        Start  59: module11.benchmarks
+  1/164 Test #123: cm8.cm6_native ...................   Passed   12.90 sec
+        Start 117: cm5.drawn_courses
+  2/164 Test #117: cm5.drawn_courses ................   Passed   93.11 sec
+        Start  78: cm5.course_mutations
+  3/164 Test  #78: cm5.course_mutations .............   Passed  117.01 sec
+        Start 118: cm5.course_rows
+  4/164 Test #118: cm5.course_rows ..................   Passed   57.62 sec
+        Start 127: cm2.course_t3_native
+  5/164 Test #127: cm2.course_t3_native .............   Passed   20.53 sec
+        Start  40: module5.b2
+  6/164 Test  #40: module5.b2 .......................   Passed  116.18 sec
+        Start 126: cm2.engine_gaps_native
+  7/164 Test #126: cm2.engine_gaps_native ...........   Passed   19.96 sec
+        Start 131: cm1.relation_rows_native
+  8/164 Test #131: cm1.relation_rows_native .........   Passed   21.33 sec
+        Start 116: cm5.workflow_contracts
+  9/164 Test  #59: module11.benchmarks ..............   Passed  472.04 sec
+        Start 124: cm9.catalog_native
+ 10/164 Test #124: cm9.catalog_native ...............   Passed   16.41 sec
+        Start 163: parity.workspace
+ 11/164 Test #116: cm5.workflow_contracts ...........   Passed   61.70 sec
+        Start 130: cm1.upstream_native
+ 12/164 Test #130: cm1.upstream_native ..............   Passed    7.99 sec
+        Start  51: module8.drawing
+ 13/164 Test #163: parity.workspace .................   Passed   51.66 sec
+        Start  75: cm5.course_t5
+ 14/164 Test  #75: cm5.course_t5 ....................   Passed    9.94 sec
+        Start 129: cm1.picking_native
+ 15/164 Test #129: cm1.picking_native ...............   Passed    8.44 sec
+        Start 122: cm1.spline_native
+ 16/164 Test #122: cm1.spline_native ................   Passed    7.38 sec
+        Start 125: cm2.editing_native
+ 17/164 Test #125: cm2.editing_native ...............   Passed    6.05 sec
+        Start 119: cm1.model_edge_native
+ 18/164 Test #119: cm1.model_edge_native ............   Passed    8.94 sec
+        Start  56: module10.crash_matrix
+ 19/164 Test  #51: module8.drawing ..................   Passed   58.88 sec
+        Start 121: cm1.conic_native
+ 20/164 Test #121: cm1.conic_native .................   Passed    4.98 sec
+        Start 128: cm2.open_cases_native
+ 21/164 Test #128: cm2.open_cases_native ............   Passed    5.73 sec
+        Start 120: cm1.analytic_native
+ 22/164 Test #120: cm1.analytic_native ..............   Passed    5.80 sec
+        Start 146: cm3.completion_contracts
+ 23/164 Test  #56: module10.crash_matrix ............   Passed   37.99 sec
+        Start  18: module2.crash_matrix
+ 24/164 Test #146: cm3.completion_contracts .........   Passed   21.68 sec
+        Start 115: cm4.workflow_contracts
+ 25/164 Test  #18: module2.crash_matrix .............   Passed   35.54 sec
+        Start 134: cm8.ui
+ 26/164 Test #115: cm4.workflow_contracts ...........   Passed   37.21 sec
+        Start  81: cm8.cm6_store
+ 27/164 Test #134: cm8.ui ...........................   Passed    9.81 sec
+        Start 150: cm2.editing_contracts
+ 28/164 Test  #81: cm8.cm6_store ....................   Passed    2.61 sec
+        Start 158: parity.suppression
+ 29/164 Test #158: parity.suppression ...............   Passed    5.22 sec
+        Start  32: module4.line_chain
+ 30/164 Test  #32: module4.line_chain ...............   Passed    2.57 sec
+        Start  62: cm1.contracts
+ 31/164 Test #150: cm2.editing_contracts ............   Passed   11.66 sec
+        Start  49: module7.b3
+ 32/164 Test  #62: cm1.contracts ....................   Passed   15.08 sec
+        Start 110: cm1.conic_conversion
+ 33/164 Test #110: cm1.conic_conversion .............   Passed    2.12 sec
+        Start 155: cm1.rectangle_contracts
+ 34/164 Test  #49: module7.b3 .......................   Passed   14.67 sec
+        Start 154: cm1.slot_contracts
+ 35/164 Test #154: cm1.slot_contracts ...............   Passed   11.32 sec
+        Start 156: module12.contracts
+ 36/164 Test #155: cm1.rectangle_contracts ..........   Passed   13.93 sec
+        Start 143: cm3.dimension_contracts
+ 37/164 Test #156: module12.contracts ...............   Passed    4.45 sec
+        Start 108: cm1.model_edge_operands
+ 38/164 Test #108: cm1.model_edge_operands ..........   Passed    2.12 sec
+        Start  45: module6.open_cad_file
+ 39/164 Test  #45: module6.open_cad_file ............   Passed    1.63 sec
+        Start 164: mcp.slice1
+ 40/164 Test #164: mcp.slice1 .......................   Passed    1.66 sec
+        Start 153: cm1.curve_contracts
+ 41/164 Test #143: cm3.dimension_contracts ..........   Passed   11.68 sec
+        Start 151: cm1.pointer_contracts
+ 42/164 Test #153: cm1.curve_contracts ..............   Passed    8.62 sec
+        Start 109: cm1.analytic_conversion
+ 43/164 Test #109: cm1.analytic_conversion ..........   Passed    1.61 sec
+        Start  95: cm9.catalog_breadth
+ 44/164 Test  #95: cm9.catalog_breadth ..............   Passed    1.51 sec
+        Start 162: parity.support_rollback
+ 45/164 Test #151: cm1.pointer_contracts ............   Passed    8.11 sec
+        Start 161: parity.support_suppression
+ 46/164 Test #162: parity.support_rollback ..........   Passed    1.61 sec
+        Start 111: cm1.relation_rows
+ 47/164 Test #161: parity.support_suppression .......   Passed    1.46 sec
+        Start 133: cm7.workflow_contracts
+ 48/164 Test #111: cm1.relation_rows ................   Passed    1.14 sec
+        Start 114: cm4.datum_contracts
+ 49/164 Test #133: cm7.workflow_contracts ...........   Passed    3.72 sec
+        Start 132: cm6.workflow_contracts
+ 50/164 Test #114: cm4.datum_contracts ..............   Passed    3.95 sec
+        Start 159: parity.names
+ 51/164 Test #159: parity.names .....................   Passed    1.39 sec
+        Start  27: module3.interaction
+ 52/164 Test  #27: module3.interaction ..............   Passed    3.66 sec
+        Start 160: parity.relations
+ 53/164 Test #160: parity.relations .................   Passed    1.23 sec
+        Start  76: cm5.course_t6
+ 54/164 Test  #76: cm5.course_t6 ....................   Passed    0.91 sec
+        Start  35: module4.lifecycle
+ 55/164 Test  #35: module4.lifecycle ................   Passed    5.29 sec
+        Start  77: cm5.course_generated
+ 56/164 Test  #77: cm5.course_generated .............   Passed    0.82 sec
+        Start 136: cm1.rectangles
+ 57/164 Test #136: cm1.rectangles ...................   Passed    4.49 sec
+        Start 139: cm1.pierce
+ 58/164 Test #132: cm6.workflow_contracts ...........   Passed   22.16 sec
+        Start  50: module7.contracts
+ 59/164 Test #139: cm1.pierce .......................   Passed    4.17 sec
+        Start 148: cm2.open_cases
+ 60/164 Test #148: cm2.open_cases ...................   Passed    0.51 sec
+        Start 145: cm3.completion
+ 61/164 Test  #50: module7.contracts ................   Passed    2.75 sec
+        Start  87: cm5.store
+ 62/164 Test #145: cm3.completion ...................   Passed    2.74 sec
+        Start  71: cm7.store
+ 63/164 Test  #87: cm5.store ........................   Passed    2.54 sec
+        Start  44: module6.contracts
+ 64/164 Test  #71: cm7.store ........................   Passed    2.24 sec
+        Start  24: module3.gestures
+ 65/164 Test  #44: module6.contracts ................   Passed    3.14 sec
+        Start 107: cm5.topology_follow
+ 66/164 Test  #24: module3.gestures .................   Passed    2.34 sec
+        Start  88: cm5.repair
+ 67/164 Test #107: cm5.topology_follow ..............   Passed    0.62 sec
+        Start  26: module3.all_arcs
+ 68/164 Test  #26: module3.all_arcs .................   Passed    2.10 sec
+        Start  41: module5.lifecycle
+ 69/164 Test  #88: cm5.repair .......................   Passed    3.55 sec
+        Start  85: cm5.transport
+ 70/164 Test  #41: module5.lifecycle ................   Passed    2.86 sec
+        Start  91: cm8.store
+ 71/164 Test  #85: cm5.transport ....................   Passed    2.30 sec
+        Start 105: cm4.support_store
+ 72/164 Test  #91: cm8.store ........................   Passed    1.35 sec
+        Start  80: cm8.cm6_restrictions
+ 73/164 Test  #80: cm8.cm6_restrictions .............   Passed    1.82 sec
+        Start  52: module8.contracts
+ 74/164 Test #105: cm4.support_store ................   Passed    4.05 sec
+        Start  72: cm7.review
+ 75/164 Test  #52: module8.contracts ................   Passed    2.53 sec
+        Start  57: module10.hardening
+ 76/164 Test  #72: cm7.review .......................   Passed    1.50 sec
+        Start  25: module3.arcs
+ 77/164 Test  #25: module3.arcs .....................   Passed    1.68 sec
+        Start  90: cm6.store
+ 78/164 Test  #57: module10.hardening ...............   Passed    2.65 sec
+        Start 137: cm1.slots
+ 79/164 Test  #90: cm6.store ........................   Passed    1.50 sec
+        Start  23: module3.shapeEditing
+ 80/164 Test #137: cm1.slots ........................   Passed    2.35 sec
+        Start 152: cm1.pierce_contracts
+ 81/164 Test  #23: module3.shapeEditing .............   Passed    1.57 sec
+        Start  93: cm8.review
+ 82/164 Test  #93: cm8.review .......................   Passed    1.42 sec
+        Start  74: cm5.features
+ 83/164 Test #152: cm1.pierce_contracts .............   Passed    2.24 sec
+        Start 141: cm3.associated_dimensions
+ 84/164 Test  #74: cm5.features .....................   Passed    1.79 sec
+        Start  34: module4.persistence
+ 85/164 Test #141: cm3.associated_dimensions ........   Passed    1.86 sec
+        Start  92: cm8.repair
+ 86/164 Test  #92: cm8.repair .......................   Passed    1.11 sec
+        Start  82: cm8.features
+ 87/164 Test  #34: module4.persistence ..............   Passed    2.28 sec
+        Start  48: module7.persistence
+ 88/164 Test  #82: cm8.features .....................   Passed    1.08 sec
+        Start  36: module4.variants
+ 89/164 Test  #48: module7.persistence ..............   Passed    1.93 sec
+        Start  16: module2.storage
+ 90/164 Test  #36: module4.variants .................   Passed    2.37 sec
+        Start  22: module3.input
+ 91/164 Test  #16: module2.storage ..................   Passed    2.31 sec
+        Start  17: module2.worker_lifecycle
+ 92/164 Test  #22: module3.input ....................   Passed    1.53 sec
+        Start  55: module9.interaction
+ 93/164 Test  #17: module2.worker_lifecycle .........   Passed    1.95 sec
+        Start  83: cm9.features
+ 94/164 Test  #55: module9.interaction ..............   Passed    1.70 sec
+        Start  14: module1.contracts
+ 95/164 Test  #83: cm9.features .....................   Passed    1.17 sec
+        Start  21: module3.persistence
+ 96/164 Test  #14: module1.contracts ................   Passed    1.92 sec
+        Start  30: module4.workspace
+ 97/164 Test  #21: module3.persistence ..............   Passed    1.39 sec
+        Start  97: cm9.repair
+ 98/164 Test  #30: module4.workspace ................   Passed    1.54 sec
+        Start 135: cm9.ui
+ 99/164 Test  #97: cm9.repair .......................   Passed    1.06 sec
+        Start 142: cm3.dimensions
+100/164 Test #142: cm3.dimensions ...................   Passed    1.12 sec
+        Start 144: cm3.dimension_identity
+101/164 Test #144: cm3.dimension_identity ...........   Passed    0.93 sec
+        Start  39: module5.persistence
+102/164 Test  #39: module5.persistence ..............   Passed    1.12 sec
+        Start  58: module10.contracts
+103/164 Test  #58: module10.contracts ...............   Passed    1.28 sec
+        Start 100: cm4.store
+104/164 Test #100: cm4.store ........................   Passed    0.90 sec
+        Start  61: cm1.relations
+105/164 Test #135: cm9.ui ...........................   Passed    6.34 sec
+        Start 113: cm4.support_transport
+106/164 Test  #61: cm1.relations ....................   Passed    1.22 sec
+        Start 149: cm2.engine_gaps
+107/164 Test #149: cm2.engine_gaps ..................   Passed    0.95 sec
+        Start  43: module6.persistence
+108/164 Test #113: cm4.support_transport ............   Passed    2.02 sec
+        Start 147: cm2.editing
+109/164 Test  #43: module6.persistence ..............   Passed    1.06 sec
+        Start  70: cm7.curves
+110/164 Test  #70: cm7.curves .......................   Passed    0.82 sec
+        Start  60: cm6.blend_experiment
+111/164 Test  #60: cm6.blend_experiment .............   Passed    0.10 sec
+        Start  31: module4.tool_selection
+112/164 Test #147: cm2.editing ......................   Passed    1.75 sec
+        Start  19: module2.dispatch
+113/164 Test  #31: module4.tool_selection ...........   Passed    0.65 sec
+        Start  73: cm5.profiles
+114/164 Test  #73: cm5.profiles .....................   Passed    0.59 sec
+        Start   6: storage.crash_matrix
+115/164 Test  #19: module2.dispatch .................   Passed    0.82 sec
+        Start 140: cm1.intent
+116/164 Test   #6: storage.crash_matrix .............   Passed    0.59 sec
+        Start  67: cm8.contracts
+117/164 Test  #67: cm8.contracts ....................   Passed    0.02 sec
+        Start 157: parity.history
+118/164 Test #140: cm1.intent .......................   Passed    0.68 sec
+        Start  69: cm7.solver
+119/164 Test #157: parity.history ...................   Passed    0.43 sec
+        Start 138: cm1.curves
+120/164 Test  #69: cm7.solver .......................   Passed    0.54 sec
+        Start  33: module4.geometry
+121/164 Test #138: cm1.curves .......................   Passed    0.63 sec
+        Start  28: module3.solver
+122/164 Test  #33: module4.geometry .................   Passed    0.70 sec
+        Start  84: cm5.worker
+123/164 Test  #28: module3.solver ...................   Passed    0.48 sec
+        Start  38: module5.engine
+124/164 Test  #84: cm5.worker .......................   Passed    0.33 sec
+        Start  42: module6.exchange
+125/164 Test  #38: module5.engine ...................   Passed    0.68 sec
+        Start 104: cm4.support_engine
+126/164 Test  #42: module6.exchange .................   Passed    0.66 sec
+        Start  94: cm9.store
+127/164 Test #104: cm4.support_engine ...............   Passed    0.82 sec
+        Start  54: module9.privacy
+128/164 Test  #54: module9.privacy ..................   Passed    0.66 sec
+        Start  96: cm9.catalog_tables
+129/164 Test  #96: cm9.catalog_tables ...............   Passed    0.05 sec
+        Start  89: cm6.review
+130/164 Test  #94: cm9.store ........................   Passed    1.39 sec
+        Start  66: cm7.contracts
+131/164 Test  #66: cm7.contracts ....................   Passed    0.40 sec
+        Start  47: module7.geometry
+132/164 Test  #47: module7.geometry .................   Passed    0.56 sec
+        Start   8: cad.sketch_solver
+133/164 Test   #8: cad.sketch_solver ................   Passed    0.37 sec
+        Start  53: module8.geometry
+134/164 Test  #89: cm6.review .......................   Passed    1.44 sec
+        Start 102: cm4.support_geometry
+135/164 Test  #53: module8.geometry .................   Passed    0.60 sec
+        Start  68: cm9.contracts
+136/164 Test #102: cm4.support_geometry .............   Passed    0.55 sec
+        Start 106: cm4.support_evolution
+137/164 Test  #68: cm9.contracts ....................   Passed    0.39 sec
+        Start 103: cm4.support_convert
+138/164 Test #106: cm4.support_evolution ............   Passed    0.59 sec
+        Start  65: cm6.contracts
+139/164 Test  #65: cm6.contracts ....................   Passed    0.02 sec
+        Start  46: module7.model
+140/164 Test #103: cm4.support_convert ..............   Passed    0.56 sec
+        Start  12: isolation.research
+141/164 Test  #46: module7.model ....................   Passed    0.52 sec
+        Start 112: cm4.support_worker
+142/164 Test  #12: isolation.research ...............   Passed    0.25 sec
+        Start  64: cm5.intent
+143/164 Test #112: cm4.support_worker ...............   Passed    0.36 sec
+        Start   9: cad.rigid_mates
+144/164 Test  #64: cm5.intent .......................   Passed    0.38 sec
+        Start  86: cm5.records
+145/164 Test   #9: cad.rigid_mates ..................   Passed    0.23 sec
+        Start  79: cm6.features
+146/164 Test  #86: cm5.records ......................   Passed    0.39 sec
+        Start  10: native.process_transport
+147/164 Test  #10: native.process_transport .........   Passed    0.22 sec
+        Start  37: module5.plan
+148/164 Test  #37: module5.plan .....................   Passed    0.41 sec
+        Start  99: cm4.plan
+149/164 Test  #79: cm6.features .....................   Passed    0.96 sec
+        Start 101: cm4.support_model
+150/164 Test  #99: cm4.plan .........................   Passed    0.44 sec
+        Start   7: cad.geometry_topology
+151/164 Test #101: cm4.support_model ................   Passed    0.40 sec
+        Start  20: module3.model
+152/164 Test  #20: module3.model ....................   Passed    0.02 sec
+        Start  98: cm4.graph
+153/164 Test   #7: cad.geometry_topology ............   Passed    0.14 sec
+        Start  63: cm0.coverage
+154/164 Test  #98: cm4.graph ........................   Passed    0.07 sec
+        Start   2: harness.failure_reporting
+155/164 Test   #2: harness.failure_reporting ........   Passed    0.05 sec
+        Start   3: measurement.statistics
+156/164 Test   #3: measurement.statistics ...........   Passed    0.07 sec
+        Start   5: protocol.boundaries
+157/164 Test  #63: cm0.coverage .....................   Passed    0.15 sec
+        Start  11: fixtures.determinism
+158/164 Test   #5: protocol.boundaries ..............   Passed    0.05 sec
+        Start  29: module3.expressions
+159/164 Test  #11: fixtures.determinism .............   Passed    0.04 sec
+        Start  15: module2.domain
+160/164 Test  #29: module3.expressions ..............   Passed    0.02 sec
+        Start  13: module1.ownership
+161/164 Test  #15: module2.domain ...................   Passed    0.01 sec
+        Start   1: harness.pass
+162/164 Test   #1: harness.pass .....................   Passed    0.00 sec
+        Start   4: harness.deliberate_failure
+163/164 Test   #4: harness.deliberate_failure .......***Not Run (Disabled)   0.00 sec
+164/164 Test  #13: module1.ownership ................   Passed    0.12 sec
+
+100% tests passed, 0 tests failed out of 163
+
+Label Time Summary:
+hardware    = 472.04 sec*proc (1 test)
+
+Total Test time (real) = 812.02 sec
+
+The following tests did not run:
+	  4 - harness.deliberate_failure (Disabled)

@@ -1,0 +1,13 @@
+loft tangent length ignored [src/geometry/occt/Loft.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    0.78 sec; 80 - cm8.cm6_restrictions (Failed)
+loft guides ignored [src/geometry/occt/LoftSkin.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    1.01 sec; 80 - cm8.cm6_restrictions (Failed)
+sweep stations not refined [src/geometry/occt/Sweep.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    1.12 sec; 80 - cm8.cm6_restrictions (Failed)
+full round radius off [src/geometry/occt/Treatments.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    1.43 sec; 3/3 Test #123: cm8.cm6_native ...................***Failed   13.05 sec; 80 - cm8.cm6_restrictions (Failed); 123 - cm8.cm6_native (Failed)
+face fillet of disjoint sets admitted [src/geometry/occt/Treatments.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    1.61 sec; 80 - cm8.cm6_restrictions (Failed)
+skip ignored by the engine [src/geometry/occt/Repetition.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    1.60 sec; 2/3 Test  #81: cm8.cm6_store ....................***Failed    1.55 sec; 3/3 Test #123: cm8.cm6_native ...................***Failed   13.08 sec; 80 - cm8.cm6_restrictions (Failed); 81 - cm8.cm6_store (Failed); 123 - cm8.cm6_native (Failed)
+no rank 26 for new keys [src/persistence/ProjectStore.cpp]: caught: 2/3 Test  #81: cm8.cm6_store ....................***Failed    1.55 sec; 81 - cm8.cm6_store (Failed)
+topology names no instance [src/geometry/occt/Part.cpp]: caught: 1/3 Test  #80: cm8.cm6_restrictions .............***Failed    1.65 sec; 3/3 Test #123: cm8.cm6_native ...................***Failed   11.16 sec; 80 - cm8.cm6_restrictions (Failed); 123 - cm8.cm6_native (Failed)
+panel stores no skip [apps/desktop/FeaturePanel.cpp]: caught: 3/3 Test #123: cm8.cm6_native ...................***Failed   11.57 sec; 123 - cm8.cm6_native (Failed)
+panel face set 1 from set 2 [apps/desktop/FeaturePanel.cpp]: caught: 3/3 Test #123: cm8.cm6_native ...................***Failed   23.83 sec; 123 - cm8.cm6_native (Failed)
+graphics pick names no loft direction [apps/desktop/FeaturePanel.cpp]: caught: 3/3 Test #123: cm8.cm6_native ...................***Failed    9.47 sec; 123 - cm8.cm6_native (Failed)
+graphics pick ignores empty sets [apps/desktop/FeaturePanel.cpp]: caught: 3/3 Test #123: cm8.cm6_native ...................***Failed    7.80 sec; 123 - cm8.cm6_native (Failed)
+production diff after restore: empty

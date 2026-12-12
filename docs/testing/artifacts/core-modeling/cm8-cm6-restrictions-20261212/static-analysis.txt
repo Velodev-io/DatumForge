@@ -1,0 +1,17 @@
+Analyzed src/geometry/occt/Repetition.cpp
+Analyzed src/features/ModelingIntent.cpp
+Analyzed src/geometry/occt/Sweep.cpp
+Analyzed src/geometry/occt/Treatments.cpp
+Analyzed src/geometry/occt/ModelingFeatures.cpp
+Analyzed src/geometry/occt/Loft.cpp
+Analyzed tests/core_modeling/cm6_blend_experiment.cpp
+Analyzed tests/core_modeling/cm6_features.cpp
+Analyzed tests/core_modeling/cm8_cm6_store.cpp
+Analyzed src/geometry/occt/LoftSkin.cpp
+Analyzed tests/core_modeling/cm8_features.cpp
+Analyzed tests/core_modeling/cm8_cm6_restrictions.cpp
+Analyzed src/geometry/occt/Part.cpp
+Analyzed tests/core_modeling/workflow_contracts_cm6.cpp
+Analyzed tests/core_modeling/cm8_cm6_native.cpp
+Analyzed src/persistence/ProjectStore.cpp
+Analyzed apps/desktop/FeaturePanel.cpp

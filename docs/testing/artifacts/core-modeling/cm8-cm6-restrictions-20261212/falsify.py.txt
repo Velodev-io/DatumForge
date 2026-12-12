@@ -1,0 +1,37 @@
+import subprocess, sys, pathlib
+repo = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
+M = [
+ ("loft tangent length ignored", "src/geometry/occt/Loft.cpp", "result.tangent = direction.Normalized() * (chord * spec.length);", "result.tangent = direction.Normalized() * chord;"),
+ ("loft guides ignored", "src/geometry/occt/LoftSkin.cpp", "byVertex[size_t(guide.vertex)] = &guide;", "(void)guide;"),
+ ("sweep stations not refined", "src/geometry/occt/Sweep.cpp", "for (int count = 16; count <= 128; count *= 2)", "for (int count = 2; count <= 2; count *= 2)"),
+ ("full round radius off", "src/geometry/occt/Treatments.cpp", "auto [centre, radius] = tangentCircle({side1, center, side2}, d, s0);", "auto [centre, radius] = tangentCircle({side1, center, side2}, d, s0);\n    radius *= 0.999;"),
+ ("face fillet of disjoint sets admitted", "src/geometry/occt/Treatments.cpp", "check(common.Extent() > 0, \"UnsupportedOperation\",", "check(true, \"UnsupportedOperation\","),
+ ("skip ignored by the engine", "src/geometry/occt/Repetition.cpp", "if (skipped.contains(indices[i])) {", "if (false) {"),
+ ("no rank 26 for new keys", "src/persistence/ProjectStore.cpp", "result = std::max(result, 26);", "result = std::max(result, 25);"),
+ ("topology names no instance", "src/geometry/occt/Part.cpp", "item.insert(QStringLiteral(\"instance\"), origin.second);", "(void)origin;"),
+ ("panel stores no skip", "apps/desktop/FeaturePanel.cpp", "m.insert(QStringLiteral(\"skip\"), skip);", "(void)skip;"),
+ ("panel face set 1 from set 2", "apps/desktop/FeaturePanel.cpp", "m.insert(QStringLiteral(\"faces1\"), checkedEdges(filletFaceSet1));", "m.insert(QStringLiteral(\"faces1\"), checkedEdges(filletFaceSet2));"),
+ ("graphics pick names no loft direction", "apps/desktop/FeaturePanel.cpp", "if (picks(box->itemData(i).value<QCborMap>())) {\n                box->setCurrentIndex(i);", "if (picks(box->itemData(i).value<QCborMap>())) {\n                (void)i;"),
+ ("graphics pick ignores empty sets", "apps/desktop/FeaturePanel.cpp", "if (empty)\n", "if (empty && false)\n"),
+]
+log = []
+for name, f, old, new in M:
+    p = repo / f; src = p.read_text()
+    assert old in src, name
+    p.write_text(src.replace(old, new))
+    try:
+        b = subprocess.run(["cmake", "--build", "build/macos-debug", "--target", "cm8_cm6_restrictions", "cm8_cm6_store", "cm8_cm6_native", "cad-worker"], cwd=repo, capture_output=True, text=True)
+        if b.returncode:
+            verdict = "build failed"
+        else:
+            t = subprocess.run(["ctest", "--test-dir", "build/macos-debug", "-R", "cm8\\.cm6_(restrictions|store|native)"], cwd=repo, capture_output=True, text=True)
+            failed = [l.strip() for l in t.stdout.splitlines() if "Failed" in l or "***" in l]
+            verdict = ("caught: " + "; ".join(failed)) if t.returncode else "SURVIVED"
+    finally:
+        subprocess.run(["git", "checkout", "--", f], cwd=repo)
+    log.append(f"{name} [{f}]: {verdict}")
+    print(log[-1], flush=True)
+subprocess.run(["cmake", "--build", "build/macos-debug"], cwd=repo, capture_output=True)
+d = subprocess.run(["git", "diff", "--stat", "--", "src", "apps"], cwd=repo, capture_output=True, text=True).stdout
+log.append("production diff after restore: " + (d.strip() or "empty"))
+out.write_text("\n".join(log) + "\n")

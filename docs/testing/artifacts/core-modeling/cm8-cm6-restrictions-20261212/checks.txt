@@ -1,0 +1,19 @@
+== tools/check_source.py
+Pass: whitespace/UTF-8 check for 389 sources
+exit=0
+== tools/check_isolation.py
+Pass: 97 research files unchanged; 7242 tracked/pending paths inspected; remote destinations checked
+exit=0
+== tools/check_core_modeling.py
+Pass: 272 CM requirements with page/task/fixture mappings; source/evidence bounds, 15 decided CM0.a additions and preserved deferred gates
+exit=0
+== docs/scripts/check_specs.py
+  "completed_core_modeling_tasks": 33,
+  "errors": []
+}
+exit=0
+Pass: whitespace/UTF-8 check for 389 sources
+Pass: pinned clang-format 21.1.8 check
+format exit=0
+Pass: UI has no exact-kernel/database/test dependency; worker owns OCCT; packaged worker matches
+architecture exit=0
