@@ -497,6 +497,13 @@ endif()
 
 # CM0-CM9 authorized 2026-10-22; isolated probes do not certify production tools.
 if(BUILD_TESTING)
+  # CM8-6-A blend experiment: isolated OCCT probe, not a production tool.
+  spike(cm6_blend_experiment tests/core_modeling/cm6_blend_experiment.cpp)
+  target_include_directories(cm6_blend_experiment SYSTEM PRIVATE ${OpenCASCADE_INCLUDE_DIR})
+  target_link_directories(cm6_blend_experiment PRIVATE ${OpenCASCADE_LIBRARY_DIR})
+  target_link_libraries(cm6_blend_experiment PRIVATE TKernel TKMath TKG2d TKG3d TKGeomBase TKBRep TKGeomAlgo TKTopAlgo TKPrim TKBO TKBool TKFillet TKShHealing)
+  add_test(NAME cm6.blend_experiment COMMAND cm6_blend_experiment)
+  set_tests_properties(cm6.blend_experiment PROPERTIES TIMEOUT 120)
   spike(cm0_feasibility tests/core_modeling/feasibility.cpp)
   target_include_directories(cm0_feasibility SYSTEM PRIVATE ${OpenCASCADE_INCLUDE_DIR})
   target_link_directories(cm0_feasibility PRIVATE ${OpenCASCADE_LIBRARY_DIR})
