@@ -697,6 +697,28 @@ void patternSkip() {
         CHECK(distance(result, gp_Pnt(0.020 + 0.043, 0.020, 0.010)) > 0.004);
         CHECK(distance(result, gp_Pnt(0.020 + 3 * 0.043, 0.020 + 0.040, 0.010)) > 0.004);
         CHECK(distance(result, gp_Pnt(0.020 + 2 * 0.043, 0.020, 0.010)) < 0.0051);
+        // Every face of a kept instance names its instance (the viewport picks a face to skip
+        // its instance); the seed and the skipped instances name none.
+        auto topology = evaluateModeling(d, {e, hole, skipped}).part.topology();
+        QSet<QString> named;
+        int holeFaces = 0;
+        for (auto value : topology) {
+            auto m = value.toMap();
+            if (!m.contains(QStringLiteral("instance")))
+                continue;
+            CHECK(m.value("pattern") == linear.value("id"));
+            CHECK(m.value("token").toString().startsWith("face/"));
+            auto instance = m.value("instance").toString();
+            named.insert(instance);
+            auto c = m.value("center_si").toArray();
+            auto parts = instance.split('/');
+            double x = 0.020 + parts[0].toInt() * 0.043, y = 0.020 + parts[1].toInt() * 0.040;
+            if (std::hypot(c[0].toDouble() - x, c[1].toDouble() - y) < 1e-9 &&
+                std::abs(c[2].toDouble() - 0.010) < 1e-9)
+                ++holeFaces;
+        }
+        CHECK((named == QSet<QString>{"1/1", "2/0", "2/1", "3/0", "0/1"}));
+        CHECK(holeFaces == 5);
     }
     auto resumed = linear;
     resumed.insert(QStringLiteral("skip"), QCborArray{"1/0"});

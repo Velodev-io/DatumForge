@@ -482,12 +482,25 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
             invalidate();
         }
     });
-    for (auto method : {"Face", "FullRound"}) {
-        auto *item = qobject_cast<QStandardItemModel *>(filletMethod->model())
-                         ->item(filletMethod->findText(method));
-        item->setEnabled(false);
-        item->setToolTip("Blocked: no verified face-set blend adapter (R1)");
-    }
+    // Face fillet: the common edges of face set 1 and face set 2. Full round: one planar side
+    // face, the center face it replaces and the opposite side face. A face picked in the
+    // graphics area toggles the active set (the set last clicked; else the first empty one).
+    auto faceSet = [&](QListWidget *&list, const char *id, QString label) {
+        list = new QListWidget;
+        list->setObjectName(id);
+        list->setMaximumHeight(110);
+        form->addRow(label, list);
+        connect(list, &QListWidget::itemChanged, this, [this] { invalidate(); });
+        connect(list, &QListWidget::itemPressed, this, [this, list] { activeFaceSet = list; });
+    };
+    faceSet(filletFaceSet1, "filletFaceSet1", "Face set 1");
+    faceSet(filletCenterFaces, "filletCenterFaces", "Center face set");
+    faceSet(filletFaceSet2, "filletFaceSet2", "Face set 2");
+    filletMethod->setItemData(filletMethod->findText("Face"),
+                              "Blend the common edges of two adjacent face sets", Qt::ToolTipRole);
+    filletMethod->setItemData(filletMethod->findText("FullRound"),
+                              "Replace a planar center face between two planar side faces",
+                              Qt::ToolTipRole);
     filletPropagateTangent->setEnabled(false);
     filletPropagateTangent->setToolTip("This OCCT adapter requires tangent propagation");
 
@@ -546,6 +559,18 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     circEqualSpacing->setChecked(true);
     circAngle = spin("circAngle", "Total angle (deg)", 360.0, 0.1, 360.0);
     circReverse = check("circReverse", "Reverse rotation");
+    patSkip = new QListWidget;
+    patSkip->setObjectName("patSkip");
+    patSkip->setMaximumHeight(130);
+    patSkip->setToolTip("Check an instance, or click one of its faces in the graphics area, to "
+                        "skip it");
+    form->addRow("Instances to skip", patSkip);
+    connect(patSkip, &QListWidget::itemChanged, this, [this] { invalidate(); });
+    for (auto *counter : {linearCount1, linearCount2, circCount})
+        connect(counter, &QSpinBox::valueChanged, this, [this] {
+            if (!installing)
+                installPatternInstances();
+        });
 
     mirrorPlaneRef = combo("mirrorPlaneRef", "Mirror plane");
 
@@ -833,10 +858,22 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
             invalidate();
         }
     });
-    loftStartCondition = combo("loftStartCondition", "Start condition");
-    loftStartCondition->addItems({"None", "NormalToSection"});
-    loftEndCondition = combo("loftEndCondition", "End condition");
-    loftEndCondition->addItems({"None", "NormalToSection"});
+    // Start/End Constraints: normal to the section or along a direction vector (an edge,
+    // axis, sketch curve, face or plane), with a tangent length.
+    auto loftEnd = [&](QString prefix, QComboBox *&condition, QComboBox *&direction,
+                       QCheckBox *&reverse, QDoubleSpinBox *&length) {
+        auto id = [&](QString name) { return QString("loft" + prefix + name); };
+        condition = combo(id("Condition"), prefix + " condition");
+        condition->addItems({"None", "NormalToSection", "DirectionVector"});
+        direction = combo(id("Direction"), prefix + " direction vector");
+        reverse = check(id("Reverse"), "Reverse " + prefix.toLower() + " direction");
+        length = spin(id("Length"), prefix + " tangent length", 1.0, 0.01, 100);
+        length->setDecimals(3);
+        auto *box = direction;
+        connect(direction, &QComboBox::activated, this, [this, box] { activeLoftDirection = box; });
+    };
+    loftEnd("Start", loftStartCondition, loftStartDirection, loftStartReverse, loftStartLength);
+    loftEnd("End", loftEndCondition, loftEndDirection, loftEndReverse, loftEndLength);
 
     selectDraftFaces = new QPushButton("Select faces to draft…");
     selectDraftFaces->setObjectName("featureSelectDraftFaces");
@@ -919,9 +956,26 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
             diagnostic->setText(e.what());
         }
     });
-    for (auto *c : {profileMode, startMode, extent, extent2, thinMode, operation, revolveExtent,
-                    holeFamily, holeTermination, filletMethod, chamferMethod, ribSide, ribDirection,
-                    patSeedKind, threadStandard, threadType, threadTermination, filletTransition})
+    for (auto *c : {profileMode,
+                    startMode,
+                    extent,
+                    extent2,
+                    thinMode,
+                    operation,
+                    revolveExtent,
+                    holeFamily,
+                    holeTermination,
+                    filletMethod,
+                    chamferMethod,
+                    ribSide,
+                    ribDirection,
+                    patSeedKind,
+                    threadStandard,
+                    threadType,
+                    threadTermination,
+                    filletTransition,
+                    loftStartCondition,
+                    loftEndCondition})
         connect(c, &QComboBox::currentIndexChanged, this, [this] { fieldsForKind(); });
     for (auto *k :
          {draftEnable, direction2Enable, draft2Enable, flipSide, thinReverse,
@@ -1212,6 +1266,11 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         }
     });
     connect(client, &Client::changed, this, [this] {
+        auto picked = client->state().selection.entity;
+        if (picked != lastPick) {
+            lastPick = picked;
+            pickedInGraphics(picked);
+        }
         if (editing) {
             bool idle = !client->outstanding();
             accept->setEnabled(idle && validPreview &&
@@ -1490,6 +1549,9 @@ void FeaturePanel::showFieldsForKind() {
                               filletRadius,
                               filletPropagateTangent,
                               filletEdges,
+                              filletFaceSet1,
+                              filletCenterFaces,
+                              filletFaceSet2,
                               chamferMethod,
                               chamferDistance,
                               chamferDistance2,
@@ -1516,6 +1578,7 @@ void FeaturePanel::showFieldsForKind() {
                               circEqualSpacing,
                               circAngle,
                               circReverse,
+                              patSkip,
                               mirrorPlaneRef,
                               threadEdgeRef,
                               threadDesignation,
@@ -1611,7 +1674,13 @@ void FeaturePanel::showFieldsForKind() {
                               addLoftConnector,
                               removeLoftConnector,
                               loftStartCondition,
-                              loftEndCondition};
+                              loftEndCondition,
+                              loftStartDirection,
+                              loftStartReverse,
+                              loftStartLength,
+                              loftEndDirection,
+                              loftEndReverse,
+                              loftEndLength};
         for (QWidget *w : widgets)
             show(w, false);
     };
@@ -1809,10 +1878,19 @@ void FeaturePanel::showFieldsForKind() {
             show(target, true);
             show(filletMethod, true);
             auto fMeth = filletMethod->currentText();
-            show(filletRadius, fMeth == "Constant");
+            show(filletRadius, fMeth == "Constant" || fMeth == "Face");
             show(filletPropagateTangent, true);
             filletPropagateTangent->setEnabled(!filletPropagateTangent->isChecked());
             show(filletEdges, fMeth == "Constant" || fMeth == "MultipleRadius");
+            bool faceSets = fMeth == "Face" || fMeth == "FullRound";
+            show(filletFaceSet1, faceSets);
+            show(filletCenterFaces, fMeth == "FullRound");
+            show(filletFaceSet2, faceSets);
+            for (auto [list, face, round] :
+                 {std::tuple{filletFaceSet1, "Face set 1", "Side face set 1"},
+                  std::tuple{filletFaceSet2, "Face set 2", "Side face set 2"}})
+                if (auto *label = qobject_cast<QLabel *>(form->labelForField(list)))
+                    label->setText(fMeth == "FullRound" ? round : face);
             show(filletRadii, fMeth == "MultipleRadius");
             show(filletVariableEdge, fMeth == "Variable");
             show(filletControlPoints, fMeth == "Variable");
@@ -1856,6 +1934,7 @@ void FeaturePanel::showFieldsForKind() {
             show(linearSpacing2, true);
             show(linearCount2, true);
             show(linearReverse2, true);
+            show(patSkip, true);
         } else if (isCircularPattern) {
             show(operation, true);
             show(target, operation->currentText() != "NewBody");
@@ -1867,6 +1946,7 @@ void FeaturePanel::showFieldsForKind() {
             show(circEqualSpacing, true);
             show(circAngle, true);
             show(circReverse, true);
+            show(patSkip, true);
         } else if (isMirror) {
             show(operation, true);
             show(target, operation->currentText() != "NewBody");
@@ -1932,6 +2012,15 @@ void FeaturePanel::showFieldsForKind() {
             show(removeLoftConnector, true);
             show(loftStartCondition, true);
             show(loftEndCondition, true);
+            for (auto [condition, direction, reverse, length] :
+                 {std::tuple{loftStartCondition, loftStartDirection, loftStartReverse,
+                             loftStartLength},
+                  std::tuple{loftEndCondition, loftEndDirection, loftEndReverse, loftEndLength}}) {
+                bool vector = condition->currentText() == "DirectionVector";
+                show(direction, vector);
+                show(reverse, vector);
+                show(length, condition->currentText() != "None");
+            }
             show(thinMode, loftOutput->currentText() == "Solid");
             show(thickness1,
                  loftOutput->currentText() == "Solid" && thinMode->currentText() != "Solid");
@@ -2478,6 +2567,12 @@ void FeaturePanel::begin(QString kind, QString editId) {
               threadEdgeRef, mirrorPlaneRef, circAxisRef, linearDir1Ref, linearDir2Ref})
             box->clear();
         filletEdges->clear();
+        for (auto *list : {filletFaceSet1, filletCenterFaces, filletFaceSet2})
+            list->clear();
+        activeFaceSet = nullptr;
+        patSkip->clear();
+        pendingSkip.clear();
+        lastPick = client->state().selection.entity;
         chamferEdges->clear();
         holePoints->clear();
         filletRadii->setRowCount(0);
@@ -2542,6 +2637,13 @@ void FeaturePanel::begin(QString kind, QString editId) {
         loftConnectors->setRowCount(0);
         loftStartCondition->setCurrentText("None");
         loftEndCondition->setCurrentText("None");
+        for (auto *box : {loftStartDirection, loftEndDirection})
+            box->clear();
+        loftStartReverse->setChecked(false);
+        loftEndReverse->setChecked(false);
+        loftStartLength->setValue(1);
+        loftEndLength->setValue(1);
+        activeLoftDirection = nullptr;
 
         for (auto s : document.value("sketches").toArray()) {
             auto sm = s.toMap();
@@ -2839,6 +2941,12 @@ void FeaturePanel::begin(QString kind, QString editId) {
             }
         }
 
+        if (kind == "LinearPattern" || kind == "CircularPattern") {
+            pendingSkip.clear();
+            for (auto value : p.value("skip").toArray())
+                pendingSkip.append(value.toString());
+        }
+
         if (kind == "CircularPattern") {
             matchRef(circAxisRef, p.value("axis").toMap());
             if (p.contains(QStringLiteral("seed_kind")))
@@ -2979,6 +3087,15 @@ void FeaturePanel::begin(QString kind, QString editId) {
                 loftStartCondition->setCurrentText(p.value("start_condition").toString());
             if (p.contains(QStringLiteral("end_condition")))
                 loftEndCondition->setCurrentText(p.value("end_condition").toString());
+            for (auto [prefix, length, reverse] :
+                 {std::tuple{QStringLiteral("start"), loftStartLength, loftStartReverse},
+                  std::tuple{QStringLiteral("end"), loftEndLength, loftEndReverse}}) {
+                matchRef(prefix == "start" ? loftStartDirection : loftEndDirection,
+                         p.value(prefix + "_direction").toMap().value("reference").toMap());
+                length->setValue(p.value(prefix + "_length").toDouble(1));
+                reverse->setChecked(
+                    p.value(prefix + "_direction").toMap().value("reverse").toBool());
+            }
         }
     } else if (!isModeling && !editId.isEmpty()) {
         auto p = draft.parameters;
@@ -3357,6 +3474,108 @@ void FeaturePanel::installPatternSeeds() {
     patSeed->setProperty("seedKind", kind);
 }
 
+void FeaturePanel::installPatternInstances() {
+    QStringList skipped = pendingSkip;
+    if (patSkip->count() > 0) {
+        skipped.clear();
+        for (int i = 0; i < patSkip->count(); ++i)
+            if (patSkip->item(i)->checkState() == Qt::Checked)
+                skipped.append(patSkip->item(i)->data(Qt::UserRole).toString());
+    }
+    QSignalBlocker block(patSkip);
+    patSkip->clear();
+    bool linear = draft.kind == "LinearPattern";
+    int rows = linear                            ? linearCount1->value()
+               : draft.kind == "CircularPattern" ? circCount->value()
+                                                 : 0;
+    int columns = linear ? linearCount2->value() : 1;
+    // Instance "i/j" is the i-th copy along direction 1 and the j-th along direction 2 (the
+    // worker's instance identities); the seed (0/0) cannot be skipped.
+    for (int j = 0; j < columns; ++j)
+        for (int i = 0; i < rows; ++i) {
+            if (i == 0 && j == 0)
+                continue;
+            auto index = QString("%1/%2").arg(i).arg(j);
+            auto *item =
+                new QListWidgetItem(linear ? QString("Instance (%1, %2)").arg(i + 1).arg(j + 1)
+                                           : QString("Instance %1").arg(i + 1),
+                                    patSkip);
+            item->setData(Qt::UserRole, index);
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            item->setCheckState(skipped.contains(index) ? Qt::Checked : Qt::Unchecked);
+        }
+}
+void FeaturePanel::pickedInGraphics(const QString &entity) {
+    if (!editing || !isModeling || entity.isEmpty())
+        return;
+    auto picks = [&](const QCborMap &ref) {
+        auto token = ref.value("topology").toString();
+        return !token.isEmpty() && entity.contains(token);
+    };
+    const auto kind = draft.kind;
+    if (kind == "LinearPattern" || kind == "CircularPattern") {
+        // A face of a copied instance (in the current preview or result) skips that instance.
+        for (auto value : result.value("topology").toArray()) {
+            auto face = value.toMap();
+            auto token = face.value("token").toString();
+            if (face.value("pattern").toString() != draft.id || token.isEmpty() ||
+                !entity.contains(token))
+                continue;
+            auto instance = face.value("instance").toString();
+            for (int i = 0; i < patSkip->count(); ++i)
+                if (patSkip->item(i)->data(Qt::UserRole).toString() == instance)
+                    patSkip->item(i)->setCheckState(Qt::Checked);
+            return;
+        }
+    } else if (kind == "Fillet" && (filletMethod->currentText() == "Face" ||
+                                    filletMethod->currentText() == "FullRound")) {
+        QList<QListWidget *> sets{filletFaceSet1, filletFaceSet2};
+        if (filletMethod->currentText() == "FullRound")
+            sets = {filletFaceSet1, filletCenterFaces, filletFaceSet2};
+        auto *list = sets.contains(activeFaceSet) ? activeFaceSet : nullptr;
+        for (auto *candidate : sets) {
+            if (list)
+                break;
+            bool empty = true;
+            for (int i = 0; i < candidate->count(); ++i)
+                empty = empty && candidate->item(i)->checkState() != Qt::Checked;
+            if (empty)
+                list = candidate;
+        }
+        if (!list)
+            list = sets.back();
+        for (int i = 0; i < list->count(); ++i) {
+            auto ref = list->item(i)->data(Qt::UserRole).value<QCborMap>();
+            if (!picks(ref))
+                continue;
+            bool add = list->item(i)->checkState() != Qt::Checked;
+            // The sets are disjoint: a face added to one leaves the others.
+            if (add)
+                for (auto *other : sets)
+                    for (int k = 0; other != list && k < other->count(); ++k)
+                        if (other->item(k)->data(Qt::UserRole).value<QCborMap>() == ref)
+                            other->item(k)->setCheckState(Qt::Unchecked);
+            list->item(i)->setCheckState(add ? Qt::Checked : Qt::Unchecked);
+            return;
+        }
+    } else if (kind == "Loft") {
+        auto vector = [](QComboBox *condition) {
+            return condition->currentText() == "DirectionVector";
+        };
+        QComboBox *box = nullptr;
+        if (activeLoftDirection == loftEndDirection && vector(loftEndCondition))
+            box = loftEndDirection;
+        else if (vector(loftStartCondition))
+            box = loftStartDirection;
+        else if (vector(loftEndCondition))
+            box = loftEndDirection;
+        for (int i = 0; box && i < box->count(); ++i)
+            if (picks(box->itemData(i).value<QCborMap>())) {
+                box->setCurrentIndex(i);
+                return;
+            }
+    }
+}
 void FeaturePanel::installModelingInputs(QCborMap input) {
     if (!editing || !isModeling)
         return;
@@ -3424,9 +3643,11 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
     }
 
     for (auto *box : {holePlacementFace, filletVariableEdge, chamferReferenceFace, holeEndReference,
-                      threadEdgeRef, mirrorPlaneRef, circAxisRef, linearDir1Ref, linearDir2Ref}) {
+                      threadEdgeRef, mirrorPlaneRef, circAxisRef, linearDir1Ref, linearDir2Ref,
+                      loftStartDirection, loftEndDirection}) {
         if (!box)
             continue;
+        bool loftDirection = box == loftStartDirection || box == loftEndDirection;
         auto previous = box->currentData().value<QCborMap>();
         box->clear();
         if (box == chamferReferenceFace)
@@ -3449,6 +3670,9 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
             else if ((box == linearDir1Ref || box == linearDir2Ref) &&
                      (role == "Edge" || role == "Axis" || role == "Curve"))
                 match = true;
+            else if (loftDirection && (role == "Edge" || role == "Axis" || role == "Curve" ||
+                                       role == "Face" || role == "Plane"))
+                match = true;
 
             if (match)
                 box->addItem(role + " " + ref.value("topology").toString().right(8),
@@ -3456,7 +3680,7 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
         }
 
         if (box == mirrorPlaneRef || box == circAxisRef || box == linearDir1Ref ||
-            box == linearDir2Ref || box == holeEndReference) {
+            box == linearDir2Ref || box == holeEndReference || loftDirection) {
             auto *supports = box == circAxisRef || box == linearDir1Ref || box == linearDir2Ref
                                  ? revolveAxis
                                  : draftNeutral;
@@ -3465,11 +3689,17 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
                 if (ref.value("role") == "Axis" || ref.value("role") == "Plane")
                     box->addItem(supports->itemText(i), QVariant::fromValue(ref));
             }
+            if (loftDirection)
+                for (int i = 0; i < revolveAxis->count(); ++i) {
+                    auto ref = revolveAxis->itemData(i).value<QCborMap>();
+                    if (ref.value("role") == "Axis")
+                        box->addItem(revolveAxis->itemText(i), QVariant::fromValue(ref));
+                }
             for (auto s : document.value("sketches").toArray()) {
                 auto sm = s.toMap();
                 auto sName = sm.value("name").toString();
                 auto sId = sm.value("id").toString();
-                if (box == mirrorPlaneRef || box == holeEndReference) {
+                if (box == mirrorPlaneRef || box == holeEndReference || loftDirection) {
                     auto planeRef = makeRef(sId, "Plane");
                     box->addItem(sName + " / Plane", QVariant::fromValue(planeRef.map()));
                 }
@@ -3481,7 +3711,8 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
                                          makeRef(sId, "Point", ent.value("id").toString()).map()));
                     if (ent.value("kind") == "Line") {
                         auto lineRef = makeRef(sId, "Curve", ent.value("id").toString());
-                        if (box == circAxisRef || box == linearDir1Ref || box == linearDir2Ref)
+                        if (box == circAxisRef || box == linearDir1Ref || box == linearDir2Ref ||
+                            loftDirection)
                             box->addItem(sName + " / Line " + ent.value("id").toString().right(6),
                                          QVariant::fromValue(lineRef.map()));
                     }
@@ -3552,6 +3783,44 @@ void FeaturePanel::installModelingInputs(QCborMap input) {
                 add(ref);
         }
     }
+    // Face fillet and full round face sets: the target's faces, checked from the draft; a face
+    // selected before the command starts the first set.
+    for (auto [list, faceKey, roundKey] : {std::tuple{filletFaceSet1, "faces1", "side_faces1"},
+                                           std::tuple{filletCenterFaces, "", "center_faces"},
+                                           std::tuple{filletFaceSet2, "faces2", "side_faces2"}}) {
+        QSignalBlocker block(list);
+        QCborArray selected;
+        bool populated = list->count() > 0;
+        for (int i = 0; i < list->count(); ++i)
+            if (list->item(i)->checkState() == Qt::Checked)
+                selected.append(list->item(i)->data(Qt::UserRole).value<QCborMap>());
+        if (!populated)
+            selected = modelingDraft
+                           .value(modelingDraft.value("method") == "FullRound"
+                                      ? QString::fromLatin1(roundKey)
+                                      : QString::fromLatin1(faceKey))
+                           .toArray();
+        list->clear();
+        auto add = [&](QCborMap ref) {
+            auto *item =
+                new QListWidgetItem("Face " + ref.value("topology").toString().right(8), list);
+            item->setData(Qt::UserRole, QVariant::fromValue(ref));
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            bool checked = selected.contains(ref);
+            if (!populated && modelingDraft.empty() && list == filletFaceSet1)
+                checked =
+                    client->state().selection.entity.contains(ref.value("topology").toString());
+            item->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+        };
+        for (auto ref : selected)
+            add(ref.toMap());
+        for (auto value : input.value("references").toArray()) {
+            auto ref = value.toMap();
+            if (ref.value("role") == "Face" && !selected.contains(ref))
+                add(ref);
+        }
+    }
+    installPatternInstances();
     {
         QSignalBlocker block(shellRemoveFaces);
         QCborArray selected;
@@ -3996,8 +4265,14 @@ QCborMap FeaturePanel::definitionModeling() const {
                                       {"radius", number(filletControlPoints, row, 1) * u}}));
             m.insert(QStringLiteral("control_points"), points);
             m.insert(QStringLiteral("transition"), filletTransition->currentText());
+        } else if (method == "Face") {
+            m.insert(QStringLiteral("radius"), filletRadius->value() * u);
+            m.insert(QStringLiteral("faces1"), checkedEdges(filletFaceSet1));
+            m.insert(QStringLiteral("faces2"), checkedEdges(filletFaceSet2));
         } else {
-            domain::check(false, "UnsupportedOperation", "Face-set fillets remain blocked (R1)");
+            m.insert(QStringLiteral("side_faces1"), checkedEdges(filletFaceSet1));
+            m.insert(QStringLiteral("center_faces"), checkedEdges(filletCenterFaces));
+            m.insert(QStringLiteral("side_faces2"), checkedEdges(filletFaceSet2));
         }
         return m;
     }
@@ -4112,6 +4387,12 @@ QCborMap FeaturePanel::definitionModeling() const {
         } else {
             m.insert(QStringLiteral("direction2"), QCborValue(nullptr));
         }
+        QCborArray skip;
+        for (int i = 0; i < patSkip->count(); ++i)
+            if (patSkip->item(i)->checkState() == Qt::Checked)
+                skip.append(patSkip->item(i)->data(Qt::UserRole).toString());
+        if (!skip.empty())
+            m.insert(QStringLiteral("skip"), skip);
         return m;
     }
 
@@ -4140,6 +4421,12 @@ QCborMap FeaturePanel::definitionModeling() const {
         m.insert(QStringLiteral("equal_spacing"), circEqualSpacing->isChecked());
         m.insert(QStringLiteral("angle"), circAngle->value() * std::numbers::pi / 180.0);
         m.insert(QStringLiteral("reverse"), circReverse->isChecked());
+        QCborArray skip;
+        for (int i = 0; i < patSkip->count(); ++i)
+            if (patSkip->item(i)->checkState() == Qt::Checked)
+                skip.append(patSkip->item(i)->data(Qt::UserRole).toString());
+        if (!skip.empty())
+            m.insert(QStringLiteral("skip"), skip);
         return m;
     }
 
@@ -4385,6 +4672,27 @@ QCborMap FeaturePanel::definitionModeling() const {
 
         m.insert(QStringLiteral("start_condition"), loftStartCondition->currentText());
         m.insert(QStringLiteral("end_condition"), loftEndCondition->currentText());
+        // Tangent length 1 and no direction keep the earlier loft contract (no rank 26 key).
+        for (auto [prefix, condition, direction, reverse, length] :
+             {std::tuple{QStringLiteral("start"), loftStartCondition, loftStartDirection,
+                         loftStartReverse, loftStartLength},
+              std::tuple{QStringLiteral("end"), loftEndCondition, loftEndDirection, loftEndReverse,
+                         loftEndLength}}) {
+            if (condition->currentText() == "None")
+                continue;
+            if (std::abs(length->value() - 1) > 1e-12)
+                m.insert(prefix + "_length", length->value());
+            if (condition->currentText() == "DirectionVector") {
+                auto reference = direction->currentData().value<QCborMap>();
+                if (reference.empty())
+                    reference = modelingDraft.value(prefix + "_direction")
+                                    .toMap()
+                                    .value("reference")
+                                    .toMap();
+                m.insert(prefix + "_direction",
+                         fields({{"reference", reference}, {"reverse", reverse->isChecked()}}));
+            }
+        }
 
         QCborMap th;
         if (out == "Surface") {

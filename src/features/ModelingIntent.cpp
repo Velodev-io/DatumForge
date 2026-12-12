@@ -965,7 +965,7 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
         }
 
         // End conditions. Tangent length and direction vector keys are optional and need the
-        // ;loft-end-options=1 manifest (reader rank 26).
+        // ;cm8-cm6-options=1 manifest (reader rank 26).
         QSet<QString> endKeys;
         for (QString prefix : {"start", "end"}) {
             auto condition = wire::text(m, prefix + "_condition");

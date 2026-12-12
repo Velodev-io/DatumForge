@@ -644,6 +644,24 @@ Part Part::build(const QCborArray &sketches, const QCborArray &definitions, Resu
 }
 QCborArray Part::topology(QString body, bool displayMetadata) const {
     QMap<QString, QString> faceFeatures, topologyStages;
+    // Pattern instance of each face: the pattern feature and its "i/j" index, followed through
+    // later modifications (the join of the instance with its target body).
+    QMap<QString, QPair<QString, QString>> faceInstances;
+    for (auto value : history) {
+        auto change = value.toMap();
+        auto input = change.value("input").toString();
+        if (!input.startsWith("face/"))
+            continue;
+        QPair<QString, QString> origin;
+        if (change.contains(QStringLiteral("instance")))
+            origin = {change.value("feature").toString(), change.value("instance").toString()};
+        else if (faceInstances.contains(input))
+            origin = faceInstances.value(input);
+        else
+            continue;
+        for (auto output : change.value("modified").toArray())
+            faceInstances.insert(output.toString(), origin);
+    }
     if (displayMetadata) {
         QMap<QString, QSet<QString>> toolFaces;
         for (auto value : history) {
@@ -702,6 +720,11 @@ QCborArray Part::topology(QString body, bool displayMetadata) const {
                         item.insert(
                             QStringLiteral("stage"),
                             topologyStages.value(it.key(), faceFeatures.value(it.key(), b.id)));
+                    if (kind == TopAbs_FACE && faceInstances.contains(it.key())) {
+                        const auto origin = faceInstances.value(it.key());
+                        item.insert(QStringLiteral("pattern"), origin.first);
+                        item.insert(QStringLiteral("instance"), origin.second);
+                    }
                     if (displayMetadata && kind == TopAbs_FACE) {
                         item.insert(QStringLiteral("feature"), faceFeatures.value(it.key(), b.id));
                         auto face = TopoDS::Face(it.value());

@@ -140,6 +140,9 @@ class FeaturePanel : public QWidget {
     QComboBox *filletVariableEdge = nullptr, *filletTransition = nullptr;
     QTableWidget *filletRadii = nullptr, *filletControlPoints = nullptr;
     QPushButton *addFilletPoint = nullptr, *removeFilletPoint = nullptr;
+    // Face fillet (face sets 1 and 2) and full round (side set 1, center set, side set 2).
+    QListWidget *filletFaceSet1 = nullptr, *filletCenterFaces = nullptr, *filletFaceSet2 = nullptr;
+    QListWidget *activeFaceSet = nullptr;
 
     QComboBox *chamferMethod = nullptr;
     QDoubleSpinBox *chamferDistance = nullptr;
@@ -174,6 +177,10 @@ class FeaturePanel : public QWidget {
     QCheckBox *circEqualSpacing = nullptr;
     QDoubleSpinBox *circAngle = nullptr;
     QCheckBox *circReverse = nullptr;
+    // Instances to Skip: one checkable row per copied instance ("i/j"); the seed has none.
+    QListWidget *patSkip = nullptr;
+    QStringList pendingSkip;
+    void installPatternInstances();
 
     QComboBox *mirrorPlaneRef = nullptr;
 
@@ -280,6 +287,14 @@ class FeaturePanel : public QWidget {
     QPushButton *removeLoftConnector = nullptr;
     QComboBox *loftStartCondition = nullptr;
     QComboBox *loftEndCondition = nullptr;
+    QComboBox *loftStartDirection = nullptr, *loftEndDirection = nullptr;
+    QCheckBox *loftStartReverse = nullptr, *loftEndReverse = nullptr;
+    QDoubleSpinBox *loftStartLength = nullptr, *loftEndLength = nullptr;
+    QComboBox *activeLoftDirection = nullptr;
+    // A face, edge or curve picked in the graphics area while a feature is edited: it toggles
+    // the active face set, names the loft end direction or skips a pattern instance.
+    QString lastPick;
+    void pickedInGraphics(const QString &entity);
 
     void fieldsForKind();
     void showFieldsForKind();

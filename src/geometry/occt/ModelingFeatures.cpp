@@ -417,6 +417,15 @@ SupportResult evaluateModeling(const model::SupportDefinition &d, const QCborArr
         QCborArray outputs;
         for (auto &b : context.bodyStages.value(id))
             outputs.append(b.id);
+        // A pattern instance index annotates the display topology only; the stored provenance
+        // keeps its record contract.
+        for (qsizetype n = 0; n < provenance.size(); ++n) {
+            auto record = provenance[n].toMap();
+            if (record.contains(QStringLiteral("instance"))) {
+                record.remove(QStringLiteral("instance"));
+                provenance[n] = record;
+            }
+        }
         result.modelingProvenance.append(sketch::fields(
             {{"feature", id},
              {"kind", m.value("kind")},
