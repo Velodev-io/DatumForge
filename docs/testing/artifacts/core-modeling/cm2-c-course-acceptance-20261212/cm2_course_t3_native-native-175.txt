@@ -1,0 +1,106 @@
+********* Start testing of CourseT3Native *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : CourseT3Native::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : CourseT3Native::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : CourseT3Native::initTestCase() Wait result= true  projectOpen= true  activeDoc= "de94dd29-54e5-4882-ad76-e3e2ca369611"  message= ""
+PASS   : CourseT3Native::initTestCase()
+QINFO  : CourseT3Native::tutorial1() line 60 10 -> 38.7298 10
+QINFO  : CourseT3Native::tutorial1() line 60 -10 -> 38.7298 -10
+QINFO  : CourseT3Native::tutorial1() Arc centre 60 0 radius 10 sweep 3.14159
+QINFO  : CourseT3Native::tutorial1() line 21.3397 56.9615 -> 10.7047 38.541
+QINFO  : CourseT3Native::tutorial1() line 38.6603 46.9615 -> 28.0252 28.541
+QINFO  : CourseT3Native::tutorial1() Arc centre 30 51.9615 radius 10 sweep 3.14159
+QINFO  : CourseT3Native::tutorial1() line -38.6603 46.9615 -> -28.0252 28.541
+QINFO  : CourseT3Native::tutorial1() line -21.3397 56.9615 -> -10.7047 38.541
+QINFO  : CourseT3Native::tutorial1() Arc centre -30 51.9615 radius 10 sweep 3.14159
+QINFO  : CourseT3Native::tutorial1() line -60 -10 -> -38.7298 -10
+QINFO  : CourseT3Native::tutorial1() line -60 10 -> -38.7298 10
+QINFO  : CourseT3Native::tutorial1() Arc centre -60 7.34788e-15 radius 10 sweep 3.14159
+QINFO  : CourseT3Native::tutorial1() line -21.3397 -56.9615 -> -10.7047 -38.541
+QINFO  : CourseT3Native::tutorial1() line -38.6603 -46.9615 -> -28.0252 -28.541
+QINFO  : CourseT3Native::tutorial1() Arc centre -30 -51.9615 radius 10 sweep 3.14159
+QINFO  : CourseT3Native::tutorial1() line 38.6603 -46.9615 -> 28.0252 -28.541
+QINFO  : CourseT3Native::tutorial1() line 21.3397 -56.9615 -> 10.7047 -38.541
+QINFO  : CourseT3Native::tutorial1() Arc centre 30 -51.9615 radius 10 sweep 3.14159
+QINFO  : CourseT3Native::tutorial1() Arc centre 0 0 radius 40 sweep 0.541837
+QINFO  : CourseT3Native::tutorial1() Arc centre 0 0 radius 40 sweep 0.541837
+QINFO  : CourseT3Native::tutorial1() Arc centre 0 0 radius 40 sweep 0.541837
+QINFO  : CourseT3Native::tutorial1() Arc centre 0 0 radius 40 sweep 0.541837
+QINFO  : CourseT3Native::tutorial1() Arc centre 0 0 radius 40 sweep 0.541837
+QINFO  : CourseT3Native::tutorial1() Arc centre 0 0 radius 40 sweep 0.541837
+QINFO  : CourseT3Native::tutorial1() Circle centre 60 0 radius 5 sweep 1.5708
+QINFO  : CourseT3Native::tutorial1() Circle centre 30 51.9615 radius 5 sweep 1.5708
+QINFO  : CourseT3Native::tutorial1() Circle centre -30 51.9615 radius 5 sweep 1.5708
+QINFO  : CourseT3Native::tutorial1() Circle centre -60 7.34788e-15 radius 5 sweep 1.5708
+QINFO  : CourseT3Native::tutorial1() Circle centre -30 -51.9615 radius 5 sweep 1.5708
+QINFO  : CourseT3Native::tutorial1() Circle centre 30 -51.9615 radius 5 sweep 1.5708
+QINFO  : CourseT3Native::tutorial1() Circle centre 0 0 radius 25 sweep 1.5708
+PASS   : CourseT3Native::tutorial1()
+QINFO  : CourseT3Native::tutorial2() Fillet discloses Symmetric · Point 6, Point 18, Line 3 · 0
+QINFO  : CourseT3Native::tutorial2() Fillet discloses Symmetric · Point 8, Point 20, Line 3 · 0
+QINFO  : CourseT3Native::tutorial2() Chamfer discloses Symmetric · Point 10, Point 22, Line 3 · 0
+QINFO  : CourseT3Native::tutorial2() First chamfer disclosed 1 constraints
+QINFO  : CourseT3Native::tutorial2() construction line 0 0 -> 0 110
+QINFO  : CourseT3Native::tutorial2() line 0 0 -> -75 0
+QINFO  : CourseT3Native::tutorial2() line -75 0 -> -75 20
+QINFO  : CourseT3Native::tutorial2() line -65 30 -> -35 30
+QINFO  : CourseT3Native::tutorial2() line -25 40 -> -25 90
+QINFO  : CourseT3Native::tutorial2() line -15 100 -> 0 100
+QINFO  : CourseT3Native::tutorial2() Circle centre -55 15 radius 10 sweep 1.5708
+QINFO  : CourseT3Native::tutorial2() line 0 0 -> 75 0
+QINFO  : CourseT3Native::tutorial2() line 75 0 -> 75 20
+QINFO  : CourseT3Native::tutorial2() line 65 30 -> 35 30
+QINFO  : CourseT3Native::tutorial2() line 25 40 -> 25 90
+QINFO  : CourseT3Native::tutorial2() line 15 100 -> 0 100
+QINFO  : CourseT3Native::tutorial2() Circle centre 55 15 radius 10 sweep 1.5708
+QINFO  : CourseT3Native::tutorial2() Arc centre -65 20 radius 10 sweep 1.5708
+QINFO  : CourseT3Native::tutorial2() Arc centre -35 40 radius 10 sweep 1.5708
+QINFO  : CourseT3Native::tutorial2() Arc centre 65 20 radius 10 sweep 1.5708
+QINFO  : CourseT3Native::tutorial2() Arc centre 35 40 radius 10 sweep 1.5708
+QINFO  : CourseT3Native::tutorial2() line -25 90 -> -15 100
+QINFO  : CourseT3Native::tutorial2() line 25 90 -> 15 100
+QINFO  : CourseT3Native::tutorial2() Span at y = 0 is two lines
+QINFO  : CourseT3Native::tutorial2() Span at y = 100 is two lines
+PASS   : CourseT3Native::tutorial2()
+QINFO  : CourseT3Native::tutorial3() construction line 0 0 -> 15 0
+QINFO  : CourseT3Native::tutorial3() construction line 15 0 -> 15 20
+QINFO  : CourseT3Native::tutorial3() construction line 15 20 -> 35 20
+QINFO  : CourseT3Native::tutorial3() construction line 35 20 -> 35 0
+QINFO  : CourseT3Native::tutorial3() construction line 35 0 -> 105 0
+QINFO  : CourseT3Native::tutorial3() construction line 105 0 -> 105 20
+QINFO  : CourseT3Native::tutorial3() construction line 105 20 -> 125 20
+QINFO  : CourseT3Native::tutorial3() construction line 125 20 -> 125 0
+QINFO  : CourseT3Native::tutorial3() construction line 125 0 -> 140 0
+QINFO  : CourseT3Native::tutorial3() line 0 2.5 -> 12.5 2.5
+QINFO  : CourseT3Native::tutorial3() line 12.5 2.5 -> 12.5 22.5
+QINFO  : CourseT3Native::tutorial3() line 12.5 22.5 -> 37.5 22.5
+QINFO  : CourseT3Native::tutorial3() line 37.5 22.5 -> 37.5 2.5
+QINFO  : CourseT3Native::tutorial3() line 37.5 2.5 -> 102.5 2.5
+QINFO  : CourseT3Native::tutorial3() line 102.5 2.5 -> 102.5 22.5
+QINFO  : CourseT3Native::tutorial3() line 102.5 22.5 -> 127.5 22.5
+QINFO  : CourseT3Native::tutorial3() line 127.5 22.5 -> 127.5 2.5
+QINFO  : CourseT3Native::tutorial3() line 127.5 2.5 -> 140 2.5
+QINFO  : CourseT3Native::tutorial3() line 0 -2.5 -> 17.5 -2.5
+QINFO  : CourseT3Native::tutorial3() line 17.5 -2.5 -> 17.5 17.5
+QINFO  : CourseT3Native::tutorial3() line 17.5 17.5 -> 32.5 17.5
+QINFO  : CourseT3Native::tutorial3() line 32.5 17.5 -> 32.5 -2.5
+QINFO  : CourseT3Native::tutorial3() line 32.5 -2.5 -> 107.5 -2.5
+QINFO  : CourseT3Native::tutorial3() line 107.5 -2.5 -> 107.5 17.5
+QINFO  : CourseT3Native::tutorial3() line 107.5 17.5 -> 122.5 17.5
+QINFO  : CourseT3Native::tutorial3() line 122.5 17.5 -> 122.5 -2.5
+QINFO  : CourseT3Native::tutorial3() line 122.5 -2.5 -> 140 -2.5
+QINFO  : CourseT3Native::tutorial3() line 0 2.5 -> 0 -2.5
+QINFO  : CourseT3Native::tutorial3() line 140 2.5 -> 140 -2.5
+PASS   : CourseT3Native::tutorial3()
+PASS   : CourseT3Native::trimMethods()
+QINFO  : CourseT3Native::splineFillets() Fillet discloses ArcCoincident · Arc 21, Point 18 · 1
+QINFO  : CourseT3Native::splineFillets() Arc centre 20 3.19288 radius 2 sweep 1.72134
+QINFO  : CourseT3Native::splineFillets() Arc centre 90.25 -0.25 radius 10.253 sweep 1.15708
+QINFO  : CourseT3Native::splineFillets() Arc centre 78.9139 4.40089 radius 2 sweep 1.99746
+PASS   : CourseT3Native::splineFillets()
+QINFO  : CourseT3Native::otherCases() Dynamic extend out of reach: ReferenceMissing: No intersection beyond the picked end endpoint / ReferenceMissing: No intersection beyond the picked end endpoint
+PASS   : CourseT3Native::otherCases()
+PASS   : CourseT3Native::saveReopen()
+PASS   : CourseT3Native::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 32258ms
+********* Finished testing of CourseT3Native *********

@@ -206,6 +206,10 @@ CM6 is complete on available-Mac development build; no later module was started 
   constrained corners, shared-radius fillets, offsets of converted geometry and command
   icons (11 December 2026): [decision](decisions/core-modeling-cm2-engine-gaps.md),
   [verification](testing/core-modeling-cm2-b-engine-gaps.md).
+- CM2-C T3 course corpus and per-variant acceptance of the CM2 rows; CM2.a and CM2.c pass
+  on the available Mac (12 December 2026):
+  [decision](decisions/core-modeling-cm2-course-acceptance.md),
+  [verification](testing/core-modeling-cm2-c-course-acceptance.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.
