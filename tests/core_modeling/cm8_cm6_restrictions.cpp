@@ -357,6 +357,113 @@ void loftGuides() {
     puts("loft guides verified");
 }
 
+// A line guide in a sketch whose (u, v) axes are given.
+std::pair<sketch::Sketch, QString> guideLine(sketch::Vec3 u, sketch::Vec3 v, sketch::Vec2 a,
+                                             sketch::Vec2 b) {
+    sketch::Sketch s;
+    s.name = "SweepGuide";
+    s.frame.u = u;
+    s.frame.v = v;
+    auto line = s.line(s.point(a), s.point(b));
+    return {s, line};
+}
+
+QCborMap sweep(QString profile, QCborMap path, QCborArray guides) {
+    return fields({{"version", 1},
+                   {"id", newId()},
+                   {"kind", "Sweep"},
+                   {"operation", "NewBody"},
+                   {"target", QCborValue(nullptr)},
+                   {"profile", fields({{"type", "Sketch"},
+                                       {"sketch", profile},
+                                       {"mode", "AllClosed"},
+                                       {"regions", QCborArray{}}})},
+                   {"path", fields({{"reference", path}, {"reverse", false}})},
+                   {"guides", guides},
+                   {"corner_transition", "Round"},
+                   {"start_tangency", "None"},
+                   {"end_tangency", "None"},
+                   {"thin", fields({{"mode", "Solid"}})},
+                   {"preview_sections", 0}});
+}
+
+void sweepGuides() {
+    sketch::Sketch path;
+    path.name = "Path";
+    path.frame.u = {0, 0, 1};
+    path.frame.v = {1, 0, 0};
+    auto pathLine = path.line(path.point({0, 0}), path.point({0.100, 0}));
+    sketch::Sketch profile;
+    profile.name = "Profile";
+    profile.rectangle({-0.010, -0.005}, {0.010, 0.005});
+    const auto along = ref(path.id, "Curve", pathLine).map();
+    const sketch::Vec3 x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1};
+
+    // Two straight guides widen the 20 x 10 mm profile to 40 x 20 mm: scale 1 + t, so
+    // V = 200 mm^2 * 100 mm * integral (1 + t)^2 dt = 46666.67 mm^3.
+    auto [g1, l1] = guideLine(x, z, {0.010, 0}, {0.020, 0.100});
+    auto [g2, l2] = guideLine(x, z, {-0.010, 0}, {-0.020, 0.100});
+    auto d = base({path, profile, g1, g2});
+    auto two =
+        only(d, sweep(profile.id, along,
+                      QCborArray{ref(g1.id, "Curve", l1).map(), ref(g2.id, "Curve", l2).map()}));
+    near(volume(two), 200e-6 * 0.100 * 7.0 / 3.0, 200e-6 * 0.100 * 1e-5);
+    for (int i = 0; i <= 10; ++i) {
+        const double t = i / 10.0;
+        CHECK(distance(two, gp_Pnt(0.010 * (1 + t), 0, 0.100 * t)) < 1e-6);
+        CHECK(distance(two, gp_Pnt(-0.010 * (1 + t), 0, 0.100 * t)) < 1e-6);
+    }
+
+    // A third guide on the top edge grows the height by 1 + t/2 only: the affine map
+    // diag(1 + t, 1 + t/2) gives V = 20000 mm^3 * (1 + 3/4 + 1/6) = 38333.33 mm^3.
+    auto [g3, l3] = guideLine(y, z, {0.005, 0}, {0.0075, 0.100});
+    auto d3 = base({path, profile, g1, g2, g3});
+    auto three =
+        only(d3, sweep(profile.id, along,
+                       QCborArray{ref(g1.id, "Curve", l1).map(), ref(g2.id, "Curve", l2).map(),
+                                  ref(g3.id, "Curve", l3).map()}));
+    near(volume(three), 20000e-9 * (1 + 0.75 + 1.0 / 6.0), 20000e-9 * 1e-5);
+
+    // Curved guides: both arcs lie on the result within 1 um.
+    auto [c1, a1] = bulge(0, 0.010, 0.005);
+    auto [c2, a2] = bulge(0, -0.010, -0.005);
+    auto dc = base({path, profile, c1, c2});
+    auto curved =
+        only(dc, sweep(profile.id, along,
+                       QCborArray{ref(c1.id, "Curve", a1).map(), ref(c2.id, "Curve", a2).map()}));
+    CHECK(volume(curved) > 200e-6 * 0.100);
+    for (double sign : {1.0, -1.0}) {
+        const double x0 = 0.010 * sign, top = x0 + 0.005 * sign;
+        const double c = (top * top - x0 * x0 - 0.0025) / (2 * (top - x0));
+        const double r = std::abs(top - c);
+        for (int i = 0; i <= 20; ++i) {
+            const double zz = 0.100 * i / 20.0;
+            const double xx = c + sign * std::sqrt(r * r - (zz - 0.05) * (zz - 0.05));
+            CHECK(distance(curved, gp_Pnt(xx, 0, zz)) < 1e-6);
+        }
+    }
+
+    // Four corner guides with one corner moving alone fit no affine map.
+    std::vector<sketch::Sketch> sketches{path, profile};
+    QCborArray corners;
+    for (auto [cx, cy] : {std::pair{0.010, 0.005}, std::pair{-0.010, 0.005},
+                          std::pair{-0.010, -0.005}, std::pair{0.010, -0.005}}) {
+        sketch::Sketch s;
+        s.name = "Corner";
+        s.frame.origin = {0, cy, 0};
+        s.frame.u = x;
+        s.frame.v = z;
+        auto moved = cx > 0 && cy > 0 ? 0.015 : cx;
+        auto line = s.line(s.point({cx, 0}), s.point({moved, 0.100}));
+        corners.append(ref(s.id, "Curve", line).map());
+        sketches.push_back(s);
+    }
+    auto d4 = base(sketches);
+    support_fixture::error("UnsupportedOperation",
+                           [&] { evaluateModeling(d4, {sweep(profile.id, along, corners)}); });
+    puts("sweep guides verified");
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -366,6 +473,7 @@ int main(int argc, char **argv) {
         loftConnectors();
         loftHoles();
         loftGuides();
+        sweepGuides();
         puts("PASS: cm8 cm6 restrictions");
         return 0;
     } catch (const std::exception &e) {

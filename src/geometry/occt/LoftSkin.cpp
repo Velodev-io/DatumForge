@@ -18,6 +18,7 @@
 #include <GeomAPI_ProjectPointOnCurve.hxx>
 #include <GeomConvert.hxx>
 #include <GeomConvert_ApproxCurve.hxx>
+#include <GeomConvert_CompCurveToBSplineCurve.hxx>
 #include <GeomFill_Profiler.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_TrimmedCurve.hxx>
@@ -169,6 +170,28 @@ compatible(const std::vector<Handle(Geom_BSplineCurve)> &in) {
 }
 
 } // namespace
+
+Handle(Geom_BSplineCurve) chain(const TopoDS_Wire &wire) {
+    GeomConvert_CompCurveToBSplineCurve join;
+    for (const auto &edge : edges(wire)) {
+        double first, last;
+        auto curve = BRep_Tool::Curve(edge, first, last);
+        check(!curve.IsNull(), "InvalidGeometry", "Guide has no exact curve");
+        Handle(Geom_TrimmedCurve) trimmed = new Geom_TrimmedCurve(curve, first, last);
+        if (edge.Orientation() == TopAbs_REVERSED)
+            trimmed->Reverse();
+        check(join.Add(trimmed, 1e-6, false, true), "InvalidGeometry",
+              "Guide curves must form one connected chain");
+    }
+    auto result = join.BSplineCurve();
+    if (result->IsRational()) {
+        GeomConvert_ApproxCurve approx(result, Precision::Confusion(), GeomAbs_C2, 64, 9);
+        check(approx.HasResult() && approx.MaxError() <= 10 * Precision::Confusion(),
+              "InvalidGeometry", "Guide curve could not be represented");
+        result = approx.Curve();
+    }
+    return result;
+}
 
 double fraction(const TopoDS_Wire &closed, const gp_Pnt &point, double tolerance) {
     auto list = edges(closed);

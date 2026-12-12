@@ -91,8 +91,7 @@ const QString cm18Manifest = cm17Manifest + ";conversion-v5=1";
 const QString cm19Manifest = cm18Manifest + ";sketch-pattern-definitions=1";
 // CM9-A: Hole intents whose catalog sizing names the builtin-2 hole catalog.
 const QString cm20Manifest = cm19Manifest + ";hole-catalog-v2=1";
-// CM8-6-A: loft tangent lengths and direction vectors, sweep guide sets and feature-pattern
-// skipped instances.
+// CM8-6-A: loft tangent lengths and direction vectors, and feature-pattern skipped instances.
 const QString cm21Manifest = cm20Manifest + ";cm8-cm6-options=1";
 int manifestRequirement(QString value) {
     return value == cm21Manifest                  ? 26

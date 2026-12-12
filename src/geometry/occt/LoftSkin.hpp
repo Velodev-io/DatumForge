@@ -30,6 +30,9 @@ TopoDS_Wire split(const TopoDS_Wire &wire, const std::vector<double> &fractions)
 std::vector<TopoDS_Wire> equalize(const std::vector<TopoDS_Wire> &wires,
                                   const std::vector<std::vector<double>> &fractions);
 
+// A connected chain of curves (a guide) as one non-rational B-spline in wire order.
+Handle(Geom_BSplineCurve) chain(const TopoDS_Wire &wire);
+
 // Sense of traversal: the area normal of a closed wire (Newell's method on samples).
 gp_Vec traversalNormal(const TopoDS_Wire &wire);
 

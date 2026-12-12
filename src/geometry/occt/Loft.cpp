@@ -222,28 +222,6 @@ std::vector<Item> matched(const std::vector<Item> &previous, gp_Pnt previousCent
     return result;
 }
 
-Handle(Geom_BSplineCurve) guideCurve(const TopoDS_Wire &wire) {
-    GeomConvert_CompCurveToBSplineCurve join;
-    for (const auto &edge : skin::edges(wire)) {
-        double first, last;
-        auto curve = BRep_Tool::Curve(edge, first, last);
-        check(!curve.IsNull(), "InvalidGeometry", "Loft guide has no exact curve");
-        Handle(Geom_TrimmedCurve) trimmed = new Geom_TrimmedCurve(curve, first, last);
-        if (edge.Orientation() == TopAbs_REVERSED)
-            trimmed->Reverse();
-        check(join.Add(trimmed, 1e-6, false, true), "InvalidGeometry",
-              "Loft guide curves must form one connected chain");
-    }
-    auto result = join.BSplineCurve();
-    if (result->IsRational()) {
-        GeomConvert_ApproxCurve approx(result, Precision::Confusion(), GeomAbs_C2, 64, 9);
-        check(approx.HasResult() && approx.MaxError() <= 10 * Precision::Confusion(),
-              "InvalidGeometry", "Loft guide curve could not be represented");
-        result = approx.Curve();
-    }
-    return result;
-}
-
 // Lofts one chain of corresponding section wires.
 TopoDS_Shape loftChain(std::vector<TopoDS_Wire> wires,
                        const std::vector<std::vector<double>> &connectors, // [connector][section]
@@ -440,7 +418,7 @@ TopoDS_Shape loft(const TopoDS_Shape & /*target*/, const QCborMap &intent, const
             }
             std::vector<Handle(Geom_BSplineCurve)> guides;
             for (auto value : guidesArr)
-                guides.push_back(guideCurve(resolvePathWire(
+                guides.push_back(skin::chain(resolvePathWire(
                     domain::GeometryReference::parse(value.toMap()), false, context)));
             if (!simple) {
                 check(isSolid, "UnsupportedOperation",
