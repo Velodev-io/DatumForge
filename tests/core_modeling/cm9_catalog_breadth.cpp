@@ -273,6 +273,10 @@ void sizeSearch() {
     CHECK(features::matchHoleSizes(sizes, "0") == (QStringList{"M10", "M20"}));
     CHECK(features::matchHoleSizes(sizes, "").size() == sizes.size());
     CHECK(features::matchHoleSizes({"1/4-20", "#10-24", "1/2-13"}, "1/4") == QStringList{"1/4-20"});
+    // Exact before prefix before other matches, whatever the list order.
+    CHECK(features::matchHoleSizes({"M20", "M12", "M2"}, "m2") == (QStringList{"M2", "M20"}));
+    CHECK(features::matchHoleSizes({"#10-24", "1/4-20", "1/2-13"}, "1") ==
+          (QStringList{"1/4-20", "1/2-13", "#10-24"}));
 }
 
 QCborMap catalogHole(QCborMap target, QCborMap face, QString sketch, QString point,
