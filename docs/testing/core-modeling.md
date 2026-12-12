@@ -998,3 +998,21 @@ the 35 rows pass every case. CM2.e passes on the available Mac; CM2.b and CM2.d 
 progress. See the [decision](../decisions/core-modeling-cm2-d-open-cases.md) and the
 [verification record](core-modeling-cm2-d-fixes-open-cases.md). Windows, Linux and device
 checks were not run.
+
+### CM9-A hole catalog breadth and the gate re-check (12 December 2026)
+
+The Hole Wizard catalog grows from a few sample sizes to the builtin-2 catalog, generated from
+`src/features/hole-catalog-builtin-2.json` by `tools/hole_catalog.py`. Every standard and hole
+type the Hole Wizard offers has sourced sizes; each table cites its sources, and sizes that
+could not be sourced are left out and listed. `cm9.catalog_tables` checks the tables'
+consistency (tap drill < major < close < normal < loose, monotonic sizes, heads that clear
+their counterbores and countersinks) and that the generated tables are current.
+`cm9.catalog_breadth` resolves every offered size and fit, checks spot values, catalog
+versioning, the thread size tables and the `;hole-catalog-v2=1` store contract (older
+readers refuse builtin-2 holes; builtin-1 projects still open). `cm9.catalog_native` chooses
+twenty holes across all eight datasets through the Hole Wizard and measures each cut against
+its analytic volume, at Cocoa 100, 125, 150, 175 and 200 % on the available Mac. The
+redistribution and value-verification gate (R2) stays Blocked for the user's or a lawyer's
+decision. See the [decision](../decisions/core-modeling-cm9-a-catalog-breadth.md) and the
+[verification record](core-modeling-cm9-a-catalog-breadth.md). Windows, Linux and device
+checks were not run.

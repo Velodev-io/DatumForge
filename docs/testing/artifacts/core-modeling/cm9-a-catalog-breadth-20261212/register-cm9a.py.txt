@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""CM9-A (12 December 2026): record the builtin-2 catalog in the coverage register."""
+import json
+from pathlib import Path
+
+ROOT = Path.cwd()
+path = ROOT / 'docs/research/core-modeling-coverage.json'
+data = json.loads(path.read_text())
+DOC = 'docs/testing/core-modeling-cm9-a-catalog-breadth.md'
+TESTS = ['tests/core_modeling/cm9_catalog_breadth.cpp', 'tests/core_modeling/catalog_native.cpp',
+         'src/features/hole-catalog-builtin-2.json']
+NATIVE = ('cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available '
+          'Mac (12 December 2026, CM9-A)')
+GATE = ('R2: the redistribution rights and the values of the bundled datasets are not verified '
+        'against licensed copies; the CM9-A re-check (12 December 2026) records the questions for '
+        "the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).")
+CATALOG = {
+    'CM-250': 'builtin-2: B18.3 counterbores #0-1 in, B18.6.3 82 degree countersinks #0-1/2, '
+              'B18.2.1 clearance 1/4-1, UNC/UNF tapped #0-1, NPT 1/8-2 (Close/Normal).',
+    'CM-251': 'builtin-2: ISO 273 series as Close/Normal/Loose M1.6-M42, B18.3.1M counterbores '
+              'M3-M24, B18.3.4M button heads M3-M10, ISO 261 coarse and fine tapped holes.',
+    'CM-252': 'builtin-2: ISO 273 M1.6-M42, ISO 4762 M3-M24, ISO 10642 M3-M20, ISO 965-1 '
+              'coarse and fine tapped M1.6-M42.',
+    'CM-253': 'builtin-2: DIN 912, DIN 7991 M3-M20, DIN EN 20273, DIN 13-1 coarse (ISO tables '
+              'by equivalence; DIN 74 not offered).',
+    'CM-254': 'builtin-2: BS 4168, BS 3643, ClearanceHole on the ISO tables (BS 4183 not offered).',
+    'CM-255': 'builtin-2: JIS B 1176, JIS B 1194, JIS B 1001, JIS B 0205 on the ISO tables.',
+    'CM-256': 'builtin-2: GB/T 70.1, GB/T 70.3, GB/T 5277, GB/T 193 on the ISO tables.',
+    'CM-257': 'builtin-2: GOST 11738, GOST 11284, GOST 8724 on the ISO tables (GOST 17475 not '
+              'offered).',
+}
+HOLES = {'CM-156', 'CM-157', 'CM-158', 'CM-160', 'CM-161', 'CM-164'}
+for row in data['entries']:
+    rid = row['id']
+    if rid not in CATALOG and rid not in HOLES and rid != 'CM-272':
+        continue
+    for item in [DOC, *TESTS]:
+        if item not in row['evidence']:
+            row['evidence'].append(item)
+    row['cm9a_catalog'] = {
+        'date': '2026-12-12',
+        'catalog': 'builtin-2',
+        'native': NATIVE,
+        'gate': GATE,
+    }
+    if rid in CATALOG:
+        row['cm9a_catalog']['coverage'] = CATALOG[rid]
+    if rid == 'CM-164':
+        row['blocker'] = GATE + (' Catalog breadth is no longer a blocker: builtin-2 (CM9-A) '
+                                 'covers every Hole Wizard standard and type with sourced sizes.')
+        row['implementation_restriction'] = (
+            'Native catalog lists, ranked size search and level-by-level restore cover the '
+            'builtin-2 catalog (cm9.catalog_native); unsourced sizes are left out and listed in '
+            'the data file.')
+        row['reconciliation']['status_basis'] = 'Blocked: R2 redistribution and value-verification gate.'
+    if rid == 'CM-272':
+        row['implementation_status'] = (
+            'Partial: the cosmetic thread type now selects a size table (CM9-A): Machine Thread '
+            'with ANSI Metric or ISO gives ISO 261 coarse and fine, including the course size '
+            'M42x3.0; with ANSI Inch, UNC and UNF; Pipe Thread with ANSI Inch, NPT. Picking a '
+            'size fills designation, diameters and pitch (cm9.catalog_breadth threadTables, '
+            'cm9.catalog_native threadTable). Up To Next for the course thread and per-variant '
+            'acceptance remain.')
+        row['implementation_restriction'] = ('CM9/R2: the thread tables are bundled under the '
+                                             'same unverified redistribution gate.')
+path.write_text(json.dumps(data, indent=2, ensure_ascii=True) + '\n')
+print('updated', sum(1 for r in data['entries'] if 'cm9a_catalog' in r), 'rows')

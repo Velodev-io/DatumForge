@@ -216,6 +216,11 @@ CM6 is complete on available-Mac development build; no later module was started 
   CM2.e passes on the available Mac (12 December 2026):
   [decision](decisions/core-modeling-cm2-d-open-cases.md),
   [verification](testing/core-modeling-cm2-d-fixes-open-cases.md).
+- CM9-A hole catalog breadth: the sourced builtin-2 catalog, catalog versions (manifest rank
+  25), thread size tables (CM-272) and the redistribution gate re-check, left for the user's
+  or a lawyer's decision (12 December 2026):
+  [decision](decisions/core-modeling-cm9-a-catalog-breadth.md),
+  [verification](testing/core-modeling-cm9-a-catalog-breadth.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

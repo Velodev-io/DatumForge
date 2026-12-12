@@ -1,0 +1,31 @@
+********* Start testing of CatalogNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : CatalogNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : CatalogNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : CatalogNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "97ba4e8e-cec4-446e-92b8-faf320ac7b55"  message= ""
+PASS   : CatalogNative::initTestCase()
+PASS   : CatalogNative::holes(ISO 4762 M3 Fine SocketHeadCapScrew)
+PASS   : CatalogNative::holes(ISO 4762 M16 Medium SocketHeadCapScrew)
+PASS   : CatalogNative::holes(ISO 10642 M6 Medium CountersunkHeadScrew)
+PASS   : CatalogNative::holes(ISO 273 M42 Coarse ClearanceHole)
+PASS   : CatalogNative::holes(ISO 965-1 M12 Normal TappedHole)
+PASS   : CatalogNative::holes(ISO 965-1 M42x3.0 Normal TappedHole)
+PASS   : CatalogNative::holes(DIN 7991 M10 Fine CountersunkHeadScrew)
+PASS   : CatalogNative::holes(DIN 13-1 M2.5 Normal TappedHole)
+PASS   : CatalogNative::holes(B18.3.1M M10 Loose SocketHeadCapScrew)
+PASS   : CatalogNative::holes(B18.3.4M M4 Close SocketButtonHeadCapScrew)
+PASS   : CatalogNative::holes(JIS B 1176 M5 Medium SocketHeadCapScrew)
+PASS   : CatalogNative::holes(GB/T 5277 M20 Fine Simple)
+PASS   : CatalogNative::holes(GOST 8724 M8x1.0 Normal TappedHole)
+PASS   : CatalogNative::holes(BS 4168 M6 Coarse SocketHeadCapScrew)
+PASS   : CatalogNative::holes(B18.3 #10-24 Close SocketHeadCapScrew)
+PASS   : CatalogNative::holes(B18.3 3/4-10 Normal SocketHeadCapScrew)
+PASS   : CatalogNative::holes(B18.6.3 1/4-20 Normal CountersunkFlatHead)
+PASS   : CatalogNative::holes(B18.2.1 1/2-13 Close HexBolt)
+PASS   : CatalogNative::holes(InchTapped 1/4-28 Normal TappedHole)
+PASS   : CatalogNative::holes(InchTapped #4-40 Normal TappedHole)
+PASS   : CatalogNative::editAndReopen()
+PASS   : CatalogNative::threadTable()
+PASS   : CatalogNative::cleanupTestCase()
+Totals: 24 passed, 0 failed, 0 skipped, 0 blacklisted, 28943ms
+********* Finished testing of CatalogNative *********

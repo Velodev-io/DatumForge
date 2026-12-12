@@ -2583,12 +2583,14 @@
   },
   "CM9.a": {
     "status": "In progress",
-    "scope": "Catalog acquisition and provenance register frozen on 22 November 2026; it lists each bundled dataset as Permitted. No independent check of redistribution rights or of the bundled values against the cited standards is recorded, so the redistribution and broad-coverage gate is not closed.",
+    "scope": "Catalog acquisition and provenance register frozen on 22 November 2026; it lists each bundled dataset as Permitted. No independent check of redistribution rights or of the bundled values against the cited standards is recorded, so the redistribution and broad-coverage gate is not closed. CM9-A re-check (12 December 2026): the November 'Permitted' entries are not supported by evidence (no cq_warehouse data was bundled; the cited standards are paid, copyrighted publications; the materials CC0 claim names MatWeb). Table consistency, two public NPT charts and the Machinery's Handbook statement that ASME B18.2.8 metric agrees with ISO 273 were checked; values were not checked against licensed copies. The gate stays Blocked for the user's or a lawyer's decision.",
     "evidence": [
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
       "docs/research/core-modeling-coverage.json",
-      "docs/research/core-modeling-catalog-sources.md"
+      "docs/research/core-modeling-catalog-sources.md",
+      "docs/decisions/core-modeling-cm9-a-catalog-breadth.md",
+      "docs/testing/core-modeling-cm9-a-catalog-breadth.md"
     ]
   },
   "CM9.b": {
@@ -2623,12 +2625,13 @@
   },
   "CM9.e": {
     "status": "In progress",
-    "scope": "Evaluation, appearance, display and section-view rows have development-build evidence from 22 November 2026. The requirement for broad catalog coverage rather than a few sample entries is not met: the bundled hole catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT.",
+    "scope": "Evaluation, appearance, display and section-view rows have development-build evidence from 22 November 2026. The requirement for broad catalog coverage rather than a few sample entries is not met: the bundled hole catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT. CM9-A (12 December 2026): the builtin-2 catalog covers every Hole Wizard standard and type with sourced sizes (cm9.catalog_breadth, cm9.catalog_tables; cm9.catalog_native at five Cocoa scales on the available Mac). Broad coverage is met on the available Mac for the sourced tables; value verification against licensed standards stays under the R2 gate, so CM9.e stays In progress.",
     "evidence": [
       "docs/testing/core-modeling-cm9-review.md",
       "docs/CORE_MODELING.md",
       "docs/testing/core-modeling.md",
-      "docs/research/core-modeling-coverage.json"
+      "docs/research/core-modeling-coverage.json",
+      "docs/testing/core-modeling-cm9-a-catalog-breadth.md"
     ]
   },
   "CM1.relations": {
@@ -2766,6 +2769,14 @@
     "evidence": [
       "docs/decisions/core-modeling-cm2-d-open-cases.md",
       "docs/testing/core-modeling-cm2-d-fixes-open-cases.md"
+    ]
+  },
+  "CM9.a-catalog-breadth": {
+    "status": "Pass",
+    "scope": "Available-Mac slice, 12 December 2026 (CM9-A): the sourced builtin-2 hole catalog for every Hole Wizard standard and type, generated and consistency-checked by tools/hole_catalog.py; builtin-1 frozen; catalog versions with refusal of newer ones and the ;hole-catalog-v2=1 manifest (reader rank 25); ranked size search and level-by-level restore in the Hole Wizard; cosmetic thread size tables (CM-272). Not closed: the redistribution and value-verification gate R2 (user's or lawyer's decision). Full acceptance Blocked: Windows, Linux, devices, assistive technology, the physical 8 GB baseline, installed builds, deferred 6.1b/6.4c/7.4c.",
+    "evidence": [
+      "docs/decisions/core-modeling-cm9-a-catalog-breadth.md",
+      "docs/testing/core-modeling-cm9-a-catalog-breadth.md"
     ]
   }
 }

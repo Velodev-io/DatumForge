@@ -10593,7 +10593,11 @@
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM6 review evidence for geometry restrictions.",
@@ -10606,6 +10610,12 @@
         ],
         "note": "Simple hole.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     },
     {
@@ -10641,7 +10651,11 @@
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM6 review evidence for geometry restrictions.",
@@ -10657,6 +10671,12 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     },
     {
@@ -10692,7 +10712,11 @@
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM6 review evidence for geometry restrictions.",
@@ -10705,6 +10729,12 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     },
     {
@@ -10788,7 +10818,11 @@
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM6 review evidence for geometry restrictions.",
@@ -10801,6 +10835,12 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     },
     {
@@ -10836,7 +10876,11 @@
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM6 review evidence for geometry restrictions.",
@@ -10849,6 +10893,12 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     },
     {
@@ -10979,12 +11029,16 @@
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
       "note": "Custom sizing and standard hole types verified; full catalog dataset schema expansion planned for CM9 per R2.",
-      "implementation_restriction": "Native catalog search and size picker exist for the bundled sizes (cm9.ui); the earlier note of no dataset or picker is superseded.",
-      "blocker": "R2: no independent check of the bundled datasets' redistribution rights or values (CM9.a); the catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT (CM9.e).",
+      "implementation_restriction": "Native catalog lists, ranked size search and level-by-level restore cover the builtin-2 catalog (cm9.catalog_native); unsourced sizes are left out and listed in the data file.",
+      "blocker": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5). Catalog breadth is no longer a blocker: builtin-2 (CM9-A) covers every Hole Wizard standard and type with sourced sizes.",
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Course text",
@@ -10994,7 +11048,13 @@
           43
         ],
         "note": "Standard, Type and Size lists.",
-        "status_basis": "Blocked: R2 redistribution gate and catalog breadth."
+        "status_basis": "Blocked: R2 redistribution and value-verification gate."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     },
     {
@@ -15069,7 +15129,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15081,6 +15145,13 @@
         ],
         "note": "The Standard list is described; ANSI Inch is not named.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: B18.3 counterbores #0-1 in, B18.6.3 82 degree countersinks #0-1/2, B18.2.1 clearance 1/4-1, UNC/UNF tapped #0-1, NPT 1/8-2 (Close/Normal)."
       }
     },
     {
@@ -15111,7 +15182,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15123,6 +15198,13 @@
         ],
         "note": "ANSI Metric is chosen in the tutorial.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: ISO 273 series as Close/Normal/Loose M1.6-M42, B18.3.1M counterbores M3-M24, B18.3.4M button heads M3-M10, ISO 261 coarse and fine tapped holes."
       }
     },
     {
@@ -15153,7 +15235,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15165,6 +15251,13 @@
         ],
         "note": "The Standard list is described; ISO is not named.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: ISO 273 M1.6-M42, ISO 4762 M3-M24, ISO 10642 M3-M20, ISO 965-1 coarse and fine tapped M1.6-M42."
       }
     },
     {
@@ -15195,7 +15288,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15207,6 +15304,13 @@
         ],
         "note": "The Standard list is described; DIN is not named (the earlier match was a word fragment).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: DIN 912, DIN 7991 M3-M20, DIN EN 20273, DIN 13-1 coarse (ISO tables by equivalence; DIN 74 not offered)."
       }
     },
     {
@@ -15237,7 +15341,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15249,6 +15357,13 @@
         ],
         "note": "The Standard list is described; BSI is not named.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: BS 4168, BS 3643, ClearanceHole on the ISO tables (BS 4183 not offered)."
       }
     },
     {
@@ -15279,7 +15394,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15291,6 +15410,13 @@
         ],
         "note": "The Standard list is described; JIS is not named.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: JIS B 1176, JIS B 1194, JIS B 1001, JIS B 0205 on the ISO tables."
       }
     },
     {
@@ -15321,7 +15447,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15333,6 +15463,13 @@
         ],
         "note": "The Standard list is described; GB is not named.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: GB/T 70.1, GB/T 70.3, GB/T 5277, GB/T 193 on the ISO tables."
       }
     },
     {
@@ -15363,7 +15500,11 @@
         "tests/core_modeling/cm9_store.cpp",
         "tests/core_modeling/cm9_repair.cpp",
         "tests/core_modeling/workflow_contracts_cm9.cpp",
-        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm9-review-20261122/verification/20261122T122725.874056Z/verification.json",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
       "acceptance_scope": "Scoped analytical, storage, hole catalog, materials, exact evaluation, section views and native desktop regression evidence only; complete T5/T6 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM9 review evidence for offline catalog and evaluation specifications.",
@@ -15375,6 +15516,13 @@
         ],
         "note": "The Standard list is described; GOST is not named.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5).",
+        "coverage": "builtin-2: GOST 11738, GOST 11284, GOST 8724 on the ISO tables (GOST 17475 not offered)."
       }
     },
     {
@@ -16266,10 +16414,14 @@
         "docs/testing/core-modeling-cm0-a-reconciliation.md",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/cm6_contracts.cpp",
-        "tests/core_modeling/workflow_contracts_cm6.cpp"
+        "tests/core_modeling/workflow_contracts_cm6.cpp",
+        "docs/testing/core-modeling-cm9-a-catalog-breadth.md",
+        "tests/core_modeling/cm9_catalog_breadth.cpp",
+        "tests/core_modeling/catalog_native.cpp",
+        "src/features/hole-catalog-builtin-2.json"
       ],
-      "implementation_status": "Partial: a cosmetic thread stores its type, the feature panel offers Machine Thread and Pipe Thread, and tests use the Machine Thread type (cm6.features testCosmeticThread, cm6.contracts, cm6.workflow_contracts). The type is a stored label: it does not select a size table, and the course size (ANSI Metric M42x3.0, Up To Next) is not in a bundled table.",
-      "implementation_restriction": "CM9/R2: standard thread size tables depend on the catalog redistribution gate.",
+      "implementation_status": "Partial: the cosmetic thread type now selects a size table (CM9-A): Machine Thread with ANSI Metric or ISO gives ISO 261 coarse and fine, including the course size M42x3.0; with ANSI Inch, UNC and UNF; Pipe Thread with ANSI Inch, NPT. Picking a size fills designation, diameters and pitch (cm9.catalog_breadth threadTables, cm9.catalog_native threadTable). Up To Next for the course thread and per-variant acceptance remain.",
+      "implementation_restriction": "CM9/R2: the thread tables are bundled under the same unverified redistribution gate.",
       "acceptance_scope": "No per-variant acceptance; Windows, Linux, device and installed-release checks are Blocked.",
       "reconciliation": {
         "date": "2026-12-11",
@@ -16279,6 +16431,12 @@
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). Thread standard detail of CM-169 and CM-170.",
         "status_basis": "In progress: existing evidence covers part of the option; the remaining cases and per-variant acceptance are available-Mac work."
+      },
+      "cm9a_catalog": {
+        "date": "2026-12-12",
+        "catalog": "builtin-2",
+        "native": "cm9.catalog_native passes on Cocoa at 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM9-A)",
+        "gate": "R2: the redistribution rights and the values of the bundled datasets are not verified against licensed copies; the CM9-A re-check (12 December 2026) records the questions for the user's or a lawyer's decision (docs/research/core-modeling-catalog-sources.md section 5)."
       }
     }
   ],
