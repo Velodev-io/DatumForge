@@ -113,3 +113,11 @@ CM-065, CM-067 and CM-075. Every row stays In progress, with full acceptance Blo
 CM2.a and CM2.c are marked Pass on the available Mac, in the sense of CM1-D. CM2.b, CM2.d
 and CM2.e stay In progress (see the decision). A new `CM2.c-acceptance` record holds this
 slice.
+
+## Hosted CI
+
+[PR #21](https://github.com/Velodev-io/DatumForge/pull/21), run
+[48953214816](https://github.com/Velodev-io/DatumForge/actions/runs/48953214816) on
+`02da9de`: **success**. Select systems, macOS arm64, Linux x86_64 and Windows x86_64 all
+passed. These are the hosted headless jobs only. They do not stand in for the Windows,
+Linux, device or 8 GB checks above, which stay Blocked.
