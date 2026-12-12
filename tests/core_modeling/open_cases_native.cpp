@@ -245,7 +245,7 @@ class OpenCasesNative : public QObject {
         int bore = d.circle({0, 0}, {20, 0});
         QVERIFY(bore >= 0);
         QVERIFY(d.relate("Radius", {bore}, "25 mm"));
-        d.canvas->repaint();
+        d.canvas->grab(); // paints the canvas now, without processing events
         auto labels = d.canvas->dimensionLabels();
         artifact("cm2d-radius-label");
         QVERIFY2(labels.contains("Radius 25 mm"), qPrintable(labels.join(" | ")));
@@ -462,7 +462,7 @@ class OpenCasesNative : public QObject {
         setNumber(s, "center_y", "0");
         setNumber(s, "count", "6");
         QVERIFY(previewApply(s, d, "Circular pattern"));
-        d.canvas->repaint();
+        d.canvas->grab(); // paints the canvas now, without processing events
         QVERIFY2(d.canvas->instanceCountLabels().contains("6 instances"),
                  qPrintable(d.canvas->instanceCountLabels().join(" | ")));
         artifact("cm2d-display-instance-count");
