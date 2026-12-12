@@ -639,6 +639,106 @@ void faceFillet() {
     puts("face fillet verified");
 }
 
+void patternSkip() {
+    // T7 Tutorial 1 hole pattern: a 10 mm through hole patterned 4 x 2 at 43 and 40 mm on a
+    // 200 x 200 x 20 mm plate. Skipping instances removes exactly their holes; resuming one
+    // restores it.
+    sketch::Sketch plate;
+    auto lines = plate.rectangle({0, 0}, {0.200, 0.200});
+    sketch::Sketch points;
+    points.name = "HolePositions";
+    auto point = points.point({0.020, 0.020});
+    auto d = base({plate, points});
+    auto e = extrude(plate.id);
+    e.insert(QStringLiteral("direction1"), blind(0.020));
+    auto stage = e.value("id").toString();
+    auto shape = evaluateModeling(d, {e}).part.bodies[0].shape;
+    auto hole = fields(
+        {{"version", 1},
+         {"id", newId()},
+         {"kind", "Hole"},
+         {"operation", "Cut"},
+         {"target", body(stage)},
+         {"family", "Simple"},
+         {"placement", fields({{"face", faceRef(shape, stage, gp_Pnt(0.1, 0.1, 0.020), gp::DZ())},
+                               {"sketch", points.id},
+                               {"points", QCborArray{point}}})},
+         {"sizing", fields({{"mode", "Custom"}, {"diameter", 0.010}, {"depth", 0.020}})},
+         {"termination", fields({{"mode", "ThroughAll"}, {"depth_reference", "Shoulder"}})}});
+    auto seed = hole.value("id").toString();
+    auto direction = [&](int line, double spacing, int count) {
+        return fields({{"reference", ref(plate.id, "Curve", lines[line]).map()},
+                       {"spacing", spacing},
+                       {"count", count},
+                       {"reverse", false}});
+    };
+    auto linear = fields({{"version", 1},
+                          {"id", newId()},
+                          {"kind", "LinearPattern"},
+                          {"operation", "Cut"},
+                          {"target", body(seed, stage)},
+                          {"seed_kind", "Feature"},
+                          {"seed", seed},
+                          {"direction1", direction(0, 0.043, 4)},
+                          {"direction2", direction(1, 0.040, 2)}});
+    const double single = pi * 0.005 * 0.005 * 0.020, plateVolume = 0.200 * 0.200 * 0.020;
+    auto holes = [&](const QCborMap &pattern) {
+        features::ModelingIntent::parse(pattern);
+        auto result = evaluateModeling(d, {e, hole, pattern});
+        return (plateVolume - volume(result.part.bodies[0].shape)) / single;
+    };
+    near(holes(linear), 8, 1e-6);
+    auto skipped = linear;
+    skipped.insert(QStringLiteral("skip"), QCborArray{"1/0", "3/1"});
+    near(holes(skipped), 6, 1e-6);
+    {
+        // The skipped positions are solid; a kept one is a hole.
+        auto result = evaluateModeling(d, {e, hole, skipped}).part.bodies[0].shape;
+        CHECK(distance(result, gp_Pnt(0.020 + 0.043, 0.020, 0.010)) > 0.004);
+        CHECK(distance(result, gp_Pnt(0.020 + 3 * 0.043, 0.020 + 0.040, 0.010)) > 0.004);
+        CHECK(distance(result, gp_Pnt(0.020 + 2 * 0.043, 0.020, 0.010)) < 0.0051);
+    }
+    auto resumed = linear;
+    resumed.insert(QStringLiteral("skip"), QCborArray{"1/0"});
+    near(holes(resumed), 7, 1e-6);
+
+    // Circular: six holes at 60 degrees about a vertical axis 42.4 mm from the seed (all
+    // inside the plate), two skipped.
+    sketch::Sketch axis;
+    axis.name = "Axis";
+    axis.frame.origin = {0.050, 0.050, 0};
+    axis.frame.u = {0, 0, 1};
+    axis.frame.v = {1, 0, 0};
+    auto axisLine = axis.line(axis.point({0, 0}), axis.point({0.020, 0}));
+    auto dc = base({plate, points, axis});
+    auto circular = fields({{"version", 1},
+                            {"id", newId()},
+                            {"kind", "CircularPattern"},
+                            {"operation", "Cut"},
+                            {"target", body(seed, stage)},
+                            {"seed_kind", "Feature"},
+                            {"seed", seed},
+                            {"axis", ref(axis.id, "Curve", axisLine).map()},
+                            {"count", 6},
+                            {"equal_spacing", true},
+                            {"angle", 2 * pi},
+                            {"reverse", false},
+                            {"skip", QCborArray{"2/0", "4/0"}}});
+    features::ModelingIntent::parse(circular);
+    auto ring = evaluateModeling(dc, {e, hole, circular}).part.bodies[0].shape;
+    near((plateVolume - volume(ring)) / single, 4, 1e-6);
+
+    // Contract: no seed, no out-of-range or malformed index, at least one instance left.
+    for (QCborArray bad : {QCborArray{"0/0"}, QCborArray{"4/0"}, QCborArray{"1/2"},
+                           QCborArray{"01/0"}, QCborArray{"1/0", "1/0"}, QCborArray{},
+                           QCborArray{"1/0", "2/0", "3/0", "0/1", "1/1", "2/1", "3/1"}}) {
+        auto invalid = linear;
+        invalid.insert(QStringLiteral("skip"), bad);
+        support_fixture::error("InvalidInput", [&] { features::ModelingIntent::parse(invalid); });
+    }
+    puts("pattern instances to skip verified");
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -651,6 +751,7 @@ int main(int argc, char **argv) {
         sweepGuides();
         fullRound();
         faceFillet();
+        patternSkip();
         puts("PASS: cm8 cm6 restrictions");
         return 0;
     } catch (const std::exception &e) {

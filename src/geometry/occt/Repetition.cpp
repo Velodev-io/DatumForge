@@ -144,6 +144,16 @@ TopoDS_Shape pattern(const QCborMap &intent, const Context &context, kernel::Par
         }
     }
 
+    // Instances to Skip: skipped instances are not created; the others keep their identities.
+    QSet<QString> skipped;
+    for (auto value : intent.value("skip").toArray())
+        skipped.insert(value.toString());
+    for (int i = int(transforms.size()) - 1; i >= 0; --i)
+        if (skipped.contains(indices[i])) {
+            transforms.erase(transforms.begin() + i);
+            indices.removeAt(i);
+        }
+
     int solids = 0;
     for (TopExp_Explorer ex(seed, TopAbs_SOLID); ex.More(); ex.Next())
         ++solids;

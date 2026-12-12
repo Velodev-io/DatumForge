@@ -513,9 +513,16 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             for (auto f : faces)
                 reader.reference(sketch::fields({{"f", f}}), "f", "Face");
         }
+        // Instances to Skip (T7 p. 19): instance indices "i/j" (circular "i/0"), never the
+        // seed "0/0". Needs the ;cm8-cm6-options=1 manifest (reader rank 26).
+        QSet<QString> skipKey;
+        if (m.contains(QStringLiteral("skip")))
+            skipKey.insert(QStringLiteral("skip"));
+        int rows = 1, columns = 1;
         if (linear) {
-            wire::keys(m, {"version", "id", "kind", "operation", "target", "seed_kind", "seed",
-                           "direction1", "direction2"});
+            wire::keys(m, QSet<QString>{"version", "id", "kind", "operation", "target", "seed_kind",
+                                        "seed", "direction1", "direction2"}
+                              .unite(skipKey));
             auto d1 = object(m, "direction1");
             wire::keys(d1, {"reference", "spacing", "count", "reverse"});
             reader.reference(d1, "reference", "Direction");
@@ -538,9 +545,13 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             }
             domain::check(total <= 1024, "ResourceLimit",
                           "Total pattern instances exceed limit 1024");
+            rows = count1;
+            columns = total / count1;
         } else {
-            wire::keys(m, {"version", "id", "kind", "operation", "target", "seed_kind", "seed",
-                           "axis", "count", "equal_spacing", "angle", "reverse"});
+            wire::keys(m,
+                       QSet<QString>{"version", "id", "kind", "operation", "target", "seed_kind",
+                                     "seed", "axis", "count", "equal_spacing", "angle", "reverse"}
+                           .unite(skipKey));
             reader.reference(m, "axis", "Axis");
             int count = wire::integer(m, "count");
             domain::check(count >= 1 && count <= 360, "InvalidInput",
@@ -548,6 +559,30 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             boolean(m, "equal_spacing");
             number(m, "angle", 1e-8, 2 * std::numbers::pi);
             boolean(m, "reverse");
+            rows = count;
+        }
+        if (!skipKey.isEmpty()) {
+            domain::check(m.value("skip").isArray(), "InvalidInput", "Skipped instances array");
+            auto skip = m.value("skip").toArray();
+            domain::check(!skip.isEmpty(), "InvalidInput",
+                          "Omit the skip list when no instance is skipped");
+            QSet<QString> seen;
+            for (auto value : skip) {
+                domain::check(value.isString(), "InvalidInput", "Skipped instance index required");
+                auto parts = value.toString().split('/');
+                bool ok1 = false, ok2 = false;
+                const int i = parts.size() == 2 ? parts[0].toInt(&ok1) : -1;
+                const int j = parts.size() == 2 ? parts[1].toInt(&ok2) : -1;
+                domain::check(ok1 && ok2 && i >= 0 && i < rows && j >= 0 && j < columns &&
+                                  QString("%1/%2").arg(i).arg(j) == value.toString(),
+                              "InvalidInput", "Skipped instance is outside the pattern");
+                domain::check(i != 0 || j != 0, "InvalidInput", "The seed cannot be skipped");
+                domain::check(!seen.contains(value.toString()), "InvalidInput",
+                              "Duplicate skipped instance");
+                seen.insert(value.toString());
+            }
+            domain::check(int(seen.size()) < rows * columns - 1, "InvalidInput",
+                          "A pattern needs at least one instance besides the seed");
         }
     } else if (kind == "Mirror") {
         wire::keys(m,
