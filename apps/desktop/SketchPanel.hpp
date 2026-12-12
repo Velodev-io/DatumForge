@@ -71,7 +71,17 @@ class SketchPanel : public QWidget {
     QPushButton *lineEditPreview, *lineEditApply, *lineEditCancel;
     QCborArray lineEditBefore, lineEditCandidate;
     void clearLineEdit();
-    void requestLineEdit();
+    // Previews the PropertyManager's edit, or `edit` when one is given (a canvas gesture).
+    void requestLineEdit(QCborMap edit = {});
+    // Power trim, click and move: the line end clicked, moved by the next click.
+    QString powerMoveLine, powerMoveEnd;
+    // Dynamic Mirror while drawing (T3 Tutorial 2, T5 pp. 6-7): the mirror line, the drawn
+    // curves not mirrored yet, and whether the outstanding preview is theirs.
+    QString dynamicMirrorLine;
+    QStringList dynamicMirrorPending;
+    bool dynamicMirrorRequest = false, dynamicMirrorApplying = false;
+    int dynamicMirrorWait = 0;
+    void sendDynamicMirror();
     void refreshLineEdit();
     // Sketch editing operations beyond Trim / extend (CM2): the family whose PropertyManager
     // is open ("Fillet", "Offset", "Mirror", "Pattern", "Move"), or empty.
@@ -184,6 +194,10 @@ class SketchPanel : public QWidget {
 
   public:
     explicit SketchPanel(Client *client, QWidget *parent = nullptr);
+    // The line Dynamic Mirror mirrors newly drawn curves about, or empty when it is off.
+    QString dynamicMirrorAxis() const {
+        return dynamicMirrorLine;
+    }
     void install(QCborMap document, bool idle);
     bool active() const {
         return editing;

@@ -401,11 +401,14 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
              {"bidirectional", "Bidirectional"},
              {"make_construction", "Make base construction"},
              {"equal_spacing", "Equal spacing"},
+             {"display_count", "Display instance count"},
              {"copy", "Keep original (copy)"}}) {
         auto *check = new QCheckBox(label);
         check->setObjectName(QString("sketchEdit_") + key);
-        // Equal spacing and Select chain start selected, as in SOLIDWORKS (T3 page 33).
-        check->setChecked(QString(key) == "equal_spacing" || QString(key) == "select_chain");
+        // Equal spacing, Select chain and Display instance count start selected, as in
+        // SOLIDWORKS (T3 pages 15 and 33).
+        check->setChecked(QString(key) == "equal_spacing" || QString(key) == "select_chain" ||
+                          QString(key) == "display_count");
         editForm->addRow(check);
         editChecks.insert(key, check);
         connect(check, &QCheckBox::toggled, this, [this] {
@@ -514,9 +517,13 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                 clearLineEdit();
         });
     for (auto *combo : {lineEditMode, lineEditSource})
-        connect(combo, &QComboBox::currentIndexChanged, this, [this] {
+        connect(combo, &QComboBox::currentIndexChanged, this, [this, combo] {
             if (!syncing) {
                 clearLineEdit();
+                // The curves a method takes differ (Power trim and Corner take circles and
+                // arcs; the straight-line methods only lines): list them again.
+                if (combo == lineEditMode)
+                    refreshLineEdit();
                 layoutSketchEdit();
             }
         });
@@ -528,6 +535,20 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             [this](QCborArray candidate, QCborArray disclosure) {
                 if (!editing || lineEditBefore.empty() || sketch::encode(draft) != lineEditBefore)
                     return;
+                // Dynamic Mirror while drawing applies its mirror at once, unless it would
+                // remove a constraint, which is shown for a decision as usual.
+                if (std::exchange(dynamicMirrorRequest, false) && disclosure.empty()) {
+                    auto mirrored = sketch::parse(candidate);
+                    auto before = current();
+                    clearLineEdit();
+                    draft = std::move(mirrored);
+                    dynamicMirrorApplying = true;
+                    remember(std::move(before));
+                    dynamicMirrorApplying = false;
+                    rebuild();
+                    context->setText("Dynamic Mirror · mirrored about the mirror line");
+                    return;
+                }
                 lineEditCandidate = candidate;
                 lineEditDisclosure->clear();
                 for (auto value : disclosure) {
@@ -782,6 +803,29 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
                 context->setText("Corner · click the part of the second curve to keep");
                 return;
             }
+            // Power trim, click and move (T3 p. 11): a click on a line end picks it up; the
+            // next click is where the end goes, along the line.
+            if (lineEditMode->currentText() == "Power trim" && !powerMoveEnd.isEmpty()) {
+                auto edit = sketch::fields({{"mode", "Power trim"},
+                                            {"source", powerMoveLine},
+                                            {"end", powerMoveEnd},
+                                            {"to_x", a},
+                                            {"to_y", b}});
+                powerMoveLine.clear();
+                powerMoveEnd.clear();
+                view->setInputAnchor(std::nullopt);
+                guard([&] { requestLineEdit(edit); });
+                return;
+            }
+            if (lineEditMode->currentText() == "Power trim" && !view->trimPressedEnd().isEmpty()) {
+                clearLineEdit();
+                powerMoveLine = view->trimPressedEndCurve();
+                powerMoveEnd = view->trimPressedEnd();
+                view->setInputAnchor(current().entity(powerMoveEnd).point);
+                context->setText("Power trim · move the pointer along the line and click to "
+                                 "extend or shorten it");
+                return;
+            }
             if (lineEditMode->currentText() == "Corner") {
                 editPick2X->setText(preciseNumber(a / unit));
                 editPick2Y->setText(preciseNumber(b / unit));
@@ -796,6 +840,42 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
         if (editing && tool->currentText() != "Select / drag")
             guard([&] { addAt({a, b}, true); });
     });
+    connect(view, &SketchView::traced, this,
+            [this](QString pressed, QString released, QVector<double> trace) {
+                if (!editing || tool->currentText() != "Trim / extend")
+                    return;
+                auto mode = lineEditMode->currentText();
+                powerMoveLine.clear();
+                powerMoveEnd.clear();
+                // Power trim: every curve the gray trace crosses is trimmed there.
+                if (mode == "Power trim") {
+                    QCborArray points;
+                    for (double v : trace)
+                        points.append(v);
+                    guard([&] {
+                        requestLineEdit(
+                            sketch::fields({{"mode", "Power trim"}, {"trace", points}}));
+                    });
+                    return;
+                }
+                // Trim to closest: a line dragged to another curve extends to it.
+                if (mode == "Trim to closest") {
+                    if (pressed.isEmpty() || released.isEmpty() || pressed == released ||
+                        current().entity(pressed).kind != "Line") {
+                        context->setText("Trim to closest · press on a line and release on the "
+                                         "curve to extend it to");
+                        return;
+                    }
+                    auto edit = sketch::fields({{"mode", "Trim to closest"},
+                                                {"source", pressed},
+                                                {"boundaries", QCborArray{released}},
+                                                {"to_x", trace[trace.size() - 2]},
+                                                {"to_y", trace.back()}});
+                    guard([&] { requestLineEdit(edit); });
+                    return;
+                }
+                context->setText(mode + " · click the part to trim");
+            });
     connect(view, &SketchView::circleCreated, this, [this](double a, double b, double radius) {
         if (editing && tool->currentText() == "Circle")
             guard([&] {
@@ -1190,6 +1270,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
             if (!lineEditBefore.empty() && lineEditCandidate.empty()) {
                 lineEditBefore.clear();
                 lineEditApply->setEnabled(false);
+                dynamicMirrorRequest = false;
             }
         }
         for (auto *b : {add, addConstraint, setDimension, removeConstraint, setName})
@@ -1209,6 +1290,8 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
         else
             context->setText(editing ? sketches->currentText() + " · Editing"
                                      : client->state().message);
+        if (idle && !dynamicMirrorPending.isEmpty())
+            sendDynamicMirror();
     });
     connect(relation, &QComboBox::currentTextChanged, this, [this] { updateRelations(); });
     connect(addConstraint, &QPushButton::clicked, this, [this] { guard([&] { addRelation(); }); });
@@ -1883,6 +1966,15 @@ void SketchPanel::updateToolFields() {
 }
 void SketchPanel::rebuild() {
     dragFeedback.clear();
+    // Dynamic Mirror ends with the edit, or when its mirror line is gone.
+    if (!dynamicMirrorLine.isEmpty() &&
+        (!editing || draft.empty() ||
+         std::none_of(current().entities.begin(), current().entities.end(),
+                      [&](auto &e) { return e.id == dynamicMirrorLine; }))) {
+        dynamicMirrorLine.clear();
+        dynamicMirrorPending.clear();
+    }
+    view->setDynamicMirrorLine(dynamicMirrorLine);
     syncing = true;
     auto constraintId = constraints->currentItem()
                             ? constraints->currentItem()->data(Qt::UserRole).toString()
@@ -2240,6 +2332,22 @@ void SketchPanel::remember(sketch::Sketch before) {
     if (before.map() == current().map())
         return;
     queueInference(before);
+    // Dynamic Mirror while drawing: the lines, circles and arcs a drawing tool just made are
+    // mirrored next, after the automatic relations.
+    auto drawingTool = !QStringList{"Select / drag", "Trim / extend", "Smart Dimension"}.contains(
+        tool->currentText());
+    if (!dynamicMirrorLine.isEmpty() && !dynamicMirrorApplying && drawingTool) {
+        QSet<QString> old;
+        for (auto &e : before.entities)
+            old.insert(e.id);
+        for (auto &e : current().entities)
+            if (!old.contains(e.id) && (e.kind == "Line" || e.kind == "Circle" || e.kind == "Arc"))
+                dynamicMirrorPending.append(e.id);
+        if (!dynamicMirrorPending.isEmpty()) {
+            dynamicMirrorWait = 0;
+            QTimer::singleShot(0, this, [this] { sendDynamicMirror(); });
+        }
+    }
     clearLineEdit();
     if (draftUndo.size() >= 40)
         draftUndo.erase(draftUndo.begin());

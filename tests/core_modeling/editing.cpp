@@ -103,8 +103,11 @@ void extensionAndBoundaries() {
         auto req = f.request("Extend to apparent intersection", .029 * scale, {far});
         auto out = candidate(end, req);
         near(out.entity(out.entity(f.line).b).point.x, .06 * scale, 1e-10 * scale);
+        // Dynamic extend with that boundary chosen and out of reach also stops at the apparent
+        // intersection (T3 p. 11, CM2-D).
         req.insert(QStringLiteral("mode"), "Dynamic extend");
-        rejects([&] { candidate(end, req); });
+        out = candidate(end, req);
+        near(out.entity(out.entity(f.line).b).point.x, .06 * scale, 1e-10 * scale);
         auto finite = end.line(end.point({.05 * scale, -.01 * scale}),
                                end.point({.05 * scale, .01 * scale}), true);
         out = candidate(end, f.request("Dynamic extend", .029 * scale, {finite}));
@@ -1016,14 +1019,21 @@ void transformsAndPatterns() {
         auto sectionOut = candidate(half, fields({{"mode", "Dynamic mirror"},
                                                   {"entities", QCborArray{bottom, side, axis}},
                                                   {"mirror_line", axis}}));
+        // The bottom line, square to the centerline from a point on it, merges with its
+        // mirror (Tutorial 2 step 3, CM2-D): it keeps its identity and runs from the corner
+        // to the mirrored corner, which the mirrored side shares.
         auto made = sectionOut.edits.last().toMap().value("descendants").toArray();
-        CHECK(made.size() == 2);
-        CHECK(sectionOut.entity(made[0].toString()).a == axisStart);
-        CHECK(sectionOut.entity(made[0].toString()).b == sectionOut.entity(made[1].toString()).a);
+        CHECK(made.size() == 2 && made[0].toString() == bottom);
+        auto &merged = sectionOut.entity(bottom);
+        CHECK(merged.b == corner && merged.a != axisStart);
+        near(sectionOut.entity(merged.a).point.x, .075, 1e-12);
+        CHECK(sectionOut.entity(made[1].toString()).a == merged.a);
         int symmetric =
             int(std::count_if(sectionOut.constraints.begin(), sectionOut.constraints.end(),
                               [](auto &c) { return c.kind == "Symmetric"; }));
-        CHECK(symmetric == 2);
+        // The corner's symmetry follows from the merged line's midpoint on the centerline and
+        // its Perpendicular relation, so only the top end gets a Symmetric relation.
+        CHECK(symmetric == 1);
         rejects([&] {
             candidate(half, fields({{"mode", "Dynamic mirror"},
                                     {"entities", QCborArray{axis}},

@@ -22,6 +22,10 @@ class SketchView : public QWidget {
     QMap<QString, QRectF> dimensionHits;
     // The text of each dimension label as last painted, by constraint id.
     QMap<QString, QString> dimensionTexts;
+    // Display instance count: the labels of the sketch patterns that show it, as painted.
+    QStringList instanceCounts;
+    // Dynamic Mirror while drawing: the mirror line, marked at both ends.
+    QString mirrorLine;
     std::vector<sketch::Constraint> inferenceGuides;
     double scale = 6000;
     sketch::Vec2 cameraCenter;
@@ -77,6 +81,11 @@ class SketchView : public QWidget {
     QPoint previous, pressedAt;
     QPoint lastDragGlobal;
     QString pressedPick;
+    // Trim / extend: the press, the drag trace in sketch coordinates and the line or arc end
+    // pressed, if any.
+    bool trimPressed = false;
+    std::vector<sketch::Vec2> trimTrace;
+    QString trimEnd, trimEndCurve;
     bool primitivePressed = false, secondPress = false, spaceDown = false;
     // The canvas held the keyboard when a refresh hid or disabled it for a moment.
     bool refocus = false;
@@ -116,6 +125,15 @@ class SketchView : public QWidget {
     void showInferenceGuides(std::vector<sketch::Constraint> guides);
     void showDimensionInput(QStringList operands, QString prompt);
     void setTool(QString name);
+    void setDynamicMirrorLine(QString line) {
+        if (line != mirrorLine) {
+            mirrorLine = line;
+            update();
+        }
+    }
+    QString dynamicMirrorLine() const {
+        return mirrorLine;
+    }
     void setInputAnchor(std::optional<sketch::Vec2> anchor);
     void setRectangleInput(QString method, std::vector<sketch::Vec2> inputs);
     void setSlotInput(QString method, std::vector<sketch::Vec2> inputs);
@@ -136,10 +154,17 @@ class SketchView : public QWidget {
     }
     QPointF screen(sketch::Vec2 p) const;
     sketch::Vec2 local(QPointF p) const;
-    QString pick(QPointF p) const;
+    QString pick(QPointF p, bool curvesOnly = false) const;
     // Entity under the pointer at the last click-tool press (CM-263 Perimeter Circle).
     QString pressedEntity() const {
         return pressedPick;
+    }
+    // The line end under the last Trim / extend press: its point and its line, or empty.
+    QString trimPressedEnd() const {
+        return trimEnd;
+    }
+    QString trimPressedEndCurve() const {
+        return trimEndCurve;
     }
     QRectF dimensionLabelRect(QString id) const {
         return dimensionHits.value(id);
@@ -147,6 +172,9 @@ class SketchView : public QWidget {
     // The dimension labels as last painted.
     QStringList dimensionLabels() const {
         return dimensionTexts.values();
+    }
+    QStringList instanceCountLabels() const {
+        return instanceCounts;
     }
     void fit();
     sketch::Vec2 snapPoint(sketch::Vec2 point) const;
@@ -201,6 +229,9 @@ class SketchView : public QWidget {
     void cameraChanged();
     void planeSwitched();
     void clicked(double x, double y);
+    // Trim / extend: a press and drag across the canvas. `pressed` and `released` are the
+    // curves under the press and the release; `trace` is x0, y0, x1, y1, ... in sketch units.
+    void traced(QString pressed, QString released, QVector<double> trace);
     void completePrimitive();
     void selected(QString id);
     // Ctrl/Cmd-click or Shift-click on an entity: add it to the selection or remove it.
