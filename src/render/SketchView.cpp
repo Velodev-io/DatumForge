@@ -811,6 +811,7 @@ void SketchView::paintEvent(QPaintEvent *) {
     p.setPen(dark ? QColor(255, 218, 140) : QColor(142, 86, 11));
     QVector<QRectF> dimensionLabels;
     dimensionHits.clear();
+    dimensionTexts.clear();
     static const QRegularExpression literal("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?["
                                             "0-9]+)?(?:\\s+(?:mm|cm|m|in|deg|rad))?$");
     for (auto &c : drawing.constraints)
@@ -869,6 +870,7 @@ void SketchView::paintEvent(QPaintEvent *) {
             }
             dimensionLabels.push_back(bounds);
             dimensionHits.insert(c.id, bounds);
+            dimensionTexts.insert(c.id, label);
             p.save();
             p.setPen(QPen(dark ? QColor(255, 218, 140, 110) : QColor(142, 86, 11, 110), 1));
             p.drawLine(anchor, bounds.topLeft() + QPointF(0, bounds.height() / 2));

@@ -1,6 +1,7 @@
 #include "SketchPanel.hpp"
 #include "SupportEditor.hpp"
 #include "domain/Documents.hpp"
+#include "domain/Expressions.hpp"
 #include "model/SupportEditing.hpp"
 #include "sketch/ArcGeometry.hpp"
 #include "sketch/Constructions.hpp"
@@ -1184,6 +1185,12 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
         if (idle && client->state().phase == Phase::Failed) {
             committing = false;
             supportPreviewPending = false;
+            // A line edit preview the worker refused left no candidate: nothing is pending, so
+            // Finish Sketch is not held back by it. The refusal message stays shown.
+            if (!lineEditBefore.empty() && lineEditCandidate.empty()) {
+                lineEditBefore.clear();
+                lineEditApply->setEnabled(false);
+            }
         }
         for (auto *b : {add, addConstraint, setDimension, removeConstraint, setName})
             b->setEnabled(editing && idle);
@@ -3281,8 +3288,18 @@ void SketchPanel::applyRelation(QString kind, QStringList ids) {
             }
         }
     }
-    if (QStringList{"Length", "Distance", "Angle", "Radius"}.contains(c.kind))
+    if (QStringList{"Length", "Distance", "Angle", "Radius"}.contains(c.kind)) {
         c.expression = value->text();
+        // The label shows the value from the start, not 0 until the worker's solve. A value
+        // that does not evaluate is left for the worker to refuse with its reason.
+        try {
+            auto q = expression::Environment(current().names).evaluate(c.expression);
+            if (q.dimension ==
+                (sketch::angularDimension(c.kind) ? expression::angle : expression::length))
+                c.value = q.value;
+        } catch (const std::exception &) {
+        }
+    }
     auto before = current();
     current().constraints.push_back(c);
     remember(std::move(before));

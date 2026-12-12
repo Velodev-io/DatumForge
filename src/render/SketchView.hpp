@@ -20,6 +20,8 @@ class SketchView : public QWidget {
     QStringList dimensionOperands;
     QString dimensionPrompt;
     QMap<QString, QRectF> dimensionHits;
+    // The text of each dimension label as last painted, by constraint id.
+    QMap<QString, QString> dimensionTexts;
     std::vector<sketch::Constraint> inferenceGuides;
     double scale = 6000;
     sketch::Vec2 cameraCenter;
@@ -141,6 +143,10 @@ class SketchView : public QWidget {
     }
     QRectF dimensionLabelRect(QString id) const {
         return dimensionHits.value(id);
+    }
+    // The dimension labels as last painted.
+    QStringList dimensionLabels() const {
+        return dimensionTexts.values();
     }
     void fit();
     sketch::Vec2 snapPoint(sketch::Vec2 point) const;
