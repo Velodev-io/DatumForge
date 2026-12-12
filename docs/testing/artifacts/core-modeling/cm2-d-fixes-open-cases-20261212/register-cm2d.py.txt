@@ -1,0 +1,106 @@
+# CM2-D register update: the open CM2 acceptance cases closed on the available Mac.
+import json, pathlib
+root = pathlib.Path('.')
+path = root/'docs/research/core-modeling-coverage.json'
+data = json.loads(path.read_text())
+SCALES = 'Cocoa 100, 125, 150, 175 and 200 % on the available Mac, 12 December 2026 (CM2-D)'
+NATIVE = 'cm2.open_cases_native OpenCasesNative::'
+DOCS = ['tests/core_modeling/open_cases.cpp', 'tests/core_modeling/open_cases_native.cpp',
+        'docs/testing/core-modeling-cm2-d-fixes-open-cases.md',
+        'docs/decisions/core-modeling-cm2-d-open-cases.md']
+SRC = 'tests/core_modeling/open_cases_native.cpp:OpenCasesNative::'
+STORE = 'tests/core_modeling/open_cases.cpp:'
+closed = {
+    ('CM-041', 'Circle or arc part'): (
+        'cm2.editing powerTrimAndCorner(); draft undo and redo in each native case; save and reopen unchanged',
+        'powerTrimCircle', [SRC + 'powerTrimCircle()']),
+    ('CM-041', 'Drag a trace across entities'): (
+        'cm2.open_cases powerTrimTrace() (schema-5 round trip of every candidate); draft undo and redo; save and reopen unchanged',
+        'powerTrimTrace', [STORE + 'powerTrimTrace()', SRC + 'powerTrimTrace()']),
+    ('CM-041', 'Extend or shorten by click and move'): (
+        'cm2.open_cases powerTrimMove(); draft undo and redo; save and reopen unchanged',
+        'powerTrimMove', [STORE + 'powerTrimMove()', SRC + 'powerTrimMove()']),
+    ('CM-042', 'Line and arc or two arcs'): (
+        'cm2.editing powerTrimAndCorner() (3b line/arc, 3c arc/arc); draft undo and redo in each native case; save and reopen unchanged',
+        'cornerArcs', [SRC + 'cornerArcs()']),
+    ('CM-045', 'Extend by dragging to an entity'): (
+        'cm2.open_cases dragExtend(); draft undo and redo; save and reopen unchanged',
+        'dragToExtend', [STORE + 'dragExtend()', SRC + 'dragToExtend()']),
+    ('CM-046', 'Boundary out of reach: message or apparent intersection'): (
+        'cm2.open_cases dynamicExtendApparent(); cm2.editing extensionAndBoundaries(); draft undo and redo; save and reopen unchanged',
+        'extendApparent and OpenCasesNative::refusedExtendThenFinish (the message)',
+        [STORE + 'dynamicExtendApparent()', SRC + 'extendApparent()', SRC + 'refusedExtendThenFinish()']),
+    ('CM-054', 'Two lines that do not intersect'): (
+        'cm2.open_cases chamferApart(); draft undo and redo; save and reopen unchanged',
+        'chamferApart', [STORE + 'chamferApart()', SRC + 'chamferApart()']),
+    ('CM-067', 'Display instance count'): (
+        'cm2.open_cases displayInstanceCount() (stored in the pattern definition, kept by Edit Sketch Pattern); save and reopen unchanged',
+        'displayInstanceCount', [STORE + 'displayInstanceCount()', SRC + 'displayInstanceCount()']),
+    ('CM-075', 'Mirror while drawing'): (
+        'cm2.open_cases mirrorMerge(); cm2.editing transformsAndPatterns() (Dynamic mirror records); save and reopen unchanged',
+        'mirrorWhileDrawing', [STORE + 'mirrorMerge()', SRC + 'mirrorWhileDrawing()']),
+    ('CM-075', 'A line ending on the mirror line merges with its mirror'): (
+        'cm2.open_cases mirrorMerge(); cm2.editing transformsAndPatterns() (Tutorial 2 section); save and reopen unchanged',
+        'mirrorWhileDrawing and CourseT3Native::tutorial2 (both spans one line)',
+        [STORE + 'mirrorMerge()', SRC + 'mirrorWhileDrawing()']),
+}
+open_case = ('CM-065', 'Face or edge picked in Offset Entities')
+open_note = ('Not offered: Offset Entities takes sketch curves. A model face or edge is converted '
+             'into the sketch first (Convert Entities, an associated support conversion committed '
+             'through the support editor), then offset; that two-step path passes natively '
+             '(EngineGapsNative::offsetConverted). Picking the face inside Offset Entities would '
+             'need an offset that stays associated with the face\'s edges, an Offset support kind '
+             'the support model does not have, so it was not built in CM2-D (T3 p. 32). Offset on '
+             'Surface is a 3D tool outside T3.')
+rows = {r['id']: r for r in data['entries']}
+for (rid, case), (store, native, functions) in closed.items():
+    r = rows[rid]
+    v = r['variant_evidence'][case]
+    v.update({'outcome': 'Pass on the available Mac', 'store': store,
+              'native': NATIVE + native, 'scales': SCALES})
+    v.pop('note', None)
+    for f in functions:
+        if f not in r['exact_test_functions']:
+            r['exact_test_functions'].append(f)
+    for f in DOCS:
+        if f not in r['evidence']:
+            r['evidence'].append(f)
+    cases = r['native_case'].split('; ')
+    for f in functions:
+        if f.startswith('tests/core_modeling/open_cases_native.cpp') and f not in cases:
+            cases.append(f)
+    r['native_case'] = '; '.join(cases)
+rows[open_case[0]]['variant_evidence'][open_case[1]]['note'] = open_note
+for rid in sorted({k[0] for k in closed} | {open_case[0]}):
+    r = rows[rid]
+    variants = r['variant_evidence']
+    passed = [k for k, v in variants.items() if v['outcome'] == 'Pass on the available Mac']
+    other = [k for k in variants if k not in passed]
+    if not other:
+        outcome = 'All variants pass on the available Mac (%d of %d); full acceptance Blocked' % (
+            len(passed), len(variants))
+    else:
+        counts = {}
+        for k in other:
+            o = variants[k]['outcome'].lower()
+            counts[o] = counts.get(o, 0) + 1
+        outcome = 'Open on the available Mac: %d pass on the available Mac, ' % len(passed) + \
+            ', '.join('%d %s' % (n, o) for o, n in counts.items())
+    r['acceptance_outcome'] = outcome
+    native = ('Pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac, '
+              '12 December 2026 (CM2-C, CM2-D): ' + '; '.join(passed) + '.')
+    if other:
+        native += ' Not native: ' + '; '.join(other) + '.'
+    native += (' Synthetic Qt input. Not run: Windows, Linux, input devices and assistive '
+               'technology, a person at the mouse.')
+    r['native_verification_status'] = native
+    r['reconciliation']['status_basis'] = (
+        'In progress: per-variant acceptance recorded on 12 December 2026 (CM2-C), open cases '
+        'closed on 12 December 2026 (CM2-D); ' + outcome + '.')
+path.write_text(json.dumps(data, indent=2, ensure_ascii=True) + '\n')
+total = sum(len(r.get('variant_evidence') or {}) for r in data['entries'] if r['milestone'] == 'CM2')
+passing = sum(1 for r in data['entries'] if r['milestone'] == 'CM2'
+              for v in (r.get('variant_evidence') or {}).values() if v['outcome'] == 'Pass on the available Mac')
+rows_all = sum(1 for r in data['entries'] if r['milestone'] == 'CM2'
+               and r['acceptance_outcome'].startswith('All variants pass'))
+print('CM2 cases', passing, 'of', total, 'pass; rows passing every case', rows_all)

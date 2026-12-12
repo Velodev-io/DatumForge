@@ -1,0 +1,67 @@
+Run 1: ten production mutations, each restored from git.
+
+A refused preview keeps its before-state (bug 1 fix removed) (apps/desktop/SketchPanel.cpp):
+  cm2_open_cases_native refusedExtendThenFinish exit=1
+    FAIL!  : OpenCasesNative::refusedExtendThenFinish() 'done' returned FALSE. (Apply or cancel the line edit preview before finishing)
+
+The relation value waits for the solve (bug 2 fix removed) (apps/desktop/SketchPanel.cpp):
+  cm2_open_cases_native radiusLabelBeforeSolve exit=1
+    FAIL!  : OpenCasesNative::radiusLabelBeforeSolve() 'labels.contains("Radius 25 mm")' returned FALSE. (Radius 0 mm)
+
+A trace trims only the first curve it crosses (src/sketch/LineEditing.cpp):
+  cm2_open_cases  exit=1
+    FAIL: <repo>/tests/core_modeling/open_cases.cpp:78: count(out, "Line") == 4
+  cm2_open_cases_native powerTrimTrace exit=1
+    FAIL!  : OpenCasesNative::powerTrimTrace() Compared values are not the same
+
+Click and move uses the pointer, not its projection on the line (src/sketch/LineEditing.cpp):
+  cm2_open_cases  exit=1
+    FAIL: <repo>/tests/core_modeling/open_cases.cpp:128: hasLine(longer, {0, 0}, {35, 0})
+  cm2_open_cases_native powerTrimMove exit=1
+    FAIL!  : OpenCasesNative::powerTrimMove() 'hasLine(*done, {5, 0}, {35, 0}, exact)' returned FALSE. ()
+
+Drag to extend always extends the end (src/sketch/LineEditing.cpp):
+  cm2_open_cases  exit=1
+    FAIL: The line cannot be extended to intersect the selected boundary
+  cm2_open_cases_native dragToExtend exit=0
+
+No apparent-intersection fallback in Dynamic extend (src/sketch/LineEditing.cpp):
+  cm2_open_cases  exit=1
+    FAIL: No intersection beyond the picked end endpoint
+  cm2_editing  exit=1
+    FAIL: No intersection beyond the picked end endpoint
+  cm2_open_cases_native extendApparent exit=1
+    FAIL!  : OpenCasesNative::extendApparent() 'applyPreview(s, d, "Dynamic extend", delivered)' returned FALSE. ()
+
+A line square to the mirror line is not merged (src/sketch/LineEditing.cpp):
+  cm2_open_cases  exit=1
+    FAIL: <repo>/tests/core_modeling/open_cases.cpp:349: hasLine(out, {-75, 0}, {75, 0}) && hasLine(out, {-75, 0}, {-75, 30}) && hasLine(out, {75, 0}, {75, 30})
+  cm2_editing  exit=1
+    FAIL: <repo>/tests/core_modeling/editing.cpp:1026: made.size() == 2 && made[0].toString() == bottom
+  cm2_open_cases_native mirrorWhileDrawing exit=1
+    FAIL!  : OpenCasesNative::mirrorWhileDrawing() 'wait([&] { return lineRows() == lines && !s.client->outstanding(); }, 10000)' returned FALSE. (3 lines after (-75, 0), 2 expected)
+  cm2_course_t3_native tutorial2 exit=1
+    FAIL!  : CourseT3Native::tutorial2() 'whole' returned FALSE. ()
+
+Display instance count is not stored (src/sketch/LineEditing.cpp):
+  cm2_open_cases  exit=1
+    FAIL: <repo>/tests/core_modeling/open_cases.cpp:288: parameters.value("display_count").toBool()
+  cm2_open_cases_native displayInstanceCount exit=1
+    FAIL!  : OpenCasesNative::displayInstanceCount() 'd.canvas->instanceCountLabels().contains("6 instances")' returned FALSE. ()
+
+Drawn curves are not mirrored (Dynamic Mirror while drawing off) (apps/desktop/SketchPanel.cpp):
+  cm2_open_cases_native mirrorWhileDrawing exit=1
+    FAIL!  : OpenCasesNative::mirrorWhileDrawing() 'wait([&] { return lineRows() == lines && !s.client->outstanding(); }, 10000)' returned FALSE. (3 lines after (-75, 30), 4 expected)
+
+The method list is not refreshed when the method changes (apps/desktop/SketchPanel.cpp):
+  cm2_open_cases_native powerTrimCircle exit=0
+
+Production diff after restore: none
+
+Run 2, after powerTrimCircle starts from a line-only method (mutation 10 survived run 1):
+
+The method list is not refreshed when the method changes (apps/desktop/SketchPanel.cpp):
+  cm2_open_cases_native powerTrimCircle exit=1
+    FAIL!  : OpenCasesNative::powerTrimCircle() Compared values are not the same
+
+Production diff after restore: none

@@ -55,10 +55,12 @@ void validatePatternDefinition(QString mode, const QCborMap &d, const QCborArray
             : QStringList{"count", "angle", "center_x", "center_y", "equal_spacing", "spacing"};
     auto pm = params.toMap();
     for (auto k : pm.keys()) {
-        domain::check(k.isString() && keys.contains(k.toString()), "InvalidInput",
-                      "Unknown sketch pattern parameter");
+        // Display instance count is optional; a definition without it shows no count.
+        domain::check(k.isString() &&
+                          (keys.contains(k.toString()) || k.toString() == "display_count"),
+                      "InvalidInput", "Unknown sketch pattern parameter");
         auto v = pm.value(k);
-        domain::check(k.toString() == "equal_spacing"
+        domain::check(k.toString() == "equal_spacing" || k.toString() == "display_count"
                           ? v.isBool()
                           : (v.isInteger() || v.isDouble()) && std::isfinite(v.toDouble()) &&
                                 std::abs(v.toDouble()) <= 1e3,

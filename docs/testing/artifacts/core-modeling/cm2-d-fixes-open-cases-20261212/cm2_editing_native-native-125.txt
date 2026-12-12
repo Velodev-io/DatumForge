@@ -1,0 +1,29 @@
+********* Start testing of EditingNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : EditingNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : EditingNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : EditingNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "1dafbbbc-934c-46a0-a221-6d7336b23ba8"  message= ""
+PASS   : EditingNative::initTestCase()
+PASS   : EditingNative::controls()
+PASS   : EditingNative::filletAndChamfer()
+PASS   : EditingNative::offsetChain()
+PASS   : EditingNative::mirror()
+QWARN  : EditingNative::patterns() QPainter::begin: Paint device returned engine == 0, type: 2
+QWARN  : EditingNative::patterns() QPainter::setRenderHint: Painter must be active to set rendering hints
+QWARN  : EditingNative::patterns() QPainter::setRenderHint: Painter must be active to set rendering hints
+QWARN  : EditingNative::patterns() QPainter::translate: Painter not active
+QWARN  : EditingNative::patterns() QPainter::setPen: Painter not active
+QWARN  : EditingNative::patterns() QPainter::setBrush: Painter not active
+QWARN  : EditingNative::patterns() QPainter::drawRoundedRect: Painter not active
+QWARN  : EditingNative::patterns() QPainter::setBrush: Painter not active
+QWARN  : EditingNative::patterns() QPainter::setPen: Painter not active
+QWARN  : EditingNative::patterns() QPainter::drawRoundedRect: Painter not active
+QWARN  : EditingNative::patterns() QPainter::setPen: Painter not active
+QWARN  : EditingNative::patterns() QPainter::drawRoundedRect: Painter not active
+PASS   : EditingNative::patterns()
+PASS   : EditingNative::transforms()
+PASS   : EditingNative::powerTrimAndCorner()
+PASS   : EditingNative::saveReopen()
+PASS   : EditingNative::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 7571ms
+********* Finished testing of EditingNative *********

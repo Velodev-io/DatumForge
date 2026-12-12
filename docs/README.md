@@ -210,6 +210,12 @@ CM6 is complete on available-Mac development build; no later module was started 
   on the available Mac (12 December 2026):
   [decision](decisions/core-modeling-cm2-course-acceptance.md),
   [verification](testing/core-modeling-cm2-c-course-acceptance.md).
+- CM2-D the two app bugs CM2-C recorded and the open CM2 course cases: Power trim drag trace
+  and click and move, Trim to closest drag to extend, Dynamic extend to the apparent
+  intersection, Display instance count, Dynamic Mirror while drawing and merged mirrors;
+  CM2.e passes on the available Mac (12 December 2026):
+  [decision](decisions/core-modeling-cm2-d-open-cases.md),
+  [verification](testing/core-modeling-cm2-d-fixes-open-cases.md).
 - CM0.a coverage register reconciliation and the 15 decided rows (11 December 2026):
   [verification](testing/core-modeling-cm0-a-reconciliation.md).
 - On 5 December 2026 the user approved merging the review branches into `main`.

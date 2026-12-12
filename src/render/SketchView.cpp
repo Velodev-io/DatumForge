@@ -811,6 +811,7 @@ void SketchView::paintEvent(QPaintEvent *) {
     p.setPen(dark ? QColor(255, 218, 140) : QColor(142, 86, 11));
     QVector<QRectF> dimensionLabels;
     dimensionHits.clear();
+    dimensionTexts.clear();
     static const QRegularExpression literal("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?["
                                             "0-9]+)?(?:\\s+(?:mm|cm|m|in|deg|rad))?$");
     for (auto &c : drawing.constraints)
@@ -869,6 +870,7 @@ void SketchView::paintEvent(QPaintEvent *) {
             }
             dimensionLabels.push_back(bounds);
             dimensionHits.insert(c.id, bounds);
+            dimensionTexts.insert(c.id, label);
             p.save();
             p.setPen(QPen(dark ? QColor(255, 218, 140, 110) : QColor(142, 86, 11, 110), 1));
             p.drawLine(anchor, bounds.topLeft() + QPointF(0, bounds.height() / 2));
@@ -876,6 +878,76 @@ void SketchView::paintEvent(QPaintEvent *) {
             p.fillRect(bounds, dark ? QColor(25, 31, 40, 235) : QColor(250, 250, 250, 235));
             p.drawText(bounds.topLeft() + QPointF(3, p.fontMetrics().ascent() + 2), label);
         }
+    // Dynamic Mirror: the symmetry symbol (two short bars across the line) at both ends of
+    // the mirror line while it is on (T3 p. 21).
+    if (!mirrorLine.isEmpty() &&
+        std::any_of(drawing.entities.begin(), drawing.entities.end(),
+                    [&](auto &e) { return e.id == mirrorLine && e.kind == "Line"; })) {
+        auto &axis = drawing.entity(mirrorLine);
+        auto a = screen(drawing.entity(axis.a).point), b = screen(drawing.entity(axis.b).point);
+        auto along = b - a;
+        double size = std::hypot(along.x(), along.y());
+        if (size > 1) {
+            along /= size;
+            QPointF across(-along.y(), along.x());
+            p.save();
+            p.setPen(QPen(QColor(45, 145, 255), 2));
+            for (auto [end, inward] : {std::pair{a, along}, std::pair{b, -along}})
+                for (double step : {8.0, 13.0}) {
+                    auto centre = end + inward * step;
+                    p.drawLine(centre - across * 6, centre + across * 6);
+                }
+            p.restore();
+        }
+    }
+    // The gray drag trace of a Trim / extend press (T3 p. 11).
+    if (trimPressed && trimTrace.size() > 1) {
+        p.save();
+        p.setPen(QPen(QColor(128, 128, 128), 1.5));
+        QPolygonF trail;
+        for (auto point : trimTrace)
+            trail << screen(point);
+        p.drawPolyline(trail);
+        p.restore();
+    }
+    // Display instance count (T3 p. 15): the number of instances of each sketch pattern that
+    // shows it, at a circular pattern's centre or at a linear pattern's first seed.
+    instanceCounts.clear();
+    for (auto value : drawing.edits) {
+        auto record = value.toMap();
+        auto definition = record.value("definition").toMap();
+        auto parameters = definition.value("parameters").toMap();
+        if (!parameters.value("display_count").toBool())
+            continue;
+        bool circular = record.value("mode").toString() == "Circular pattern";
+        int total = circular ? int(parameters.value("count").toInteger())
+                             : int(parameters.value("count1").toInteger() *
+                                   parameters.value("count2").toInteger());
+        sketch::Vec2 anchor{parameters.value("center_x").toDouble(),
+                            parameters.value("center_y").toDouble()};
+        if (!circular) {
+            auto seeds = definition.value("entities").toArray();
+            auto seed =
+                std::find_if(drawing.entities.begin(), drawing.entities.end(), [&](auto &e) {
+                    return !seeds.isEmpty() && e.id == seeds.first().toString();
+                });
+            if (seed == drawing.entities.end())
+                continue;
+            anchor = drawing.entity(seed->a).point;
+        }
+        QString label = QString::number(total) + " instances";
+        instanceCounts.append(label);
+        auto at = screen(anchor) + QPointF(10, 18);
+        QRectF box(
+            at + QPointF(-3, -p.fontMetrics().ascent() - 2),
+            QSizeF(p.fontMetrics().horizontalAdvance(label) + 6, p.fontMetrics().height() + 4));
+        p.save();
+        p.fillRect(box, dark ? QColor(25, 31, 40, 235) : QColor(250, 250, 250, 235));
+        p.setPen(dark ? QColor(140, 200, 255) : QColor(20, 90, 170));
+        p.drawRect(box);
+        p.drawText(at, label);
+        p.restore();
+    }
     p.setPen(palette().color(QPalette::WindowText));
     p.drawText(QRect(14, 10, width() - 28, 30), Qt::TextWordWrap,
                present ? drawing.name + (editable ? " · Editing · " + tool : "")
@@ -1014,7 +1086,7 @@ void SketchView::moveArc(sketch::Vec2 at) {
         arcLastAngle = next;
     }
 }
-QString SketchView::pick(QPointF p) const {
+QString SketchView::pick(QPointF p, bool curvesOnly) const {
     if (is3D) {
         QString best;
         double d = 12;
@@ -1049,7 +1121,7 @@ QString SketchView::pick(QPointF p) const {
     double d = 9;
     // Endpoints have priority over adjacent curves within the pick radius.
     for (auto &e : drawing.entities)
-        if (e.kind == "Point") {
+        if (e.kind == "Point" && !curvesOnly) {
             double distance = QLineF(p, screen(e.point)).length();
             if (distance < d) {
                 d = distance;
@@ -1060,6 +1132,8 @@ QString SketchView::pick(QPointF p) const {
         return best;
     for (auto &e : drawing.entities) {
         double distance = 1e20;
+        if (e.kind == "Point" && curvesOnly)
+            continue;
         if (e.kind == "Point")
             distance = QLineF(p, screen(e.point)).length();
         else {
@@ -1130,6 +1204,22 @@ void SketchView::mousePressEvent(QMouseEvent *e) {
                 return;
     pressedAt = e->pos();
     primitivePressed = false;
+    if (editable && tool == "Trim / extend") {
+        // A click trims (on release); a press and drag traces (Power trim) or drags a curve
+        // to another (Trim to closest).
+        trimPressed = true;
+        trimTrace = {local(e->position())};
+        pressedPick = pick(e->position(), true);
+        trimEnd.clear();
+        trimEndCurve.clear();
+        if (auto end = endpointAt(e->position());
+            end && drawing.entity(end->curve).kind == "Line") {
+            auto &line = drawing.entity(end->curve);
+            trimEnd = end->end == 0 ? line.a : line.b;
+            trimEndCurve = end->curve;
+        }
+        return;
+    }
     if (editable && tool != "Select / drag") {
         if (arcTool()) {
             arcPressed = true;
@@ -1256,6 +1346,13 @@ void SketchView::mouseMoveEvent(QMouseEvent *e) {
         cursor = snapPoint(local(e->position()));
         update();
     }
+    if (trimPressed && (e->buttons() & Qt::LeftButton)) {
+        auto p = local(e->position());
+        if (QLineF(screen(trimTrace.back()), e->position()).length() >= 2) {
+            trimTrace.push_back(p);
+            update();
+        }
+    }
     if (!dragging.isEmpty() && (e->buttons() & Qt::LeftButton)) {
         lastDragGlobal = e->globalPosition().toPoint();
         auto p = local(e->position());
@@ -1295,6 +1392,22 @@ void SketchView::mouseReleaseEvent(QMouseEvent *e) {
     }
     if (e->button() != Qt::LeftButton)
         return;
+    if (trimPressed) {
+        trimPressed = false;
+        auto path = std::exchange(trimTrace, {});
+        if (QLineF(pressedAt, e->position()).length() < QApplication::startDragDistance()) {
+            auto p = snapPoint(path.front());
+            emit clicked(p.x, p.y);
+        } else {
+            path.push_back(local(e->position()));
+            QVector<double> flat;
+            for (auto point : path)
+                flat << point.x << point.y;
+            emit traced(pressedPick, pick(e->position(), true), flat);
+        }
+        update();
+        return;
+    }
     if (primitivePressed &&
         (!secondPress || tool == "Rectangle" || tool == "Slot" || sketch::advancedCurve(tool)) &&
         QLineF(pressedAt, e->position()).length() >= QApplication::startDragDistance()) {

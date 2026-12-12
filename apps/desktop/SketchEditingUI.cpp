@@ -3,6 +3,7 @@
 #include "sketch/LineEditing.hpp"
 #include <QLocale>
 #include <QSignalBlocker>
+#include <QTimer>
 namespace cad {
 namespace {
 QString preciseNumber(double value) {
@@ -38,9 +39,10 @@ QStringList parameters(const QString &mode, const QString &chamferMethod, bool e
     if (mode == "Offset entities")
         return {"distance", "select_chain", "reverse", "bidirectional", "make_construction"};
     if (mode == "Linear pattern")
-        return {"count1", "spacing1", "angle1", "count2", "spacing2", "angle2"};
+        return {"count1", "spacing1", "angle1", "count2", "spacing2", "angle2", "display_count"};
     if (mode == "Circular pattern") {
-        QStringList keys{"center_x", "center_y", "count", "sweep", "equal_spacing"};
+        QStringList keys{"center_x", "center_y",      "count",
+                         "sweep",    "equal_spacing", "display_count"};
         if (!equalSpacing)
             keys.append("spacing");
         return keys;
@@ -83,6 +85,29 @@ void SketchPanel::beginEditOperation(const QString &family, const QString &mode)
                       "InvalidInput", "Unknown sketch editing operation");
         domain::check(mode.isEmpty() || modes.contains(mode), "InvalidInput",
                       "Unknown sketch editing method");
+        // Dynamic Mirror with one line selected turns mirroring while drawing on about it;
+        // the command again turns it off (T3 Tutorial 2 step 5, T5 p. 7 step 14).
+        if (mode == "Dynamic mirror") {
+            if (!dynamicMirrorLine.isEmpty()) {
+                dynamicMirrorLine.clear();
+                dynamicMirrorPending.clear();
+                view->setDynamicMirrorLine({});
+                context->setText("Dynamic Mirror off");
+                return;
+            }
+            auto ids = relationSelectionOrder;
+            if (ids.isEmpty() && !selectedId.isEmpty())
+                ids.append(selectedId);
+            if (ids.size() == 1 && current().entity(ids.front()).kind == "Line") {
+                clearLineEdit();
+                dynamicMirrorLine = ids.front();
+                dynamicMirrorPending.clear();
+                view->setDynamicMirrorLine(dynamicMirrorLine);
+                context->setText("Dynamic Mirror on · what you draw is mirrored about the "
+                                 "selected line; Dynamic Mirror again turns it off");
+                return;
+            }
+        }
         clearLineEdit();
         patternRecord.clear();
         patternSkip.clear();
@@ -93,8 +118,9 @@ void SketchPanel::beginEditOperation(const QString &family, const QString &mode)
         editOperation = family;
         {
             // Mirror keeps the original by default; Rotate and Scale move it.
-            QSignalBlocker copy(editChecks["copy"]);
+            QSignalBlocker copy(editChecks["copy"]), shown(editChecks["display_count"]);
             editChecks["copy"]->setChecked(family == "Mirror");
+            editChecks["display_count"]->setChecked(true);
             QSignalBlocker block(lineEditMode);
             lineEditMode->clear();
             lineEditMode->addItems(modes);
@@ -207,6 +233,11 @@ void SketchPanel::layoutSketchEdit() {
 }
 
 void SketchPanel::clearLineEdit() {
+    if (!powerMoveEnd.isEmpty()) {
+        powerMoveLine.clear();
+        powerMoveEnd.clear();
+        view->setInputAnchor(std::nullopt);
+    }
     bool pending = !lineEditBefore.empty();
     lineEditBefore.clear();
     lineEditCandidate.clear();
@@ -392,15 +423,45 @@ QCborMap SketchPanel::sketchEditRequest() const {
     return request;
 }
 
-void SketchPanel::requestLineEdit() {
+void SketchPanel::requestLineEdit(QCborMap edit) {
     domain::check(editing && !committing && client->ready(), "InvalidInput",
                   "Edit a sketch before trimming");
-    auto edit = sketchEditRequest();
+    if (edit.isEmpty())
+        edit = sketchEditRequest();
     clearLineEdit();
     lineEditBefore = sketch::encode(draft);
     client->projectCommand(
         "PreviewSketchEdit",
         sketch::fields({{"sketches", lineEditBefore}, {"sketch", current().id}, {"edit", edit}}));
+}
+
+// Sends the Dynamic Mirror preview of the curves drawn since the last one, once the worker
+// and the automatic relations are idle; the preview is applied when it arrives.
+void SketchPanel::sendDynamicMirror() {
+    if (!editing || dynamicMirrorLine.isEmpty() || dynamicMirrorPending.isEmpty()) {
+        dynamicMirrorPending.clear();
+        return;
+    }
+    if (!client->ready() || client->outstanding() || inferencePending || committing ||
+        !lineEditBefore.empty()) {
+        if (++dynamicMirrorWait < 500)
+            QTimer::singleShot(10, this, [this] { sendDynamicMirror(); });
+        return;
+    }
+    dynamicMirrorWait = 0;
+    QCborArray entities;
+    for (auto &id : std::exchange(dynamicMirrorPending, {}))
+        if (std::any_of(current().entities.begin(), current().entities.end(),
+                        [&](auto &e) { return e.id == id; }))
+            entities.append(id);
+    if (entities.empty())
+        return;
+    guard([&] {
+        requestLineEdit(sketch::fields({{"mode", "Dynamic mirror"},
+                                        {"entities", entities},
+                                        {"mirror_line", dynamicMirrorLine}}));
+        dynamicMirrorRequest = true;
+    });
 }
 
 // The instance count the pattern fields describe, or 0 when they are not valid counts.
@@ -530,13 +591,14 @@ void SketchPanel::beginEditPattern() {
         syncing = true;
         patternRecord = recordId;
         patternSkip.clear();
+        editChecks["display_count"]->setChecked(false);
         for (auto index : definition.value("skip").toArray())
             patternSkip.insert(int(index.toInteger()));
         for (auto key : parameters.keys()) {
             auto name = key.toString();
             auto value = parameters.value(key);
-            if (name == "equal_spacing") {
-                editChecks["equal_spacing"]->setChecked(value.toBool());
+            if (name == "equal_spacing" || name == "display_count") {
+                editChecks[name]->setChecked(value.toBool());
                 continue;
             }
             double number = value.toDouble();

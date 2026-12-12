@@ -1,0 +1,28 @@
+Run 3 (cm2_open_cases_native, after the powerTrimCircle change):
+cm2_open_cases_native native 100 exit=0
+cm2_open_cases_native native 125 exit=0
+cm2_open_cases_native native 150 exit=0
+cm2_open_cases_native native 175 exit=0
+cm2_open_cases_native native 200 exit=0
+
+Four tests, this branch, before that change:
+cm2_open_cases_native native 100 exit=0
+cm2_open_cases_native native 125 exit=0
+cm2_open_cases_native native 150 exit=0
+cm2_open_cases_native native 175 exit=0
+cm2_open_cases_native native 200 exit=0
+cm2_course_t3_native native 100 exit=0
+cm2_course_t3_native native 125 exit=0
+cm2_course_t3_native native 150 exit=0
+cm2_course_t3_native native 175 exit=0
+cm2_course_t3_native native 200 exit=0
+cm2_editing_native native 100 exit=0
+cm2_editing_native native 125 exit=0
+cm2_editing_native native 150 exit=0
+cm2_editing_native native 175 exit=0
+cm2_editing_native native 200 exit=0
+cm2_engine_gaps_native native 100 exit=0
+cm2_engine_gaps_native native 125 exit=0
+cm2_engine_gaps_native native 150 exit=0
+cm2_engine_gaps_native native 175 exit=0
+cm2_engine_gaps_native native 200 exit=0

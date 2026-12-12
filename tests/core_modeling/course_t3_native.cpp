@@ -433,14 +433,12 @@ class CourseT3Native : public QObject {
                 return c.kind == "Equal" && fillets.contains(c.a) && fillets.contains(c.b);
             }));
         QCOMPARE(equal, 3);
-        // The bottom and top: one line each in the course; here a line and its mirror,
-        // which meet on the centerline, unless they were merged.
+        // The bottom and top: one line each, as in the course; each ends on the centerline
+        // square to it and merged with its mirror (CM2-D).
         for (auto &span : course_t3::tutorial2Spans()) {
-            sketch::Vec2 mid{(span.a.x + span.b.x) / 2, span.a.y};
             bool whole = hasLine(*done, span.a, span.b, tol, false, true);
             qInfo() << "Span at y =" << span.a.y << (whole ? "is one line" : "is two lines");
-            QVERIFY(whole ||
-                    (hasLine(*done, span.a, mid, tol) && hasLine(*done, mid, span.b, tol)));
+            QVERIFY(whole);
         }
         double volume = extrude10(s, done->id);
         checkNear(volume, t.area * 10 * 1e-9, t.area * 10 * 1e-9 * 1e-9);

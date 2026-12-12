@@ -2,9 +2,12 @@
 #include "ArcGeometry.hpp"
 #include "Constructions.hpp"
 #include "Curves.hpp"
+#include "Dimensions.hpp"
 #include "geometry/occt/SketchCurve.hpp"
 #include <algorithm>
 #include <cmath>
+#include <optional>
+#include <tuple>
 
 namespace cad::sketch {
 namespace {
@@ -192,6 +195,8 @@ QCborMap previewStraightLine(const Sketch &source, const QCborMap &request) {
     check(!(inside || outside) || ids.size() == 2, "InvalidInput", "Select exactly two boundaries");
     check(!apparent || ids.size() == 1, "InvalidInput",
           "Select one line for its apparent intersection");
+    // Boundaries the user chose, rather than every curve of the sketch.
+    bool chosen = !ids.empty();
     if (ids.empty())
         for (auto &other : source.entities)
             if (other.id != id && other.kind != "Point")
@@ -214,17 +219,39 @@ QCborMap previewStraightLine(const Sketch &source, const QCborMap &request) {
     if (extend) {
         check(std::abs(at - .5) > eps, "ReferenceAmbiguous",
               "Pick the half of the line whose endpoint should extend");
-        if (at < .5) {
-            auto it = std::find_if(hits.rbegin(), hits.rend(), [&](double t) { return t < -eps; });
-            check(it != hits.rend(), "ReferenceMissing",
-                  "No intersection beyond the picked start endpoint");
-            intervals.push_back({*it, 1});
-        } else {
-            auto it = std::find_if(hits.begin(), hits.end(), [&](double t) { return t > 1 + eps; });
-            check(it != hits.end(), "ReferenceMissing",
-                  "No intersection beyond the picked end endpoint");
-            intervals.push_back({0, *it});
+        // The nearest crossing beyond the picked end, if any.
+        auto beyond = [&](const std::vector<double> &roots) -> std::optional<double> {
+            std::optional<double> best;
+            for (double t : roots)
+                if (at < .5 ? t < -eps && (!best || t > *best)
+                            : t > 1 + eps && (!best || t < *best))
+                    best = t;
+            return best;
+        };
+        auto reach = beyond(hits);
+        // A chosen boundary the line cannot reach: the line extends to the apparent
+        // intersection, with the boundary's line or the circle of its arc (T3 p. 11).
+        if (!reach && chosen && mode == "Dynamic extend") {
+            std::vector<double> apparentHits;
+            for (auto boundary : ids) {
+                auto other = source.entity(boundary);
+                if (other.kind == "Arc")
+                    other.kind = "Circle";
+                if (other.kind == "Line" || other.kind == "Circle")
+                    for (double t : lineIntersections(source, e, other, true))
+                        apparentHits.push_back(t);
+            }
+            reach = beyond(apparentHits);
+            check(reach.has_value(), "ReferenceMissing",
+                  "The line cannot be extended to intersect the selected boundary");
         }
+        check(reach.has_value(), "ReferenceMissing",
+              at < .5 ? "No intersection beyond the picked start endpoint"
+                      : "No intersection beyond the picked end endpoint");
+        if (at < .5)
+            intervals.push_back({*reach, 1});
+        else
+            intervals.push_back({0, *reach});
     } else if (inside || outside) {
         check(hits.size() == 2, "ReferenceAmbiguous",
               "Two distinct interior boundary intersections required");
@@ -288,7 +315,13 @@ QCborMap previewStraightLine(const Sketch &source, const QCborMap &request) {
     return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
 }
 
+QCborMap previewPowerTrimTrace(const Sketch &source, const QCborMap &request);
+QCborMap previewPowerTrimMove(const Sketch &source, const QCborMap &request);
 QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
+    if (request.contains(QStringLiteral("trace")))
+        return previewPowerTrimTrace(source, request);
+    if (request.contains(QStringLiteral("end")))
+        return previewPowerTrimMove(source, request);
     wire::keys(request, {"mode", "source", "boundaries", "pick_x", "pick_y"});
     // Trim to closest on a circle or an arc removes the picked portion between its closest
     // intersections, as Power trim does; the edit record keeps the method the user chose.
@@ -469,6 +502,169 @@ QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
     }
     check(false, "UnsupportedOperation", "Power trim supports lines, circles, and arcs");
     return {};
+}
+
+// Power trim with a drag trace (T3 p. 11): every curve the trace crosses is trimmed where it
+// crosses, in the order the trace meets them, each as a click there would trim it. The trace
+// is a polyline in sketch coordinates, sent as x0, y0, x1, y1, ...
+QCborMap previewPowerTrimTrace(const Sketch &source, const QCborMap &request) {
+    wire::keys(request, {"mode", "trace"});
+    auto trace = request.value("trace");
+    check(trace.isArray() && trace.toArray().size() >= 4 && trace.toArray().size() % 2 == 0 &&
+              trace.toArray().size() <= 1024,
+          "InvalidInput", "A trace of 2 to 512 points required");
+    std::vector<Vec2> path;
+    auto values = trace.toArray();
+    for (qsizetype n = 0; n < values.size(); n += 2) {
+        check(values[n].isDouble() || values[n].isInteger(), "InvalidInput",
+              "Numeric trace coordinates required");
+        check(values[n + 1].isDouble() || values[n + 1].isInteger(), "InvalidInput",
+              "Numeric trace coordinates required");
+        Vec2 p{values[n].toDouble(), values[n + 1].toDouble()};
+        check(std::isfinite(p.x) && std::isfinite(p.y) && std::abs(p.x) <= 1e3 &&
+                  std::abs(p.y) <= 1e3,
+              "InvalidInput", "Trace must be within 1 km");
+        if (path.empty() || length(path.back(), p) > 1e-12)
+            path.push_back(p);
+    }
+    check(path.size() >= 2, "InvalidInput", "The trace must move");
+    // Crossings of segment k with a curve, as parameters along the segment.
+    auto crossings = [&](const Sketch &s, const Entity &e, Vec2 a, Vec2 b) {
+        std::vector<std::pair<double, Vec2>> found;
+        auto d = sub(b, a);
+        if (e.kind == "Line") {
+            auto p = s.entity(e.a).point, q = sub(s.entity(e.b).point, p);
+            double den = cross(d, q);
+            if (std::abs(den) <= 1e-15)
+                return found;
+            auto delta = sub(p, a);
+            double u = cross(delta, q) / den, v = cross(delta, d) / den;
+            if (u >= 0 && u <= 1 && v >= 0 && v <= 1)
+                found.push_back({u, add(p, mul(q, v))});
+        } else if (e.kind == "Circle" || e.kind == "Arc") {
+            auto center = s.entity(e.a).point;
+            for (auto p : circleLineIntersections(center, e.radius, a, b, true)) {
+                if (e.kind == "Arc") {
+                    double angle = std::fmod(
+                        std::atan2(p.y - center.y, p.x - center.x) - e.start + 2 * tau, tau);
+                    if (angle > e.sweep)
+                        continue;
+                }
+                found.push_back({dot(sub(p, a), d) / dot(d, d), p});
+            }
+        }
+        return found;
+    };
+    auto current = source;
+    QCborArray disclosure;
+    std::size_t segment = 0;
+    double from = -1;
+    int trimmed = 0;
+    for (int guard = 0; guard < 64; ++guard) {
+        std::optional<std::tuple<std::size_t, double, QString, Vec2>> next;
+        for (std::size_t k = segment; k + 1 < path.size() && !next; ++k)
+            for (auto &e : current.entities) {
+                if (constructionOf(current, e.id))
+                    continue;
+                for (auto [u, p] : crossings(current, e, path[k], path[k + 1]))
+                    if ((k > segment || u > from + 1e-9) && (!next || u < std::get<1>(*next)))
+                        next = std::tuple{k, u, e.id, p};
+            }
+        if (!next)
+            break;
+        auto [k, u, id, p] = *next;
+        auto result = previewPowerTrim(current, fields({{"mode", "Power trim"},
+                                                        {"source", id},
+                                                        {"boundaries", QCborArray{}},
+                                                        {"pick_x", p.x},
+                                                        {"pick_y", p.y}}));
+        current = Sketch::parse(result.value("candidate").toMap());
+        for (auto c : result.value("affected_constraints").toArray())
+            disclosure.append(c);
+        segment = k;
+        from = u;
+        ++trimmed;
+    }
+    check(trimmed > 0, "ReferenceMissing", "The trace crosses no curve to trim");
+    current.validate();
+    return fields({{"candidate", current.map()}, {"affected_constraints", disclosure}});
+}
+
+// Power trim, click and move (T3 p. 11): the clicked end of a line moves along the line to
+// the pointer, extending or shortening it. The constraints on the moved end are disclosed;
+// the line keeps its identity and its Horizontal or Vertical relation.
+QCborMap previewPowerTrimMove(const Sketch &source, const QCborMap &request) {
+    wire::keys(request, {"mode", "source", "end", "to_x", "to_y"});
+    auto id = wire::text(request, "source"), end = wire::text(request, "end");
+    auto e = source.entity(id);
+    check(e.kind == "Line", "UnsupportedOperation",
+          "Click and move extends or shortens a straight line");
+    check(!constructionOf(source, id), "UnsupportedOperation",
+          "Edit the rectangle/slot construction as a group");
+    check(end == e.a || end == e.b, "InvalidInput", "Pick an end of the selected line");
+    Vec2 to{number(request, "to_x"), number(request, "to_y")};
+    check(std::abs(to.x) <= 1e3 && std::abs(to.y) <= 1e3, "InvalidInput",
+          "Pick must be within 1 km");
+    auto a = source.entity(e.a).point, b = source.entity(e.b).point, d = sub(b, a);
+    double size = length(a, b);
+    double t = dot(sub(to, a), d) / dot(d, d);
+    // The fixed end stays; the moved end may not reach or pass it.
+    double kept = end == e.b ? t * size : (1 - t) * size;
+    check(kept > 1e-9, "InvalidGeometry", "The line would vanish or reverse");
+    auto target = add(a, mul(d, t));
+    auto candidate = source;
+    auto [disclosure, removed] = discloseConstraints(candidate, {id, end}, id);
+    bool shared = std::any_of(source.entities.begin(), source.entities.end(), [&](auto &other) {
+        return other.id != id && other.id != end && controlPoints(other).contains(end);
+    });
+    auto moved = end;
+    if (shared) {
+        // The other curves at that end stay where they are.
+        moved = candidate.point(target, source.entity(end).construction);
+        auto &line = candidate.entity(id);
+        (line.a == end ? line.a : line.b) = moved;
+    } else {
+        candidate.entity(end).point = target;
+    }
+    candidate.edits.append(fields({{"id", newId()},
+                                   {"mode", "Power trim"},
+                                   {"source", id},
+                                   {"descendants", QCborArray{id}},
+                                   {"removed_constraints", removed}}));
+    candidate.validate();
+    return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
+}
+
+// Trim to closest, drag to extend (T3 pp. 12-13): a line dragged to another curve extends
+// its end towards the release point up to that curve, or to their apparent intersection
+// when the curve is out of its path, as Dynamic extend with that boundary does.
+QCborMap previewDragExtend(const Sketch &source, const QCborMap &request) {
+    wire::keys(request, {"mode", "source", "boundaries", "to_x", "to_y"});
+    auto id = wire::text(request, "source");
+    auto &e = source.entity(id);
+    check(e.kind == "Line", "UnsupportedOperation", "Drag a straight line to extend it");
+    auto boundaries = request.value("boundaries");
+    check(boundaries.isArray() && boundaries.toArray().size() == 1 &&
+              boundaries.toArray().first().isString(),
+          "InvalidInput", "Release the drag on the curve to extend to");
+    Vec2 to{number(request, "to_x"), number(request, "to_y")};
+    check(std::abs(to.x) <= 1e3 && std::abs(to.y) <= 1e3, "InvalidInput",
+          "Pick must be within 1 km");
+    auto a = source.entity(e.a).point, d = sub(source.entity(e.b).point, a);
+    double t = dot(sub(to, a), d) / dot(d, d);
+    auto pick = add(a, mul(d, t > .5 ? .75 : .25));
+    auto result = previewStraightLine(source, fields({{"mode", "Dynamic extend"},
+                                                      {"source", id},
+                                                      {"boundaries", boundaries},
+                                                      {"pick_x", pick.x},
+                                                      {"pick_y", pick.y}}));
+    auto candidate = Sketch::parse(result.value("candidate").toMap());
+    auto record = candidate.edits.last().toMap();
+    record.insert(QStringLiteral("mode"), QStringLiteral("Trim to closest"));
+    candidate.edits.last() = record;
+    candidate.validate();
+    return fields({{"candidate", candidate.map()},
+                   {"affected_constraints", result.value("affected_constraints")}});
 }
 
 QCborMap previewCorner(const Sketch &source, const QCborMap &request) {
@@ -1521,8 +1717,8 @@ Vec2 placed(const PatternInstance &t, Vec2 p) {
 }
 QStringList patternParameterKeys(QString mode) {
     if (mode == "Linear pattern")
-        return {"count1", "count2", "spacing1", "spacing2", "angle1", "angle2"};
-    return {"count", "angle", "center_x", "center_y", "equal_spacing", "spacing"};
+        return {"count1", "count2", "spacing1", "spacing2", "angle1", "angle2", "display_count"};
+    return {"count", "angle", "center_x", "center_y", "equal_spacing", "spacing", "display_count"};
 }
 // Resolves defaults, validates bounds and returns the normalized parameters plus the
 // surviving (non-seed, non-skipped) instance transforms in index order.
@@ -1594,6 +1790,12 @@ patternLayout(QString mode, const QCborMap &request, QList<int> &skip) {
         total = count;
         for (int k = 0; k < count; ++k)
             all.push_back({k, center, k * dTheta, {}});
+    }
+    // Display instance count (T3 p. 15 step 26): shown on the canvas, no effect on geometry.
+    if (request.contains(QStringLiteral("display_count"))) {
+        check(request.value("display_count").isBool(), "InvalidInput",
+              "Display instance count must be a boolean");
+        params.insert(QStringLiteral("display_count"), request.value("display_count").toBool());
     }
     check(skip.size() <= 63, "ResourceLimit", "Too many skipped instances");
     std::sort(skip.begin(), skip.end());
@@ -1908,7 +2110,7 @@ QCborMap previewMirror(const Sketch &source, const QCborMap &request) {
     }
     PointCopies copies{candidate, source, {}};
     QCborArray descendants;
-    QSet<QString> symmetricPoints;
+    QSet<QString> symmetricPoints, merged;
     for (auto eid : entities) {
         auto e = source.entity(eid);
         check(e.kind == "Line" || e.kind == "Circle" || e.kind == "Arc", "UnsupportedOperation",
@@ -1924,6 +2126,42 @@ QCborMap previewMirror(const Sketch &source, const QCborMap &request) {
             // A line along the mirror line is its own mirror.
             if (pt1 == e.a && pt2 == e.b)
                 continue;
+            // A line with one end on the mirror line and square to it merges with its mirror
+            // into one line (T3 Tutorial 2 step 3). The end on the mirror line stays as the
+            // line's midpoint; the line keeps its identity.
+            auto direction = unit(sub(source.entity(e.b).point, source.entity(e.a).point));
+            if ((pt1 == e.a) != (pt2 == e.b) && std::abs(dot(direction, unit(ld))) <= 1e-12) {
+                auto shared = pt1 == e.a ? e.a : e.b;
+                auto image = pt1 == e.a ? pt2 : pt1;
+                auto far = pt1 == e.a ? e.b : e.a;
+                auto &line = candidate.entity(eid);
+                (line.a == shared ? line.a : line.b) = image;
+                merged.insert(eid);
+                descendants.append(eid);
+                Constraint middle;
+                middle.kind = "Midpoint";
+                middle.a = shared;
+                middle.b = eid;
+                candidate.constraints.push_back(middle);
+                if (mode == "Dynamic mirror") {
+                    // Square to the mirror line, unless the line's own Horizontal or
+                    // Vertical relation already fixes its direction.
+                    bool oriented = std::any_of(
+                        source.constraints.begin(), source.constraints.end(), [&](auto &c) {
+                            return c.a == eid && c.b.isEmpty() &&
+                                   (c.kind == "Horizontal" || c.kind == "Vertical");
+                        });
+                    if (!oriented) {
+                        Constraint square;
+                        square.kind = "Perpendicular";
+                        square.a = eid;
+                        square.b = mirrorLineId;
+                        candidate.constraints.push_back(square);
+                    }
+                    symmetricPoints.insert(far);
+                }
+                continue;
+            }
             descendants.append(candidate.line(pt1, pt2, e.construction));
             // One Symmetric relation per mirrored point, also where two lines share it.
             if (mode == "Dynamic mirror")
@@ -1973,14 +2211,34 @@ QCborMap previewMirror(const Sketch &source, const QCborMap &request) {
         QSet<QString> toRemove(entities.begin(), entities.end());
         std::erase_if(candidate.entities, [&](auto &e) { return toRemove.contains(e.id); });
     }
+    // A merged line is twice as long: its dimensions and the midpoints placed on it no
+    // longer hold, and are disclosed.
+    QCborArray disclosure, removed;
+    std::erase_if(candidate.constraints, [&](const Constraint &c) {
+        bool existing = std::any_of(source.constraints.begin(), source.constraints.end(),
+                                    [&](auto &old) { return old.id == c.id; });
+        bool stale = existing && ((merged.contains(c.a) && dimensional(c.kind)) ||
+                                  (merged.contains(c.b) && c.kind == "Midpoint"));
+        if (!stale)
+            return false;
+        disclosure.append(fields({{"id", c.id},
+                                  {"kind", c.kind},
+                                  {"expression", c.expression},
+                                  {"value", c.value},
+                                  {"a", c.a},
+                                  {"b", c.b},
+                                  {"third", c.third}}));
+        removed.append(c.id);
+        return true;
+    });
 
     candidate.edits.append(fields({{"id", newId()},
                                    {"mode", mode},
                                    {"source", entities.front()},
                                    {"descendants", descendants},
-                                   {"removed_constraints", QCborArray{}}}));
+                                   {"removed_constraints", removed}}));
     candidate.validate();
-    return fields({{"candidate", candidate.map()}, {"affected_constraints", QCborArray{}}});
+    return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
 }
 
 QCborMap previewTransform(const Sketch &source, const QCborMap &request) {
@@ -2283,6 +2541,8 @@ QCborMap previewLineEdit(const Sketch &source, const QCborMap &request) {
 
     // Trim to closest also takes a circle or an arc (T3 pages 12-13, Tutorial 1 steps 21 and
     // 27); the other straight-line methods stay line-only.
+    if (mode == "Trim to closest" && request.contains(QStringLiteral("to_x")))
+        return previewDragExtend(source, request);
     if (mode == "Trim to closest" && request.value("source").isString()) {
         auto &picked = source.entity(request.value("source").toString());
         if (picked.kind == "Circle" || picked.kind == "Arc")
