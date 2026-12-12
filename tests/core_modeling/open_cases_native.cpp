@@ -265,6 +265,13 @@ class OpenCasesNative : public QObject {
         const sketch::Vec2 empty{20, 20};
         QVERIFY(d.circle({0, 0}, {10, 0}) >= 0);
         QCOMPARE(int(d.lines({{-15, 0}, {15, 0}}).size()), 1);
+        // Start from a line-only method, whatever an earlier case left: its sources exclude
+        // the circle, and switching to Power trim must list the circle again.
+        auto circle = picked(d, {0, 10}, empty);
+        QVERIFY(!circle.isEmpty());
+        d.pick("Trim / extend");
+        widget<QComboBox>(s, "lineEditMode")->setCurrentText("Dynamic extend");
+        QCOMPARE(widget<QComboBox>(s, "lineEditSource")->findData(circle), -1);
         QVERIFY(trimMode(s, d, "Power trim", {0, 10}, empty));
         QSignalSpy delivered(s.client, &Client::sketchEditPreview);
         QTest::mouseClick(d.canvas, Qt::LeftButton, Qt::NoModifier, at(d, {0, 10}));
