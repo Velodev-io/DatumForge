@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
+#include <numbers>
 using namespace cad;
 using sketch::fields;
 namespace {
@@ -379,7 +380,42 @@ void powerTrimAndCorner() {
                          {"pick_y", .015}});
     auto c4Out = candidate(cs4, c4Req);
     auto c4Desc = c4Out.edits.last().toMap().value("descendants").toArray();
-    CHECK(c4Desc.size() == 3); // 3 remaining quadrants retained
+    // Only the picked quadrant goes; the other three stay one arc of 270 degrees, from the
+    // removed quadrant's end round to its start.
+    CHECK(c4Desc.size() == 1);
+    auto &rest = c4Out.entity(c4Desc[0].toString());
+    near(rest.sweep, 1.5 * std::numbers::pi, 1e-12);
+    near(std::remainder(rest.start - std::numbers::pi / 2, 2 * std::numbers::pi), 0, 1e-12);
+
+    // 2c. Trim to closest on a circle and an arc (T3 Tutorial 1 steps 21 and 27): the course's
+    // lobe, two lines tangent to an R10 circle at its quadrants, and the arc they cut.
+    sketch::Sketch lobe;
+    auto r10 = lobe.circle(lobe.point({.06, 0}), .01);
+    for (double y : {.01, -.01})
+        lobe.line(lobe.point({.04, y}), lobe.point({.06, y}));
+    auto closest = fields({{"mode", "Trim to closest"},
+                           {"source", r10},
+                           {"boundaries", QCborArray{}},
+                           {"pick_x", .05},
+                           {"pick_y", 0.}});
+    auto lobeOut = candidate(lobe, closest);
+    auto lobeRec = lobeOut.edits.last().toMap();
+    CHECK(lobeRec.value("mode").toString() == "Trim to closest");
+    auto lobeDesc = lobeRec.value("descendants").toArray();
+    CHECK(lobeDesc.size() == 1);
+    auto &half = lobeOut.entity(lobeDesc[0].toString());
+    CHECK(half.kind == "Arc");
+    near(half.sweep, std::numbers::pi, 1e-9);
+    near(std::cos(half.start + half.sweep / 2), 1, 1e-9);
+    // The same pick on the remaining arc's far side, between the lines, now finds no
+    // interior intersection: an arc's own ends are not trimmed to.
+    closest.insert(QStringLiteral("source"), half.id);
+    closest.insert(QStringLiteral("pick_x"), .07);
+    rejects([&] { candidate(lobeOut, closest); });
+    // A line keeps the straight-line method.
+    auto lineClosest = f.request("Trim to closest", .02, {f.left, f.right});
+    CHECK(candidate(f.s, lineClosest).edits.last().toMap().value("mode").toString() ==
+          "Trim to closest");
 
     // 3. Corner trim on intersecting lines
     sketch::Sketch sCorner;
@@ -966,6 +1002,34 @@ void transformsAndPatterns() {
     near(solvedCirc.sketch.entity(solvedMirCirc.a).point.x, .03, 1e-6);
     near(solvedCirc.sketch.entity(solvedMirCirc.a).point.y, .015, 1e-6);
     near(solvedMirCirc.radius, .012, 1e-6);
+
+    // 3c2. T3 Tutorial 2: a chain from a point on the centerline, mirrored with the centerline
+    // in the selection. The centerline is not copied, the ends on it are shared with the
+    // mirror and each mirrored point gets one Symmetric relation, also at a shared corner.
+    {
+        sketch::Sketch half;
+        auto axisStart = half.point({0, 0});
+        auto axis = half.line(axisStart, half.point({0, .11}), true);
+        auto corner = half.point({-.075, 0}), top = half.point({-.075, .03});
+        auto bottom = half.line(axisStart, corner);
+        auto side = half.line(corner, top);
+        auto sectionOut = candidate(half, fields({{"mode", "Dynamic mirror"},
+                                                  {"entities", QCborArray{bottom, side, axis}},
+                                                  {"mirror_line", axis}}));
+        auto made = sectionOut.edits.last().toMap().value("descendants").toArray();
+        CHECK(made.size() == 2);
+        CHECK(sectionOut.entity(made[0].toString()).a == axisStart);
+        CHECK(sectionOut.entity(made[0].toString()).b == sectionOut.entity(made[1].toString()).a);
+        int symmetric =
+            int(std::count_if(sectionOut.constraints.begin(), sectionOut.constraints.end(),
+                              [](auto &c) { return c.kind == "Symmetric"; }));
+        CHECK(symmetric == 2);
+        rejects([&] {
+            candidate(half, fields({{"mode", "Dynamic mirror"},
+                                    {"entities", QCborArray{axis}},
+                                    {"mirror_line", axis}}));
+        });
+    }
 
     // Dynamic mirror rejects copy: false
     rejects([&] {

@@ -395,6 +395,7 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
     for (auto [key, label] : std::initializer_list<std::pair<const char *, const char *>>{
              {"shared_radius", "Equal radius to an existing arc"},
              {"keep_corner", "Keep constrained corners"},
+             {"select_chain", "Select chain"},
              {"reverse", "Reverse direction"},
              {"bidirectional", "Bidirectional"},
              {"make_construction", "Make base construction"},
@@ -402,7 +403,8 @@ SketchPanel::SketchPanel(Client *c, QWidget *p) : QWidget(p), client(c) {
              {"copy", "Keep original (copy)"}}) {
         auto *check = new QCheckBox(label);
         check->setObjectName(QString("sketchEdit_") + key);
-        check->setChecked(QString(key) == "equal_spacing");
+        // Equal spacing and Select chain start selected, as in SOLIDWORKS (T3 page 33).
+        check->setChecked(QString(key) == "equal_spacing" || QString(key) == "select_chain");
         editForm->addRow(check);
         editChecks.insert(key, check);
         connect(check, &QCheckBox::toggled, this, [this] {
