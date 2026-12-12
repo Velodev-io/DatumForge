@@ -587,7 +587,8 @@ void testLoftFeatures() {
 
     auto tangent = loftSolid;
     tangent.insert(QStringLiteral("start_condition"), QStringLiteral("NormalToSection"));
-    support_fixture::error("UnsupportedOperation", [&] { evaluateModeling(d, {tangent}); });
+    // Normal-to-section end condition (CM8-6-A): exact skinned loft, see cm8.cm6_restrictions.
+    CHECK(volume(evaluateModeling(d, {tangent}).part.bodies[0].shape) > 0);
 
     puts("cm8 loft features verified");
 }

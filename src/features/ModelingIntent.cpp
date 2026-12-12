@@ -929,14 +929,30 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             }
         }
 
-        auto startCond = wire::text(m, "start_condition");
-        domain::check(startCond == "None" || startCond == "NormalToSection" ||
-                          startCond == "TangentToFace",
-                      "InvalidInput", "Unsupported loft start condition");
-        auto endCond = wire::text(m, "end_condition");
-        domain::check(endCond == "None" || endCond == "NormalToSection" ||
-                          endCond == "TangentToFace",
-                      "InvalidInput", "Unsupported loft end condition");
+        // End conditions. Tangent length and direction vector keys are optional and need the
+        // ;loft-end-options=1 manifest (reader rank 26).
+        QSet<QString> endKeys;
+        for (QString prefix : {"start", "end"}) {
+            auto condition = wire::text(m, prefix + "_condition");
+            domain::check(condition == "None" || condition == "NormalToSection" ||
+                              condition == "DirectionVector" || condition == "TangentToFace",
+                          "InvalidInput", "Unsupported loft " + prefix + " condition");
+            if (m.contains(prefix + "_length")) {
+                domain::check(condition != "None", "InvalidInput",
+                              "Loft tangent length needs an end condition");
+                number(m, prefix + "_length", 0.01, 100);
+                endKeys.insert(prefix + "_length");
+            }
+            if (condition == "DirectionVector") {
+                domain::check(m.value("centerline").isNull(), "InvalidInput",
+                              "Centerline lofts take no end direction");
+                auto direction = object(m, prefix + "_direction");
+                wire::keys(direction, {"reference", "reverse"});
+                reader.reference(direction, "reference", "Direction");
+                boolean(direction, "reverse");
+                endKeys.insert(prefix + "_direction");
+            }
+        }
 
         auto thinObj = object(m, "thin");
         reader.thin(thinObj);
@@ -945,9 +961,11 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
                           "Surface loft does not support thin wall thickness");
         }
 
-        wire::keys(m, {"version", "id", "kind", "output", "operation", "target", "sections",
-                       "centerline", "guides", "connectors", "start_condition", "end_condition",
-                       "thin"});
+        QSet<QString> keys{
+            "version",  "id",         "kind",   "output",     "operation",       "target",
+            "sections", "centerline", "guides", "connectors", "start_condition", "end_condition",
+            "thin"};
+        wire::keys(m, keys.unite(endKeys));
     } else {
         domain::check(kind == "Extrude" || kind == "Revolve", "UnsupportedOperation",
                       "Unsupported modeling intent kind");
