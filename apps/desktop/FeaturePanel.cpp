@@ -257,15 +257,27 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     holeCatalogSearch->setObjectName("holeCatalogSearch");
     holeCatalogSearch->setPlaceholderText("Search hole catalog...");
     form->addRow("Catalog search", holeCatalogSearch);
+    holeCatalogMatches = new QLabel;
+    holeCatalogMatches->setObjectName("holeCatalogMatches");
+    holeCatalogMatches->setWordWrap(true);
+    form->addRow("Matching sizes", holeCatalogMatches);
     connect(holeCatalogSearch, &QLineEdit::textChanged, this, [this](const QString &text) {
         if (!installing)
             holeCatalogModified = true;
+        holeCatalogMatches->clear();
         if (text.trimmed().isEmpty())
             return;
         auto term = text.trimmed();
-        int idx = holeSize->findText(term, Qt::MatchContains);
-        if (idx >= 0) {
-            holeSize->setCurrentIndex(idx);
+        // Long size lists (CM9-A): exact matches first, then prefixes, then other matches.
+        QStringList sizes;
+        for (int i = 0; i < holeSize->count(); ++i)
+            sizes.append(holeSize->itemText(i));
+        const auto matches = features::matchHoleSizes(sizes, term);
+        if (!matches.isEmpty()) {
+            holeCatalogMatches->setText(
+                QString::number(matches.size()) + (matches.size() == 1 ? " size: " : " sizes: ") +
+                QStringList(matches.mid(0, 12)).join(", ") + (matches.size() > 12 ? ", ..." : ""));
+            holeSize->setCurrentIndex(holeSize->findText(matches.first()));
             return;
         }
         for (int i = 0; i < holeStandard->count(); ++i) {
@@ -300,19 +312,22 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
             holeCatalogModified = true;
         QSignalBlocker b2(holeStandard), b3(holeType), b4(holeSize), b5(holeFit);
         holeStandard->clear();
-        for (const auto &std : features::availableHoleStandards(ds))
+        for (const auto &std : features::availableHoleStandards(ds, features::currentHoleCatalog()))
             holeStandard->addItem(std);
         auto currentStd = holeStandard->currentText();
         holeType->clear();
-        for (const auto &t : features::availableHoleTypes(ds, currentStd))
+        for (const auto &t :
+             features::availableHoleTypes(ds, currentStd, features::currentHoleCatalog()))
             holeType->addItem(t);
         auto currentT = holeType->currentText();
         holeSize->clear();
-        for (const auto &sz : features::availableHoleSizes(ds, currentStd, currentT))
+        for (const auto &sz :
+             features::availableHoleSizes(ds, currentStd, currentT, features::currentHoleCatalog()))
             holeSize->addItem(sz);
         auto currentSz = holeSize->currentText();
         holeFit->clear();
-        for (const auto &f : features::availableHoleFits(ds, currentStd, currentT, currentSz))
+        for (const auto &f : features::availableHoleFits(ds, currentStd, currentT, currentSz,
+                                                         features::currentHoleCatalog()))
             holeFit->addItem(f);
         updateHoleCatalogSizing();
         invalidate();
@@ -324,15 +339,17 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         QSignalBlocker b3(holeType), b4(holeSize), b5(holeFit);
         auto ds = holeDataset->currentText();
         holeType->clear();
-        for (const auto &t : features::availableHoleTypes(ds, std))
+        for (const auto &t : features::availableHoleTypes(ds, std, features::currentHoleCatalog()))
             holeType->addItem(t);
         auto currentT = holeType->currentText();
         holeSize->clear();
-        for (const auto &sz : features::availableHoleSizes(ds, std, currentT))
+        for (const auto &sz :
+             features::availableHoleSizes(ds, std, currentT, features::currentHoleCatalog()))
             holeSize->addItem(sz);
         auto currentSz = holeSize->currentText();
         holeFit->clear();
-        for (const auto &f : features::availableHoleFits(ds, std, currentT, currentSz))
+        for (const auto &f : features::availableHoleFits(ds, std, currentT, currentSz,
+                                                         features::currentHoleCatalog()))
             holeFit->addItem(f);
         updateHoleCatalogSizing();
         invalidate();
@@ -345,11 +362,13 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         auto ds = holeDataset->currentText();
         auto std = holeStandard->currentText();
         holeSize->clear();
-        for (const auto &sz : features::availableHoleSizes(ds, std, t))
+        for (const auto &sz :
+             features::availableHoleSizes(ds, std, t, features::currentHoleCatalog()))
             holeSize->addItem(sz);
         auto currentSz = holeSize->currentText();
         holeFit->clear();
-        for (const auto &f : features::availableHoleFits(ds, std, t, currentSz))
+        for (const auto &f :
+             features::availableHoleFits(ds, std, t, currentSz, features::currentHoleCatalog()))
             holeFit->addItem(f);
         updateHoleCatalogSizing();
         invalidate();
@@ -363,7 +382,8 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
         auto std = holeStandard->currentText();
         auto t = holeType->currentText();
         holeFit->clear();
-        for (const auto &f : features::availableHoleFits(ds, std, t, sz))
+        for (const auto &f :
+             features::availableHoleFits(ds, std, t, sz, features::currentHoleCatalog()))
             holeFit->addItem(f);
         updateHoleCatalogSizing();
         invalidate();
@@ -545,6 +565,27 @@ FeaturePanel::FeaturePanel(Client *c) : client(c) {
     threadSize->setText("M10x1.5");
     form->addRow("Thread size", threadSize);
     connect(threadSize, &QLineEdit::textChanged, this, [this] { invalidate(); });
+    // CM-272: the thread standard and type select a size table. Picking a size fills the
+    // designation, size, diameters and pitch; "Custom" keeps the values typed by hand.
+    threadCatalogSize = combo("threadCatalogSize", "Thread size table");
+    installThreadCatalog();
+    connect(threadStandard, &QComboBox::currentTextChanged, this,
+            [this] { installThreadCatalog(); });
+    connect(threadType, &QComboBox::currentTextChanged, this, [this] { installThreadCatalog(); });
+    connect(threadCatalogSize, &QComboBox::activated, this, [this] {
+        auto spec =
+            features::resolveThreadSize(threadStandard->currentText(), threadType->currentText(),
+                                        threadCatalogSize->currentText());
+        if (!spec)
+            return;
+        const double u = unit();
+        threadDesignation->setText(spec->designation);
+        threadSize->setText(spec->designation);
+        threadMajorDia->setValue(spec->major_diameter / u);
+        threadMinorDia->setValue(spec->minor_diameter / u);
+        threadPitch->setValue(spec->pitch / u);
+        invalidate();
+    });
     threadInternal = check("threadInternal", "Internal thread");
     threadInternal->setChecked(true);
     threadMajorDia = spin("threadMajorDia", "Major diameter (mm)", 10.0, 1e-4, 1e4);
@@ -1480,6 +1521,7 @@ void FeaturePanel::showFieldsForKind() {
                               threadDesignation,
                               threadStandard,
                               threadType,
+                              threadCatalogSize,
                               threadSize,
                               threadInternal,
                               threadMajorDia,
@@ -1498,6 +1540,7 @@ void FeaturePanel::showFieldsForKind() {
                               holeCustomSizing,
                               holeCatalog,
                               holeCatalogSearch,
+                              holeCatalogMatches,
                               holeDataset,
                               holeStandard,
                               holeType,
@@ -1711,6 +1754,7 @@ void FeaturePanel::showFieldsForKind() {
             show(holeFamily, true);
             show(holePoints, true);
             show(holeCatalogSearch, true);
+            show(holeCatalogMatches, true);
             show(holeDataset, true);
             show(holeStandard, true);
             show(holeType, true);
@@ -1836,6 +1880,7 @@ void FeaturePanel::showFieldsForKind() {
             show(threadDesignation, true);
             show(threadStandard, true);
             show(threadType, true);
+            show(threadCatalogSize, true);
             show(threadSize, true);
             show(threadInternal, true);
             show(threadMajorDia, true);
@@ -2666,18 +2711,14 @@ void FeaturePanel::begin(QString kind, QString editId) {
                 bool catalog = sz.value("mode") == "Catalog";
                 holeCustomSizing->setChecked(!catalog);
                 if (catalog) {
-                    QSignalBlocker b1(holeDataset), b2(holeStandard), b3(holeType), b4(holeSize),
-                        b5(holeFit);
-                    if (sz.contains(QStringLiteral("dataset")))
-                        holeDataset->setCurrentText(sz.value("dataset").toString());
-                    if (sz.contains(QStringLiteral("standard")))
-                        holeStandard->setCurrentText(sz.value("standard").toString());
-                    if (sz.contains(QStringLiteral("type")))
-                        holeType->setCurrentText(sz.value("type").toString());
-                    if (sz.contains(QStringLiteral("size")))
-                        holeSize->setCurrentText(sz.value("size").toString());
-                    if (sz.contains(QStringLiteral("fit")))
-                        holeFit->setCurrentText(sz.value("fit").toString());
+                    // Selecting each level refills the next from the current catalog, so the
+                    // stored selection is shown even when it is not the first entry (CM9-A).
+                    for (auto [box, key] :
+                         {std::pair{holeDataset, "dataset"}, std::pair{holeStandard, "standard"},
+                          std::pair{holeType, "type"}, std::pair{holeSize, "size"},
+                          std::pair{holeFit, "fit"}})
+                        if (sz.contains(QString::fromLatin1(key)))
+                            box->setCurrentText(sz.value(QString::fromLatin1(key)).toString());
                     updateHoleCatalogSizing();
                 } else {
                     holeCatalog->setText(QString());
@@ -3156,6 +3197,18 @@ void FeaturePanel::installHolePoints() {
         }
 }
 
+void FeaturePanel::installThreadCatalog() {
+    if (!threadCatalogSize || !threadStandard || !threadType)
+        return;
+    QSignalBlocker blocker(threadCatalogSize);
+    threadCatalogSize->clear();
+    threadCatalogSize->addItem(QStringLiteral("Custom"));
+    threadCatalogSize->addItems(
+        features::availableThreadSizes(threadStandard->currentText(), threadType->currentText()));
+    const int current = threadCatalogSize->findText(threadSize->text());
+    threadCatalogSize->setCurrentIndex(current > 0 ? current : 0);
+}
+
 void FeaturePanel::installHoleCatalog() {
     QSignalBlocker b1(holeDataset), b2(holeStandard), b3(holeType), b4(holeSize), b5(holeFit);
     holeDataset->clear();
@@ -3163,19 +3216,23 @@ void FeaturePanel::installHoleCatalog() {
         holeDataset->addItem(ds);
     auto currentDs = holeDataset->currentText();
     holeStandard->clear();
-    for (const auto &std : features::availableHoleStandards(currentDs))
+    for (const auto &std :
+         features::availableHoleStandards(currentDs, features::currentHoleCatalog()))
         holeStandard->addItem(std);
     auto currentStd = holeStandard->currentText();
     holeType->clear();
-    for (const auto &t : features::availableHoleTypes(currentDs, currentStd))
+    for (const auto &t :
+         features::availableHoleTypes(currentDs, currentStd, features::currentHoleCatalog()))
         holeType->addItem(t);
     auto currentT = holeType->currentText();
     holeSize->clear();
-    for (const auto &sz : features::availableHoleSizes(currentDs, currentStd, currentT))
+    for (const auto &sz : features::availableHoleSizes(currentDs, currentStd, currentT,
+                                                       features::currentHoleCatalog()))
         holeSize->addItem(sz);
     auto currentSz = holeSize->currentText();
     holeFit->clear();
-    for (const auto &f : features::availableHoleFits(currentDs, currentStd, currentT, currentSz))
+    for (const auto &f : features::availableHoleFits(currentDs, currentStd, currentT, currentSz,
+                                                     features::currentHoleCatalog()))
         holeFit->addItem(f);
     updateHoleCatalogSizing();
 }
@@ -3184,6 +3241,7 @@ void FeaturePanel::updateHoleCatalogSizing() {
     if (draft.kind != "Hole")
         return;
     features::HoleCatalogQuery q;
+    q.catalog = features::currentHoleCatalog();
     q.dataset = holeDataset->currentText();
     q.standard = holeStandard->currentText();
     q.type = holeType->currentText();
@@ -3844,6 +3902,7 @@ QCborMap FeaturePanel::definitionModeling() const {
                 sizing.insert(QStringLiteral("depth"), depth);
             } else {
                 features::HoleCatalogQuery q;
+                q.catalog = features::currentHoleCatalog();
                 q.dataset = holeDataset->currentText();
                 q.standard = holeStandard->currentText();
                 q.type = holeType->currentText();
@@ -3852,7 +3911,7 @@ QCborMap FeaturePanel::definitionModeling() const {
                 auto resolved = features::resolveHoleCatalog(q);
                 sizing.insert(QStringLiteral("mode"), QStringLiteral("Catalog"));
                 sizing.insert(QStringLiteral("dataset"), q.dataset);
-                sizing.insert(QStringLiteral("version"), QStringLiteral("builtin-1"));
+                sizing.insert(QStringLiteral("version"), q.catalog);
                 sizing.insert(QStringLiteral("standard"), q.standard);
                 sizing.insert(QStringLiteral("type"), q.type);
                 sizing.insert(QStringLiteral("size"), q.size);

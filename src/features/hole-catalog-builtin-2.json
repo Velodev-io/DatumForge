@@ -1,0 +1,448 @@
+{
+  "catalog": "builtin-2",
+  "note": "Hole Wizard and thread catalog builtin-2 (CM9-A, 12 December 2026). Dimensional values only; no standard text, figure or vendor catalog file is reproduced. Lengths are in the table unit (mm or in); tools/hole_catalog.py validates the tables and writes HoleCatalogData.inc in SI metres. Sizes that could not be sourced are left out and listed under omitted.",
+  "sources": {
+    "ISO 261": {
+      "citation": "ISO 261:1998 ISO general purpose metric screw threads - General plan (coarse and fine pitch series)",
+      "verification": "Unverified transcription: pitches are the well-known ISO 261 coarse and fine values; not checked against a licensed copy in this task."
+    },
+    "ISO 68-1": {
+      "citation": "ISO 68-1:1998 ISO general purpose screw threads - Basic profile (D1 = D - 1.082532 P)",
+      "verification": "Formula of the basic profile (5/8 H, H = 0.866025 P); used for the cosmetic minor diameter."
+    },
+    "ISO 2306": {
+      "citation": "ISO 2306:1972 Drills for use prior to tapping screw threads (drill close to D - P)",
+      "verification": "Unverified transcription; the validator checks every value lies between the basic minor diameter and the major diameter and within 0.06 mm of D - P."
+    },
+    "ISO 273": {
+      "citation": "ISO 273:1979 Fasteners - Clearance holes for bolts and screws (fine, medium and coarse series)",
+      "verification": "Unverified transcription; Machinery's Handbook (31st ed.) states its ASME B18.2.8 metric close/normal/loose table agrees with ISO 273 (web search 12 December 2026), the per-size rows were not read from a licensed copy."
+    },
+    "ASME B18.2.8": {
+      "citation": "ASME B18.2.8 Clearance holes for bolts, screws and studs (metric close, normal and loose)",
+      "verification": "Used only as the naming of the ISO 273 series for the ansi_metric dataset, on the Machinery's Handbook statement above."
+    },
+    "ISO 4762": {
+      "citation": "ISO 4762:2004 Hexagon socket head cap screws (head diameter dk max; head height k max = d)",
+      "verification": "Unverified transcription of dk max; k max = d per the standard's dimension table."
+    },
+    "DIN 974-1": {
+      "citation": "DIN 974-1:2008 Counterbores - Manufacturing dimensions - Part 1: hexagon socket head cap screws (counterbore diameter row for ISO 4762)",
+      "verification": "Unverified transcription; the 2008 text is paywalled (DIN Media) and was not consulted. Only M3-M24 values held with confidence are bundled. Counterbore depth uses k max of the screw standard, not the DIN 974-1 t values."
+    },
+    "ISO 7380-1": {
+      "citation": "ISO 7380-1:2011 Button head screws - hexagon socket (dk max, k max); ASME B18.3.4M is treated as dimensionally equal",
+      "verification": "Unverified transcription and an equivalence assumption; the counterbore diameter reuses the DIN 974-1 ISO 4762 row, which the validator checks clears the button head."
+    },
+    "ISO 10642": {
+      "citation": "ISO 10642:2004 Hexagon socket countersunk head screws (theoretical head diameter dk)",
+      "verification": "Unverified transcription; the countersink diameter is the theoretical sharp head diameter so the head seats flush."
+    },
+    "DIN 7991": {
+      "citation": "DIN 7991:1986 Hexagon socket countersunk head screws (head diameter dk)",
+      "verification": "Unverified transcription."
+    },
+    "ASME B1.1": {
+      "citation": "ASME B1.1 Unified inch screw threads (UNC/UNF series, major diameters, threads per inch, basic profile)",
+      "verification": "Unverified transcription of the series; the minor diameter uses the basic-profile formula D1 = D - 1.082532 / n."
+    },
+    "UN tap drills": {
+      "citation": "75 % thread tap drill sizes for UNC/UNF as reproduced in Machinery's Handbook tap drill tables",
+      "verification": "Unverified transcription; the validator checks each drill lies between the basic minor and the major diameter."
+    },
+    "Inch clearance": {
+      "citation": "Close-fit and free-fit drill sizes for inch screws as reproduced in Machinery's Handbook clearance hole tables",
+      "verification": "Unverified transcription. A loose series was not found in a source held with confidence and is left out."
+    },
+    "ASME B18.3": {
+      "citation": "ASME B18.3 Socket cap, shoulder and set screws, inch series (head diameter max, head height = D, appendix drill and counterbore sizes)",
+      "verification": "Unverified transcription; counterbore depth is the head height."
+    },
+    "ASME B18.6.3": {
+      "citation": "ASME B18.6.3 Machine screws, 82 degree flat countersunk head (head diameter max, sharp)",
+      "verification": "Unverified transcription."
+    },
+    "ASME B18.2.1": {
+      "citation": "ASME B18.2.1 Square, hex, heavy hex and askew head bolts (hex bolt width across flats)",
+      "verification": "Unverified transcription; used to bound the hex bolt size range."
+    },
+    "ASME B1.20.1": {
+      "citation": "ASME B1.20.1 Pipe threads, general purpose, inch (NPT outside diameter D, threads per inch); tap drills without reamer",
+      "verification": "Tap drills cross-checked by web search on 12 December 2026 against the Engineers Edge and Machine Tool Help NPT charts (agree). Misumi and Allied Machine give Q (0.332 in) instead of R (0.339 in) for 1/8-27; R is bundled and the disagreement recorded. 1/16-27 is left out because sources disagree."
+    }
+  },
+  "threads": {
+    "metric_coarse": {
+      "unit": "mm",
+      "series": "metric",
+      "sources": ["ISO 261", "ISO 2306", "ISO 68-1"],
+      "columns": ["size", "major", "pitch", "tap_drill"],
+      "rows": [
+        ["M1.6", 1.6, 0.35, 1.25],
+        ["M2", 2.0, 0.4, 1.6],
+        ["M2.5", 2.5, 0.45, 2.05],
+        ["M3", 3.0, 0.5, 2.5],
+        ["M4", 4.0, 0.7, 3.3],
+        ["M5", 5.0, 0.8, 4.2],
+        ["M6", 6.0, 1.0, 5.0],
+        ["M8", 8.0, 1.25, 6.8],
+        ["M10", 10.0, 1.5, 8.5],
+        ["M12", 12.0, 1.75, 10.2],
+        ["M14", 14.0, 2.0, 12.0],
+        ["M16", 16.0, 2.0, 14.0],
+        ["M18", 18.0, 2.5, 15.5],
+        ["M20", 20.0, 2.5, 17.5],
+        ["M22", 22.0, 2.5, 19.5],
+        ["M24", 24.0, 3.0, 21.0],
+        ["M27", 27.0, 3.0, 24.0],
+        ["M30", 30.0, 3.5, 26.5],
+        ["M33", 33.0, 3.5, 29.5],
+        ["M36", 36.0, 4.0, 32.0],
+        ["M39", 39.0, 4.0, 35.0],
+        ["M42", 42.0, 4.5, 37.5]
+      ]
+    },
+    "metric_fine": {
+      "unit": "mm",
+      "series": "metric",
+      "sources": ["ISO 261", "ISO 2306", "ISO 68-1"],
+      "columns": ["size", "major", "pitch", "tap_drill"],
+      "rows": [
+        ["M8x1.0", 8.0, 1.0, 7.0],
+        ["M10x1.0", 10.0, 1.0, 9.0],
+        ["M10x1.25", 10.0, 1.25, 8.8],
+        ["M12x1.25", 12.0, 1.25, 10.8],
+        ["M12x1.5", 12.0, 1.5, 10.5],
+        ["M14x1.5", 14.0, 1.5, 12.5],
+        ["M16x1.5", 16.0, 1.5, 14.5],
+        ["M18x1.5", 18.0, 1.5, 16.5],
+        ["M18x2.0", 18.0, 2.0, 16.0],
+        ["M20x1.5", 20.0, 1.5, 18.5],
+        ["M20x2.0", 20.0, 2.0, 18.0],
+        ["M22x1.5", 22.0, 1.5, 20.5],
+        ["M22x2.0", 22.0, 2.0, 20.0],
+        ["M24x2.0", 24.0, 2.0, 22.0],
+        ["M27x2.0", 27.0, 2.0, 25.0],
+        ["M30x2.0", 30.0, 2.0, 28.0],
+        ["M33x2.0", 33.0, 2.0, 31.0],
+        ["M36x3.0", 36.0, 3.0, 33.0],
+        ["M39x3.0", 39.0, 3.0, 36.0],
+        ["M42x3.0", 42.0, 3.0, 39.0]
+      ]
+    },
+    "unc": {
+      "unit": "in",
+      "series": "UNC",
+      "sources": ["ASME B1.1", "UN tap drills"],
+      "columns": ["size", "major", "tpi", "tap_drill"],
+      "rows": [
+        ["#1-64", 0.073, 64, 0.0595],
+        ["#2-56", 0.086, 56, 0.07],
+        ["#3-48", 0.099, 48, 0.0785],
+        ["#4-40", 0.112, 40, 0.089],
+        ["#5-40", 0.125, 40, 0.1015],
+        ["#6-32", 0.138, 32, 0.1065],
+        ["#8-32", 0.164, 32, 0.136],
+        ["#10-24", 0.19, 24, 0.1495],
+        ["#12-24", 0.216, 24, 0.177],
+        ["1/4-20", 0.25, 20, 0.201],
+        ["5/16-18", 0.3125, 18, 0.257],
+        ["3/8-16", 0.375, 16, 0.3125],
+        ["7/16-14", 0.4375, 14, 0.368],
+        ["1/2-13", 0.5, 13, 0.4219],
+        ["9/16-12", 0.5625, 12, 0.4844],
+        ["5/8-11", 0.625, 11, 0.5312],
+        ["3/4-10", 0.75, 10, 0.6562],
+        ["7/8-9", 0.875, 9, 0.7656],
+        ["1-8", 1.0, 8, 0.875]
+      ]
+    },
+    "unf": {
+      "unit": "in",
+      "series": "UNF",
+      "sources": ["ASME B1.1", "UN tap drills"],
+      "columns": ["size", "major", "tpi", "tap_drill"],
+      "rows": [
+        ["#0-80", 0.06, 80, 0.0469],
+        ["#1-72", 0.073, 72, 0.0595],
+        ["#2-64", 0.086, 64, 0.07],
+        ["#3-56", 0.099, 56, 0.082],
+        ["#4-48", 0.112, 48, 0.0935],
+        ["#5-44", 0.125, 44, 0.104],
+        ["#6-40", 0.138, 40, 0.113],
+        ["#8-36", 0.164, 36, 0.136],
+        ["#10-32", 0.19, 32, 0.159],
+        ["#12-28", 0.216, 28, 0.182],
+        ["1/4-28", 0.25, 28, 0.213],
+        ["5/16-24", 0.3125, 24, 0.272],
+        ["3/8-24", 0.375, 24, 0.332],
+        ["7/16-20", 0.4375, 20, 0.3906],
+        ["1/2-20", 0.5, 20, 0.4531],
+        ["9/16-18", 0.5625, 18, 0.5156],
+        ["5/8-18", 0.625, 18, 0.5781],
+        ["3/4-16", 0.75, 16, 0.6875],
+        ["7/8-14", 0.875, 14, 0.8125],
+        ["1-12", 1.0, 12, 0.9219]
+      ]
+    },
+    "npt": {
+      "unit": "in",
+      "series": "NPT",
+      "sources": ["ASME B1.20.1"],
+      "columns": ["size", "major", "tpi", "tap_drill"],
+      "rows": [
+        ["1/8-27 NPT", 0.405, 27, 0.339],
+        ["1/4-18 NPT", 0.54, 18, 0.4375],
+        ["3/8-18 NPT", 0.675, 18, 0.5781],
+        ["1/2-14 NPT", 0.84, 14, 0.7188],
+        ["3/4-14 NPT", 1.05, 14, 0.9219],
+        ["1-11.5 NPT", 1.315, 11.5, 1.1562],
+        ["1-1/4-11.5 NPT", 1.66, 11.5, 1.5],
+        ["1-1/2-11.5 NPT", 1.9, 11.5, 1.7344],
+        ["2-11.5 NPT", 2.375, 11.5, 2.2188]
+      ]
+    }
+  },
+  "clearance": {
+    "iso273": {
+      "unit": "mm",
+      "sources": ["ISO 273", "ASME B18.2.8"],
+      "columns": ["size", "major", "fine", "medium", "coarse"],
+      "rows": [
+        ["M1.6", 1.6, 1.7, 1.8, 2.0],
+        ["M2", 2.0, 2.2, 2.4, 2.6],
+        ["M2.5", 2.5, 2.7, 2.9, 3.1],
+        ["M3", 3.0, 3.2, 3.4, 3.6],
+        ["M4", 4.0, 4.3, 4.5, 4.8],
+        ["M5", 5.0, 5.3, 5.5, 5.8],
+        ["M6", 6.0, 6.4, 6.6, 7.0],
+        ["M8", 8.0, 8.4, 9.0, 10.0],
+        ["M10", 10.0, 10.5, 11.0, 12.0],
+        ["M12", 12.0, 13.0, 13.5, 14.5],
+        ["M14", 14.0, 15.0, 15.5, 16.5],
+        ["M16", 16.0, 17.0, 17.5, 18.5],
+        ["M18", 18.0, 19.0, 20.0, 21.0],
+        ["M20", 20.0, 21.0, 22.0, 24.0],
+        ["M22", 22.0, 23.0, 24.0, 26.0],
+        ["M24", 24.0, 25.0, 26.0, 28.0],
+        ["M27", 27.0, 28.0, 30.0, 32.0],
+        ["M30", 30.0, 31.0, 33.0, 35.0],
+        ["M33", 33.0, 34.0, 36.0, 38.0],
+        ["M36", 36.0, 37.0, 39.0, 42.0],
+        ["M39", 39.0, 40.0, 42.0, 45.0],
+        ["M42", 42.0, 43.0, 45.0, 48.0]
+      ]
+    },
+    "inch": {
+      "unit": "in",
+      "sources": ["Inch clearance", "ASME B1.1"],
+      "columns": ["size", "major", "close", "normal"],
+      "aliases": "nominal",
+      "rows": [
+        ["#0-80", 0.06, 0.0635, 0.07],
+        ["#1-64", 0.073, 0.076, 0.081],
+        ["#2-56", 0.086, 0.089, 0.096],
+        ["#3-48", 0.099, 0.104, 0.11],
+        ["#4-40", 0.112, 0.116, 0.1285],
+        ["#5-40", 0.125, 0.1285, 0.136],
+        ["#6-32", 0.138, 0.144, 0.1495],
+        ["#8-32", 0.164, 0.1695, 0.177],
+        ["#10-24", 0.19, 0.196, 0.201],
+        ["#12-24", 0.216, 0.221, 0.228],
+        ["1/4-20", 0.25, 0.257, 0.266],
+        ["5/16-18", 0.3125, 0.323, 0.332],
+        ["3/8-16", 0.375, 0.386, 0.397],
+        ["7/16-14", 0.4375, 0.4531, 0.4688],
+        ["1/2-13", 0.5, 0.5156, 0.5312],
+        ["9/16-12", 0.5625, 0.5781, 0.6094],
+        ["5/8-11", 0.625, 0.6406, 0.6562],
+        ["3/4-10", 0.75, 0.7656, 0.7812],
+        ["7/8-9", 0.875, 0.8906, 0.9062],
+        ["1-8", 1.0, 1.0156, 1.0312]
+      ]
+    }
+  },
+  "heads": {
+    "iso4762": {
+      "unit": "mm",
+      "sources": ["ISO 4762", "DIN 974-1"],
+      "columns": ["size", "head_diameter", "head_height", "counterbore"],
+      "rows": [
+        ["M3", 5.5, 3.0, 6.5],
+        ["M4", 7.0, 4.0, 8.0],
+        ["M5", 8.5, 5.0, 10.0],
+        ["M6", 10.0, 6.0, 11.0],
+        ["M8", 13.0, 8.0, 15.0],
+        ["M10", 16.0, 10.0, 18.0],
+        ["M12", 18.0, 12.0, 20.0],
+        ["M14", 21.0, 14.0, 24.0],
+        ["M16", 24.0, 16.0, 26.0],
+        ["M20", 30.0, 20.0, 33.0],
+        ["M24", 36.0, 24.0, 40.0]
+      ]
+    },
+    "iso7380": {
+      "unit": "mm",
+      "sources": ["ISO 7380-1", "DIN 974-1"],
+      "columns": ["size", "head_diameter", "head_height", "counterbore"],
+      "rows": [
+        ["M3", 5.7, 1.65, 6.5],
+        ["M4", 7.6, 2.2, 8.0],
+        ["M5", 9.5, 2.75, 10.0],
+        ["M6", 10.5, 3.3, 11.0],
+        ["M8", 14.0, 4.4, 15.0],
+        ["M10", 17.5, 5.5, 18.0]
+      ]
+    },
+    "iso10642": {
+      "unit": "mm",
+      "sources": ["ISO 10642"],
+      "columns": ["size", "head_diameter"],
+      "rows": [
+        ["M3", 6.72],
+        ["M4", 8.96],
+        ["M5", 11.2],
+        ["M6", 13.44],
+        ["M8", 17.92],
+        ["M10", 22.4],
+        ["M12", 26.88],
+        ["M16", 33.6],
+        ["M20", 40.32]
+      ]
+    },
+    "din7991": {
+      "unit": "mm",
+      "sources": ["DIN 7991"],
+      "columns": ["size", "head_diameter"],
+      "rows": [
+        ["M3", 6.0],
+        ["M4", 8.0],
+        ["M5", 10.0],
+        ["M6", 12.0],
+        ["M8", 16.0],
+        ["M10", 20.0],
+        ["M12", 24.0],
+        ["M16", 30.0],
+        ["M20", 36.0]
+      ]
+    },
+    "asme_b18_3": {
+      "unit": "in",
+      "sources": ["ASME B18.3"],
+      "columns": ["size", "head_diameter", "head_height", "counterbore"],
+      "rows": [
+        ["#0-80", 0.096, 0.06, 0.125],
+        ["#1-64", 0.118, 0.073, 0.15625],
+        ["#2-56", 0.14, 0.086, 0.1875],
+        ["#3-48", 0.161, 0.099, 0.21875],
+        ["#4-40", 0.183, 0.112, 0.21875],
+        ["#5-40", 0.205, 0.125, 0.25],
+        ["#6-32", 0.226, 0.138, 0.28125],
+        ["#8-32", 0.27, 0.164, 0.3125],
+        ["#10-24", 0.312, 0.19, 0.375],
+        ["1/4-20", 0.375, 0.25, 0.4375],
+        ["5/16-18", 0.469, 0.3125, 0.53125],
+        ["3/8-16", 0.562, 0.375, 0.625],
+        ["7/16-14", 0.656, 0.4375, 0.71875],
+        ["1/2-13", 0.75, 0.5, 0.8125],
+        ["5/8-11", 0.938, 0.625, 1.0],
+        ["3/4-10", 1.125, 0.75, 1.1875],
+        ["7/8-9", 1.312, 0.875, 1.375],
+        ["1-8", 1.5, 1.0, 1.625]
+      ]
+    },
+    "asme_b18_6_3": {
+      "unit": "in",
+      "sources": ["ASME B18.6.3"],
+      "columns": ["size", "head_diameter"],
+      "rows": [
+        ["#0-80", 0.119],
+        ["#1-64", 0.146],
+        ["#2-56", 0.172],
+        ["#3-48", 0.199],
+        ["#4-40", 0.225],
+        ["#5-40", 0.252],
+        ["#6-32", 0.279],
+        ["#8-32", 0.332],
+        ["#10-24", 0.385],
+        ["#12-24", 0.438],
+        ["1/4-20", 0.507],
+        ["5/16-18", 0.635],
+        ["3/8-16", 0.762],
+        ["7/16-14", 0.812],
+        ["1/2-13", 0.875]
+      ]
+    },
+    "asme_b18_2_1": {
+      "unit": "in",
+      "sources": ["ASME B18.2.1"],
+      "columns": ["size", "head_diameter"],
+      "rows": [
+        ["1/4-20", 0.4375],
+        ["5/16-18", 0.5],
+        ["3/8-16", 0.5625],
+        ["7/16-14", 0.625],
+        ["1/2-13", 0.75],
+        ["9/16-12", 0.8125],
+        ["5/8-11", 0.9375],
+        ["3/4-10", 1.125],
+        ["7/8-9", 1.3125],
+        ["1-8", 1.5]
+      ]
+    }
+  },
+  "standards": [
+    {"dataset": "ansi_metric", "standard": "B18.3.4M", "types": ["SocketButtonHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Close", "Normal", "Loose"], "head": "iso7380"},
+    {"dataset": "ansi_metric", "standard": "B18.3.1M", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Close", "Normal", "Loose"], "head": "iso4762"},
+    {"dataset": "ansi_metric", "standard": "MetricTapped", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse", "metric_fine"]},
+    {"dataset": "ansi_metric", "standard": "ClearanceHole", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Close", "Normal", "Loose"]},
+    {"dataset": "ansi_inch", "standard": "B18.3", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "inch", "fits": ["Close", "Normal"], "head": "asme_b18_3"},
+    {"dataset": "ansi_inch", "standard": "B18.6.3", "types": ["CountersunkFlatHead"], "family": "Countersink", "clearance": "inch", "fits": ["Close", "Normal"], "head": "asme_b18_6_3", "angle": 82},
+    {"dataset": "ansi_inch", "standard": "B18.2.1", "types": ["HexBolt", "ClearanceHole"], "family": "Simple", "clearance": "inch", "fits": ["Close", "Normal"], "head": "asme_b18_2_1"},
+    {"dataset": "ansi_inch", "standard": "InchTapped", "types": ["TappedHole"], "family": "Tapped", "threads": ["unc", "unf"]},
+    {"dataset": "ansi_inch", "standard": "ASME_B1.20.1", "types": ["PipeTap"], "family": "PipeTap", "threads": ["npt"]},
+    {"dataset": "iso", "standard": "ISO 4762", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso4762"},
+    {"dataset": "iso", "standard": "ISO 10642", "types": ["CountersunkHeadScrew"], "family": "Countersink", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso10642", "angle": 90},
+    {"dataset": "iso", "standard": "ISO 273", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"]},
+    {"dataset": "iso", "standard": "ISO 965-1", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse", "metric_fine"]},
+    {"dataset": "din", "standard": "DIN 912", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso4762"},
+    {"dataset": "din", "standard": "DIN 7991", "types": ["CountersunkHeadScrew"], "family": "Countersink", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "din7991", "angle": 90},
+    {"dataset": "din", "standard": "DIN EN 20273", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"]},
+    {"dataset": "din", "standard": "DIN 13-1", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse"]},
+    {"dataset": "bsi", "standard": "BS 4168", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso4762"},
+    {"dataset": "bsi", "standard": "BS 3643", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse", "metric_fine"]},
+    {"dataset": "bsi", "standard": "ClearanceHole", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"]},
+    {"dataset": "jis", "standard": "JIS B 1176", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso4762"},
+    {"dataset": "jis", "standard": "JIS B 1194", "types": ["CountersunkHeadScrew"], "family": "Countersink", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso10642", "angle": 90},
+    {"dataset": "jis", "standard": "JIS B 1001", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"]},
+    {"dataset": "jis", "standard": "JIS B 0205", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse", "metric_fine"]},
+    {"dataset": "gb", "standard": "GB/T 70.1", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso4762"},
+    {"dataset": "gb", "standard": "GB/T 70.3", "types": ["CountersunkHeadScrew"], "family": "Countersink", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso10642", "angle": 90},
+    {"dataset": "gb", "standard": "GB/T 5277", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"]},
+    {"dataset": "gb", "standard": "GB/T 193", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse", "metric_fine"]},
+    {"dataset": "gost", "standard": "GOST 11738", "types": ["SocketHeadCapScrew"], "family": "Counterbore", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"], "head": "iso4762"},
+    {"dataset": "gost", "standard": "GOST 11284", "types": ["ClearanceHole", "Simple"], "family": "Simple", "clearance": "iso273", "fits": ["Fine", "Medium", "Coarse"]},
+    {"dataset": "gost", "standard": "GOST 8724", "types": ["TappedHole"], "family": "Tapped", "threads": ["metric_coarse", "metric_fine"]}
+  ],
+  "thread_selections": [
+    {"standard": "ANSI Metric", "type": "Machine Thread", "threads": ["metric_coarse", "metric_fine"]},
+    {"standard": "ISO", "type": "Machine Thread", "threads": ["metric_coarse", "metric_fine"]},
+    {"standard": "ANSI Inch", "type": "Machine Thread", "threads": ["unc", "unf"]},
+    {"standard": "ANSI Inch", "type": "Pipe Thread", "threads": ["npt"]}
+  ],
+  "equivalences": [
+    "DIN 912, BS 4168, JIS B 1176, GB/T 70.1, GOST 11738 and ASME B18.3.1M use the ISO 4762 head table (assumed dimensionally equal; not checked against the national texts).",
+    "DIN EN 20273, JIS B 1001, GB/T 5277, GOST 11284, the bsi and ansi_metric clearance standards use the ISO 273 series; national fit-class names (for example Mittel, Class 2, Row 2) are not reproduced: builtin-2 offers Fine/Medium/Coarse, and Close/Normal/Loose for ansi_metric.",
+    "JIS B 1194 and GB/T 70.3 use the ISO 10642 head table (assumed equal).",
+    "All metric tapped standards use the ISO 261 coarse and fine series; DIN 13-1 offers the coarse series only."
+  ],
+  "omitted": [
+    "Inch Loose clearance fit (builtin-1 offered it for B18.3): no source held with confidence.",
+    "ISO 4762 counterbores below M3 and above M24, and M18/M22: DIN 974-1 values not held with confidence.",
+    "ISO 7380 button heads above M10: the DIN 974-1 counterbore does not clear the head and no counterbore standard for button heads was sourced.",
+    "ISO 10642 M14 and above M20; DIN 7991 above M20.",
+    "ASME B18.6.7M (metric machine screws), BS 4183, GOST 17475 (slotted countersunk heads) and DIN 74 (countersinks): no head table sourced in builtin-2; they stay available in builtin-1 projects.",
+    "1/16-27 NPT (tap drill sources disagree) and NPT above 2 in; NPTF, BSPP/BSPT (ISO 228, ISO 7) and metric pipe threads.",
+    "Metric pipe thread cosmetic table: no sourced metric pipe thread table."
+  ]
+}

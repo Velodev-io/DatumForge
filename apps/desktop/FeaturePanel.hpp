@@ -119,6 +119,7 @@ class FeaturePanel : public QWidget {
     QComboBox *holeSize = nullptr;
     QComboBox *holeFit = nullptr;
     QLabel *holeProvenance = nullptr;
+    QLabel *holeCatalogMatches = nullptr;
     QCheckBox *holeCustomSizing = nullptr;
     QLabel *holeCatalog = nullptr;
     bool holeCatalogModified = false;
@@ -182,6 +183,7 @@ class FeaturePanel : public QWidget {
     QComboBox *threadStandard = nullptr;
     QComboBox *threadType = nullptr;
     QLineEdit *threadSize = nullptr;
+    QComboBox *threadCatalogSize = nullptr;
     QCheckBox *threadInternal = nullptr;
     QDoubleSpinBox *threadMajorDia = nullptr;
     QDoubleSpinBox *threadMinorDia = nullptr;
@@ -192,6 +194,7 @@ class FeaturePanel : public QWidget {
     QCborMap availableModelingInputs;
     void installHolePoints();
     void installHoleCatalog();
+    void installThreadCatalog();
     void updateHoleCatalogSizing();
     void installPatternSeeds();
     void installFilletRadii();

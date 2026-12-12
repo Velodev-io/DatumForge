@@ -25,7 +25,7 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | CM6 | CM6.a–e pass for the supported subset | Face/full-round blends Blocked (R1) |
 | CM7 | CM7.a–e pass | Full course/platform acceptance |
 | CM8 | CM8.a–e pass for the supported combinations | Restrictions listed under CM8 |
-| CM9 | Implementation and development verification pass for a small catalog | Redistribution gate; broad catalog coverage |
+| CM9 | Implementation and development verification pass; the builtin-2 hole catalog covers every Hole Wizard standard and type with sourced sizes, catalog versions and thread size tables (CM9-A) | Redistribution and value-verification gate (R2), for the user's or a lawyer's decision |
 
 No coverage row is closed for full acceptance: of 272 rows, 246 are In progress
 and 26 are Blocked (after the 11 December 2026 reconciliation and additions). Windows, Linux, physical devices and installed-release checks
@@ -302,6 +302,23 @@ milestone open:
 - **CM9.e:** the bundled hole catalog resolves only M5, M6, M8, 1/4-20 and
   1/4-18 NPT, and most standards have M8 only. The register lists full size ranges
   that the code does not hold. Broad coverage is not met.
+
+On 12 December 2026 (CM9-A) the catalog breadth gap was closed on the available Mac and
+the gate re-checked. The builtin-2 catalog, generated from
+`src/features/hole-catalog-builtin-2.json` by `tools/hole_catalog.py` (which also checks
+table consistency, `ctest cm9.catalog_tables`), covers every standard and hole type the
+Hole Wizard offers: ISO metric clearance M1.6–M42 in three fits, coarse and fine tapped
+holes to M42x3.0, ISO 4762 counterbores M3–M24, ISO 10642 and DIN 7991 countersinks,
+button heads, UNC/UNF #0–1 in, ASME B18.3 counterbores, B18.6.3 countersinks and NPT
+1/8–2 in, each table citing its sources; unsourceable sizes are left out and listed.
+builtin-1 stays frozen for existing projects; a Hole names its catalog in its sizing
+`version`, newer catalogs are refused, and builtin-2 holes need the new
+`;hole-catalog-v2=1` manifest (reader rank 25). The cosmetic thread type now selects a
+thread size table (CM-272). The redistribution and value-verification gate (R2) is
+**not** closed: the re-check found the November "Permitted" entries unsupported and records
+the questions for the user's or a lawyer's decision. CM9.a–e stay In progress
+([decision](decisions/core-modeling-cm9-a-catalog-breadth.md),
+[verification](testing/core-modeling-cm9-a-catalog-breadth.md)).
 
 ## Verification and release
 

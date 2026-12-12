@@ -326,11 +326,21 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
         if (smode == "Catalog") {
             szKeys.unite({"dataset", "standard", "type", "size", "fit"});
             domain::label(wire::text(sizing, "dataset"));
+            features::HoleCatalogQuery q;
             if (sizing.contains(QStringLiteral("version"))) {
                 szKeys.insert("version");
-                domain::label(wire::text(sizing, "version"));
+                const auto version = wire::text(sizing, "version");
+                domain::label(version);
+                // builtin-N labels name a bundled catalog version (CM9-A); a newer one than
+                // this reader knows is refused. Other labels are opaque user library names
+                // and resolve against builtin-1 as before.
+                if (version.startsWith(QStringLiteral("builtin-"))) {
+                    domain::check(features::supportedHoleCatalogs().contains(version),
+                                  "UnsupportedOperation",
+                                  "Hole catalog " + version + " is newer than this reader");
+                    q.catalog = version;
+                }
             }
-            features::HoleCatalogQuery q;
             q.dataset = wire::text(sizing, "dataset");
             q.standard = wire::text(sizing, "standard");
             q.type = wire::text(sizing, "type");
@@ -372,7 +382,8 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
                                                       {"pitch", *resolved.pitch},
                                                       {"depth", depth}}));
                 }
-                sizing.insert(QStringLiteral("version"), QStringLiteral("builtin-1"));
+                if (!sizing.contains(QStringLiteral("version")))
+                    sizing.insert(QStringLiteral("version"), q.catalog);
                 szKeys.insert("version");
             }
             for (const auto *key :

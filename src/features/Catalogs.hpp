@@ -14,8 +14,17 @@ namespace cad::features {
 // 1. Hole Catalog Resolution
 // ============================================================================
 
+// Catalog versions. builtin-1 is the original CM9 subset (M5, M6, M8, 1/4-20, 1/4-18 NPT) and
+// stays frozen so projects that recorded it resolve exactly as before. builtin-2 (CM9-A) is
+// generated from src/features/hole-catalog-builtin-2.json by tools/hole_catalog.py. A size
+// keeps its name across versions; a project names its catalog in the Hole sizing `version`.
+QString legacyHoleCatalog();  // "builtin-1"
+QString currentHoleCatalog(); // "builtin-2"
+QStringList supportedHoleCatalogs();
+
 struct HoleCatalogQuery {
     int version = 1;
+    QString catalog = legacyHoleCatalog(); // omitted on the wire for builtin-1
     QString
         dataset; // "ansi_inch", "ansi_metric", "iso", "din", "bsi", "jis", "gb", "gost", "custom"
     QString standard;          // e.g. "B18.3.4M", "ISO 4762", "DIN 912"
@@ -47,6 +56,8 @@ struct HoleCatalogResolved {
     bool cosmetic_thread = false;
     QString thread_designation;
     QString diagnostic;
+    QString catalog; // set for catalogs after builtin-1
+    QString source;  // cited source tables (builtin-2)
 
     QCborMap map() const;
     static HoleCatalogResolved parse(const QCborMap &map);
@@ -54,12 +65,33 @@ struct HoleCatalogResolved {
 
 HoleCatalogResolved resolveHoleCatalog(const HoleCatalogQuery &query);
 QStringList availableHoleDatasets();
-QStringList availableHoleStandards(const QString &dataset);
-QStringList availableHoleTypes(const QString &dataset, const QString &standard);
-QStringList availableHoleSizes(const QString &dataset, const QString &standard,
-                               const QString &type);
+QStringList availableHoleStandards(const QString &dataset,
+                                   const QString &catalog = legacyHoleCatalog());
+QStringList availableHoleTypes(const QString &dataset, const QString &standard,
+                               const QString &catalog = legacyHoleCatalog());
+QStringList availableHoleSizes(const QString &dataset, const QString &standard, const QString &type,
+                               const QString &catalog = legacyHoleCatalog());
 QStringList availableHoleFits(const QString &dataset, const QString &standard, const QString &type,
-                              const QString &size);
+                              const QString &size, const QString &catalog = legacyHoleCatalog());
+// Size search for long lists: exact matches first, then prefix matches, then other
+// matches; case-insensitive and ignoring spaces.
+QStringList matchHoleSizes(const QStringList &sizes, const QString &term);
+
+// Thread size tables for cosmetic threads (CM-272): the thread standard and type select the
+// table (Machine Thread: ISO metric coarse/fine or UNC/UNF; Pipe Thread: NPT).
+struct ThreadSize {
+    QString table;
+    QString size;
+    QString designation;
+    QString source;
+    double major_diameter = 0.0; // SI meters
+    double minor_diameter = 0.0; // basic profile minor diameter
+    double pitch = 0.0;
+    double tap_drill_diameter = 0.0;
+};
+QStringList availableThreadSizes(const QString &standard, const QString &type);
+std::optional<ThreadSize> resolveThreadSize(const QString &standard, const QString &type,
+                                            const QString &designation);
 
 // ============================================================================
 // 2. Materials & Physical Properties

@@ -72,7 +72,170 @@ std::array<float, 4> parseVec4f(const QCborValue &val, const QString &fieldName)
     }
     return res;
 }
+
+// builtin-2 tables, generated from hole-catalog-builtin-2.json (SI metres).
+struct ThreadRowData {
+    const char *size;
+    const char *alias; // nominal alias accepted on resolution, or ""
+    const char *designation;
+    double major;
+    double minor;
+    double pitch;
+    double tap;
+};
+struct ThreadTableData {
+    const char *id;
+    const char *source;
+    const ThreadRowData *rows;
+    int count;
+};
+struct ClearanceRowData {
+    const char *size;
+    const char *alias;
+    double major;
+    double fits[3]; // 0 when the table has fewer fits
+};
+struct ClearanceTableData {
+    const char *id;
+    const char *source;
+    const ClearanceRowData *rows;
+    int count;
+};
+struct HeadRowData {
+    const char *size;
+    double headDiameter;
+    double headHeight; // 0 when not tabulated
+    double counterbore;
+};
+struct HeadTableData {
+    const char *id;
+    const char *source;
+    const HeadRowData *rows;
+    int count;
+};
+struct StandardData {
+    const char *dataset;
+    const char *standard;
+    const char *types[2];
+    const char *family;
+    const char *clearance;
+    const char *head;
+    const char *fits[3];
+    const char *threads[2];
+    double angleDegrees;
+};
+struct ThreadSelectionData {
+    const char *standard;
+    const char *type;
+    const char *threads[2];
+};
+
+#include "HoleCatalogData.inc"
+
+template <typename T, std::size_t N> const T *findTable(const T (&tables)[N], const char *id) {
+    if (!id)
+        return nullptr;
+    for (const auto &table : tables)
+        if (qstrcmp(table.id, id) == 0)
+            return &table;
+    return nullptr;
+}
+
+bool sameSize(const char *size, const char *alias, const QString &query) {
+    return query == QLatin1String(size) || (alias && *alias && query == QLatin1String(alias));
+}
+
+const StandardData *findStandard(const QString &dataset, const QString &standard,
+                                 const QString &type) {
+    for (const auto &entry : kStandards) {
+        if (dataset != QLatin1String(entry.dataset) || standard != QLatin1String(entry.standard))
+            continue;
+        for (const char *t : entry.types)
+            if (t && type == QLatin1String(t))
+                return &entry;
+    }
+    return nullptr;
+}
+
+QStringList fitsOf(const StandardData &entry) {
+    QStringList fits;
+    for (const char *fit : entry.fits)
+        if (fit)
+            fits.append(QString::fromLatin1(fit));
+    return fits;
+}
+
+bool tappedFamily(const StandardData &entry) {
+    return qstrcmp(entry.family, "Tapped") == 0 || qstrcmp(entry.family, "PipeTap") == 0;
+}
+
+const HeadRowData *findHead(const HeadTableData *table, const char *size) {
+    if (!table)
+        return nullptr;
+    for (int i = 0; i < table->count; ++i)
+        if (qstrcmp(table->rows[i].size, size) == 0)
+            return &table->rows[i];
+    return nullptr;
+}
+
+QStringList builtin2Sizes(const StandardData &entry) {
+    QStringList sizes;
+    if (tappedFamily(entry)) {
+        for (const char *id : entry.threads)
+            if (const auto *table = findTable(kThreadTables, id))
+                for (int i = 0; i < table->count; ++i)
+                    sizes.append(QString::fromLatin1(table->rows[i].size));
+        return sizes;
+    }
+    const auto *clearance = findTable(kClearanceTables, entry.clearance);
+    const auto *head = findTable(kHeadTables, entry.head);
+    for (int i = 0; clearance && i < clearance->count; ++i)
+        if (!entry.head || findHead(head, clearance->rows[i].size))
+            sizes.append(QString::fromLatin1(clearance->rows[i].size));
+    return sizes;
+}
+
+void checkCatalog(const QString &catalog) {
+    check(supportedHoleCatalogs().contains(catalog), "UnsupportedOperation",
+          "Hole catalog " + catalog + " is not supported by this reader");
+}
+
+void applyOverrides(HoleCatalogResolved &res, const QCborMap &ov) {
+    if (ov.isEmpty())
+        return;
+    if (ov.contains(QStringLiteral("diameter")))
+        res.diameter = optNumber(ov, "diameter", 1e-8, 1000.0);
+    if (ov.contains(QStringLiteral("counterbore_diameter")))
+        res.counterbore_diameter = optDouble(ov, "counterbore_diameter", 1e-8, 1000.0);
+    if (ov.contains(QStringLiteral("counterbore_depth")))
+        res.counterbore_depth = optDouble(ov, "counterbore_depth", 1e-8, 1000.0);
+    if (ov.contains(QStringLiteral("countersink_diameter")))
+        res.countersink_diameter = optDouble(ov, "countersink_diameter", 1e-8, 1000.0);
+    if (ov.contains(QStringLiteral("countersink_angle")))
+        res.countersink_angle = optDouble(ov, "countersink_angle", 1e-4, std::numbers::pi - 1e-4);
+    if (ov.contains(QStringLiteral("drill_angle")))
+        res.drill_angle = optDouble(ov, "drill_angle", 1e-4, std::numbers::pi - 1e-4);
+    if (ov.contains(QStringLiteral("tap_drill_diameter")))
+        res.tap_drill_diameter = optDouble(ov, "tap_drill_diameter", 1e-8, 1000.0);
+    if (ov.contains(QStringLiteral("pitch")))
+        res.pitch = optDouble(ov, "pitch", 1e-8, 1000.0);
+}
+
+HoleCatalogResolved resolveLegacy(const HoleCatalogQuery &query);
+HoleCatalogResolved resolveBuiltin2(const HoleCatalogQuery &query);
 } // namespace
+
+QString legacyHoleCatalog() {
+    return QStringLiteral("builtin-1");
+}
+
+QString currentHoleCatalog() {
+    return QString::fromLatin1(kCatalogId);
+}
+
+QStringList supportedHoleCatalogs() {
+    return {legacyHoleCatalog(), currentHoleCatalog()};
+}
 
 // ============================================================================
 // 1. Hole Catalog Resolution Implementation
@@ -80,9 +243,16 @@ std::array<float, 4> parseVec4f(const QCborValue &val, const QString &fieldName)
 
 HoleCatalogQuery HoleCatalogQuery::parse(const QCborMap &map) {
     HoleCatalogQuery q;
-    checkKeys(map, {"version", "dataset", "standard", "type", "size", "fit"}, {"custom_overrides"});
+    checkKeys(map, {"version", "dataset", "standard", "type", "size", "fit"},
+              {"custom_overrides", "catalog"});
     q.version = wire::integer(map, "version");
     check(q.version == 1, "InvalidInput", "Hole catalog query version must be 1");
+    if (map.contains(QStringLiteral("catalog"))) {
+        q.catalog = wire::text(map, "catalog");
+        check(q.catalog != legacyHoleCatalog(), "InvalidInput",
+              "builtin-1 is implied; omit the catalog field");
+        checkCatalog(q.catalog);
+    }
     q.dataset = wire::text(map, "dataset");
     domain::label(q.dataset);
     q.standard = wire::text(map, "standard");
@@ -105,6 +275,8 @@ QCborMap HoleCatalogQuery::map() const {
     m.insert(QStringLiteral("type"), type);
     m.insert(QStringLiteral("size"), size);
     m.insert(QStringLiteral("fit"), fit);
+    if (catalog != legacyHoleCatalog())
+        m.insert(QStringLiteral("catalog"), catalog);
     if (!custom_overrides.isEmpty())
         m.insert(QStringLiteral("custom_overrides"), custom_overrides);
     return m;
@@ -139,6 +311,10 @@ QCborMap HoleCatalogResolved::map() const {
         m.insert(QStringLiteral("thread_designation"), thread_designation);
     if (!diagnostic.isEmpty())
         m.insert(QStringLiteral("diagnostic"), diagnostic);
+    if (!catalog.isEmpty())
+        m.insert(QStringLiteral("catalog"), catalog);
+    if (!source.isEmpty())
+        m.insert(QStringLiteral("source"), source);
     return m;
 }
 
@@ -149,7 +325,7 @@ HoleCatalogResolved HoleCatalogResolved::parse(const QCborMap &map) {
                "cosmetic_thread"},
               {"counterbore_diameter", "counterbore_depth", "countersink_diameter",
                "countersink_angle", "drill_angle", "tap_drill_diameter", "pitch",
-               "thread_designation", "diagnostic"});
+               "thread_designation", "diagnostic", "catalog", "source"});
     r.valid = map.value("valid").toBool();
     r.dataset = wire::text(map, "dataset");
     r.standard = wire::text(map, "standard");
@@ -170,6 +346,10 @@ HoleCatalogResolved HoleCatalogResolved::parse(const QCborMap &map) {
         r.thread_designation = map.value("thread_designation").toString();
     if (map.contains(QStringLiteral("diagnostic")))
         r.diagnostic = map.value("diagnostic").toString();
+    if (map.contains(QStringLiteral("catalog")))
+        r.catalog = wire::text(map, "catalog");
+    if (map.contains(QStringLiteral("source")))
+        r.source = wire::text(map, "source");
     return r;
 }
 
@@ -177,8 +357,17 @@ QStringList availableHoleDatasets() {
     return {"ansi_inch", "ansi_metric", "iso", "din", "bsi", "jis", "gb", "gost", "custom"};
 }
 
-QStringList availableHoleStandards(const QString &dataset) {
+QStringList availableHoleStandards(const QString &dataset, const QString &catalog) {
     QString ds = dataset.toLower();
+    if (catalog != legacyHoleCatalog()) {
+        checkCatalog(catalog);
+        QStringList standards;
+        for (const auto &entry : kStandards)
+            if (ds == QLatin1String(entry.dataset) &&
+                !standards.contains(QLatin1String(entry.standard)))
+                standards.append(QString::fromLatin1(entry.standard));
+        return standards.isEmpty() ? QStringList{"Custom"} : standards;
+    }
     if (ds == "ansi_metric")
         return {"B18.3.4M", "B18.3.1M", "B18.6.7M", "MetricTapped", "ClearanceHole"};
     if (ds == "ansi_inch")
@@ -198,8 +387,19 @@ QStringList availableHoleStandards(const QString &dataset) {
     return {"Custom"};
 }
 
-QStringList availableHoleTypes(const QString &dataset, const QString &standard) {
+QStringList availableHoleTypes(const QString &dataset, const QString &standard,
+                               const QString &catalog) {
     QString ds = dataset.toLower();
+    if (catalog != legacyHoleCatalog()) {
+        checkCatalog(catalog);
+        QStringList types;
+        for (const auto &entry : kStandards)
+            if (ds == QLatin1String(entry.dataset) && standard == QLatin1String(entry.standard))
+                for (const char *t : entry.types)
+                    if (t)
+                        types.append(QString::fromLatin1(t));
+        return types.isEmpty() ? QStringList{"ClearanceHole", "Simple"} : types;
+    }
     if (standard == "B18.3.4M")
         return {"SocketButtonHeadCapScrew"};
     if (standard == "B18.3.1M" || standard == "B18.3" || standard == "ISO 4762" ||
@@ -221,8 +421,15 @@ QStringList availableHoleTypes(const QString &dataset, const QString &standard) 
     return {"ClearanceHole", "Simple"};
 }
 
-QStringList availableHoleSizes(const QString &dataset, const QString &standard,
-                               const QString &type) {
+QStringList availableHoleSizes(const QString &dataset, const QString &standard, const QString &type,
+                               const QString &catalog) {
+    if (catalog != legacyHoleCatalog()) {
+        checkCatalog(catalog);
+        if (dataset.toLower() == "custom")
+            return {"Custom"};
+        const auto *entry = findStandard(dataset.toLower(), standard, type);
+        return entry ? builtin2Sizes(*entry) : QStringList{};
+    }
     QStringList candidates;
     if (standard == "ASME_B1.20.1" || type == "PipeTap")
         candidates = {"1/4-18 NPT"};
@@ -257,7 +464,14 @@ QStringList availableHoleSizes(const QString &dataset, const QString &standard,
 }
 
 QStringList availableHoleFits(const QString &dataset, const QString &standard, const QString &type,
-                              const QString &size) {
+                              const QString &size, const QString &catalog) {
+    if (catalog != legacyHoleCatalog()) {
+        checkCatalog(catalog);
+        const auto *entry = findStandard(dataset.toLower(), standard, type);
+        if (!entry)
+            return {"Normal"};
+        return builtin2Sizes(*entry).contains(size) ? fitsOf(*entry) : QStringList{};
+    }
     if (dataset == "iso" && (standard == "ISO 4762" || standard == "ISO 273"))
         return {"Fine", "Medium", "Coarse"};
     if ((dataset == "ansi_metric" && (standard == "B18.3.4M" || standard == "ClearanceHole")) ||
@@ -266,7 +480,149 @@ QStringList availableHoleFits(const QString &dataset, const QString &standard, c
     return {"Normal"};
 }
 
+QStringList matchHoleSizes(const QStringList &sizes, const QString &term) {
+    auto key = [](QString value) { return value.remove(QLatin1Char(' ')).toLower(); };
+    const auto wanted = key(term);
+    if (wanted.isEmpty())
+        return sizes;
+    QStringList exact, prefix, other;
+    for (const auto &size : sizes) {
+        const auto k = key(size);
+        if (k == wanted)
+            exact.append(size);
+        else if (k.startsWith(wanted))
+            prefix.append(size);
+        else if (k.contains(wanted))
+            other.append(size);
+    }
+    return exact + prefix + other;
+}
+
+QStringList availableThreadSizes(const QString &standard, const QString &type) {
+    QStringList sizes;
+    for (const auto &selection : kThreadSelections) {
+        if (standard != QLatin1String(selection.standard) || type != QLatin1String(selection.type))
+            continue;
+        for (const char *id : selection.threads)
+            if (const auto *table = findTable(kThreadTables, id))
+                for (int i = 0; i < table->count; ++i)
+                    sizes.append(QString::fromLatin1(table->rows[i].designation));
+    }
+    return sizes;
+}
+
+std::optional<ThreadSize> resolveThreadSize(const QString &standard, const QString &type,
+                                            const QString &designation) {
+    for (const auto &selection : kThreadSelections) {
+        if (standard != QLatin1String(selection.standard) || type != QLatin1String(selection.type))
+            continue;
+        for (const char *id : selection.threads) {
+            const auto *table = findTable(kThreadTables, id);
+            for (int i = 0; table && i < table->count; ++i) {
+                const auto &row = table->rows[i];
+                if (designation != QLatin1String(row.designation))
+                    continue;
+                ThreadSize out;
+                out.table = QString::fromLatin1(table->id);
+                out.size = QString::fromLatin1(row.size);
+                out.designation = QString::fromLatin1(row.designation);
+                out.source = QString::fromLatin1(table->source);
+                out.major_diameter = row.major;
+                out.minor_diameter = row.minor;
+                out.pitch = row.pitch;
+                out.tap_drill_diameter = row.tap;
+                return out;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 HoleCatalogResolved resolveHoleCatalog(const HoleCatalogQuery &query) {
+    checkCatalog(query.catalog);
+    auto res = query.catalog == legacyHoleCatalog() ? resolveLegacy(query) : resolveBuiltin2(query);
+    applyOverrides(res, query.custom_overrides);
+    return res;
+}
+
+namespace {
+HoleCatalogResolved resolveBuiltin2(const HoleCatalogQuery &query) {
+    const QString ds = query.dataset.toLower();
+    check(availableHoleDatasets().contains(ds), "UnsupportedOperation",
+          "Unsupported hole catalog dataset: " + query.dataset);
+    HoleCatalogResolved res;
+    res.dataset = query.dataset;
+    res.standard = query.standard;
+    res.type = query.type;
+    res.size = query.size;
+    res.fit = query.fit;
+    res.catalog = query.catalog;
+    res.drill_angle = 118.0 * std::numbers::pi / 180.0;
+    if (ds == "custom") {
+        res.family = query.type.isEmpty() ? "Simple" : query.type;
+        res.diameter = 0.0100;
+        return res;
+    }
+    auto unsupported = [&] {
+        return domain::Error(
+            "UnsupportedOperation",
+            QString("Unsupported hole specification in %1: dataset=%2 standard=%3 type=%4 "
+                    "size=%5 fit=%6")
+                .arg(query.catalog, query.dataset, query.standard, query.type, query.size,
+                     query.fit));
+    };
+    const auto *entry = findStandard(ds, query.standard, query.type);
+    if (!entry)
+        throw unsupported();
+    res.family = QString::fromLatin1(entry->family);
+    const int fit = int(fitsOf(*entry).indexOf(query.fit));
+    if (fit < 0)
+        throw unsupported();
+    if (tappedFamily(*entry)) {
+        for (const char *id : entry->threads) {
+            const auto *table = findTable(kThreadTables, id);
+            for (int i = 0; table && i < table->count; ++i) {
+                const auto &row = table->rows[i];
+                if (!sameSize(row.size, row.alias, query.size))
+                    continue;
+                res.diameter = row.tap;
+                res.tap_drill_diameter = row.tap;
+                res.pitch = row.pitch;
+                res.cosmetic_thread = true;
+                res.thread_designation = QString::fromLatin1(row.designation);
+                res.source = QString::fromLatin1(table->source);
+                return res;
+            }
+        }
+        throw unsupported();
+    }
+    const auto *clearance = findTable(kClearanceTables, entry->clearance);
+    const auto *head = findTable(kHeadTables, entry->head);
+    for (int i = 0; clearance && i < clearance->count; ++i) {
+        const auto &row = clearance->rows[i];
+        if (!sameSize(row.size, row.alias, query.size))
+            continue;
+        const auto *headRow = findHead(head, row.size);
+        if (entry->head && !headRow)
+            break;
+        res.diameter = row.fits[fit];
+        res.source = QString::fromLatin1(clearance->source);
+        if (headRow) {
+            res.source += "; " + QString::fromLatin1(head->source);
+            if (res.family == "Counterbore") {
+                res.counterbore_diameter = headRow->counterbore;
+                res.counterbore_depth = headRow->headHeight;
+            } else if (res.family == "Countersink") {
+                res.countersink_diameter = headRow->headDiameter;
+                res.countersink_angle = entry->angleDegrees * std::numbers::pi / 180.0;
+            }
+        }
+        return res;
+    }
+    throw unsupported();
+}
+
+HoleCatalogResolved resolveLegacy(const HoleCatalogQuery &query) {
     QString ds = query.dataset.toLower();
     check(availableHoleDatasets().contains(ds), "UnsupportedOperation",
           "Unsupported hole catalog dataset: " + query.dataset);
@@ -626,38 +982,9 @@ HoleCatalogResolved resolveHoleCatalog(const HoleCatalogQuery &query) {
     check(recognized, "UnsupportedOperation",
           QString("Unsupported hole specification: dataset=%1 standard=%2 type=%3 size=%4 fit=%5")
               .arg(query.dataset, query.standard, query.type, query.size, query.fit));
-
-    if (!query.custom_overrides.isEmpty()) {
-        const auto &ov = query.custom_overrides;
-        if (ov.contains(QStringLiteral("diameter"))) {
-            res.diameter = optNumber(ov, "diameter", 1e-8, 1000.0);
-        }
-        if (ov.contains(QStringLiteral("counterbore_diameter"))) {
-            res.counterbore_diameter = optDouble(ov, "counterbore_diameter", 1e-8, 1000.0);
-        }
-        if (ov.contains(QStringLiteral("counterbore_depth"))) {
-            res.counterbore_depth = optDouble(ov, "counterbore_depth", 1e-8, 1000.0);
-        }
-        if (ov.contains(QStringLiteral("countersink_diameter"))) {
-            res.countersink_diameter = optDouble(ov, "countersink_diameter", 1e-8, 1000.0);
-        }
-        if (ov.contains(QStringLiteral("countersink_angle"))) {
-            res.countersink_angle =
-                optDouble(ov, "countersink_angle", 1e-4, std::numbers::pi - 1e-4);
-        }
-        if (ov.contains(QStringLiteral("drill_angle"))) {
-            res.drill_angle = optDouble(ov, "drill_angle", 1e-4, std::numbers::pi - 1e-4);
-        }
-        if (ov.contains(QStringLiteral("tap_drill_diameter"))) {
-            res.tap_drill_diameter = optDouble(ov, "tap_drill_diameter", 1e-8, 1000.0);
-        }
-        if (ov.contains(QStringLiteral("pitch"))) {
-            res.pitch = optDouble(ov, "pitch", 1e-8, 1000.0);
-        }
-    }
-
     return res;
 }
+} // namespace
 
 // ============================================================================
 // 2. Materials & Physical Properties Implementation

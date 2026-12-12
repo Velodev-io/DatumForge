@@ -2,6 +2,10 @@
 
 Updated 22 November 2026. Status: Frozen for CM9.a/CM9.b execution.
 
+Addendum 12 December 2026 (CM9-A): section 5 re-checks every dataset and records the builtin-2
+catalog. Sections 1–4 are kept as written on 22 November 2026; where section 5 differs, it
+supersedes them.
+
 This document establishes the acquisition provenance, rights and redistribution status,
 standard-by-hole-type coverage matrix, material property families, and custom override
 interfaces for core-modeling milestone CM9.
@@ -137,3 +141,54 @@ Removing or resetting an override at level $k$ immediately restores the effectiv
 - **Shadows**: Dynamic directional shadows cast on ground plane / model contact plane, toggleable independently.
 - **Named Section Views**: Planar half-space clipping along a selected datum plane or planar face with signed offset,
   capping faces, and active picking matching the clipped visible geometry.
+
+---
+
+## 5. CM9-A re-check and the builtin-2 catalog (12 December 2026)
+
+Decision: [core-modeling-cm9-a-catalog-breadth.md](../decisions/core-modeling-cm9-a-catalog-breadth.md).
+The bundled hole and thread values now live in `src/features/hole-catalog-builtin-2.json`,
+which names its sources per table; `tools/hole_catalog.py` validates it and generates the
+C++ tables. builtin-1 (the November subset) is frozen for existing projects.
+
+### 5.1 What builtin-2 covers
+
+| Dataset | Standards (types) | Sizes | Fits | Tables cited |
+|---|---|---|---|---|
+| `iso` | ISO 4762 (counterbore), ISO 10642 (countersink 90°), ISO 273 (clearance), ISO 965-1 (tapped) | Clearance M1.6–M42; counterbore M3–M24 (no M18, M22); countersink M3–M12, M16, M20; tapped M1.6–M42 coarse and 20 fine sizes to M42x3.0 | Fine, Medium, Coarse | ISO 273, ISO 4762, DIN 974-1, ISO 10642, ISO 261, ISO 2306, ISO 68-1 |
+| `ansi_metric` | B18.3.1M (counterbore), B18.3.4M (button head counterbore), MetricTapped, ClearanceHole | As iso; button heads M3–M10 | Close, Normal, Loose | ASME B18.2.8 (= ISO 273 series), ISO 7380-1, DIN 974-1 |
+| `din` | DIN 912, DIN 7991 (countersink 90°), DIN EN 20273, DIN 13-1 (coarse) | As iso; DIN 7991 M3–M12, M16, M20 | Fine, Medium, Coarse | DIN 7991 and the ISO tables |
+| `bsi` | BS 4168, BS 3643, ClearanceHole | As iso | Fine, Medium, Coarse | ISO tables (equivalence assumed) |
+| `jis` | JIS B 1176, JIS B 1194, JIS B 1001, JIS B 0205 | As iso | Fine, Medium, Coarse | ISO tables (equivalence assumed) |
+| `gb` | GB/T 70.1, GB/T 70.3, GB/T 5277, GB/T 193 | As iso | Fine, Medium, Coarse | ISO tables (equivalence assumed) |
+| `gost` | GOST 11738, GOST 11284, GOST 8724 | As iso | Fine, Medium, Coarse | ISO tables (equivalence assumed) |
+| `ansi_inch` | B18.3 (counterbore), B18.6.3 (countersink 82°), B18.2.1 (clearance), InchTapped, ASME_B1.20.1 (NPT) | Counterbore #0–1 in (no #12, 9/16); countersink #0–1/2; hex bolt clearance 1/4–1; tapped UNC #1–1 and UNF #0–1; NPT 1/8–2 | Close, Normal (tapped and pipe: Normal) | ASME B18.3, B18.6.3, B18.2.1, B1.1, B1.20.1; inch close/free drill table; UN tap drills |
+| `custom` | Custom | — | — | Unchanged |
+
+Cosmetic thread tables (CM-272): Machine Thread with ANSI Metric or ISO → ISO 261 coarse and
+fine; with ANSI Inch → UNC and UNF; Pipe Thread with ANSI Inch → NPT. The basic minor diameter
+is computed from the basic profile (D − 1.082532 P; NPT D − 1.6 P).
+
+Left out (no source held with confidence; listed in the data file): the inch Loose fit;
+ISO 4762 counterbores outside M3–M24 and M18/M22; button heads above M10; ISO 10642 M14 and
+above M20; DIN 7991 above M20; B18.6.7M, BS 4183, GOST 17475 and DIN 74; 1/16-27 NPT (sources
+disagree), NPT above 2 in, NPTF, BSPP/BSPT and metric pipe threads. Section 2's ranges (for
+example M1.6–M64, BSW/BSF, Drilled per family) describe intent, not bundled data.
+
+### 5.2 Re-check of every bundled dataset
+
+| Dataset | November claim (section 1) | What was checked on 12 December 2026 | Status |
+|---|---|---|---|
+| `ansi_inch` | Public formulas and cq_warehouse (Apache-2.0); Permitted | No cq_warehouse data was ever bundled; the values cite ASME standards (paid, copyrighted) and handbook tables. Values: internal consistency only; NPT drills agree with Engineers Edge and Machine Tool Help, while Misumi and Allied Machine give Q for 1/8-27 (R bundled) | Unverified licence claim; values not checked against licensed copies |
+| `ansi_metric` | ASME B18.2.8 formulas; public domain | ASME B18.2.8 is a paid standard, not public domain. Machinery's Handbook states its B18.2.8 metric table agrees with ISO 273 | Unverified |
+| `iso` | Public nominal tables; Permitted | ISO 273, 4762, 10642, 261, 2306 are copyrighted publications; values transcribed, not checked against licensed copies. ISO 273:1979 was confirmed in 2024 (as web search results report the ISO page) | Unverified |
+| `din` | Public nominal tables; Permitted | DIN 974-1:2008 is current and paywalled (as web search results report DIN Media); not consulted | Unverified |
+| `bsi`, `jis`, `gb`, `gost` | Public nominal tables; Permitted | No national text consulted; builtin-2 uses ISO tables under an equivalence assumption | Unverified |
+| `materials_core` | Synthetic, CC0; references STP and MatWeb | Not re-derived in CM9-A. MatWeb's terms of use restrict copying its data (not re-read in CM9-A), so a CC0 claim for values taken from it would be doubtful; the origin of each value is not recorded | Unverified; needs a decision |
+| `custom_override` | Course fixtures | The T7 p. 21/29 numbers are minimal course values used in tests | Unchanged |
+
+**Gate R2 status: Blocked, for the user's or a lawyer's decision.** The open questions:
+whether transcribed dimensional values from copyrighted standards (no text or figures) may be
+redistributed in source and binaries, including under the EU database right; whether values
+must be checked against licensed copies before a release; whether the materials CC0 claim
+holds. The "Permitted" entries of section 1 are not evidence of permission.

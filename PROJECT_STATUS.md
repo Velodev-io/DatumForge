@@ -163,6 +163,7 @@ task's record is in [task-status.json](docs/testing/task-status.json).
   - [/] CM9.a: The [catalog register](docs/research/core-modeling-catalog-sources.md) is frozen and lists each dataset as Permitted. The task record still says no redistribution gate is closed.
   - [/] CM9.b–d: Engine, persistence and native workflows work for the sizes the catalog holds.
   - [ ] CM9.e: Broad coverage is required and not met. The bundled hole catalog resolves only M5, M6, M8, 1/4-20 and 1/4-18 NPT, and most standards have M8 only.
+  - [/] Catalog breadth and the gate re-check (12 December 2026, CM9-A). The builtin-2 hole catalog covers every Hole Wizard standard and type with sourced sizes (ISO metric M1.6–M42 clearance and tapped holes including fine pitches, counterbores, countersinks, UNC/UNF #0–1 in, NPT 1/8–2 in), each table citing its sources and checked for consistency by `tools/hole_catalog.py`; unsourceable sizes are left out and listed. builtin-1 stays frozen; builtin-2 holes need the `;hole-catalog-v2=1` manifest (reader rank 25). The cosmetic thread type selects a thread size table (CM-272). `cm9.catalog_breadth`, `cm9.catalog_tables` and `cm9.catalog_native` pass, the last at Cocoa 100–200 % on the available Mac. The redistribution and value-verification gate (R2) stays Blocked for the user's or a lawyer's decision ([decision](docs/decisions/core-modeling-cm9-a-catalog-breadth.md), [verification](docs/testing/core-modeling-cm9-a-catalog-breadth.md)). Windows, Linux, device and 8 GB checks were not run.
 
 ---
 
