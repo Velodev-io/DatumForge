@@ -2335,7 +2335,7 @@
   },
   "CM6.b": {
     "status": "Pass",
-    "scope": "CM6 supported exact feature engine evaluation on the available Mac development build: shared extent/publication validation, stable instance identities, bounded ribs, closed-face repetition, and explicit failure for unresolved operands. Face/full-round blends and catalog data remain Blocked per R1/R2.",
+    "scope": "CM6 supported exact feature engine evaluation on the available Mac development build: shared extent/publication validation, stable instance identities, bounded ribs, closed-face repetition, and explicit failure for unresolved operands. Face/full-round blends and catalog data remain Blocked per R1/R2. CM8-6-A (12 December 2026): an exact full round for prismatic ribs and the face fillet of adjacent face sets were promoted after the cm6.blend_experiment Module-0 experiment, with feature-pattern Instances to Skip; general face-set blends and hold lines remain Blocked per R1.",
     "implementation_status": "Pass: supported exact adapters repaired and verified; closed-face repetition verified; face blends and catalog datasets remain Blocked per R1/R2.",
     "development_verification_status": "Pass: 103 enabled CTests, 18 Clang analyses, pinned format, ownership/research/coverage/specification checks; all 297 frozen source/configuration hashes matched. Earlier blanket completion claims withdrawn.",
     "evidence": [
@@ -2345,7 +2345,13 @@
       "tests/core_modeling/cm6_review.cpp",
       "tests/core_modeling/workflow_contracts_cm6.cpp",
       "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
-      "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/source-identity.json"
+      "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/source-identity.json",
+      "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+      "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+      "tests/core_modeling/cm8_cm6_restrictions.cpp",
+      "tests/core_modeling/cm8_cm6_store.cpp",
+      "tests/core_modeling/cm8_cm6_native.cpp",
+      "tests/core_modeling/cm6_blend_experiment.cpp"
     ],
     "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen and overlay workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
     "full_acceptance_status": "Open/deferred: full T7 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."
@@ -2511,7 +2517,7 @@
   },
   "CM8.b": {
     "status": "Pass",
-    "scope": "OCCT exact kernel modeling features for Shell (uniform, removed faces, closed cavity, multi-thickness), Sweep (sketch/circular, 3D path, guides, tangency, corners, thin), Loft (ordered sections, ellipse, centerline, connectors, solid/surface output, thin), and nonsolid surface body measurement refusal.",
+    "scope": "OCCT exact kernel modeling features for Shell (uniform, removed faces, closed cavity, multi-thickness), Sweep (sketch/circular, 3D path, guides, tangency, corners, thin), Loft (ordered sections, ellipse, centerline, connectors, solid/surface output, thin), and nonsolid surface body measurement refusal. CM8-6-A (12 December 2026): sweeps with two or more guides, lofts with several guides and connectors, loft start/end constraints (normal to profile or direction vector, tangent length) and loft sections with holes; loft Tangent to face stays UnsupportedOperation; Windows, Linux, device and 8 GB checks were not run.",
     "implementation_status": "Pass: CM8.b implementation verified in CM8 test suite.",
     "development_verification_status": "Pass: enabled CTests, Clang analyses, pinned format, ownership/research/coverage/specification checks.",
     "evidence": [
@@ -2522,7 +2528,13 @@
       "tests/core_modeling/cm8_repair.cpp",
       "tests/core_modeling/cm8_review.cpp",
       "tests/core_modeling/workflow_contracts_cm8.cpp",
-      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+      "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json",
+      "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+      "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+      "tests/core_modeling/cm8_cm6_restrictions.cpp",
+      "tests/core_modeling/cm8_cm6_store.cpp",
+      "tests/core_modeling/cm8_cm6_native.cpp",
+      "tests/core_modeling/cm6_blend_experiment.cpp"
     ],
     "native_verification_status": "Pass: available Mac Cocoa/OpenGL, mm/in author/edit/accept/save/reopen workflows at observed 100/125/150/175/200% effective scales; synthetic Qt input only.",
     "full_acceptance_status": "Open/deferred: full T8 corpus, physical devices/assistive technology, Windows/Linux, installed release and physical 8 GB acceptance."

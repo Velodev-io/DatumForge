@@ -11925,17 +11925,22 @@
       ],
       "analytical_fixture": "cm-183-geometry",
       "native_workflow": "cm-183-native",
-      "status": "Blocked",
+      "status": "In progress",
       "evidence": [
         "docs/testing/core-modeling-cm6-review.md",
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp",
+        "tests/core_modeling/cm8_cm6_store.cpp",
+        "tests/core_modeling/cm8_cm6_native.cpp",
+        "tests/core_modeling/cm6_blend_experiment.cpp"
       ],
-      "blocker": "General face fillet is blocked by OCCT 7.9.2 constraint (R1: lack of general face-face blending support). Verified UnsupportedOperation exception throwing on authoring/evaluation.",
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
-      "implementation_restriction": "R1: no verified exact face-set fillet.",
+      "implementation_restriction": "Supported subset only: adjacent face sets (face fillet). Other face-set blends remain R1.",
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Course text",
@@ -11945,7 +11950,13 @@
           41
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "Blocked: R1, no verified exact OCCT blend for this case."
+        "status_basis": "In progress: the supported subset is implemented and verified on the available Mac (CM8-6-A); the general case remains R1."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Face fillet of adjacent face sets promoted (CM8-6-A): the exact constant fillet of the sets' common edges, with face sets picked in the graphics area. Sets with no common edge (general rolling-ball face blend) stay R1.",
+        "native_case": "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::faceFillet()",
+        "native": "Pass at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM8-6-A)"
       }
     },
     {
@@ -11975,17 +11986,22 @@
       ],
       "analytical_fixture": "cm-184-geometry",
       "native_workflow": "cm-184-native",
-      "status": "Blocked",
+      "status": "In progress",
       "evidence": [
         "docs/testing/core-modeling-cm6-review.md",
         "tests/core_modeling/cm6_review.cpp",
         "tests/core_modeling/cm6_features.cpp",
         "tests/core_modeling/workflow_contracts_cm6.cpp",
-        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm6-review-20261116/verification/20261116T112218.354708Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp",
+        "tests/core_modeling/cm8_cm6_store.cpp",
+        "tests/core_modeling/cm8_cm6_native.cpp",
+        "tests/core_modeling/cm6_blend_experiment.cpp"
       ],
-      "blocker": "General face-set full round remains blocked by OCCT 7.9.2 constraint (R1). Restricted parallel planar sides full round is verified in E2/cm6_features while general face-set full round remains blocked.",
       "acceptance_scope": "Scoped analytical, storage and native regression evidence only; no whole-row or complete T7 course acceptance inferred. Physical platform/device/resource acceptance remains open.",
-      "implementation_restriction": "R1: no verified exact full round; the failed restricted attempt was removed.",
+      "implementation_restriction": "Supported subset only: prismatic ribs with planar faces and square planar ends. Other face-set blends remain R1.",
       "reconciliation": {
         "date": "2026-12-11",
         "source_basis": "Course text",
@@ -11996,7 +12012,13 @@
           42
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
-        "status_basis": "Blocked: R1, no verified exact OCCT blend for this case."
+        "status_basis": "In progress: the supported subset is implemented and verified on the available Mac (CM8-6-A); the general case remains R1."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Exact full round promoted for prismatic ribs (CM8-6-A): planar side and center faces, one face per set, parallel straight center edges and planar ends square to them; the round is the circle tangent to the three planes, cut with history. Curved centers, varying width, face chains and drafted ends stay R1.",
+        "native_case": "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::fullRound()",
+        "native": "Pass at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM8-6-A)"
       }
     },
     {
@@ -13508,7 +13530,10 @@
         "tests/core_modeling/cm8_repair.cpp",
         "tests/core_modeling/cm8_review.cpp",
         "tests/core_modeling/workflow_contracts_cm8.cpp",
-        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp"
       ],
       "feasibility": {
         "scope": "Narrow isolated seed only; see per-probe limits. No production/native/persistence completion implied.",
@@ -13525,6 +13550,10 @@
         ],
         "note": "Sweep guide curves appear only in review questions on the cited pages.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Two or more sweep guide curves (CM8-6-A): station sections mapped onto the guide pierce points (similarity for two guides, affine for three, least-squares affine with a residual check for more), refined until every guide lies on the result within 1e-3 mm; non-affine guide sets are refused."
       }
     },
     {
@@ -13564,7 +13593,12 @@
         "tests/core_modeling/cm8_repair.cpp",
         "tests/core_modeling/cm8_review.cpp",
         "tests/core_modeling/workflow_contracts_cm8.cpp",
-        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp",
+        "tests/core_modeling/cm8_cm6_store.cpp",
+        "tests/core_modeling/cm8_cm6_native.cpp"
       ],
       "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
@@ -13578,6 +13612,12 @@
         ],
         "note": "Every word of the variant is on the found pages (automated match of retained page text).",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Loft start/end constraints (CM8-6-A): Normal to profile and Direction vector with Reverse and a tangent length (0.01-100); Tangent to face stays UnsupportedOperation.",
+        "native_case": "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::loftDirection()",
+        "native": "Pass at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM8-6-A)"
       }
     },
     {
@@ -13719,7 +13759,10 @@
         "tests/core_modeling/cm8_repair.cpp",
         "tests/core_modeling/cm8_review.cpp",
         "tests/core_modeling/workflow_contracts_cm8.cpp",
-        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp"
       ],
       "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
@@ -13733,6 +13776,10 @@
         ],
         "note": "Loft through ordered sections.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Loft guide curves (CM8-6-A): several guides replace the corner pole rows of the interpolated skin; guides lie on the result within 1e-8 m."
       }
     },
     {
@@ -13880,7 +13927,10 @@
         "tests/core_modeling/cm8_repair.cpp",
         "tests/core_modeling/cm8_review.cpp",
         "tests/core_modeling/workflow_contracts_cm8.cpp",
-        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp"
       ],
       "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "implementation_restriction": "Supported subset only; complete source-course model replay remains open. See CM8 review evidence for geometry restrictions.",
@@ -13893,6 +13943,10 @@
         ],
         "note": "Loft of closed sections.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Loft sections with inner loops (CM8-6-A): outer and hole loops are lofted separately, outer lofts fused and hole lofts cut; unequal hole counts are refused."
       }
     },
     {
@@ -14034,7 +14088,10 @@
         "tests/core_modeling/cm8_repair.cpp",
         "tests/core_modeling/cm8_review.cpp",
         "tests/core_modeling/workflow_contracts_cm8.cpp",
-        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json"
+        "docs/testing/artifacts/core-modeling/cm8-review-20261121/verification/20261121T170718.061938Z/verification.json",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp"
       ],
       "acceptance_scope": "Scoped analytical, storage, shell, sweep, loft and native desktop regression evidence only; complete T8 course acceptance remains open. Physical platform/device/resource acceptance remains open.",
       "reconciliation": {
@@ -14046,6 +14103,10 @@
         ],
         "note": "Loft connectors.",
         "status_basis": "In progress: available-Mac work or per-variant acceptance remains."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Several loft connectors (CM8-6-A): sections are split at every connector fraction and subdivided so every span matches."
       }
     },
     {
@@ -16125,14 +16186,19 @@
         "docs/decisions/core-modeling-cm2-engine-gaps.md",
         "docs/testing/core-modeling-cm2-b-engine-gaps.md",
         "tests/core_modeling/engine_gaps.cpp",
-        "tests/core_modeling/engine_gaps_native.cpp"
+        "tests/core_modeling/engine_gaps_native.cpp",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm8_cm6_restrictions.cpp",
+        "tests/core_modeling/cm8_cm6_store.cpp",
+        "tests/core_modeling/cm8_cm6_native.cpp"
       ],
       "required_option_cases": [
         "Skip feature pattern instances (T7 p. 19)",
         "Resume a skipped instance (T7 p. 19)",
         "Skip sketch pattern instances (T3 Figure 3-10, p. 14)"
       ],
-      "implementation_status": "Sketch-pattern case implemented (CM2-B, 11 December 2026): linear and circular sketch patterns take skipped instance indices, store them in the pattern definition (manifest ;sketch-pattern-definitions=1, reader rank 24) and restore them when edited; skipped from the PropertyManager list or by clicking a previewed instance; passes in cm2.engine_gaps and natively at Cocoa 100-200 % on the available Mac. Feature-pattern cases (T7 p. 19) are not implemented: feature patterns create every instance.",
+      "implementation_status": "Sketch-pattern case implemented (CM2-B, 11 December 2026): linear and circular sketch patterns take skipped instance indices, store them in the pattern definition (manifest ;sketch-pattern-definitions=1, reader rank 24) and restore them when edited; skipped from the PropertyManager list or by clicking a previewed instance; passes in cm2.engine_gaps and natively at Cocoa 100-200 % on the available Mac. Feature-pattern cases implemented in CM8-6-A (12 December 2026): skip and resume, natively at Cocoa 100-200 % on the available Mac.",
       "dependency_note": "The sketch-pattern case belongs to the CM2 sketch patterns (CM-066, CM-067); it is held here so that one row traces the option.",
       "acceptance_scope": "No per-variant acceptance; Windows, Linux, device and installed-release checks are Blocked.",
       "reconciliation": {
@@ -16142,15 +16208,21 @@
           19
         ],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). T3 shows the rollout in Figure 3-10 only.",
-        "status_basis": "In progress: scheduled and not implemented; the work needs no outside input.",
+        "status_basis": "In progress: implemented on the available Mac; per-variant acceptance remains.",
         "other_source_pages": {
           "T3": [
             14
           ]
         }
       },
-      "native_verification_status": "Partial: Skip sketch pattern instances passes natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (11 December 2026, CM2-B); resuming from the list passes natively; feature-pattern cases are not implemented",
-      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip()"
+      "native_verification_status": "Partial: sketch-pattern skip (CM2-B) and feature-pattern skip (CM8-6-A) pass natively at Cocoa 100, 125, 150, 175 and 200 % on the available Mac; Windows, Linux and device checks are Blocked",
+      "native_case": "tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::linearSkipAndEdit(); tests/core_modeling/engine_gaps_native.cpp:EngineGapsNative::circularSkip(); tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::patternSkip()",
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Feature-pattern Instances to Skip implemented (CM8-6-A): linear and circular feature patterns take skip indices i/j (manifest ;cm8-cm6-options=1, reader rank 26), skipped from the PropertyManager list or by clicking a face of a copied instance in the graphics area, resumed from the list; T7 Tutorial 1 hole pattern 8 -> 6 -> 7 holes.",
+        "native_case": "tests/core_modeling/cm8_cm6_native.cpp:RestrictionsNative::patternSkip()",
+        "native": "Pass at Cocoa 100, 125, 150, 175 and 200 % on the available Mac (12 December 2026, CM8-6-A)"
+      }
     },
     {
       "id": "CM-266",
@@ -16258,7 +16330,10 @@
       "native_workflow": "cm-268-native",
       "status": "Blocked",
       "evidence": [
-        "docs/testing/core-modeling-cm0-a-reconciliation.md"
+        "docs/testing/core-modeling-cm0-a-reconciliation.md",
+        "docs/testing/core-modeling-cm8-cm6-restrictions.md",
+        "docs/decisions/core-modeling-cm8-cm6-restrictions.md",
+        "tests/core_modeling/cm6_blend_experiment.cpp"
       ],
       "blocker": "R1: face fillets have no verified exact OCCT blend (CM-183); a hold line adds a variable boundary to that blend.",
       "implementation_status": "Scheduled; not implemented. No production code or test covers this option.",
@@ -16270,6 +16345,10 @@
         "found_pages": [],
         "note": "Added on 11 December 2026 by the user's decision to add all 15 options proposed by the CM0.a reconciliation (proposed-register-additions.json). T7 p. 50 names the option in a review question.",
         "status_basis": "Blocked: R1, no verified exact OCCT blend for this case."
+      },
+      "cm8_6a": {
+        "date": "2026-12-12",
+        "change": "Hold lines remain Blocked (CM8-6-A experiment): no exact OCCT construction for a hold-line boundary was found; recorded in cm6.blend_experiment."
       }
     },
     {

@@ -513,9 +513,16 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             for (auto f : faces)
                 reader.reference(sketch::fields({{"f", f}}), "f", "Face");
         }
+        // Instances to Skip (T7 p. 19): instance indices "i/j" (circular "i/0"), never the
+        // seed "0/0". Needs the ;cm8-cm6-options=1 manifest (reader rank 26).
+        QSet<QString> skipKey;
+        if (m.contains(QStringLiteral("skip")))
+            skipKey.insert(QStringLiteral("skip"));
+        int rows = 1, columns = 1;
         if (linear) {
-            wire::keys(m, {"version", "id", "kind", "operation", "target", "seed_kind", "seed",
-                           "direction1", "direction2"});
+            wire::keys(m, QSet<QString>{"version", "id", "kind", "operation", "target", "seed_kind",
+                                        "seed", "direction1", "direction2"}
+                              .unite(skipKey));
             auto d1 = object(m, "direction1");
             wire::keys(d1, {"reference", "spacing", "count", "reverse"});
             reader.reference(d1, "reference", "Direction");
@@ -538,9 +545,13 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             }
             domain::check(total <= 1024, "ResourceLimit",
                           "Total pattern instances exceed limit 1024");
+            rows = count1;
+            columns = total / count1;
         } else {
-            wire::keys(m, {"version", "id", "kind", "operation", "target", "seed_kind", "seed",
-                           "axis", "count", "equal_spacing", "angle", "reverse"});
+            wire::keys(m,
+                       QSet<QString>{"version", "id", "kind", "operation", "target", "seed_kind",
+                                     "seed", "axis", "count", "equal_spacing", "angle", "reverse"}
+                           .unite(skipKey));
             reader.reference(m, "axis", "Axis");
             int count = wire::integer(m, "count");
             domain::check(count >= 1 && count <= 360, "InvalidInput",
@@ -548,6 +559,30 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             boolean(m, "equal_spacing");
             number(m, "angle", 1e-8, 2 * std::numbers::pi);
             boolean(m, "reverse");
+            rows = count;
+        }
+        if (!skipKey.isEmpty()) {
+            domain::check(m.value("skip").isArray(), "InvalidInput", "Skipped instances array");
+            auto skip = m.value("skip").toArray();
+            domain::check(!skip.isEmpty(), "InvalidInput",
+                          "Omit the skip list when no instance is skipped");
+            QSet<QString> seen;
+            for (auto value : skip) {
+                domain::check(value.isString(), "InvalidInput", "Skipped instance index required");
+                auto parts = value.toString().split('/');
+                bool ok1 = false, ok2 = false;
+                const int i = parts.size() == 2 ? parts[0].toInt(&ok1) : -1;
+                const int j = parts.size() == 2 ? parts[1].toInt(&ok2) : -1;
+                domain::check(ok1 && ok2 && i >= 0 && i < rows && j >= 0 && j < columns &&
+                                  QString("%1/%2").arg(i).arg(j) == value.toString(),
+                              "InvalidInput", "Skipped instance is outside the pattern");
+                domain::check(i != 0 || j != 0, "InvalidInput", "The seed cannot be skipped");
+                domain::check(!seen.contains(value.toString()), "InvalidInput",
+                              "Duplicate skipped instance");
+                seen.insert(value.toString());
+            }
+            domain::check(int(seen.size()) < rows * columns - 1, "InvalidInput",
+                          "A pattern needs at least one instance besides the seed");
         }
     } else if (kind == "Mirror") {
         wire::keys(m,
@@ -929,14 +964,30 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
             }
         }
 
-        auto startCond = wire::text(m, "start_condition");
-        domain::check(startCond == "None" || startCond == "NormalToSection" ||
-                          startCond == "TangentToFace",
-                      "InvalidInput", "Unsupported loft start condition");
-        auto endCond = wire::text(m, "end_condition");
-        domain::check(endCond == "None" || endCond == "NormalToSection" ||
-                          endCond == "TangentToFace",
-                      "InvalidInput", "Unsupported loft end condition");
+        // End conditions. Tangent length and direction vector keys are optional and need the
+        // ;cm8-cm6-options=1 manifest (reader rank 26).
+        QSet<QString> endKeys;
+        for (QString prefix : {"start", "end"}) {
+            auto condition = wire::text(m, prefix + "_condition");
+            domain::check(condition == "None" || condition == "NormalToSection" ||
+                              condition == "DirectionVector" || condition == "TangentToFace",
+                          "InvalidInput", "Unsupported loft " + prefix + " condition");
+            if (m.contains(prefix + "_length")) {
+                domain::check(condition != "None", "InvalidInput",
+                              "Loft tangent length needs an end condition");
+                number(m, prefix + "_length", 0.01, 100);
+                endKeys.insert(prefix + "_length");
+            }
+            if (condition == "DirectionVector") {
+                domain::check(m.value("centerline").isNull(), "InvalidInput",
+                              "Centerline lofts take no end direction");
+                auto direction = object(m, prefix + "_direction");
+                wire::keys(direction, {"reference", "reverse"});
+                reader.reference(direction, "reference", "Direction");
+                boolean(direction, "reverse");
+                endKeys.insert(prefix + "_direction");
+            }
+        }
 
         auto thinObj = object(m, "thin");
         reader.thin(thinObj);
@@ -945,9 +996,11 @@ ModelingIntent ModelingIntent::parseVersion1(const QCborMap &m) {
                           "Surface loft does not support thin wall thickness");
         }
 
-        wire::keys(m, {"version", "id", "kind", "output", "operation", "target", "sections",
-                       "centerline", "guides", "connectors", "start_condition", "end_condition",
-                       "thin"});
+        QSet<QString> keys{
+            "version",  "id",         "kind",   "output",     "operation",       "target",
+            "sections", "centerline", "guides", "connectors", "start_condition", "end_condition",
+            "thin"};
+        wire::keys(m, keys.unite(endKeys));
     } else {
         domain::check(kind == "Extrude" || kind == "Revolve", "UnsupportedOperation",
                       "Unsupported modeling intent kind");

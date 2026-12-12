@@ -427,7 +427,8 @@ class WorkflowContractsCM6 : public QObject {
         checkNear(baseVol - shapeVolume(resDD.part.bodies[0].shape), 0.5 * 0.002 * 0.003 * 0.020,
                   1e-8);
 
-        // 3. Restricted Full Round on parallel planar side faces
+        // 3. Full round and face fillet with unresolvable face tokens report the missing
+        // topology; exact geometry is verified in cm8.cm6_restrictions (CM8-6-A).
         auto sideFace1 = support_fixture::ref(baseId, "Face");
         sideFace1.topology = "face/" + QString(64, '1');
         auto centerFace = support_fixture::ref(baseId, "Face");
@@ -444,10 +445,9 @@ class WorkflowContractsCM6 : public QObject {
                                        {"side_faces1", QCborArray{sideFace1.map()}},
                                        {"center_faces", QCborArray{centerFace.map()}},
                                        {"side_faces2", QCborArray{sideFace2.map()}}});
-        support_fixture::error("UnsupportedOperation",
+        support_fixture::error("ReferenceMissing",
                                [&] { evaluateModeling(d, {baseExt, fullRoundIntent}); });
 
-        // 4. Verify R1: Face fillet throws UnsupportedOperation per OCCT 7.9.2 constraint
         auto faceFilletIntent = fields({{"version", 1},
                                         {"id", newId()},
                                         {"kind", "Fillet"},
@@ -463,7 +463,7 @@ class WorkflowContractsCM6 : public QObject {
             evaluateModeling(d, {baseExt, faceFilletIntent});
         } catch (const domain::Error &e) {
             threw = true;
-            QCOMPARE(e.code, QString("UnsupportedOperation"));
+            QCOMPARE(e.code, QString("ReferenceMissing"));
         }
         QVERIFY(threw);
     }

@@ -1,0 +1,13 @@
+********* Start testing of RestrictionsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : RestrictionsNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : RestrictionsNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : RestrictionsNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "8bebf247-216c-4a2c-98bc-db4fa13f0047"  message= ""
+PASS   : RestrictionsNative::initTestCase()
+PASS   : RestrictionsNative::fullRound()
+PASS   : RestrictionsNative::faceFillet()
+PASS   : RestrictionsNative::loftDirection()
+PASS   : RestrictionsNative::patternSkip()
+PASS   : RestrictionsNative::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 13312ms
+********* Finished testing of RestrictionsNative *********

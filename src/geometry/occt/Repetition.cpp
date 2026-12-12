@@ -144,6 +144,16 @@ TopoDS_Shape pattern(const QCborMap &intent, const Context &context, kernel::Par
         }
     }
 
+    // Instances to Skip: skipped instances are not created; the others keep their identities.
+    QSet<QString> skipped;
+    for (auto value : intent.value("skip").toArray())
+        skipped.insert(value.toString());
+    for (int i = int(transforms.size()) - 1; i >= 0; --i)
+        if (skipped.contains(indices[i])) {
+            transforms.erase(transforms.begin() + i);
+            indices.removeAt(i);
+        }
+
     int solids = 0;
     for (TopExp_Explorer ex(seed, TopAbs_SOLID); ex.More(); ex.Next())
         ++solids;
@@ -161,7 +171,15 @@ TopoDS_Shape pattern(const QCborMap &intent, const Context &context, kernel::Par
         control.checkpoint("Transforming pattern instance", 50);
         BRepBuilderAPI_Transform moved(seed, t, true);
         check(moved.IsDone(), "InvalidGeometry", "Pattern transform failed");
+        const auto recorded = part.history.size();
         kernel::recordShapeHistory(part, owner, moved, seed);
+        // The instance index ("i/j") of every copied face and edge, so that a face picked in the
+        // graphics area names its instance (Instances to Skip).
+        for (auto k = recorded; k < part.history.size(); ++k) {
+            auto change = part.history[k].toMap();
+            change.insert(QStringLiteral("instance"), indices[int(instance)]);
+            part.history[k] = change;
+        }
         if (newBody) {
             int solid = 0;
             for (TopExp_Explorer ex(moved.Shape(), TopAbs_SOLID); ex.More(); ex.Next()) {

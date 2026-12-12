@@ -22,9 +22,9 @@ merging the review branches into `main`; pull request #2 merged the stack on
 | CM3 | Implementation and development verification pass | Full course/platform acceptance (records filed as Blocked) |
 | CM4 | CM4.a–e pass | Full course/platform acceptance |
 | CM5 | CM5.a–e pass; references follow upstream edits that keep topology | Full course/platform acceptance |
-| CM6 | CM6.a–e pass for the supported subset | Face/full-round blends Blocked (R1) |
+| CM6 | CM6.a–e pass for the supported subset; exact full round for prismatic ribs, face fillet of adjacent face sets and feature-pattern Instances to Skip pass natively (CM8-6-A) | General face-set blends and hold lines Blocked (R1) |
 | CM7 | CM7.a–e pass | Full course/platform acceptance |
-| CM8 | CM8.a–e pass for the supported combinations | Restrictions listed under CM8 |
+| CM8 | CM8.a–e pass for the supported combinations; several sweep and loft guides, loft end constraints with tangent length and direction vector, several connectors and sections with holes pass (CM8-6-A) | Restrictions listed under CM8 |
 | CM9 | Implementation and development verification pass; the builtin-2 hole catalog covers every Hole Wizard standard and type with sourced sizes, catalog versions and thread size tables (CM9-A) | Redistribution and value-verification gate (R2), for the user's or a lawyer's decision |
 
 No coverage row is closed for full acceptance: of 272 rows, 246 are In progress
@@ -252,7 +252,7 @@ started. The authorized drawing slice is limited to the plan.
 ### CM6 — Holes, ribs, repetition and treatments
 
 - [x] **CM6.a:** Versioned hole, thread, rib, repetition and treatment contracts are implemented. Dataset version metadata and sorted radius laws have scoped contract coverage; unversioned legacy catalog values remain readable without inventing a version. See [review repairs](testing/core-modeling-cm6-review.md).
-- [x] **CM6.b:** Supported exact adapters are implemented and reviewed: shared extent/publication validation, stable instance identities, bounded ribs, closed-face repetition, and explicit failure for unresolved operands. Face/full-round blends (R1) and catalog data (CM9/R2) remain Blocked per R1/R2.
+- [x] **CM6.b:** Supported exact adapters are implemented and reviewed: shared extent/publication validation, stable instance identities, bounded ribs, closed-face repetition, and explicit failure for unresolved operands. Catalog data remains Blocked per R2. On 12 December 2026 (CM8-6-A) a Module-0 experiment (`cm6.blend_experiment`) found OCCT's edge fillet cannot build an exact full round, and an exact constructive full round (prismatic ribs) and the face fillet of adjacent face sets were promoted, with feature-pattern Instances to Skip; general face-set blends and hold lines remain Blocked (R1) ([decision](decisions/core-modeling-cm8-cm6-restrictions.md), [verification](testing/core-modeling-cm8-cm6-restrictions.md)).
 - [x] **CM6.c:** CM6 manifest/persistence, deterministic replay, metadata retention, save/reopen, undo/redo and explicit reference repair have scoped storage coverage. Cosmetic threads remain display metadata, never helical solids. See [review repairs](testing/core-modeling-cm6-review.md).
 - [x] **CM6.d:** Native controls support the verified subset, including position selection, radius tables, closed-face repetition seeds, typed operands and exact previews. Unsupported choices are disabled with diagnostics. Scoped native authoring verified at five effective scales (100–200% DPR).
 - [x] **CM6.e:** Independent analytical and worker-backed native regressions, upstream mutations, save/reopen, and course workflows are recorded in [review evidence](testing/core-modeling-cm6-review.md). Full platform/device/resource acceptance remains open.
@@ -273,12 +273,17 @@ started. The authorized drawing slice is limited to the plan.
 - [x] **CM8.d:** Add native section/guide/connector selection and preview controls; no silent path smoothing. Production native Shell, Sweep, and Loft panels, connector handles, and 5-scale native verification (100–200% DPR) passed: [CM8 review evidence](testing/core-modeling-cm8-review.md).
 - [x] **CM8.e:** Verify shell, pipe, chair frame, impeller and multisection loft workflows, including edits and invalid geometry. All course workflows, enabled CTests, and native rendering verified: [CM8 review evidence](testing/core-modeling-cm8-review.md). Full course/platform/resource acceptance remains Blocked.
 
-The CM8 review repair makes unsupported combinations explicit. The current
-engine admits up to one sweep guide and one loft guide in centerline mode.
-Explicit end tangency/continuity, multiple loft connectors, and loft sections
-with holes or multiple regions remain open. A connector on a closed section
-requires matching edge counts after placing the seams. Failed thin-wall
-construction preserves the accepted revision.
+The CM8 review repair makes unsupported combinations explicit. On 12 December
+2026 (CM8-6-A) the five restrictions it listed were lifted on the available Mac:
+sweeps take two or more guide curves (profile mapped onto the guides, refined until
+every guide lies on the result within 1e-3 mm; non-affine guide sets are refused),
+lofts take several guides and several connectors, the start and end constraints take
+Normal to profile or Direction vector with Reverse and a tangent length (Tangent to
+face stays unsupported), and sections may have inner loops (outer and hole loops lofted
+separately). Centerline lofts still take one guide and no end constraint or connector.
+Tangent lengths and direction vectors need the `;cm8-cm6-options=1` manifest (reader
+rank 26). Failed thin-wall construction preserves the accepted revision
+([decision](decisions/core-modeling-cm8-cm6-restrictions.md), [verification](testing/core-modeling-cm8-cm6-restrictions.md)).
 
 ### CM9 — Catalogs, material/evaluation and model display
 

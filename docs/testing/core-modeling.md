@@ -14,8 +14,12 @@ Blocked. The 15 November paragraph on CM5 below is superseded by these.
 completion claim. Stable repetition, exact body/surface terminations, closed-face
 repetition, bounded rib construction, safe reference failures, complete editor
 round trips and cosmetic thread display are verified across five native scales.
-Face/full-round blends and catalog data remain Blocked per R1/R2; physical Windows/Linux
-and 8 GB RAM gates remain deferred.
+Catalog data remains Blocked per R2; physical Windows/Linux and 8 GB RAM gates remain
+deferred. [CM8-6-A](core-modeling-cm8-cm6-restrictions.md) (12 December 2026) adds an exact
+full round for prismatic ribs, the face fillet of adjacent face sets and feature-pattern
+Instances to Skip; general face-set blends and hold lines remain Blocked per R1. It also
+lifts the CM8 sweep and loft restrictions (several guides, loft end constraints, several
+connectors, sections with holes).
 
 [CM5 native review fixes and completion](core-modeling-cm5-review.md) track the
 15 November review repairs, CM5.d native authoring/manipulators, and CM5.e course

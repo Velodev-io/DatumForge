@@ -141,19 +141,20 @@ task's record is in [task-status.json](docs/testing/task-status.json).
     - Done (e.5): the [CM5 coverage matrix](task.md) names real tests for all 29 rows, and the page-indexed register states the implementation, engine, storage, native and full-acceptance outcome of each. 28 rows have an accepted native build on a course sketch or body (15 are course steps, 13 are variants the course does not perform); open thin has one on a generated example.
     - Decided on 9 December 2026 ([decision](docs/decisions/core-modeling-cm5-upstream-follow.md)): a reference to a body face, edge or vertex now follows an upstream change that keeps the referenced result's topology, and is otherwise refused until it is replaced explicitly (repaired on the open review branch; [verification](docs/testing/core-modeling-cm5-upstream-follow.md)). A zero start offset is accepted and an over-thick open thin wall is built trimmed; both are intended and the matrix is corrected.
     - Blocked: full acceptance. Not exercised natively: picking these references in the viewport, curved-face starts and ends, candidate repair on a course model.
-- [x] **CM6: Hole Wizard, Ribs, Patterns & Treatments** — [review repairs and scoped evidence](docs/testing/core-modeling-cm6-review.md). Face and full-round blends remain Blocked (R1); full course acceptance remains open.
+- [x] **CM6: Hole Wizard, Ribs, Patterns & Treatments** — [review repairs and scoped evidence](docs/testing/core-modeling-cm6-review.md). General face-set blends and hold lines remain Blocked (R1); full course acceptance remains open.
   - [x] CM6.a: Versioned semantic contracts and bounded typed references.
   - [x] CM6.b: Supported exact adapters repaired; closed-face repetition verified.
   - [x] CM6.c: Durable metadata, deterministic replay, save/reopen, undo/redo and explicit repair.
   - [x] CM6.d: Supported native authoring and edit workflows verified at five scales (100–200% DPR).
   - [x] CM6.e: Analytical/native regressions and course model workflows verified.
+  - [/] CM8-6-A (12 December 2026): an exact full round for prismatic ribs, the face fillet of adjacent face sets (face sets picked in the graphics area) and feature-pattern Instances to Skip (picked in the graphics area, resumed from the list; manifest `;cm8-cm6-options=1`, reader rank 26). `cm6.blend_experiment` records why OCCT's edge fillet was not used and what stays R1 ([decision](docs/decisions/core-modeling-cm8-cm6-restrictions.md), [verification](docs/testing/core-modeling-cm8-cm6-restrictions.md)). Windows, Linux, device and 8 GB checks were not run.
 - [x] **CM7: 3D Curves & Spatial Sketches** — [evidence](docs/testing/core-modeling-cm7-review.md).
   - [x] CM7.a: Spatial entities, plane-relative relations, active drafting plane, derived curve contracts and graph validation.
   - [x] CM7.b: Separate Eigen spatial solver and worker-owned exact derived curves (projected, composite, helix/spiral).
   - [x] CM7.c: Durable definitions, atomic edits, replay and explicit reference repair.
   - [x] CM7.d: Native spatial sketching, dimensions, plane switching and branch selection at five scales.
   - [x] CM7.e: Projected/chair paths, failure cases, regression/native evidence and completion review.
-- [x] **CM8: Sweeps, Lofts & Shells** — [evidence](docs/testing/core-modeling-cm8-review.md). At most one sweep guide and one loft guide; end tangency, multiple loft connectors and loft sections with holes remain open.
+- [x] **CM8: Sweeps, Lofts & Shells** — [evidence](docs/testing/core-modeling-cm8-review.md). Several sweep and loft guides, loft end constraints (normal or direction vector, tangent length), several connectors and loft sections with holes were added in CM8-6-A (12 December 2026); loft Tangent to face stays unsupported.
   - [x] CM8.a: Versioned shell/sweep/loft contracts, result types, connector correspondence and graph validation.
   - [x] CM8.b: Exact worker adapters for shell, pipe-shell sweep and lofts; volume tools refuse nonsolid outputs.
   - [x] CM8.c: Durable definitions, topology history, atomic rebuild and explicit repair.
