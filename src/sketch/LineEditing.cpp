@@ -601,7 +601,12 @@ QCborMap previewFillet(const Sketch &source, const QCborMap &request) {
         allowed.insert("boundaries");
     if (request.contains(QStringLiteral("shared_radius")))
         allowed.insert("shared_radius");
+    if (request.contains(QStringLiteral("keep_corner")))
+        allowed.insert("keep_corner");
     wire::keys(request, allowed);
+    check(!request.contains(QStringLiteral("keep_corner")) || request.value("keep_corner").isBool(),
+          "InvalidInput", "Keep constrained corners must be a boolean");
+    bool keepCorner = request.value("keep_corner").toBool();
     auto id1 = wire::text(request, "source");
     QString id2;
     auto ent1 = source.entity(id1);
@@ -645,6 +650,10 @@ QCborMap previewFillet(const Sketch &source, const QCborMap &request) {
     double r = number(request, "radius");
     check(r >= 1e-9 && r <= 1e3, "InvalidInput", "Fillet radius must be between 1 nm and 1 km");
     bool shared = request.value("shared_radius").toBool();
+    // A virtual sharp is held by an Intersection relation, which needs two line supports;
+    // an arc operand would need an off-trim point-on-circle relation the solver refuses.
+    check(!keepCorner || (e1.kind == "Line" && e2.kind == "Line"), "UnsupportedOperation",
+          "Keep constrained corners supports two line operands");
 
     Vec2 V{0, 0};
     if (!cornerVertex.isEmpty()) {
@@ -991,8 +1000,33 @@ QCborMap previewFillet(const Sketch &source, const QCborMap &request) {
     else if (startAngle < -tau / 2.0)
         startAngle += tau;
     auto arcId = candidate.arc(ptC, r, startAngle, sweep);
+    // Keep constrained corners (T3 p. 24): the corner survives as a construction virtual
+    // sharp held on both operands, so relations and dimensions to it are not removed.
+    QStringList virtualSharps;
+    if (keepCorner) {
+        for (auto id : QSet<QString>(affected))
+            if (id != id1 && id != id2 && candidate.entity(id).kind == "Point" &&
+                length(candidate.entity(id).point, V) < 1e-9)
+                virtualSharps.append(id);
+        if (virtualSharps.empty())
+            virtualSharps.append(candidate.point(V, true));
+        std::sort(virtualSharps.begin(), virtualSharps.end());
+        for (auto id : virtualSharps)
+            affected.remove(id);
+    }
     auto [disclosure, removed] = discloseConstraints(candidate, affected);
+    for (auto id : virtualSharps) {
+        candidate.entity(id).construction = true;
+        Constraint sharp;
+        sharp.kind = "Intersection";
+        sharp.a = id;
+        sharp.b = id1;
+        sharp.third = id2;
+        candidate.constraints.push_back(sharp);
+    }
     QCborArray descendants{id1, id2, arcId};
+    for (auto id : virtualSharps)
+        descendants.append(id);
     if (shared) {
         for (const auto &other : source.entities) {
             if (other.kind == "Arc" && std::abs(other.radius - r) < 1e-9) {
@@ -1010,6 +1044,56 @@ QCborMap previewFillet(const Sketch &source, const QCborMap &request) {
                                    {"source", id1},
                                    {"descendants", descendants},
                                    {"removed_constraints", removed}}));
+    candidate.validate();
+    return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
+}
+
+// Several corner points with one radius (T3 p. 24): each corner is filleted in turn and
+// every later fillet arc is related Equal to the first, so one radius drives them all.
+QCborMap previewFilletCorners(const Sketch &source, const QCborMap &request) {
+    auto first = wire::text(request, "source");
+    auto boundaries = request.value("boundaries").toArray();
+    bool corners =
+        request.value("boundaries").isArray() && !boundaries.isEmpty() &&
+        source.entity(first).kind == "Point" &&
+        std::all_of(boundaries.begin(), boundaries.end(), [&](const QCborValue &v) {
+            return v.isString() &&
+                   std::any_of(source.entities.begin(), source.entities.end(),
+                               [&](auto &e) { return e.id == v.toString() && e.kind == "Point"; });
+        });
+    if (!corners)
+        return previewFillet(source, request);
+    check(boundaries.size() < 64, "ResourceLimit", "At most 64 fillet corners");
+    QStringList points{first};
+    for (auto v : boundaries) {
+        check(!points.contains(v.toString()), "InvalidInput", "Distinct fillet corners required");
+        points.append(v.toString());
+    }
+    auto candidate = source;
+    QCborArray disclosure;
+    QString firstArc;
+    for (auto corner : points) {
+        auto single = request;
+        single.insert(QStringLiteral("source"), corner);
+        single.remove(QStringLiteral("boundaries"));
+        if (!firstArc.isEmpty())
+            single.remove(QStringLiteral("shared_radius"));
+        auto result = previewFillet(candidate, single);
+        auto next = Sketch::parse(result.value("candidate").toMap());
+        for (auto d : result.value("affected_constraints").toArray())
+            disclosure.append(d);
+        auto arc = next.edits.last().toMap().value("descendants").toArray()[2].toString();
+        if (firstArc.isEmpty()) {
+            firstArc = arc;
+        } else {
+            Constraint equal;
+            equal.kind = "Equal";
+            equal.a = arc;
+            equal.b = firstArc;
+            next.constraints.push_back(equal);
+        }
+        candidate = std::move(next);
+    }
     candidate.validate();
     return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
 }
@@ -1218,6 +1302,48 @@ QCborMap previewOffset(const Sketch &source, const QCborMap &request) {
                           "Cannot offset an existing offset");
         }
     }
+    // A chain picked in any order is walked into a connected order from its first member
+    // (canvas picks arrive in click order, list picks in sketch order).
+    auto connectedOrder = [&](const QStringList &chainIds) {
+        Vec2 previous = endpoints(source, source.entity(chainIds[0])).second;
+        auto [c, d] = endpoints(source, source.entity(chainIds[1]));
+        auto [a, b] = endpoints(source, source.entity(chainIds[0]));
+        if (!(length(b, c) < 1e-9 || length(b, d) < 1e-9))
+            previous = a;
+        for (int i = 1; i < chainIds.size(); ++i) {
+            auto [u, v] = endpoints(source, source.entity(chainIds[i]));
+            if (length(previous, u) < 1e-9)
+                previous = v;
+            else if (length(previous, v) < 1e-9)
+                previous = u;
+            else
+                return false;
+        }
+        return true;
+    };
+    if (ids.size() > 2 && !connectedOrder(ids)) {
+        auto [a, b] = endpoints(source, source.entity(ids[0]));
+        Vec2 head = a, tail = b;
+        QStringList ordered{ids[0]}, rest = ids.mid(1);
+        for (bool progress = true; progress && !rest.empty();) {
+            progress = false;
+            for (int i = 0; i < rest.size() && !progress; ++i) {
+                auto [u, v] = endpoints(source, source.entity(rest[i]));
+                if (length(tail, u) < 1e-9 || length(tail, v) < 1e-9) {
+                    tail = length(tail, u) < 1e-9 ? v : u;
+                    ordered.append(rest[i]);
+                } else if (length(head, u) < 1e-9 || length(head, v) < 1e-9) {
+                    head = length(head, u) < 1e-9 ? v : u;
+                    ordered.prepend(rest[i]);
+                } else
+                    continue;
+                rest.removeAt(i);
+                progress = true;
+            }
+        }
+        if (rest.empty())
+            ids = ordered;
+    }
     std::vector<bool> forward(ids.size(), true);
     if (ids.size() > 1) {
         auto [a, b] = endpoints(source, source.entity(ids[0]));
@@ -1390,44 +1516,36 @@ QSet<QString> changedGeometry(const Sketch &source, const Sketch &candidate) {
     return affected;
 }
 
-QCborMap previewPattern(const Sketch &source, const QCborMap &request) {
-    auto mode = wire::text(request, "mode");
-    QSet<QString> allowed{"mode"};
-    for (auto k : {"source", "entities", "angle1", "spacing1", "count1", "angle2", "spacing2",
-                   "count2", "center_x", "center_y", "angle", "count", "equal_spacing", "spacing"})
-        if (request.contains(QLatin1String(k)))
-            allowed.insert(QLatin1String(k));
-    wire::keys(request, allowed);
-    QStringList entities;
-    if (request.contains(QStringLiteral("entities")) && request.value("entities").isArray()) {
-        for (auto v : request.value("entities").toArray())
-            entities.append(v.toString());
-    } else if (request.contains(QStringLiteral("source"))) {
-        entities.append(wire::text(request, "source"));
-    }
-    check(!entities.empty(), "InvalidInput", "Pattern entities required");
-    QSet<QString> selected;
-    for (auto id : entities) {
-        check(!selected.contains(id), "InvalidInput", "Distinct selected entities required");
-        check(!constructionOf(source, id), "UnsupportedOperation",
-              "Edit construction groups together");
-        source.entity(id);
-        selected.insert(id);
-    }
-    for (auto id : entities) {
-        auto &e = source.entity(id);
-        check(e.kind == "Line" || e.kind == "Arc" || e.kind == "Circle", "UnsupportedOperation",
-              "Patterns support lines, arcs and circles");
-    }
+// CM2-B: sketch patterns keep an editable definition (seeds, normalized parameters,
+// skipped instance indices and the members of every surviving instance). Instance
+// index 0 is the seed; linear index is i * count2 + j, circular index is k.
+struct PatternInstance {
+    int index = 0;
+    Vec2 center{};
+    double angle = 0.0;
+    Vec2 shift{};
+};
+Vec2 placed(const PatternInstance &t, Vec2 p) {
+    return add(rotatePoint(p, t.center, t.angle), t.shift);
+}
+QStringList patternParameterKeys(QString mode) {
+    if (mode == "Linear pattern")
+        return {"count1", "count2", "spacing1", "spacing2", "angle1", "angle2"};
+    return {"count", "angle", "center_x", "center_y", "equal_spacing", "spacing"};
+}
+// Resolves defaults, validates bounds and returns the normalized parameters plus the
+// surviving (non-seed, non-skipped) instance transforms in index order.
+std::pair<QCborMap, std::vector<PatternInstance>>
+patternLayout(QString mode, const QCborMap &request, QList<int> &skip) {
     auto countValue = [&](QString key, int fallback, int minimum) {
         double value = number(request, key, fallback, false);
         check(value >= minimum && value <= 64 && value == std::floor(value), "ResourceLimit",
               "Pattern counts must be bounded whole numbers");
         return int(value);
     };
-    auto candidate = source;
-    QCborArray descendants;
-
+    QCborMap params;
+    std::vector<PatternInstance> all;
+    int total = 0;
     if (mode == "Linear pattern") {
         int c1 = countValue("count1", 2, 1);
         int c2 = countValue("count2", 1, 1);
@@ -1437,42 +1555,34 @@ QCborMap previewPattern(const Sketch &source, const QCborMap &request) {
         double s2 = number(request, "spacing2", 0.01, false);
         double a1 = number(request, "angle1", 0.0, false);
         double a2 = number(request, "angle2", tau / 4, false);
+        check(std::abs(s1) <= 1e3 && std::abs(s2) <= 1e3 && std::abs(a1) <= 2 * tau &&
+                  std::abs(a2) <= 2 * tau,
+              "InvalidInput", "Pattern spacing and direction must be bounded");
+        params = fields({{"count1", c1},
+                         {"count2", c2},
+                         {"spacing1", s1},
+                         {"spacing2", s2},
+                         {"angle1", a1},
+                         {"angle2", a2}});
         Vec2 dir1{std::cos(a1) * s1, std::sin(a1) * s1};
         Vec2 dir2{std::cos(a2) * s2, std::sin(a2) * s2};
-
-        for (int i = 0; i < c1; ++i) {
-            for (int j = 0; j < c2; ++j) {
-                if (i == 0 && j == 0)
-                    continue;
-                Vec2 shift = add(mul(dir1, i), mul(dir2, j));
-                PointCopies copies{candidate, source, {}};
-                for (auto eid : entities) {
-                    auto e = source.entity(eid);
-                    if (e.kind == "Line") {
-                        auto p1 = add(source.entity(e.a).point, shift);
-                        auto p2 = add(source.entity(e.b).point, shift);
-                        descendants.append(candidate.line(copies.point(e.a, p1),
-                                                          copies.point(e.b, p2), e.construction));
-                    } else if (e.kind == "Circle") {
-                        auto center = add(source.entity(e.a).point, shift);
-                        descendants.append(
-                            candidate.circle(copies.point(e.a, center), e.radius, e.construction));
-                    } else if (e.kind == "Arc") {
-                        auto center = add(source.entity(e.a).point, shift);
-                        descendants.append(candidate.arc(copies.point(e.a, center), e.radius,
-                                                         e.start, e.sweep, e.construction));
-                    }
-                }
-            }
-        }
+        total = c1 * c2;
+        for (int i = 0; i < c1; ++i)
+            for (int j = 0; j < c2; ++j)
+                all.push_back({i * c2 + j, {}, 0.0, add(mul(dir1, i), mul(dir2, j))});
     } else {
         int count = countValue("count", 4, 2);
-        check(count <= 64, "ResourceLimit", "Circular pattern count at most 64");
         double sweep = number(request, "angle", tau, false);
         Vec2 center{number(request, "center_x", 0.0, false),
                     number(request, "center_y", 0.0, false)};
-        bool equalSpacing = !request.contains(QStringLiteral("equal_spacing")) ||
-                            request.value("equal_spacing").toBool();
+        check(std::abs(sweep) <= tau + 1e-9 && std::abs(center.x) <= 1e3 &&
+                  std::abs(center.y) <= 1e3,
+              "InvalidInput", "Circular pattern sweep and center must be bounded");
+        auto equalValue = request.value("equal_spacing");
+        check(!request.contains(QStringLiteral("equal_spacing")) || equalValue.isBool(),
+              "InvalidInput", "Equal spacing must be a boolean");
+        bool equalSpacing =
+            !request.contains(QStringLiteral("equal_spacing")) || equalValue.toBool();
         double dTheta = 0.0;
         if (equalSpacing) {
             if (std::abs(std::abs(sweep) - tau) < 1e-4)
@@ -1481,39 +1591,262 @@ QCborMap previewPattern(const Sketch &source, const QCborMap &request) {
                 dTheta = sweep / (count - 1);
         } else {
             dTheta = number(request, "spacing", sweep, false);
+            check(std::abs(dTheta) <= tau, "InvalidInput", "Circular spacing must be bounded");
         }
-
-        for (int k = 1; k < count; ++k) {
-            double angle = k * dTheta;
-            PointCopies copies{candidate, source, {}};
-            for (auto eid : entities) {
-                auto e = source.entity(eid);
-                if (e.kind == "Line") {
-                    auto p1 = rotatePoint(source.entity(e.a).point, center, angle);
-                    auto p2 = rotatePoint(source.entity(e.b).point, center, angle);
-                    descendants.append(candidate.line(copies.point(e.a, p1), copies.point(e.b, p2),
-                                                      e.construction));
-                } else if (e.kind == "Circle") {
-                    auto cPt = rotatePoint(source.entity(e.a).point, center, angle);
-                    descendants.append(
-                        candidate.circle(copies.point(e.a, cPt), e.radius, e.construction));
-                } else if (e.kind == "Arc") {
-                    auto cPt = rotatePoint(source.entity(e.a).point, center, angle);
-                    descendants.append(candidate.arc(copies.point(e.a, cPt), e.radius,
-                                                     std::remainder(e.start + angle, tau), e.sweep,
-                                                     e.construction));
-                }
-            }
+        params = fields({{"count", count},
+                         {"angle", sweep},
+                         {"center_x", center.x},
+                         {"center_y", center.y},
+                         {"equal_spacing", equalSpacing}});
+        if (!equalSpacing)
+            params.insert(QStringLiteral("spacing"), dTheta);
+        total = count;
+        for (int k = 0; k < count; ++k)
+            all.push_back({k, center, k * dTheta, {}});
+    }
+    check(skip.size() <= 63, "ResourceLimit", "Too many skipped instances");
+    std::sort(skip.begin(), skip.end());
+    for (int n = 0; n < skip.size(); ++n) {
+        check(skip[n] >= 1 && skip[n] < total, "InvalidInput",
+              "Skipped instances must name a pattern instance other than the seed");
+        check(n == 0 || skip[n] != skip[n - 1], "InvalidInput",
+              "Skipped instances must be distinct");
+    }
+    check(total - 1 - skip.size() >= 1, "InvalidInput",
+          "A pattern must keep at least one instance besides the seed");
+    std::vector<PatternInstance> kept;
+    for (auto &t : all)
+        if (t.index != 0 && !skip.contains(t.index))
+            kept.push_back(t);
+    return {params, kept};
+}
+QList<int> skipList(const QCborMap &request) {
+    QList<int> skip;
+    if (!request.contains(QStringLiteral("skip")))
+        return skip;
+    auto v = request.value("skip");
+    check(v.isArray() && v.toArray().size() <= 63, "InvalidInput",
+          "Skipped instances must be a bounded list");
+    for (auto item : v.toArray()) {
+        check(item.isInteger(), "InvalidInput", "Skipped instance indices must be integers");
+        skip.append(int(item.toInteger()));
+    }
+    return skip;
+}
+QStringList patternSeeds(const Sketch &source, const QStringList &entities) {
+    check(!entities.empty() && entities.size() <= 64, "InvalidInput", "Pattern entities required");
+    QSet<QString> selected;
+    for (auto id : entities) {
+        check(!selected.contains(id), "InvalidInput", "Distinct selected entities required");
+        check(!constructionOf(source, id), "UnsupportedOperation",
+              "Edit construction groups together");
+        auto &e = source.entity(id);
+        check(e.kind == "Line" || e.kind == "Arc" || e.kind == "Circle", "UnsupportedOperation",
+              "Patterns support lines, arcs and circles");
+        selected.insert(id);
+    }
+    return entities;
+}
+QStringList makeInstance(Sketch &candidate, const Sketch &source, const QStringList &seeds,
+                         const PatternInstance &t) {
+    PointCopies copies{candidate, source, {}};
+    QStringList members;
+    for (auto eid : seeds) {
+        auto e = source.entity(eid);
+        auto center = placed(t, source.entity(e.a).point);
+        if (e.kind == "Line") {
+            auto p2 = placed(t, source.entity(e.b).point);
+            members.append(
+                candidate.line(copies.point(e.a, center), copies.point(e.b, p2), e.construction));
+        } else if (e.kind == "Circle") {
+            members.append(candidate.circle(copies.point(e.a, center), e.radius, e.construction));
+        } else {
+            members.append(candidate.arc(copies.point(e.a, center), e.radius,
+                                         std::remainder(e.start + t.angle, tau), e.sweep,
+                                         e.construction));
         }
     }
+    return members;
+}
+QCborMap patternRecord(QString id, QString mode, const QStringList &seeds, const QCborMap &params,
+                       const QList<int> &skip, const std::vector<PatternInstance> &kept,
+                       const std::vector<QStringList> &members, QCborArray removedConstraints) {
+    QCborArray descendants, instances, seedArray, skipArray;
+    for (std::size_t n = 0; n < kept.size(); ++n) {
+        QCborArray ids;
+        for (auto id : members[n]) {
+            descendants.append(id);
+            ids.append(id);
+        }
+        instances.append(fields({{"index", kept[n].index}, {"members", ids}}));
+    }
+    for (auto s : seeds)
+        seedArray.append(s);
+    for (auto s : skip)
+        skipArray.append(s);
+    auto definition = fields({{"version", 1},
+                              {"entities", seedArray},
+                              {"parameters", params},
+                              {"skip", skipArray},
+                              {"instances", instances}});
+    return fields({{"id", id},
+                   {"mode", mode},
+                   {"source", seeds.front()},
+                   {"descendants", descendants},
+                   {"removed_constraints", removedConstraints},
+                   {"definition", definition}});
+}
 
-    candidate.edits.append(fields({{"id", newId()},
-                                   {"mode", mode},
-                                   {"source", entities.front()},
-                                   {"descendants", descendants},
-                                   {"removed_constraints", QCborArray{}}}));
+QCborMap previewPattern(const Sketch &source, const QCborMap &request) {
+    auto mode = wire::text(request, "mode");
+    QSet<QString> allowed{"mode"};
+    for (auto k : patternParameterKeys(mode) + QStringList{"source", "entities", "skip"})
+        if (request.contains(k))
+            allowed.insert(k);
+    wire::keys(request, allowed);
+    QStringList entities;
+    if (request.contains(QStringLiteral("entities")) && request.value("entities").isArray()) {
+        for (auto v : request.value("entities").toArray())
+            entities.append(v.toString());
+    } else if (request.contains(QStringLiteral("source"))) {
+        entities.append(wire::text(request, "source"));
+    }
+    auto seeds = patternSeeds(source, entities);
+    auto skip = skipList(request);
+    auto [params, kept] = patternLayout(mode, request, skip);
+    auto candidate = source;
+    std::vector<QStringList> members;
+    for (auto &t : kept)
+        members.push_back(makeInstance(candidate, source, seeds, t));
+    candidate.edits.append(
+        patternRecord(newId(), mode, seeds, params, skip, kept, members, QCborArray{}));
     candidate.validate();
     return fields({{"candidate", candidate.map()}, {"affected_constraints", QCborArray{}}});
+}
+
+// Edit pattern: reopen a stored definition, apply changed parameters or skipped
+// instances, keep the identities of instances whose index survives (so relations and
+// dimensions to them stay attached), add new instances, and remove (with disclosure)
+// instances that are now skipped or beyond the new counts.
+QCborMap previewEditPattern(const Sketch &source, const QCborMap &request) {
+    auto recordId = wire::text(request, "edit");
+    int at = -1;
+    for (int n = 0; n < source.edits.size(); ++n)
+        if (source.edits.at(n).toMap().value("id").toString() == recordId)
+            at = n;
+    check(at >= 0, "NotFound", "Sketch pattern edit not found");
+    auto record = source.edits.at(at).toMap();
+    auto mode = record.value("mode").toString();
+    check((mode == "Linear pattern" || mode == "Circular pattern") &&
+              record.contains(QStringLiteral("definition")),
+          "UnsupportedOperation", "Only patterns applied with a stored definition can be edited");
+    QSet<QString> allowed{"mode", "edit"};
+    for (auto k : patternParameterKeys(mode) + QStringList{"skip"})
+        if (request.contains(k))
+            allowed.insert(k);
+    wire::keys(request, allowed);
+    auto definition = record.value("definition").toMap();
+    QStringList seeds;
+    for (auto v : definition.value("entities").toArray()) {
+        check(std::any_of(source.entities.begin(), source.entities.end(),
+                          [&](auto &e) { return e.id == v.toString(); }),
+              "ReferenceMissing", "Pattern seed geometry no longer exists");
+        seeds.append(v.toString());
+    }
+    patternSeeds(source, seeds);
+    auto merged = definition.value("parameters").toMap();
+    for (auto k : patternParameterKeys(mode))
+        if (request.contains(k))
+            merged.insert(k, request.value(k));
+    if (request.contains(QStringLiteral("equal_spacing")) &&
+        request.value("equal_spacing").toBool())
+        merged.remove(QStringLiteral("spacing"));
+    QList<int> skip;
+    if (request.contains(QStringLiteral("skip")))
+        skip = skipList(request);
+    else
+        for (auto v : definition.value("skip").toArray())
+            skip.append(int(v.toInteger()));
+    auto [params, kept] = patternLayout(mode, merged, skip);
+
+    QMap<int, QStringList> previous;
+    QSet<QString> previousMembers;
+    for (auto v : definition.value("instances").toArray()) {
+        auto instance = v.toMap();
+        QStringList ids;
+        for (auto id : instance.value("members").toArray()) {
+            ids.append(id.toString());
+            previousMembers.insert(id.toString());
+        }
+        previous[int(instance.value("index").toInteger())] = ids;
+    }
+    for (int n = at + 1; n < source.edits.size(); ++n) {
+        auto later = source.edits.at(n).toMap();
+        bool uses = previousMembers.contains(later.value("source").toString());
+        for (auto id : later.value("descendants").toArray())
+            uses = uses || previousMembers.contains(id.toString());
+        check(!uses, "UnsupportedOperation",
+              "A later sketch edit changed this pattern's instances; edit that first");
+    }
+    auto candidate = source;
+    auto exists = [&](QString id) {
+        return std::any_of(candidate.entities.begin(), candidate.entities.end(),
+                           [&](auto &e) { return e.id == id; });
+    };
+    // An instance is reusable when every member still exists with the seed's kind.
+    auto reusable = [&](const QStringList &ids) {
+        if (ids.size() != seeds.size())
+            return false;
+        for (int n = 0; n < ids.size(); ++n)
+            if (!exists(ids[n]) || candidate.entity(ids[n]).kind != source.entity(seeds[n]).kind)
+                return false;
+        return true;
+    };
+    QSet<int> keptIndex;
+    for (auto &t : kept)
+        keptIndex.insert(t.index);
+    QSet<QString> removed;
+    for (auto it = previous.cbegin(); it != previous.cend(); ++it)
+        if (!keptIndex.contains(it.key()) || !reusable(it.value()))
+            for (auto id : it.value())
+                if (exists(id))
+                    removed.insert(id);
+    QSet<QString> usedPoints;
+    for (auto &e : candidate.entities)
+        if (!removed.contains(e.id) && e.kind != "Point")
+            for (auto id : controlPoints(e))
+                usedPoints.insert(id);
+    for (auto id : QSet<QString>(removed))
+        for (auto point : controlPoints(candidate.entity(id)))
+            if (!usedPoints.contains(point))
+                removed.insert(point);
+    auto [disclosure, removedConstraints] = discloseConstraints(candidate, removed);
+    std::erase_if(candidate.entities, [&](auto &e) { return removed.contains(e.id); });
+
+    std::vector<QStringList> members;
+    for (auto &t : kept) {
+        auto ids = previous.value(t.index);
+        if (previous.contains(t.index) && reusable(ids)) {
+            for (int n = 0; n < seeds.size(); ++n) {
+                auto &seed = source.entity(seeds[n]);
+                auto &member = candidate.entity(ids[n]);
+                candidate.entity(member.a).point = placed(t, source.entity(seed.a).point);
+                if (seed.kind == "Line")
+                    candidate.entity(member.b).point = placed(t, source.entity(seed.b).point);
+                member.radius = seed.radius;
+                member.sweep = seed.sweep;
+                member.start =
+                    seed.kind == "Arc" ? std::remainder(seed.start + t.angle, tau) : member.start;
+            }
+            members.push_back(ids);
+        } else {
+            members.push_back(makeInstance(candidate, source, seeds, t));
+        }
+    }
+    candidate.edits[at] =
+        patternRecord(recordId, mode, seeds, params, skip, kept, members, removedConstraints);
+    candidate.validate();
+    return fields({{"candidate", candidate.map()}, {"affected_constraints", disclosure}});
 }
 
 QCborMap previewMirror(const Sketch &source, const QCborMap &request) {
@@ -1941,6 +2274,8 @@ QCborMap previewTransform(const Sketch &source, const QCborMap &request) {
 QCborMap previewLineEdit(const Sketch &source, const QCborMap &request) {
     source.validate();
     auto mode = wire::text(request, "mode");
+    if (mode == "Edit pattern")
+        return previewEditPattern(source, request);
     check(sketchEditModes().contains(mode), "UnsupportedOperation", "Unsupported sketch edit mode");
 
     if (lineEditModes().contains(mode))
@@ -1950,7 +2285,7 @@ QCborMap previewLineEdit(const Sketch &source, const QCborMap &request) {
     if (mode == "Corner")
         return previewCorner(source, request);
     if (mode == "Fillet")
-        return previewFillet(source, request);
+        return previewFilletCorners(source, request);
     if (mode == "Chamfer")
         return previewChamfer(source, request);
     if (mode == "Offset entities")

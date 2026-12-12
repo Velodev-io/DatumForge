@@ -84,6 +84,10 @@ void MainWindow::buildCommandTabs() {
                     sketchPanel->beginEditOperation(family, mode);
                 });
     }
+    // CM2-B: reopen an applied sketch pattern from one of its seeds or instances.
+    auto *editPattern = add("sketch.op.EditPattern", "Edit Sketch Pattern");
+    editPattern->setIconText("Edit Pattern");
+    connect(editPattern, &QAction::triggered, sketchPanel, &SketchPanel::beginEditPattern);
     auto *group = new QActionGroup(this);
     group->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
     for (auto name : {"Select / drag", "Line", "Rectangle", "Circle", "Perimeter Circle", "Arc",
@@ -241,7 +245,7 @@ void MainWindow::buildCommandTabs() {
               {"sketch.op.Mirror", "sketch.op.DynamicMirror"}},
              {"sketch.op.LinearPattern",
               "sketchPatternFlyout",
-              {"sketch.op.LinearPattern", "sketch.op.CircularPattern"}},
+              {"sketch.op.LinearPattern", "sketch.op.CircularPattern", "sketch.op.EditPattern"}},
              {"sketch.op.Move",
               "sketchMoveFlyout",
               {"sketch.op.Move", "sketch.op.Copy", "sketch.op.Rotate", "sketch.op.Scale"}}}) {
@@ -371,6 +375,8 @@ void MainWindow::refreshCommandTabs() {
           "sketch.op.DynamicMirror", "sketch.op.LinearPattern", "sketch.op.CircularPattern",
           "sketch.op.Move", "sketch.op.Copy", "sketch.op.Rotate", "sketch.op.Scale"})
         available(id, editing && idle && !sketchPanel->is3DSketch(), "Edit a 2D sketch");
+    available("sketch.op.EditPattern", editing && idle && sketchPanel->patternEditAvailable(),
+              "Select one seed or instance of a sketch pattern");
     available("sketch.delete", editing && idle && !sketchPanel->selectedEntity().isEmpty(),
               "Select geometry in an active sketch");
     available("sketch.grid", part, "Open a Part document");

@@ -936,3 +936,17 @@ and 200 % on the available Mac, and four production mutations each make it fail.
 [decision](../decisions/core-modeling-cm2-native-controls.md) and the
 [verification record](core-modeling-cm2-a-native-controls.md). The course corpus and
 per-variant acceptance stay open for CM2-B; Windows, Linux and device checks were not run.
+
+### CM2-B engine gaps (11 December 2026)
+
+Sketch patterns now store their definition and take Instances to Skip; Edit Sketch Pattern
+reopens an applied pattern with its parameters and keeps the identities of instances that
+survive. Pattern definitions need the new store manifest `;sketch-pattern-definitions=1`
+(reader rank 24), and older readers refuse such projects. Sketch Fillet offers Keep
+constrained corners (line/line) and fillets several corners with one radius; offset chains
+picked in any order are ordered, so converted face loops and edges offset; the eleven CM2
+commands and Edit Sketch Pattern have their own icons. `cm2.engine_gaps` passes, and
+`cm2.engine_gaps_native` passes 10 of 10 offscreen and at Cocoa 100, 125, 150, 175 and 200 %
+on the available Mac. See the [decision](../decisions/core-modeling-cm2-engine-gaps.md) and
+the [verification record](core-modeling-cm2-b-engine-gaps.md). The course corpus and
+per-variant acceptance stay open for CM2-C; Windows, Linux and device checks were not run.

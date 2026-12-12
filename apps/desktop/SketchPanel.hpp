@@ -82,6 +82,16 @@ class SketchPanel : public QWidget {
     QMap<QString, QCheckBox *> editChecks;
     QLineEdit *editPick2X = nullptr, *editPick2Y = nullptr;
     bool cornerFirstPick = false;
+    // CM2-B Instances to Skip: the skipped pattern instance indices (0 is the seed; a linear
+    // index is i * count2 + j), listed in `editSkip` and toggled by clicking a previewed
+    // instance on the canvas. `patternRecord` is the edit record an Edit Sketch Pattern
+    // reopens, or empty for a new pattern.
+    QListWidget *editSkip = nullptr;
+    QSet<int> patternSkip;
+    QString patternRecord;
+    int patternTotal() const;
+    void refreshSkipList();
+    bool togglePreviewedInstance(const QString &id);
     void layoutSketchEdit();
     void takeEditSelection();
     QCborMap sketchEditRequest() const;
@@ -208,6 +218,15 @@ class SketchPanel : public QWidget {
         return editOperation;
     }
     static QStringList editOperationModes(const QString &family);
+    // Edit Sketch Pattern: reopens the pattern the selected entity belongs to (a seed or an
+    // instance) with its stored parameters and skipped instances.
+    void beginEditPattern();
+    bool patternEditAvailable() const;
+    QString patternRecordFor(const QString &entity) const;
+    QString editedPattern() const {
+        return patternRecord;
+    }
+    QList<int> skippedInstances() const;
     void editSelected(QString entity = {});
     bool selectionEditable() const;
     // A member Convert Entities generated in the current sketch; it cannot be moved or

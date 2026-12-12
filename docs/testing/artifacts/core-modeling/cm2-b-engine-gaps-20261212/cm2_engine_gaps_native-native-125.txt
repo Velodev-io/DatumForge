@@ -1,0 +1,18 @@
+********* Start testing of EngineGapsNative *********
+Config: Using QtTest library 6.10.0, Qt 6.10.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.1.1.101)), macos 27.2.1
+QWARN  : EngineGapsNative::initTestCase() Before newProject: ready= true  outstanding= 0
+QWARN  : EngineGapsNative::initTestCase() After newProject: outstanding= 1  phase= 0
+QWARN  : EngineGapsNative::initTestCase() Wait result= true  projectOpen= true  activeDoc= "62cf7ccd-f56c-4bb8-8f6c-f2611dc48aaa"  message= ""
+PASS   : EngineGapsNative::initTestCase()
+PASS   : EngineGapsNative::iconsAndOptions()
+PASS   : EngineGapsNative::linearSkipAndEdit()
+PASS   : EngineGapsNative::circularSkip()
+PASS   : EngineGapsNative::chamferDisclosure()
+PASS   : EngineGapsNative::keepConstrainedCorner()
+PASS   : EngineGapsNative::filletCases()
+QWARN  : EngineGapsNative::offsetConverted() No line -5 -5 - 45 -5
+PASS   : EngineGapsNative::offsetConverted()
+PASS   : EngineGapsNative::saveReopenAndEditAgain()
+PASS   : EngineGapsNative::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 25560ms
+********* Finished testing of EngineGapsNative *********

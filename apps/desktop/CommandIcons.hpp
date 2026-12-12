@@ -188,6 +188,110 @@ inline void drawCommandIcon(QPainter &p, const QString &id) {
         pen(red, 2.4);
         p.drawLine(QPointF(6, 6), QPointF(18, 18));
         p.drawLine(QPointF(6, 18), QPointF(18, 6));
+    } else if (id.startsWith("sketch.op.")) {
+        // CM2 sketch tools: blue sketch geometry, amber for what the tool adds, grey dashes
+        // for what it leaves or references.
+        auto dashed = [&](QColor c) { p.setPen(QPen(c, 1.1, Qt::DashLine, Qt::RoundCap)); };
+        auto dot = [&](QPointF c, QColor fill) {
+            pen(outline, .9);
+            p.setBrush(fill);
+            p.drawEllipse(c, 1.8, 1.8);
+            p.setBrush(Qt::NoBrush);
+        };
+        auto op = id.mid(10);
+        if (op == "Fillet") {
+            pen(blue, 1.6);
+            p.drawLine(QPointF(4, 20), QPointF(4, 12));
+            p.drawLine(QPointF(12, 4), QPointF(20, 4));
+            pen(amber, 2);
+            p.drawArc(QRectF(4, 4, 16, 16), 90 * 16, 90 * 16);
+            dashed(grey);
+            p.drawLine(QPointF(4, 12), QPointF(4, 4));
+            p.drawLine(QPointF(4, 4), QPointF(12, 4));
+        } else if (op == "Chamfer") {
+            pen(blue, 1.6);
+            p.drawLine(QPointF(4, 20), QPointF(4, 11));
+            p.drawLine(QPointF(11, 4), QPointF(20, 4));
+            pen(amber, 2);
+            p.drawLine(QPointF(4, 11), QPointF(11, 4));
+            dashed(grey);
+            p.drawLine(QPointF(4, 11), QPointF(4, 4));
+            p.drawLine(QPointF(4, 4), QPointF(11, 4));
+        } else if (op == "Offset") {
+            pen(blue, 1.6);
+            p.drawPolyline(QPolygonF{{4, 20}, {4, 8}, {16, 8}});
+            pen(amber, 1.6);
+            p.drawPolyline(QPolygonF{{9, 20}, {9, 13}, {16, 13}});
+            pen(outline, 1);
+            p.drawLine(QPointF(18, 8), QPointF(18, 13));
+            p.drawLine(QPointF(17, 8), QPointF(19, 8));
+            p.drawLine(QPointF(17, 13), QPointF(19, 13));
+        } else if (op == "Mirror" || op == "DynamicMirror") {
+            p.setPen(QPen(outline, 1.1, Qt::DashDotLine));
+            p.drawLine(QPointF(12, 2), QPointF(12, 22));
+            pen(blue, 1.6);
+            p.drawPolyline(QPolygonF{{9, 5}, {3, 10}, {9, 18}});
+            pen(amber, 1.6);
+            p.drawPolyline(QPolygonF{{15, 5}, {21, 10}, {15, 18}});
+            if (op == "DynamicMirror") {
+                pen(green, 1.4);
+                p.drawLine(QPointF(9, 21), QPointF(15, 21));
+                p.drawLine(QPointF(9, 21), QPointF(11, 19.5));
+                p.drawLine(QPointF(15, 21), QPointF(13, 19.5));
+            }
+        } else if (op == "LinearPattern" || op == "EditPattern") {
+            pen(blue, 1.4);
+            p.drawRect(QRectF(3, 13, 5, 5));
+            pen(amber, 1.4);
+            p.drawRect(QRectF(10, 13, 5, 5));
+            p.drawRect(QRectF(17, 13, 5, 5));
+            p.drawRect(QRectF(3, 6, 5, 5));
+            if (op == "EditPattern") {
+                pen(outline, 1.1);
+                p.setBrush(amber);
+                p.drawPolygon(QPolygonF{{11, 11}, {12, 8}, {19, 1}, {22, 4}, {15, 11}});
+                p.setBrush(Qt::NoBrush);
+            } else {
+                dashed(grey);
+                p.drawRect(QRectF(10, 6, 5, 5));
+                p.drawRect(QRectF(17, 6, 5, 5));
+            }
+        } else if (op == "CircularPattern") {
+            dashed(grey);
+            p.drawEllipse(QRectF(4, 4, 16, 16));
+            dot({12, 12}, grey);
+            pen(blue, 1.4);
+            p.drawEllipse(QPointF(12, 4), 2.5, 2.5);
+            pen(amber, 1.4);
+            p.drawEllipse(QPointF(20, 12), 2.5, 2.5);
+            p.drawEllipse(QPointF(12, 20), 2.5, 2.5);
+            p.drawEllipse(QPointF(4, 12), 2.5, 2.5);
+        } else if (op == "Move" || op == "Copy") {
+            if (op == "Copy") {
+                pen(blue, 1.6);
+                p.drawLine(QPointF(3, 20), QPointF(10, 13));
+            } else {
+                dashed(grey);
+                p.drawLine(QPointF(3, 20), QPointF(10, 13));
+            }
+            pen(amber, 1.6);
+            p.drawLine(QPointF(13, 11), QPointF(20, 4));
+            arrowUp({6, 11}, {14, 3}, outline);
+        } else if (op == "Rotate") {
+            dot({6, 18}, grey);
+            dashed(grey);
+            p.drawLine(QPointF(6, 18), QPointF(21, 18));
+            pen(amber, 1.6);
+            p.drawLine(QPointF(6, 18), QPointF(16, 5));
+            pen(outline, 1.2);
+            p.drawArc(QRectF(-4, 8, 20, 20), 0, 52 * 16);
+        } else if (op == "Scale") {
+            pen(blue, 1.4);
+            p.drawRect(QRectF(3, 13, 7, 7));
+            pen(amber, 1.6);
+            p.drawRect(QRectF(3, 4, 16, 16));
+            arrowUp({9, 14}, {16, 7}, outline);
+        }
     } else if (id == "curve.helix") {
         pen(blue, 1.4);
         for (int i = 0; i < 4; ++i)
@@ -307,7 +411,12 @@ inline bool hasCommandIcon(const QString &id) {
                                  "appearance.manage",
                                  "history",
                                  "assembly"};
+    // CM2 sketch tools (sketch.op.*) each have their own glyph.
+    static const QStringList sketchOps{
+        "Fillet",      "Chamfer",         "Offset", "Mirror", "DynamicMirror", "LinearPattern",
+        "EditPattern", "CircularPattern", "Move",   "Copy",   "Rotate",        "Scale"};
     return ids.contains(id) || id.startsWith("view.") || id.startsWith("drawing") ||
-           id.startsWith("datum") || id == "supports.edit";
+           id.startsWith("datum") || id == "supports.edit" ||
+           (id.startsWith("sketch.op.") && sketchOps.contains(id.mid(10)));
 }
 } // namespace cad

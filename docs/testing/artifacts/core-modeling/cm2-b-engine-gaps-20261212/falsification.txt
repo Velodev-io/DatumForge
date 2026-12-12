@@ -1,0 +1,26 @@
+M1 previewed-instance click never skips:
+  cm2_engine_gaps: PASS
+  FAIL!  : EngineGapsNative::linearSkipAndEdit() 'wait([&] { return delivered.count() >= 2 && !s.client->outstanding(); })' returned FALSE. ()
+  FAIL!  : EngineGapsNative::saveReopenAndEditAgain() 'select(d, {{48, 3}}, {25, 15}, 1)' returned FALSE. ()
+  Totals: 8 passed, 2 failed, 0 skipped, 0 blacklisted, 30499ms
+M2 skip list not sent:
+  cm2_engine_gaps: PASS
+  FAIL!  : EngineGapsNative::linearSkipAndEdit() 'skipItem(s, 2) && skipItem(s, 2)->checkState() == Qt::Unchecked' returned FALSE. ()
+  FAIL!  : EngineGapsNative::circularSkip() Compared values are not the same
+  FAIL!  : EngineGapsNative::saveReopenAndEditAgain() 'select(d, {{48, 3}}, {25, 15}, 1)' returned FALSE. ()
+  Totals: 7 passed, 3 failed, 0 skipped, 0 blacklisted, 25954ms
+M3 kept corner still disclosed:
+  cm2_engine_gaps: FAIL: tests/core_modeling/engine_gaps.cpp:291: kept.affected.isEmpty()
+  FAIL!  : EngineGapsNative::keepConstrainedCorner() Compared values are not the same
+  Totals: 9 passed, 1 failed, 0 skipped, 0 blacklisted, 20399ms
+M4 surviving instances regenerated (no identity reuse):
+  cm2_engine_gaps: FAIL: tests/core_modeling/engine_gaps.cpp:129: grown.affected.isEmpty()
+  Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 28195ms
+M5 pattern definitions need no newer manifest:
+  cm2_engine_gaps: FAIL: tests/core_modeling/engine_gaps.cpp:486: db.scalar("SELECT manifest FROM project_meta") .toString() .endsWith(";conversion-v5=1;sketch-pattern-definitions=1")
+  Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 24306ms
+M6 offset chain not ordered:
+  cm2_engine_gaps: FAIL: Selected offset chain must be connected and ordered
+  FAIL!  : EngineGapsNative::offsetConverted() 'previewApply(s, d, "Offset entities") > before' returned FALSE. ()
+  Totals: 9 passed, 1 failed, 0 skipped, 0 blacklisted, 35997ms
+Sources restored; git diff of production files: none

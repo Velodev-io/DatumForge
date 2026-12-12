@@ -1,0 +1,9 @@
+Analyzed src/sketch/EditHistory.cpp
+Analyzed apps/desktop/MenuBar.cpp
+Analyzed apps/desktop/WorkspaceChrome.cpp
+Analyzed apps/desktop/SketchEditingUI.cpp
+Analyzed tests/core_modeling/engine_gaps.cpp
+Analyzed src/sketch/LineEditing.cpp
+Analyzed tests/core_modeling/engine_gaps_native.cpp
+Analyzed src/persistence/ProjectStore.cpp
+Analyzed apps/desktop/SketchPanel.cpp
