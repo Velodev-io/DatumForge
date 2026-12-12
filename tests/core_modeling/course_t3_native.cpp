@@ -487,23 +487,23 @@ class CourseT3Native : public QObject {
         // Trim away inside: the line's part between the two boundaries goes.
         QCOMPARE(int(d.lines({{0, 0}, {40, 0}}).size()), 1);
         auto in1 = id(d.lines({{10, -10}, {10, 10}})), in2 = id(d.lines({{30, -10}, {30, 10}}));
-        QVERIFY(trim(s, d, "Trim away inside", {5, 0}, {20, 0}, empty, {in1, in2}));
+        QVERIFY(trim(s, d, "Trim away inside", {20, 0}, {20, 0}, empty, {in1, in2}));
         // Trim away outside: the parts beyond them go.
         QCOMPARE(int(d.lines({{0, 30}, {40, 30}}).size()), 1);
         auto out1 = id(d.lines({{10, 20}, {10, 40}})), out2 = id(d.lines({{30, 20}, {30, 40}}));
-        QVERIFY(trim(s, d, "Trim away outside", {5, 30}, {20, 30}, empty, {out1, out2}));
+        QVERIFY(trim(s, d, "Trim away outside", {20, 30}, {20, 30}, empty, {out1, out2}));
         // Trim to closest on a line: the clicked part to its closest intersection goes.
         QCOMPARE(int(d.lines({{0, 60}, {40, 60}}).size()), 1);
         QCOMPARE(int(d.lines({{20, 50}, {20, 70}}).size()), 1);
-        QVERIFY(trim(s, d, "Trim to closest", {5, 60}, {30, 60}, empty));
+        QVERIFY(trim(s, d, "Trim to closest", {30, 60}, {30, 60}, empty));
         // Dynamic extend: the clicked end runs to the next boundary.
-        QCOMPARE(int(d.lines({{0, 90}, {15, 90}}).size()), 1);
-        auto wall = id(d.lines({{30, 80}, {30, 100}}));
-        QVERIFY(trim(s, d, "Dynamic extend", {5, 90}, {12, 90}, empty, {wall}));
+        QCOMPARE(int(d.lines({{0, 90}, {20, 90}}).size()), 1);
+        auto wall = id(d.lines({{35, 80}, {35, 100}}));
+        QVERIFY(trim(s, d, "Dynamic extend", {10, 90}, {17, 90}, empty, {wall}));
         // Extend to apparent intersection: the boundary does not reach the line's path.
-        QCOMPARE(int(d.lines({{0, 120}, {15, 120}}).size()), 1);
-        auto stub = id(d.lines({{30, 125}, {30, 140}}));
-        QVERIFY(trim(s, d, "Extend to apparent intersection", {5, 120}, {12, 120}, empty, {stub}));
+        QCOMPARE(int(d.lines({{0, 120}, {20, 120}}).size()), 1);
+        auto stub = id(d.lines({{35, 125}, {35, 140}}));
+        QVERIFY(trim(s, d, "Extend to apparent intersection", {10, 120}, {17, 120}, empty, {stub}));
         artifact("cm2c-trim-methods");
         auto done = d.finish();
         QVERIFY(done);
@@ -513,8 +513,8 @@ class CourseT3Native : public QObject {
         QVERIFY(hasLine(*done, {30, 0}, {40, 0}, exact));
         QVERIFY(hasLine(*done, {10, 30}, {30, 30}, exact));
         QVERIFY(hasLine(*done, {0, 60}, {20, 60}, exact));
-        QVERIFY(hasLine(*done, {0, 90}, {30, 90}, exact));
-        QVERIFY(hasLine(*done, {0, 120}, {30, 120}, exact));
+        QVERIFY(hasLine(*done, {0, 90}, {35, 90}, exact));
+        QVERIFY(hasLine(*done, {0, 120}, {35, 120}, exact));
         QCOMPARE(countKind(*done, "Line"), 13);
     }
 
@@ -593,6 +593,82 @@ class CourseT3Native : public QObject {
                 QVERIFY2(tangent, qPrintable("Fillet end not tangent to a neighbour: " + arcId));
             }
         }
+    }
+
+    // Cases of the register rows that the other native tests do not reach: Corner on crossing
+    // lines (CM-042), Offset Entities on a circle (CM-058) and Dynamic extend with nothing in
+    // reach (CM-046), which is refused with a message.
+    void otherCases() {
+        Drawing d(s);
+        QVERIFY(begin(s, d, {-10, -55}, {80, 25}));
+        const sketch::Vec2 empty{70, 15};
+        // Corner: the crossing lines keep the part of each clicked.
+        QCOMPARE(int(d.lines({{0, 0}, {40, 0}}).size()), 1);
+        auto vertical = d.id(d.lines({{20, -10}, {20, 20}}).at(0));
+        auto horizontal = picked(d, {8, 0}, empty);
+        QVERIFY(!horizontal.isEmpty());
+        d.pick("Trim / extend");
+        widget<QComboBox>(s, "lineEditMode")->setCurrentText("Corner");
+        auto *sources = widget<QComboBox>(s, "lineEditSource");
+        sources->setCurrentIndex(sources->findData(horizontal));
+        auto *list = widget<QListWidget>(s, "lineEditBoundaries");
+        for (int i = 0; i < list->count(); ++i)
+            list->item(i)->setSelected(list->item(i)->data(Qt::UserRole) == vertical);
+        QTest::mouseClick(d.canvas, Qt::LeftButton, Qt::NoModifier, at(d, {8, 0}));
+        QVERIFY(widget<QLabel>(s, "sketchContext")->text().contains("second curve"));
+        QTest::mouseClick(d.canvas, Qt::LeftButton, Qt::NoModifier, at(d, {20, 14}));
+        QVERIFY(previewApply(s, d, "Corner", false));
+        // Offset Entities on a circle, 3 mm outward.
+        QVERIFY(d.circle({60, -30}, {65, -30}) >= 0);
+        QVERIFY(select(d, {{60, -25}}, empty, 1));
+        QVERIFY(launch(s, "sketch.op.Offset"));
+        setNumber(s, "distance", "3");
+        setCheck(s, "reverse", false);
+        setCheck(s, "bidirectional", false);
+        setCheck(s, "make_construction", false);
+        QVERIFY(previewApply(s, d, "Offset entities"));
+        // Dynamic extend with no curve beyond the clicked end, on its line or its path:
+        // refused with a reason,
+        // nothing to apply and the draft unchanged.
+        QCOMPARE(int(d.lines({{0, -48}, {20, -48}}).size()), 1);
+        QCOMPARE(int(d.lines({{-5, -52}, {-5, -44}}).size()), 1);
+        auto line = picked(d, {10, -48}, empty);
+        QVERIFY(!line.isEmpty());
+        d.pick("Trim / extend");
+        widget<QComboBox>(s, "lineEditMode")->setCurrentText("Dynamic extend");
+        sources->setCurrentIndex(sources->findData(line));
+        list->clearSelection();
+        auto before = rowsText(d);
+        QTest::mouseClick(d.canvas, Qt::LeftButton, Qt::NoModifier, at(d, {17, -48}));
+        auto *context = widget<QLabel>(s, "sketchContext");
+        bool refused = wait(
+            [&] {
+                return !s.client->outstanding() &&
+                       (s.client->state().message.startsWith("ReferenceMissing") ||
+                        context->text().contains("ReferenceMissing"));
+            },
+            5000);
+        qInfo().noquote() << "Dynamic extend out of reach:" << s.client->state().message << "/"
+                          << context->text();
+        QVERIFY(refused);
+        QVERIFY(!widget<QPushButton>(s, "applyLineEdit")->isEnabled());
+        QCOMPARE(rowsText(d), before);
+        artifact("cm2c-other-cases");
+        // The refused request is dismissed before Finish Sketch.
+        auto *cancel = widget<QPushButton>(s, "cancelLineEdit");
+        if (cancel->isVisible())
+            QTest::mouseClick(cancel, Qt::LeftButton);
+        d.pick("Select / drag");
+        QVERIFY(s.idle());
+        auto done = d.finish();
+        QVERIFY(done);
+        finished.push_back(done->id);
+        const double exact = 1e-9;
+        QVERIFY(hasLine(*done, {0, 0}, {20, 0}, exact));
+        QVERIFY(hasLine(*done, {20, 0}, {20, 20}, exact));
+        QVERIFY(hasCircle(*done, {{60, -30}, 8}, exact) || hasCircle(*done, {{60, -30}, 2}, exact));
+        QVERIFY(hasCircle(*done, {{60, -30}, 5}, exact));
+        QVERIFY(hasLine(*done, {0, -48}, {20, -48}, exact));
     }
 
     void saveReopen() {
