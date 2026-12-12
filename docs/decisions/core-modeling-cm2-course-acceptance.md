@@ -19,8 +19,7 @@ Rebuilding the tutorials found four things the app could not do as the course do
 - **Trimming one of several cuts.** Power trim on a circle or arc split the rest at every
   intersection. After the first lobe of Tutorial 1, the radius 40 arc was in ten pieces, and
   the next lobe's neck was a separate arc, so the course's next click trimmed the wrong
-  piece. An arc of the same circle also counted as a boundary, and the kernel refused the
-  pair as overlapping.
+  piece.
 - **Select chain.** T3 p. 33: Offset Entities selects the whole chain from one entity, and
   Select chain is on by default. The engine could do this, but the desktop had no option for
   it.
@@ -38,8 +37,10 @@ the method the user chose. The other straight-line methods stay line-only.
 
 **2. A trimmed circle or arc loses only the picked part.** The rest of a circle stays one
 arc, from the end of the removed part round to its start. An arc keeps the parts on either
-side, at most two. Lines already worked this way. An arc or circle on the same circle is
-not a boundary.
+side, at most two. Lines already worked this way. Arcs of the same circle that only meet at
+their ends cut nothing. A first version also skipped every boundary on the same circle, but
+falsification showed no course case needs it, so it was removed: an arc that overlaps the
+trimmed curve is still refused as overlapping and needs explicit repair.
 
 **3. Offset Entities has Select chain**, selected by default as in SOLIDWORKS. With one
 entity picked, it offsets the chain joined to it end to end. Entities picked one by one

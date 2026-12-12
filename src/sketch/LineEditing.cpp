@@ -382,12 +382,6 @@ QCborMap previewPowerTrim(const Sketch &source, const QCborMap &request) {
         for (auto bid : boundaryIds) {
             auto bEnt = source.entity(bid);
             check(bEnt.kind != "Point", "InvalidInput", "Curve boundary required");
-            // Another arc of the same circle never cuts it (T3 Tutorial 1 step 27 trims the
-            // radius 40 circle at six lobes, leaving six arcs of one circle).
-            if ((bEnt.kind == "Circle" || bEnt.kind == "Arc") &&
-                length(source.entity(bEnt.a).point, center) <= 1e-12 &&
-                std::abs(bEnt.radius - radius) <= 1e-12)
-                continue;
             for (auto pt : geometry::sketchIntersections(source, e, bEnt))
                 hitAngles.push_back(
                     std::fmod(std::atan2(pt.y - center.y, pt.x - center.x) + 2 * tau, tau));
