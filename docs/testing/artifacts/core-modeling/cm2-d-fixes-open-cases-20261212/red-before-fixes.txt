@@ -1,0 +1,8 @@
+PASS   : OpenCasesNative::initTestCase()
+QWARN  : OpenCasesNative::refusedExtendThenFinish() Finish Sketch: "ReferenceMissing: No intersection beyond the picked end endpoint"
+FAIL!  : OpenCasesNative::refusedExtendThenFinish() 'done' returned FALSE. (Apply or cancel the line edit preview before finishing)
+   Loc: [<repo>/tests/core_modeling/open_cases_native.cpp(123)]
+FAIL!  : OpenCasesNative::radiusLabelBeforeSolve() 'labels.contains("Radius 25 mm")' returned FALSE. (Radius 0 mm)
+   Loc: [<repo>/tests/core_modeling/open_cases_native.cpp(139)]
+PASS   : OpenCasesNative::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 15819ms

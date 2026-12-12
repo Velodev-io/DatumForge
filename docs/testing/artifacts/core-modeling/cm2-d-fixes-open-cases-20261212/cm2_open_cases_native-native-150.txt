@@ -1,0 +1,17 @@
+********* Start testing of OpenCasesNative *********
+PASS   : OpenCasesNative::initTestCase()
+PASS   : OpenCasesNative::refusedExtendThenFinish()
+PASS   : OpenCasesNative::radiusLabelBeforeSolve()
+PASS   : OpenCasesNative::powerTrimCircle()
+PASS   : OpenCasesNative::powerTrimTrace()
+PASS   : OpenCasesNative::powerTrimMove()
+PASS   : OpenCasesNative::dragToExtend()
+PASS   : OpenCasesNative::extendApparent()
+PASS   : OpenCasesNative::cornerArcs()
+PASS   : OpenCasesNative::chamferApart()
+PASS   : OpenCasesNative::displayInstanceCount()
+PASS   : OpenCasesNative::mirrorWhileDrawing()
+PASS   : OpenCasesNative::saveReopen()
+PASS   : OpenCasesNative::cleanupTestCase()
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 8384ms
+********* Finished testing of OpenCasesNative *********

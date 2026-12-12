@@ -973,3 +973,28 @@ In progress. See the [decision](../decisions/core-modeling-cm2-course-acceptance
 the deviations from the course, and the
 [verification record](core-modeling-cm2-c-course-acceptance.md). Windows, Linux and device
 checks were not run.
+
+### CM2-D the two CM2-C bugs and the open CM2 course cases (12 December 2026)
+
+Two app bugs from CM2-C are fixed, each reproduced first by a failing test in
+`cm2.open_cases_native`. After a refused line edit preview, Finish Sketch now finishes. A
+dimension relation's label shows its value as soon as it is added, not 0 until the solve.
+
+Ten of the eleven open CM2 cases now pass in store tests (`cm2.open_cases`) and native tests
+(`cm2.open_cases_native`, at Cocoa 100, 125, 150, 175 and 200 % on the available Mac):
+
+- Power trim on a circle, its drag trace, and click and move;
+- Corner on a line and an arc, and on two arcs;
+- Trim to closest drag to extend;
+- Dynamic extend to the apparent intersection of a chosen boundary out of reach;
+- a chamfer of lines that do not intersect;
+- Display instance count;
+- Dynamic Mirror while drawing;
+- a line ending square on the mirror line merged with its mirror.
+
+A face picked directly in Offset Entities stays Not covered, with its reason recorded: it
+needs an Offset support kind. Of the 59 CM2 cases, 58 pass on the available Mac, and 34 of
+the 35 rows pass every case. CM2.e passes on the available Mac; CM2.b and CM2.d stay In
+progress. See the [decision](../decisions/core-modeling-cm2-d-open-cases.md) and the
+[verification record](core-modeling-cm2-d-fixes-open-cases.md). Windows, Linux and device
+checks were not run.
